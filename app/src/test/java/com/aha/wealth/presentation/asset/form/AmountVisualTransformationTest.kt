@@ -22,4 +22,14 @@ class AmountVisualTransformationTest {
         assertEquals(listOf(0, 1, 3, 4, 5, 7, 8, 9), (0..7).map(mapping::originalToTransformed))
         assertEquals(listOf(0, 1, 1, 2, 3, 4, 4, 5, 6, 7), (0..9).map(mapping::transformedToOriginal))
     }
+
+    @Test
+    fun aDecimalPartAfterTheCommaIsLeftAsTyped() {
+        val transformed = transform("12345,678")
+
+        assertEquals("12.345,678", transformed.text.text)
+        assertEquals(10, transformed.offsetMapping.originalToTransformed(9))
+        assertEquals(6, transformed.offsetMapping.originalToTransformed(5))
+        assertEquals(9, transformed.offsetMapping.transformedToOriginal(10))
+    }
 }

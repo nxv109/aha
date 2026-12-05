@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.asset.form
 import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.AssetError
+import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.CreateAssetUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.Valuation
@@ -211,5 +212,99 @@ class AssetFormViewModelTest {
     @Test
     fun anUnknownGroupLeavesTheForm() {
         assertTrue(viewModel("crypto").uiState.value.exitRequested)
+    }
+
+    @Test
+    fun aStockStartsAsQuantityTimesPriceInShares() {
+        val state = viewModel("stock").uiState.value
+
+        assertEquals(ValuationMethod.QUANTITY_PRICE, state.draft.valuationMethod)
+        assertEquals(AssetUnit.SHARE, state.draft.unit)
+        assertTrue(state.canChangeMethod)
+    }
+
+    @Test
+    fun aFundCanSwitchToQuantityTimesPriceButADepositCannot() {
+        val fund = viewModel("fund")
+        assertEquals(ValuationMethod.TOTAL_VALUE, fund.uiState.value.draft.valuationMethod)
+        fund.onMethodChange(ValuationMethod.QUANTITY_PRICE)
+        assertEquals(ValuationMethod.QUANTITY_PRICE, fund.uiState.value.draft.valuationMethod)
+        assertEquals(AssetUnit.FUND_CERT, fund.uiState.value.draft.unit)
+
+        val deposit = viewModel("deposit")
+        assertFalse(deposit.uiState.value.canChangeMethod)
+        deposit.onMethodChange(ValuationMethod.QUANTITY_PRICE)
+        assertEquals(ValuationMethod.TOTAL_VALUE, deposit.uiState.value.draft.valuationMethod)
+    }
+
+    @Test
+    fun goldOffersThreeUnitsAndStartsWithChi() {
+        val gold = viewModel("gold")
+
+        assertEquals(listOf(AssetUnit.CHI, AssetUnit.LUONG, AssetUnit.GRAM), gold.uiState.value.units)
+        assertEquals(AssetUnit.CHI, gold.uiState.value.draft.unit)
+        gold.onUnitChange(AssetUnit.GRAM)
+        assertEquals(AssetUnit.GRAM, gold.uiState.value.draft.unit)
+        gold.onUnitChange(AssetUnit.SHARE)
+        assertEquals(AssetUnit.GRAM, gold.uiState.value.draft.unit)
+    }
+
+    @Test
+    fun theQuantityKeepsDigitsAndOneDecimalCommaWhileThePriceKeepsDigits() {
+        val stock = viewModel("stock")
+
+        stock.onQuantityChange("1.5")
+        assertEquals("1,5", stock.uiState.value.draft.quantity)
+        stock.onQuantityChange("1,2,3x")
+        assertEquals("1,23", stock.uiState.value.draft.quantity)
+        stock.onUnitPriceChange("85.000")
+        assertEquals("85000", stock.uiState.value.draft.unitPrice)
+    }
+
+    @Test
+    fun theCurrentValueIsWorkedOutAsSoonAsBothNumbersAreThere() {
+        val stock = viewModel("stock")
+        assertNull(stock.uiState.value.currentValue)
+
+        stock.onQuantityChange("1000")
+        assertNull(stock.uiState.value.currentValue)
+        stock.onUnitPriceChange("85000")
+        assertEquals(BigDecimal("85000000"), stock.uiState.value.currentValue)
+
+        stock.onQuantityChange("1,5")
+        stock.onUnitPriceChange("3")
+        assertEquals(BigDecimal("5"), stock.uiState.value.currentValue)
+    }
+
+    @Test
+    fun aStockIsSavedWithItsQuantityAndPrice() =
+        runTest {
+            val assets = InMemoryAssetRepository()
+            val stock = viewModel("stock", assets)
+
+            stock.onNameChange("FPT")
+            stock.onPlatformChange("vcb")
+            stock.onQuantityChange("1000")
+            stock.onUnitPriceChange("85000")
+            stock.save()
+
+            val saved = assets.observeAll().first().single()
+            assertEquals(stock.uiState.value.savedAssetId, saved.asset.id)
+            assertEquals(AssetUnit.SHARE, saved.asset.unit)
+            assertEquals(BigDecimal("1000"), saved.current.quantity)
+            assertEquals(BigDecimal("85000"), saved.current.unitPrice)
+            assertEquals(BigDecimal("85000000"), saved.current.value)
+        }
+
+    @Test
+    fun tooManyDecimalsAndAMissingPriceAreReported() {
+        val stock = viewModel("stock")
+        stock.onNameChange("FPT")
+        stock.onPlatformChange("vcb")
+        stock.onQuantityChange("1,1234567")
+
+        stock.save()
+
+        assertEquals(setOf(AssetError.QuantityTooPrecise, AssetError.PriceInvalid), stock.uiState.value.errors)
     }
 }

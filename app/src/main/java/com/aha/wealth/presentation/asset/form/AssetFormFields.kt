@@ -44,24 +44,34 @@ internal fun AssetTextField(
     modifier: Modifier = Modifier,
     placeholder: String? = null,
     maxCount: Int? = null,
-    amount: Boolean = false,
+    numeric: NumericInput? = null,
+    suffix: String? = null,
     singleLine: Boolean = true,
 ) {
+    val suffixText =
+        suffix ?: if (numeric == NumericInput.AMOUNT) stringResource(R.string.asset_form_currency_symbol) else null
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
-        suffix = if (amount) ({ Text(stringResource(R.string.asset_form_currency_symbol)) }) else null,
+        suffix = suffixText?.let { { Text(it) } },
         isError = error != null,
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
-        keyboardOptions = if (amount) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
-        visualTransformation = if (amount) AmountVisualTransformation else VisualTransformation.None,
+        keyboardOptions = KeyboardOptions(keyboardType = numeric?.keyboardType ?: KeyboardType.Text),
+        visualTransformation = if (numeric != null) AmountVisualTransformation else VisualTransformation.None,
         shape = RoundedCornerShape(AhaRadius.input),
         supportingText = { SupportingLine(error, maxCount?.let { PlatformValidation.charCount(value) to it }) },
         modifier = modifier.fillMaxWidth().semantics { if (error != null) error(error) },
     )
+}
+
+internal enum class NumericInput(
+    val keyboardType: KeyboardType,
+) {
+    AMOUNT(KeyboardType.Number),
+    QUANTITY(KeyboardType.Decimal),
 }
 
 @Composable
@@ -89,11 +99,7 @@ internal fun PlatformChips(
     error: String?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
-        Text(
-            text = stringResource(R.string.asset_form_platform),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        FieldLabel(stringResource(R.string.asset_form_platform))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
             platforms.forEach { platform ->
                 FilterChip(

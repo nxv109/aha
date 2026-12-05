@@ -41,6 +41,10 @@ class AssetFormScreenTest {
         AssetFormActions(
             onNameChange = { calls += "name:$it" },
             onPlatformChange = { calls += "platform:$it" },
+            onMethodChange = { calls += "method:$it" },
+            onUnitChange = { calls += "unit:$it" },
+            onQuantityChange = { calls += "quantity:$it" },
+            onUnitPriceChange = { calls += "price:$it" },
             onTotalValueChange = { calls += "amount:$it" },
             onDateChange = { calls += "date:$it" },
             onCostBasisChange = { calls += "cost:$it" },
@@ -169,26 +173,87 @@ class AssetFormScreenTest {
         assertEquals(listOf("keep", "discard"), calls)
     }
 
+    private fun showWithViewModel(categoryId: String): AssetFormViewModel {
+        val assets = InMemoryAssetRepository()
+        val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
+        val viewModel =
+            AssetFormViewModel(
+                SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
+                CreateAssetUseCase(assets, platforms, sequentialIds(), fixedAssetClock, testZone),
+                assets,
+                platforms,
+                fixedAssetClock,
+                testZone,
+            )
+        composeRule.setContent { AhaTheme { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) } }
+        return viewModel
+    }
+
+    private fun field(label: String) = composeRule.onNode(hasSetTextAction() and hasText(label))
+
     @Test
     fun typedDigitsShowWithThousandSeparators() {
-        val viewModel =
-            InMemoryAssetRepository().let { assets ->
-                val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
-                AssetFormViewModel(
-                    SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to "deposit")),
-                    CreateAssetUseCase(assets, platforms, sequentialIds(), fixedAssetClock, testZone),
-                    assets,
-                    platforms,
-                    fixedAssetClock,
-                    testZone,
-                )
-            }
-        composeRule.setContent { AhaTheme { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) } }
+        val viewModel = showWithViewModel("deposit")
 
-        val amount = composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc"))
-        amount.performTextInput("200000000")
+        field("Số dư gốc").performTextInput("200000000")
 
-        amount.assert(hasText("200.000.000"))
+        field("Số dư gốc").assert(hasText("200.000.000"))
         assertEquals("200000000", viewModel.uiState.value.draft.totalValue)
+    }
+
+    @Test
+    fun aStockWorksOutItsValueBeforeSaving() {
+        showWithViewModel("stock")
+        text("Nhập số lượng và giá để tính").performScrollTo().assertIsDisplayed()
+
+        field("Số lượng").performTextInput("1000")
+        field("Giá 1 cổ phiếu").performTextInput("85000")
+
+        field("Số lượng").assert(hasText("1.000"))
+        text("1.000 cổ phiếu × 85.000\u00A0₫").performScrollTo().assertIsDisplayed()
+        text("85.000.000\u00A0₫").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aFundCanSwitchToQuantityTimesPriceWithNavPerCertificate() {
+        showWithViewModel("fund")
+        text("Cách định giá").assertIsDisplayed()
+        text("Giá trị hiện tại").assertIsDisplayed()
+
+        text("Số lượng × giá").performClick()
+
+        field("NAV / CCQ").performScrollTo().assertIsDisplayed()
+        field("Số lượng").performTextInput("10")
+        field("Số lượng").assert(hasText("CCQ"))
+    }
+
+    @Test
+    fun aDepositCannotChangeHowItIsValued() {
+        showWithViewModel("deposit")
+
+        text("Cách định giá").assertDoesNotExist()
+        text("Số lượng × giá").assertDoesNotExist()
+    }
+
+    @Test
+    fun goldOffersThreeUnitsAndPricesPerChiFirst() {
+        showWithViewModel("gold")
+
+        listOf("chỉ", "lượng", "gram").forEach { text(it).performScrollTo().assertIsDisplayed() }
+        field("Giá 1 chỉ").performScrollTo().assertIsDisplayed()
+
+        text("gram").performClick()
+
+        field("Giá 1 gram").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun quantityAndPriceErrorsShowUnderTheirFields() {
+        val viewModel = showWithViewModel("stock")
+        field("Số lượng").performTextInput("1,1234567")
+        composeRule.runOnIdle { viewModel.save() }
+
+        text("Số lượng tối đa 6 chữ số thập phân").performScrollTo().assertIsDisplayed()
+        text("Nhập giá để tính giá trị hiện tại.").performScrollTo().assertIsDisplayed()
     }
 }

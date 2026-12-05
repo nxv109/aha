@@ -1,0 +1,85 @@
+package com.aha.wealth.presentation.asset.form
+
+import com.aha.wealth.domain.asset.AssetError
+import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.DecimalInput
+import com.aha.wealth.domain.asset.NewAssetInput
+import com.aha.wealth.domain.asset.ValuationMath
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.platform.Platform
+import java.math.BigDecimal
+import java.time.LocalDate
+
+data class AssetDraft(
+    val name: String = "",
+    val platformId: String? = null,
+    val valuationMethod: ValuationMethod = ValuationMethod.TOTAL_VALUE,
+    val unit: AssetUnit? = null,
+    val quantity: String = "",
+    val unitPrice: String = "",
+    val totalValue: String = "",
+    val valuationDate: LocalDate = LocalDate.MIN,
+    val costBasis: String = "",
+    val note: String = "",
+) {
+    fun toInput(categoryId: String) =
+        NewAssetInput(
+            name = name,
+            categoryId = categoryId,
+            platformId = platformId,
+            valuationMethod = valuationMethod,
+            unit = unit,
+            quantity = quantity,
+            unitPrice = unitPrice,
+            totalValue = totalValue,
+            valuationDate = valuationDate,
+            costBasis = costBasis,
+            note = note,
+        )
+}
+
+data class AssetFormUiState(
+    val categoryId: String = "",
+    val today: LocalDate = LocalDate.MIN,
+    val draft: AssetDraft = AssetDraft(),
+    val initialDraft: AssetDraft = AssetDraft(),
+    val platforms: List<Platform> = emptyList(),
+    val moreExpanded: Boolean = false,
+    val errors: Set<AssetError> = emptySet(),
+    val submitted: Boolean = false,
+    val isLoading: Boolean = true,
+    val isSaving: Boolean = false,
+    val showDiscardDialog: Boolean = false,
+    val savedAssetId: String? = null,
+    val exitRequested: Boolean = false,
+    val units: List<AssetUnit> = emptyList(),
+    val canChangeMethod: Boolean = false,
+) {
+    val hasChanges: Boolean get() = draft != initialDraft
+
+    /** Quantity × price worked out while typing, or null until both are positive numbers. */
+    val currentValue: BigDecimal?
+        get() {
+            val quantity = DecimalInput.parse(draft.quantity)?.takeIf { it.signum() > 0 } ?: return null
+            val unitPrice = DecimalInput.parse(draft.unitPrice)?.takeIf { it.signum() > 0 } ?: return null
+            return ValuationMath.value(quantity, unitPrice)
+        }
+}
+
+class AssetFormActions(
+    val onNameChange: (String) -> Unit,
+    val onPlatformChange: (String) -> Unit,
+    val onMethodChange: (ValuationMethod) -> Unit,
+    val onUnitChange: (AssetUnit) -> Unit,
+    val onQuantityChange: (String) -> Unit,
+    val onUnitPriceChange: (String) -> Unit,
+    val onTotalValueChange: (String) -> Unit,
+    val onDateChange: (LocalDate) -> Unit,
+    val onCostBasisChange: (String) -> Unit,
+    val onNoteChange: (String) -> Unit,
+    val onToggleMore: () -> Unit,
+    val onSave: () -> Unit,
+    val onBack: () -> Unit,
+    val onConfirmDiscard: () -> Unit,
+    val onDismissDiscard: () -> Unit,
+)

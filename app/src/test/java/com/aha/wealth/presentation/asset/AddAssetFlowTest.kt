@@ -87,4 +87,27 @@ class AddAssetFlowTest {
         waitFor(hasText("Tiền gửi · 1"))
         composeRule.onNodeWithText("Chọn loại tài sản").assertDoesNotExist()
     }
+
+    @Test
+    fun addingAStockShowsItsPricePerShareOnTheDetail() {
+        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
+        waitFor(hasText("Thêm tài sản đầu tiên"))
+        composeRule.onNode(hasText("Thêm tài sản đầu tiên"), useUnmergedTree = true).performClick()
+        waitFor(hasText("Chọn loại tài sản"))
+        composeRule.onNodeWithText("Cổ phiếu", useUnmergedTree = true).performClick()
+
+        waitFor(hasText("Vietcombank"))
+        composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("FPT")
+        composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextInput("1000")
+        composeRule.onNode(hasSetTextAction() and hasText("Giá 1 cổ phiếu")).performTextInput("85000")
+        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+
+        waitFor(hasText("Lịch sử định giá"))
+        val today = AssetFormat.date(LocalDate.now())
+        composeRule
+            .onNodeWithText("Định giá 85.000\u00A0₫ / cổ phiếu · $today · nhập tay", useUnmergedTree = true)
+            .assertExists()
+        composeRule.onNodeWithText("1.000 cổ phiếu", useUnmergedTree = true).assertExists()
+    }
 }

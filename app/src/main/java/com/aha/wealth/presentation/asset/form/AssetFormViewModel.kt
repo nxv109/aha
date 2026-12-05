@@ -12,9 +12,7 @@ import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.AssetValidation
 import com.aha.wealth.domain.asset.CreateAssetUseCase
 import com.aha.wealth.domain.asset.DefaultAssetCategories
-import com.aha.wealth.domain.asset.NewAssetInput
 import com.aha.wealth.domain.asset.ValuationMethod
-import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,52 +26,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
-
-data class AssetDraft(
-    val name: String = "",
-    val platformId: String? = null,
-    val valuationMethod: ValuationMethod = ValuationMethod.TOTAL_VALUE,
-    val unit: AssetUnit? = null,
-    val quantity: String = "",
-    val unitPrice: String = "",
-    val totalValue: String = "",
-    val valuationDate: LocalDate = LocalDate.MIN,
-    val costBasis: String = "",
-    val note: String = "",
-) {
-    fun toInput(categoryId: String) =
-        NewAssetInput(
-            name = name,
-            categoryId = categoryId,
-            platformId = platformId,
-            valuationMethod = valuationMethod,
-            unit = unit,
-            quantity = quantity,
-            unitPrice = unitPrice,
-            totalValue = totalValue,
-            valuationDate = valuationDate,
-            costBasis = costBasis,
-            note = note,
-        )
-}
-
-data class AssetFormUiState(
-    val categoryId: String = "",
-    val today: LocalDate = LocalDate.MIN,
-    val draft: AssetDraft = AssetDraft(),
-    val initialDraft: AssetDraft = AssetDraft(),
-    val platforms: List<Platform> = emptyList(),
-    val moreExpanded: Boolean = false,
-    val errors: Set<AssetError> = emptySet(),
-    val submitted: Boolean = false,
-    val isLoading: Boolean = true,
-    val isSaving: Boolean = false,
-    val showDiscardDialog: Boolean = false,
-    val savedAssetId: String? = null,
-    val exitRequested: Boolean = false,
-) {
-    val hasChanges: Boolean get() = draft != initialDraft
-}
 
 @HiltViewModel
 class AssetFormViewModel @Inject constructor(
@@ -100,7 +52,15 @@ class AssetFormViewModel @Inject constructor(
                     unit = category.units.firstOrNull(),
                     valuationDate = today,
                 )
-            state.value = AssetFormUiState(categoryId = categoryId, today = today, draft = draft, initialDraft = draft)
+            state.value =
+                AssetFormUiState(
+                    categoryId = categoryId,
+                    today = today,
+                    draft = draft,
+                    initialDraft = draft,
+                    units = category.units,
+                    canChangeMethod = ValuationMethod.entries.all(category::allows),
+                )
             viewModelScope.launch { followPlatforms() }
         }
     }
@@ -139,6 +99,18 @@ class AssetFormViewModel @Inject constructor(
     fun onNameChange(name: String) = edit(clears = setOf(AssetError.NameTaken)) { copy(name = name) }
 
     fun onPlatformChange(platformId: String) = edit(clears = SERVER_ERRORS) { copy(platformId = platformId) }
+
+    fun onMethodChange(method: ValuationMethod) {
+        if (state.value.canChangeMethod) edit { copy(valuationMethod = method) }
+    }
+
+    fun onUnitChange(unit: AssetUnit) {
+        if (unit in state.value.units) edit { copy(unit = unit) }
+    }
+
+    fun onQuantityChange(text: String) = edit { copy(quantity = text.decimal()) }
+
+    fun onUnitPriceChange(text: String) = edit { copy(unitPrice = text.digits()) }
 
     fun onTotalValueChange(text: String) = edit { copy(totalValue = text.digits()) }
 
@@ -188,6 +160,13 @@ class AssetFormViewModel @Inject constructor(
     }
 
     private fun String.digits() = filter(Char::isDigit)
+
+    /** Digits with at most one decimal comma; a dot from the keypad's decimal key counts as the comma. */
+    private fun String.decimal(): String {
+        val kept = replace('.', ',').filter { it.isDigit() || it == ',' }
+        val comma = kept.indexOf(',')
+        return if (comma < 0) kept else kept.substring(0, comma + 1) + kept.substring(comma + 1).replace(",", "")
+    }
 
     private companion object {
         val SERVER_ERRORS = setOf(AssetError.NameTaken, AssetError.PlatformUnavailable)

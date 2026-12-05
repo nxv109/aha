@@ -132,6 +132,14 @@
     <string name="asset_form_amount_real_estate">Giá trị ước tính</string>
     <string name="asset_form_amount_default">Giá trị hiện tại</string>
     <string name="asset_form_currency_symbol" translatable="false">₫</string>
+    <string name="asset_form_method">Cách định giá</string>
+    <string name="asset_form_quantity">Số lượng</string>
+    <string name="asset_form_unit">Đơn vị</string>
+    <string name="asset_form_unit_price">Giá 1 %1$s</string>
+    <string name="asset_form_unit_price_fund">NAV / CCQ</string>
+    <string name="asset_form_current_value">Giá trị hiện tại</string>
+    <string name="asset_form_value_formula">%1$s %2$s × %3$s</string>
+    <string name="asset_form_value_missing">Nhập số lượng và giá để tính</string>
     <string name="asset_form_date">Ngày định giá</string>
     <string name="asset_form_source">Nguồn định giá: nhập tay</string>
     <string name="asset_form_more">Thông tin thêm (tuỳ chọn)</string>

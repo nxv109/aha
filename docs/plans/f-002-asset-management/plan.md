@@ -245,12 +245,19 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** Thêm vào form: chọn cách định giá (chỉ khi thêm, chỉ nhóm đổi được), Số lượng (thập phân ","), Đơn vị (danh sách theo nhóm; một đơn vị thì chỉ hiện chữ), "Giá 1 {đơn vị}" (quỹ mở "NAV / CCQ"), ô "Giá trị hiện tại" tính sẵn. S4 và S7 đã hiển thị loại này từ Task 4–5.
 
 **Acceptance criteria:**
-- [ ] Thêm "FPT" nhóm Cổ phiếu, 1.000 × 85.000 → ô Giá trị hiện tại hiện "1.000 cổ phiếu × 85.000 ₫" và "85.000.000 ₫" trước khi lưu; S7 hiện dòng định giá đúng.
-- [ ] Quỹ mở mặc định "Tổng giá trị", đổi được sang "Số lượng × giá" với đơn vị CCQ; Tiền gửi không có lựa chọn đổi. Vàng có 3 đơn vị, mặc định "chỉ".
-- [ ] Số lượng 7 chữ số thập phân → "Số lượng tối đa 6 chữ số thập phân"; giá trống → "Nhập giá để tính giá trị hiện tại."
+- [x] Thêm "FPT" nhóm Cổ phiếu, 1.000 × 85.000 → ô Giá trị hiện tại hiện "1.000 cổ phiếu × 85.000 ₫" và "85.000.000 ₫" trước khi lưu; S7 hiện dòng định giá đúng.
+- [x] Quỹ mở mặc định "Tổng giá trị", đổi được sang "Số lượng × giá" với đơn vị CCQ; Tiền gửi không có lựa chọn đổi. Vàng có 3 đơn vị, mặc định "chỉ".
+- [x] Số lượng 7 chữ số thập phân → "Số lượng tối đa 6 chữ số thập phân"; giá trống → "Nhập giá để tính giá trị hiện tại."
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 265 test, độ phủ `domain` + `data` 536/538 dòng (99,6%), 194/206 nhánh (94,2%); lint 0 lỗi, 4 cảnh báo (như trước). Lần chạy đầu gặp lại lỗi nội bộ của lint (FIR) trên `NoPermissionsManifestTest.kt` như Task 1; chạy lại thì qua.
+- Chọn cách định giá bằng nút chia đoạn, chỉ hiện với nhóm đổi được (`AssetCategory.allows` cho cả hai cách: Vàng, Cổ phiếu, ETF, Quỹ mở, Trái phiếu, Tài sản khác). ViewModel bỏ qua yêu cầu đổi cách và đổi đơn vị không hợp lệ.
+- Số lượng: chỉ nhận chữ số và một dấu phẩy; dấu chấm từ phím thập phân của bàn phím số được đổi thành dấu phẩy. Phần nguyên hiện dấu chấm nghìn như ô số tiền (`AmountVisualTransformation` giờ để nguyên phần sau dấu phẩy).
+- Nhóm một đơn vị: đơn vị là hậu tố của ô Số lượng; Material 3 chỉ hiện hậu tố khi ô đang được chọn hoặc đã có chữ, nên lúc trống người dùng thấy đơn vị qua nhãn "Giá 1 {đơn vị}" / "NAV / CCQ". Nhóm nhiều đơn vị (Vàng): chip chọn đơn vị.
+- Ô "Giá trị hiện tại" tính ngay khi gõ (`AssetFormUiState.currentValue`, làm tròn như `ValuationMath`), báo cho trình đọc màn hình bằng live region.
+- Tách file để mỗi file dưới 200 dòng: `AssetFormUiState.kt` (draft, state, actions), `AssetFormSections.kt` (dòng nhóm, "Thông tin thêm", hộp thoại bỏ thay đổi), `AssetQuantityFields.kt`.
 
 **Blocked by:** Task 6
 
