@@ -1,10 +1,12 @@
 package com.aha.wealth.presentation.platform.detail
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformDetail
@@ -13,6 +15,7 @@ import com.aha.wealth.domain.platform.PlatformListItem
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -122,6 +125,16 @@ class PlatformDetailScreenTest {
         composeRule.onNodeWithText("Khôi phục").performClick()
 
         assertEquals(listOf("restore"), calls)
+    }
+
+    @Test
+    fun archivedBannerKeepsItsDistanceFromTheTypeRow() {
+        show(loaded(status = PlatformStatus.ARCHIVED))
+
+        val banner = composeRule.onNodeWithText("Đã lưu trữ").getUnclippedBoundsInRoot()
+        val typeRow = composeRule.onNodeWithText("Ví điện tử").getUnclippedBoundsInRoot()
+
+        assertTrue("gap ${typeRow.top - banner.bottom}", typeRow.top - banner.bottom >= AhaSpace.md)
     }
 
     @Test

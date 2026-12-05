@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aha.wealth.R
+import com.aha.wealth.presentation.ComingSoonScreen
 import com.aha.wealth.presentation.platform.list.PlatformListRoute
 
 enum class AssetsSection(
@@ -47,7 +48,7 @@ fun AssetsTabScreen(
         }
         when (section) {
             AssetsSection.ASSETS -> {
-                Unit
+                ComingSoonScreen(modifier = Modifier.weight(1f))
             }
 
             AssetsSection.PLATFORMS -> {

@@ -32,7 +32,7 @@
 | Phiên bản thư viện | Bản ổn định mới nhất khi tạo project, ghim trong `gradle/libs.versions.toml` (tra thật lúc lập kế hoạch, không đoán) |
 | Database | Room 3 (`androidx.room3`, qua KSP) trên SQLite với `BundledSQLiteDriver`, `AhaDatabase` version 1, `exportSchema = true`, schema xuất ra `app/schemas/` và commit vào git. Chọn Room 3 để để ngỏ đường làm app iOS (Kotlin Multiplatform) |
 | DI | Hilt |
-| Điều hướng | Navigation Compose; thanh điều hướng dưới 4 tab: **Tổng quan**, **Tài sản**, **Mục tiêu**, **Lịch sử**. Tổng quan / Mục tiêu / Lịch sử hiện màn trống "Sắp có" cho đến khi spec của chúng được làm |
+| Điều hướng | Navigation Compose; thanh điều hướng dưới 4 tab: **Tổng quan**, **Tài sản**, **Mục tiêu**, **Lịch sử**. Tổng quan / Mục tiêu / Lịch sử hiện màn trống "Sắp có" cho đến khi spec của chúng được làm; mục "Tài sản" của tab Tài sản cũng hiện "Sắp có" cho tới F-002 |
 | Theme | Material 3, **sáng và tối** theo cài đặt hệ thống (chốt 2026-12-05). Màu theo vai trò lấy từ bộ token thiết kế (`docs/design/aha-design-tokens.md`), dựa trên 4 màu thương hiệu PRD §1.0: Deep Forest `#202C28`, Warm Ivory `#EAE7DC`, Sage `#A9B6A9`, Muted Gold `#B89A70`. Chế độ tối là bảng màu riêng, không đảo màu tự động; không dùng màu động (Material You). Font Manrope (đóng gói trong app, không tải qua mạng); mọi số tiền dùng chữ số đều độ rộng (`tnum`) |
 | Tiền | Mọi số tiền là `BigDecimal` trong domain, lưu dạng chuỗi thập phân trong DB. Hiển thị qua **một** composable `MoneyText` dùng `vi-VN` (`1.234.567 ₫`). F-009 sẽ che số tại đúng chỗ này |
 | Thời gian | Lưu epoch millis UTC; lấy giờ qua interface `Clock` (inject được trong test) |
@@ -72,11 +72,12 @@
 
 ### Màn hình
 
-**S1 — Danh sách nền tảng** (tab Tài sản → mục chuyển "Tài sản | Nền tảng" → "Nền tảng")
-- Mỗi dòng: biểu tượng loại, tên, tổng giá trị (`MoneyText`), số tài sản ("3 tài sản").
+**S1 — Danh sách nền tảng** (tab Tài sản → mục chuyển "Tài sản | Nền tảng" → "Nền tảng"). Bố cục theo chế độ xem "Tài khoản" của bản mẫu (`docs/design/prototype/AssetList.dc.html`); app giữ tên "Nền tảng" (chốt 2026-12-05).
+- Trên danh sách: dòng giới thiệu "Nơi bạn đang giữ tài sản. Aha không lưu tên đăng nhập hay mật khẩu của các nền tảng này."
+- Mỗi dòng: biểu tượng loại, tên, tổng giá trị (`MoneyText`), số tài sản ("3 tài sản"). Các dòng nằm trong một khung bo góc, có đường kẻ ngăn giữa các dòng.
 - Sắp xếp: tổng giá trị giảm dần, cùng giá trị thì theo tên (so sánh theo `Collator` tiếng Việt). Ở F-001 mọi tổng là 0 nên thực chất là theo tên.
 - Nhóm "Đã lưu trữ (n)" ở cuối, mặc định thu gọn; chỉ hiện khi n > 0.
-- Nút nổi "+" → S2 (thêm).
+- Nút viền nét đứt "+ Thêm nền tảng" ngay dưới nhóm đang hoạt động, trước nhóm "Đã lưu trữ" → S2 (thêm). Mục này không có nút nổi: nút nổi của tab Tài sản dành cho "Thêm tài sản" (F-002).
 - Trống: "Chưa có nền tảng nào. Nền tảng là nơi giữ tài sản của bạn: ngân hàng, công ty chứng khoán, ví..." + nút "Thêm nền tảng".
 - Chạm một dòng → S3.
 

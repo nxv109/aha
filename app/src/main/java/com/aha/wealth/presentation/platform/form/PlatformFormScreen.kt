@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -77,7 +78,7 @@ fun PlatformFormScreen(
                 singleLine = true,
             )
             if (state.nameError is PlatformError.NameTakenByArchived) {
-                TextButton(onClick = onRestoreArchived) { Text(stringResource(R.string.platform_restore)) }
+                OutlinedButton(onClick = onRestoreArchived) { Text(stringResource(R.string.platform_restore)) }
             }
             PlatformTypeField(type = state.type, onTypeChange = onTypeChange)
             Spacer(Modifier.height(AhaSpace.lg))

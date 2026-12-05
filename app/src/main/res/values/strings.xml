@@ -10,6 +10,7 @@
     <string name="assets_section_platforms">Nền tảng</string>
     <string name="platform_list_empty">Chưa có nền tảng nào. Nền tảng là nơi giữ tài sản của bạn: ngân hàng, công ty chứng khoán, ví…</string>
     <string name="platform_add">Thêm nền tảng</string>
+    <string name="platform_list_intro">Nơi bạn đang giữ tài sản. Aha không lưu tên đăng nhập hay mật khẩu của các nền tảng này.</string>
     <string name="platform_asset_count" tools:ignore="PluralsCandidate">%1$d tài sản</string>
     <string name="platform_archived_header">Đã lưu trữ (%1$d)</string>
     <string name="platform_type_bank">Ngân hàng</string>

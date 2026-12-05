@@ -45,6 +45,7 @@ Không có file riêng, phải đọc logic trong file chính hoặc bấm thử
 
 - Vàng nhẫn là 1,5 lượng ở Danh sách tài sản, nhưng 2 lượng ở các màn khác.
 - Lệnh mua ABC trong luồng Ghi giao dịch không xuất hiện trong Lịch sử.
+- Bản mẫu gọi nơi giữ tài sản là "Tài khoản". App gọi là **"Nền tảng"** (chốt 2026-12-05, theo brief và spec F-001), và đầu mỗi dòng nền tảng là biểu tượng loại thay cho chữ cái đầu, vì nền tảng có trường loại.
 
 ## Việc PRD chưa chốt mà bản mẫu đã tạm chọn
 

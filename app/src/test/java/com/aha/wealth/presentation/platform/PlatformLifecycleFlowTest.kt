@@ -139,7 +139,7 @@ class PlatformLifecycleFlowTest {
         seed(platform("momo", "MoMo", PlatformStatus.ARCHIVED))
         openPlatformsSection()
         waitFor(hasText("Đã lưu trữ (1)"))
-        composeRule.onNodeWithContentDescription("Thêm nền tảng").performClick()
+        composeRule.onNodeWithText("Thêm nền tảng").performClick()
 
         composeRule.onNode(hasSetTextAction() and hasText("Tên")).performTextInput("momo")
         composeRule.onNodeWithText("Lưu").performClick()

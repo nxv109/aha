@@ -395,15 +395,21 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 Hai thứ của bản mẫu cần dữ liệu tài sản nên để F-002: dòng phụ "N tài sản · các nhóm tài sản" và tỷ lệ % trên tổng tài sản ở bên phải.
 
 **Acceptance criteria:**
-- [ ] Có nền tảng: không còn nút nổi "+"; chạm "+ Thêm nền tảng" dưới danh sách thì mở form thêm. Nút nằm giữa nhóm đang hoạt động và nhóm "Đã lưu trữ" (test kiểm vị trí thật).
-- [ ] Có nền tảng: hiện dòng giới thiệu. Màn trống giữ nguyên câu và nút như spec.
-- [ ] Mục "Tài sản" hiện "Sắp có".
-- [ ] Màn chi tiết của bản đã lưu trữ: dải "Đã lưu trữ" cách dòng loại ít nhất `AhaSpace.md`. Nút "Khôi phục" trong form là nút có viền hoặc tonal, không phải nút chữ.
-- [ ] Spec S1 và README bản mẫu đã sửa như trên.
+- [x] Có nền tảng: không còn nút nổi "+"; chạm "+ Thêm nền tảng" dưới danh sách thì mở form thêm. Nút nằm giữa nhóm đang hoạt động và nhóm "Đã lưu trữ" (test kiểm vị trí thật).
+- [x] Có nền tảng: hiện dòng giới thiệu. Màn trống giữ nguyên câu và nút như spec.
+- [x] Mục "Tài sản" hiện "Sắp có".
+- [x] Màn chi tiết của bản đã lưu trữ: dải "Đã lưu trữ" cách dòng loại ít nhất `AhaSpace.md`. Nút "Khôi phục" trong form là nút có viền hoặc tonal, không phải nút chữ.
+- [x] Spec S1 và README bản mẫu đã sửa như trên.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*PlatformList*" --tests "*AssetsTab*" --tests "*PlatformDetailScreen*" --tests "*PlatformFormScreen*" --tests "*FlowTest"`
-- [ ] Mở trên máy thật ở cả sáng và tối, so với bản mẫu (bản mẫu là HTML, cần nhìn bằng mắt).
+- [x] `./gradlew testDebugUnitTest --tests "*PlatformList*" --tests "*AssetsTab*" --tests "*PlatformDetailScreen*" --tests "*PlatformFormScreen*" --tests "*FlowTest"`
+- [x] Mở trên máy thật ở cả sáng và tối, so với bản mẫu (bản mẫu là HTML, cần nhìn bằng mắt).
+
+**Kết quả (2026-12-05):** Xong, 3 test mới, toàn bộ 159 test xanh; lint 0 lỗi; độ phủ không đổi (`domain` 100%, `data` thiếu 1 dòng trong code Hilt tự sinh). Đã xem trên điện thoại ở cả tối và sáng với hai nền tảng thử (một bản lưu trữ), rồi xoá hết.
+- Nút "Thêm nền tảng" vẽ viền nét đứt bằng `drawBehind` (`DashedAddButton`), cùng file với `GroupedRow` là khung bo góc cho từng dòng: dòng đầu bo trên, dòng cuối bo dưới, giữa các dòng có đường kẻ `outlineVariant`. Nhóm "Đã lưu trữ" dùng cùng khung.
+- Dải "Đã lưu trữ" giờ là một khối ngữ nghĩa (TalkBack đọc một lần); khoảng cách tới dòng loại là `AhaSpace.lg`. Test đo từ khung của dải: lúc đầu test đo từ chữ bên trong nên xanh sai, đã sửa để đỏ trước (10,3dp < 12dp).
+- Nút "Khôi phục" trong form đổi sang `OutlinedButton`. Test không phân biệt được kiểu nút; tiêu chí này kiểm bằng mắt trên máy.
+- `AhaNavigationTest` chạy không có Hilt nên không bấm sang mục Nền tảng được; việc "Sắp có" biến mất khi chuyển sang Nền tảng được kiểm trong `AddPlatformFlowTest`.
 
 **Blocked by:** Task 11
 
@@ -416,7 +422,7 @@ Hai thứ của bản mẫu cần dữ liệu tài sản nên để F-002: dòng
 - [ ] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới)
 - [x] Kiểm tay trên thiết bị thật: thêm, sửa, lưu trữ, khôi phục, xoá
   - 2026-12-05, bản `f0dd438`, chế độ tối: thêm "Tét Aha" (Ví điện tử, có ghi chú) → mở chi tiết; sửa thành "Tét Aha 2" → quay lại chi tiết với tên mới; lưu trữ (hỏi xác nhận, hiện dải "Đã lưu trữ", danh sách còn "Đã lưu trữ (1)"); thêm "tét aha 2" → lỗi R2 kèm "Khôi phục" → mở đúng bản cũ; lưu trữ rồi khôi phục bằng menu; xoá (Huỷ được, xác nhận thì về danh sách trống). Không crash, log không có tên hay ghi chú. Đã xoá dữ liệu thử.
-  - Chưa kiểm trên máy: sắp xếp tên tiếng Việt (cần nhiều nền tảng), chế độ sáng, báo chặn khi còn tài sản (F-001 chưa có tài sản).
+  - Chưa kiểm trên máy: báo chặn khi còn tài sản (F-001 chưa có tài sản). Chế độ sáng và thứ tự tên (2 nền tảng: "Ngân hàng A" trước "Ví") đã xem ở Task 12; thứ tự với nhiều tên có dấu ("An", "Ăn", "Ân", "Đông") mới kiểm bằng test.
   - Góp ý giao diện, chưa sửa: dải "Đã lưu trữ" sát dòng loại bên dưới; nút "Khôi phục" trong form nhạt, trông như chữ thường.
 - [ ] Người dùng duyệt trước khi bắt đầu F-002
 

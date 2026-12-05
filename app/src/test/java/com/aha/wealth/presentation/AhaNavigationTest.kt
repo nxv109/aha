@@ -42,12 +42,12 @@ class AhaNavigationTest {
     }
 
     @Test
-    fun assetsTab_showsAssetsAndPlatformsSwitch() {
+    fun assetsTab_showsTheSwitchWithAssetsComingSoon() {
         tab("Tài sản").performClick()
 
         tab("Tài sản").assertIsSelected()
         composeRule.onNodeWithText("Nền tảng").assertIsDisplayed()
-        composeRule.onNodeWithText("Sắp có").assertDoesNotExist()
+        composeRule.onNodeWithText("Sắp có").assertIsDisplayed()
     }
 
     @Test
