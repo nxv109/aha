@@ -29,6 +29,7 @@ enum class AssetsSection(
 @Composable
 fun AssetsTabScreen(
     onAddPlatform: () -> Unit,
+    onOpenPlatform: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var section by rememberSaveable { mutableStateOf(AssetsSection.ASSETS) }
@@ -50,7 +51,11 @@ fun AssetsTabScreen(
             }
 
             AssetsSection.PLATFORMS -> {
-                PlatformListRoute(onAddPlatform = onAddPlatform, modifier = Modifier.weight(1f))
+                PlatformListRoute(
+                    onAddPlatform = onAddPlatform,
+                    onOpenPlatform = onOpenPlatform,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

@@ -30,6 +30,7 @@ import com.aha.wealth.core.designsystem.AhaSpace
 @Composable
 fun PlatformListRoute(
     onAddPlatform: () -> Unit,
+    onOpenPlatform: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlatformListViewModel = hiltViewModel(),
 ) {
@@ -39,6 +40,7 @@ fun PlatformListRoute(
         onAddPlatform = onAddPlatform,
         onToggleArchived = viewModel::toggleArchived,
         modifier = modifier,
+        onOpenPlatform = onOpenPlatform,
     )
 }
 
@@ -48,6 +50,7 @@ fun PlatformListScreen(
     onAddPlatform: () -> Unit,
     onToggleArchived: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenPlatform: (String) -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         when {
@@ -60,7 +63,7 @@ fun PlatformListScreen(
             }
 
             else -> {
-                PlatformList(state = state, onToggleArchived = onToggleArchived)
+                PlatformList(state = state, onToggleArchived = onToggleArchived, onOpenPlatform = onOpenPlatform)
                 FloatingActionButton(
                     onClick = onAddPlatform,
                     modifier = Modifier.align(Alignment.BottomEnd),
@@ -76,12 +79,13 @@ fun PlatformListScreen(
 private fun PlatformList(
     state: PlatformListUiState,
     onToggleArchived: () -> Unit,
+    onOpenPlatform: (String) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = AhaSpace.sm, bottom = AhaSize.fab + AhaSpace.lg),
     ) {
-        items(state.active, key = { it.platform.id }) { PlatformRow(it) }
+        items(state.active, key = { it.platform.id }) { PlatformRow(it, onClick = { onOpenPlatform(it.platform.id) }) }
         if (state.archived.isNotEmpty()) {
             item(key = ARCHIVED_HEADER_KEY) {
                 ArchivedHeader(
@@ -91,7 +95,10 @@ private fun PlatformList(
                 )
             }
             if (state.archivedExpanded) {
-                items(state.archived, key = { it.platform.id }) { PlatformRow(it) }
+                items(
+                    state.archived,
+                    key = { it.platform.id },
+                ) { PlatformRow(it, onClick = { onOpenPlatform(it.platform.id) }) }
             }
         }
     }

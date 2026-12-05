@@ -24,10 +24,13 @@ private val transparentRow
     @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
 @Composable
-internal fun PlatformRow(item: PlatformListItem) {
+internal fun PlatformRow(
+    item: PlatformListItem,
+    onClick: () -> Unit,
+) {
     val platform = item.platform
     ListItem(
-        modifier = Modifier.semantics(mergeDescendants = true) {},
+        modifier = Modifier.clickable(onClick = onClick).semantics(mergeDescendants = true) {},
         colors = transparentRow,
         leadingContent = {
             Icon(platform.type.icon, contentDescription = stringResource(platform.type.labelRes))

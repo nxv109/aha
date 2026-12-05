@@ -1,13 +1,16 @@
 package com.aha.wealth.presentation.platform.form
 
+import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.common.IdGenerator
+import com.aha.wealth.core.navigation.PlatformRoutes
 import com.aha.wealth.domain.platform.CreatePlatformUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformError
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
+import com.aha.wealth.domain.platform.UpdatePlatformUseCase
 import com.aha.wealth.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,8 +38,73 @@ class PlatformFormViewModelTest {
         status: PlatformStatus,
     ) = Platform(id, name, PlatformType.BANK, null, status, null, 1L, 1L)
 
-    private fun viewModel(repository: InMemoryPlatformRepository = InMemoryPlatformRepository()) =
-        PlatformFormViewModel(CreatePlatformUseCase(repository, ids, clock))
+    private fun viewModel(
+        repository: InMemoryPlatformRepository = InMemoryPlatformRepository(),
+        editingId: String? = null,
+    ) = PlatformFormViewModel(
+        SavedStateHandle(listOfNotNull(editingId?.let { PlatformRoutes.ARG_ID to it }).toMap()),
+        CreatePlatformUseCase(repository, ids, clock),
+        UpdatePlatformUseCase(repository, clock),
+        repository,
+    )
+
+    private val momo = Platform("m", "Ví MoMo", PlatformType.E_WALLET, "Ví phụ", PlatformStatus.ACTIVE, null, 1L, 1L)
+
+    @Test
+    fun editingPrefillsTheStoredPlatformWithNoChanges() {
+        val state = viewModel(InMemoryPlatformRepository(listOf(momo)), editingId = "m").state
+
+        assertTrue(state.isEditing)
+        assertEquals("Ví MoMo", state.name)
+        assertEquals(PlatformType.E_WALLET, state.type)
+        assertEquals("Ví phụ", state.note)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
+    fun editingSavesThroughUpdateAndKeepsTheId() {
+        val repository = InMemoryPlatformRepository(listOf(momo))
+        val viewModel = viewModel(repository, editingId = "m")
+
+        viewModel.onNameChange("VÍ MOMO")
+        viewModel.save()
+
+        assertEquals("m", viewModel.state.savedPlatformId)
+        assertEquals(momo.copy(name = "VÍ MOMO", updatedAt = 100L), repository.all.single())
+    }
+
+    @Test
+    fun editingToAnotherPlatformsNameIsTaken() {
+        val repository =
+            InMemoryPlatformRepository(listOf(momo, existing("v", "Vietcombank", PlatformStatus.ACTIVE)))
+        val viewModel = viewModel(repository, editingId = "m")
+
+        viewModel.onNameChange("vietcombank")
+        viewModel.save()
+
+        assertEquals(PlatformError.NameTaken, viewModel.state.nameError)
+        assertNull(viewModel.state.savedPlatformId)
+    }
+
+    @Test
+    fun editingAPlatformThatIsGoneLeaves() {
+        val viewModel = viewModel(InMemoryPlatformRepository(), editingId = "m")
+
+        assertTrue(viewModel.state.exitRequested)
+    }
+
+    @Test
+    fun editingCountsChangesAgainstTheStoredValues() {
+        val viewModel = viewModel(InMemoryPlatformRepository(listOf(momo)), editingId = "m")
+
+        viewModel.requestExit()
+        assertTrue(viewModel.state.exitRequested)
+
+        val changed = viewModel(InMemoryPlatformRepository(listOf(momo)), editingId = "m")
+        changed.onNoteChange("")
+        changed.requestExit()
+        assertTrue(changed.state.showDiscardDialog)
+    }
 
     private val PlatformFormViewModel.state get() = uiState.value
 

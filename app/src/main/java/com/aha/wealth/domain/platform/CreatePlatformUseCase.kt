@@ -15,13 +15,7 @@ class CreatePlatformUseCase @Inject constructor(
         PlatformValidation.validate(name, input.note)?.let { return PlatformResult.Invalid(it) }
 
         repository.findByNameKey(NameNormalizer.key(name))?.let { existing ->
-            return PlatformResult.Invalid(
-                if (existing.status == PlatformStatus.ARCHIVED) {
-                    PlatformError.NameTakenByArchived(existing.id, existing.name)
-                } else {
-                    PlatformError.NameTaken
-                },
-            )
+            return PlatformResult.Invalid(existing.asNameConflict())
         }
 
         val now = clock.nowMillis()

@@ -19,8 +19,13 @@ sealed interface PlatformError {
 
     data object NameTaken : PlatformError
 
+    data object NotFound : PlatformError
+
     data class NameTakenByArchived(
         val id: String,
         val name: String,
     ) : PlatformError
 }
+
+internal fun Platform.asNameConflict(): PlatformError =
+    if (status == PlatformStatus.ARCHIVED) PlatformError.NameTakenByArchived(id, name) else PlatformError.NameTaken

@@ -29,8 +29,15 @@
     <string name="platform_error_name_too_long">Tên tối đa %1$d ký tự</string>
     <string name="platform_error_name_taken">Đã có nền tảng tên này</string>
     <string name="platform_error_name_archived">Nền tảng «%1$s» đang được lưu trữ</string>
+    <string name="platform_error_not_found">Không tìm thấy nền tảng này</string>
     <string name="platform_error_note_too_long">Ghi chú tối đa %1$d ký tự</string>
     <string name="discard_changes_title">Bỏ thay đổi?</string>
     <string name="discard_changes_confirm">Bỏ</string>
     <string name="discard_changes_keep_editing">Tiếp tục sửa</string>
+    <string name="platform_detail_total">Tổng giá trị</string>
+    <string name="platform_detail_assets">Tài sản</string>
+    <string name="platform_detail_no_assets">Chưa có tài sản</string>
+    <string name="more_options">Thêm lựa chọn</string>
+    <string name="platform_edit">Sửa</string>
+    <string name="platform_edit_title">Sửa nền tảng</string>
 </resources>

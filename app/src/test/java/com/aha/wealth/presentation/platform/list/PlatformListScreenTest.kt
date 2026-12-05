@@ -25,6 +25,7 @@ class PlatformListScreenTest {
 
     private var addClicks = 0
     private var toggleClicks = 0
+    private val opened = mutableListOf<String>()
 
     private fun item(
         id: String,
@@ -42,6 +43,7 @@ class PlatformListScreenTest {
                     state = state,
                     onAddPlatform = { addClicks++ },
                     onToggleArchived = { toggleClicks++ },
+                    onOpenPlatform = { opened += it },
                 )
             }
         }
@@ -65,6 +67,23 @@ class PlatformListScreenTest {
             .onNode(hasText("Vietcombank") and hasText("0 ₫") and hasText("0 tài sản"))
             .assertIsDisplayed()
         composeRule.onNodeWithText("Chưa có nền tảng nào", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun tappingARowOpensThatPlatform() {
+        show(
+            PlatformListUiState(
+                isLoading = false,
+                active = listOf(item("v", "Vietcombank"), item("m", "Ví MoMo")),
+                archived = listOf(item("a", "Techcombank", PlatformStatus.ARCHIVED)),
+                archivedExpanded = true,
+            ),
+        )
+
+        composeRule.onNodeWithText("Ví MoMo").performClick()
+        composeRule.onNodeWithText("Techcombank").performClick()
+
+        assertEquals(listOf("m", "a"), opened)
     }
 
     @Test

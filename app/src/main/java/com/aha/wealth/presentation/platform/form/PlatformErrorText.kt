@@ -21,6 +21,10 @@ fun PlatformError.message(): String =
             stringResource(R.string.platform_error_name_taken)
         }
 
+        PlatformError.NotFound -> {
+            stringResource(R.string.platform_error_not_found)
+        }
+
         is PlatformError.NameTakenByArchived -> {
             stringResource(R.string.platform_error_name_archived, name)
         }

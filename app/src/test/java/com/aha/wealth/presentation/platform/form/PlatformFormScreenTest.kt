@@ -99,6 +99,14 @@ class PlatformFormScreenTest {
     }
 
     @Test
+    fun titleSaysAddOrEdit() {
+        show(PlatformFormUiState(isEditing = true, name = "Ví MoMo"))
+
+        composeRule.onNodeWithText("Sửa nền tảng").assertIsDisplayed()
+        composeRule.onNodeWithText("Thêm nền tảng").assertDoesNotExist()
+    }
+
+    @Test
     fun countersShowCharactersUsed() {
         show(PlatformFormUiState(name = "Vietcombank"))
 

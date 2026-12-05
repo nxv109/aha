@@ -22,7 +22,10 @@ fun AhaNavHost(
     ) {
         composable(TopLevelDestination.OVERVIEW.route) { ComingSoonScreen() }
         composable(TopLevelDestination.ASSETS.route) {
-            AssetsTabScreen(onAddPlatform = { navController.navigate(PlatformRoutes.ADD) })
+            AssetsTabScreen(
+                onAddPlatform = { navController.navigate(PlatformRoutes.ADD) },
+                onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
+            )
         }
         composable(TopLevelDestination.GOALS.route) { ComingSoonScreen() }
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
@@ -36,6 +39,17 @@ fun AhaNavHost(
                 onExit = { navController.popBackStack() },
             )
         }
-        composable(PlatformRoutes.DETAIL) { PlatformDetailRoute(onBack = { navController.popBackStack() }) }
+        composable(PlatformRoutes.DETAIL) {
+            PlatformDetailRoute(
+                onBack = { navController.popBackStack() },
+                onEdit = { navController.navigate(PlatformRoutes.edit(it)) },
+            )
+        }
+        composable(PlatformRoutes.EDIT) {
+            PlatformFormRoute(
+                onSaved = { navController.popBackStack() },
+                onExit = { navController.popBackStack() },
+            )
+        }
     }
 }

@@ -78,6 +78,24 @@ class RoomPlatformRepositoryTest {
         }
 
     @Test
+    fun observeById_followsOnePlatformThroughUpdateAndDelete() =
+        runTest {
+            repository.insert(activeWithoutNote)
+            repository.insert(archivedWithNote)
+
+            repository.observeById("id-2").test {
+                assertEquals(activeWithoutNote, awaitItem())
+
+                val renamed = activeWithoutNote.copy(name = "VCB")
+                repository.update(renamed)
+                assertEquals(renamed, awaitItem())
+
+                repository.delete("id-2")
+                assertNull(awaitItem())
+            }
+        }
+
+    @Test
     fun observeAll_emitsAgainOnInsertUpdateAndDelete() =
         runTest {
             repository.observeAll().test {

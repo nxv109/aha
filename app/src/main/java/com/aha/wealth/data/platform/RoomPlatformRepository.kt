@@ -11,6 +11,8 @@ class RoomPlatformRepository @Inject constructor(
 ) : PlatformRepository {
     override fun observeAll(): Flow<List<Platform>> = dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeById(id: String): Flow<Platform?> = dao.observeById(id).map { it?.toDomain() }
+
     override suspend fun getById(id: String): Platform? = dao.getById(id)?.toDomain()
 
     override suspend fun findByNameKey(nameKey: String): Platform? = dao.findByNameKey(nameKey)?.toDomain()

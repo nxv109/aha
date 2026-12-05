@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.domain.platform.PlatformType
 import com.aha.wealth.domain.platform.PlatformValidation
 
@@ -55,21 +56,13 @@ fun PlatformFormScreen(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.platform_add)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.navigate_back),
-                        )
-                    }
-                },
-                windowInsets = WindowInsets(0),
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+            AhaTopAppBar(
+                title = stringResource(if (state.isEditing) R.string.platform_edit_title else R.string.platform_add),
+                onBack = onBack,
             )
         },
     ) { padding ->
+        if (state.isLoading) return@Scaffold
         Column(
             modifier =
                 Modifier

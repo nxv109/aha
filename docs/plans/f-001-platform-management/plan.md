@@ -162,7 +162,7 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 - Chưa làm màu mở rộng (`gain`, `loss`, `warning`, `accentText`, `chart.*`) và `AhaDimens`: F-001 chưa dùng tới; thêm ở chức năng đầu tiên cần.
 - `MoneyText` luôn bật `tnum` trên kiểu chữ được truyền vào; có sẵn `AmountHero` / `AmountLarge` / `AmountMedium`.
 - Nền cửa sổ (`res/values*/themes.xml`) theo sáng/tối nên lúc mở app không chớp trắng ở chế độ tối.
-- Bộ token vẫn là bản nháp và chưa được commit (thuộc phiên thiết kế khác); khi token đổi chỉ cần sửa `Color.kt` / `Type.kt`.
+- Bộ token đã commit ở `d4613f9` (`docs/design/aha-design-tokens.md`); khi token đổi chỉ cần sửa `Color.kt` / `Type.kt`.
 
 **Files likely touched (mới):** `core/designsystem/Color.kt`, `core/designsystem/Type.kt`, `core/designsystem/Theme.kt`, `app/src/main/res/font/manrope_*.ttf`, `app/src/test/.../core/designsystem/AhaThemeTest.kt`
 
@@ -333,12 +333,20 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** `PlatformDetailViewModel` + `PlatformDetailScreen`: tên, loại, ghi chú, vùng tổng giá trị ("0 ₫") và vùng tài sản ("Chưa có tài sản"), menu Sửa. `UpdatePlatformUseCase` (R3); form dùng lại ở chế độ sửa.
 
 **Acceptance criteria:**
-- [ ] R3: sửa "Ví MoMo" thành "VÍ MOMO" (chính nó) lưu được; sửa thành tên của nền tảng khác → `NameTaken`; `updatedAt` đổi, `createdAt` giữ nguyên.
-- [ ] Màn chi tiết hiện đúng tên, loại, ghi chú; "0 ₫" và "Chưa có tài sản".
-- [ ] Sửa xong quay lại màn chi tiết với dữ liệu mới.
+- [x] R3: sửa "Ví MoMo" thành "VÍ MOMO" (chính nó) lưu được; sửa thành tên của nền tảng khác → `NameTaken`; `updatedAt` đổi, `createdAt` giữ nguyên.
+- [x] Màn chi tiết hiện đúng tên, loại, ghi chú; "0 ₫" và "Chưa có tài sản".
+- [x] Sửa xong quay lại màn chi tiết với dữ liệu mới.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*UpdatePlatformUseCaseTest*" --tests "*PlatformDetail*" --tests "*PlatformForm*"`
+- [x] `./gradlew testDebugUnitTest --tests "*UpdatePlatformUseCaseTest*" --tests "*PlatformDetail*" --tests "*PlatformForm*"`
+
+**Kết quả (2026-12-05):** Xong, 25 test mới, toàn bộ 119 test xanh; lint 0 lỗi; `domain` + `data` phủ 100% dòng và nhánh. Đã cài lên điện thoại, app mở không crash; chưa bấm thử màn chi tiết và sửa vì máy đang khoá và trên máy chưa có nền tảng nào (không lưu dữ liệu thử khi chưa có chức năng xoá). Kiểm tay đầy đủ để ở checkpoint F-001.
+- Route mới `platform/{platformId}/edit`. Chạm một dòng ở danh sách (cả nhóm đã lưu trữ) mở chi tiết; menu ⋮ → "Sửa" mở form; lưu hoặc bỏ thì quay về chi tiết, màn chi tiết tự cập nhật vì nó theo dõi bản ghi (`observeById`), không cần truyền kết quả về.
+- Form dùng chung cho thêm và sửa: có `platformId` trong route là chế độ sửa (tiêu đề "Sửa nền tảng", điền sẵn giá trị đã lưu, "có thay đổi" so với giá trị đã lưu). Nền tảng không còn tồn tại khi mở form hoặc khi lưu (lỗi `NotFound`) thì form tự đóng.
+- R3 so trùng tên bỏ qua chính nền tảng đang sửa; trùng với bản đã lưu trữ vẫn báo kèm tên bản đó như khi thêm (dùng chung `asNameConflict()`).
+- `AhaTopAppBar` (`core/designsystem`) là thanh tiêu đề có nút quay lại, dùng chung cho form và chi tiết.
+- Số tiền định dạng `0 ₫` dùng khoảng trắng không ngắt (U+00A0) giữa số và `₫`; test phải viết `"0\u00A0₫"`.
+- Test luồng `EditPlatformFlowTest`: tạo sẵn "Ví MoMo" → mở từ danh sách → kiểm chi tiết → Sửa thành "VÍ MOMO" → quay lại chi tiết với tên mới. Đã thử gỡ điều hướng "Sửa" thì test đỏ.
 
 **Blocked by:** Task 9
 

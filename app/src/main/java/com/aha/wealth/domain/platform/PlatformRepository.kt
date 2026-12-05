@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 interface PlatformRepository {
     fun observeAll(): Flow<List<Platform>>
 
+    fun observeById(id: String): Flow<Platform?>
+
     suspend fun getById(id: String): Platform?
 
     suspend fun findByNameKey(nameKey: String): Platform?

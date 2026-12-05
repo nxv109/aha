@@ -12,6 +12,9 @@ interface PlatformDao {
     fun observeAll(): Flow<List<PlatformEntity>>
 
     @Query("SELECT * FROM platform WHERE id = :id")
+    fun observeById(id: String): Flow<PlatformEntity?>
+
+    @Query("SELECT * FROM platform WHERE id = :id")
     suspend fun getById(id: String): PlatformEntity?
 
     @Query("SELECT * FROM platform WHERE name_key = :nameKey")
