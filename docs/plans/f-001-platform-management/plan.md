@@ -64,6 +64,7 @@ T0 Môi trường (người dùng)
          │                       └─ T9 Form thêm nền tảng       │
          │                             └─ T10 Chi tiết + sửa    │
          │                                   └─ T11 Lưu trữ / khôi phục / xoá
+         │                                         └─ T12 Khớp danh sách với bản mẫu
 ```
 
 Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** (T4 cần T3; T6 cần T5).
@@ -380,6 +381,36 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 
 **Estimated scope:** M (ba use case nhỏ cùng khuôn; nếu quá một phiên thì tách UI ra task riêng)
 
+#### Task 12: Khớp danh sách nền tảng với bản mẫu giao diện
+
+**Description:** Bản mẫu (`docs/design/prototype/AssetList.dc.html`, chế độ xem "Tài khoản") ra sau khi plan được duyệt và lệch với S1 ở vài chỗ. Người dùng chốt (2026-12-05): giữ tên **"Nền tảng"**, không dùng "Tài khoản" như bản mẫu. Task này sửa spec S1 trước, rồi sửa giao diện cho khớp:
+- Bỏ nút nổi "+" ở mục Nền tảng. Thêm nút viền nét đứt **"+ Thêm nền tảng"** ngay dưới nhóm đang hoạt động, trước nhóm "Đã lưu trữ". Nút nổi của tab Tài sản để dành cho "Thêm tài sản" ở F-002, như bản mẫu.
+- Thêm dòng giới thiệu trên danh sách: "Nơi bạn đang giữ tài sản. Aha không lưu tên đăng nhập hay mật khẩu của các nền tảng này."
+- Đặt các dòng đang hoạt động trong một khung bo góc (`surface`, `AhaRadius`), có đường kẻ ngăn giữa các dòng (`outlineVariant`). Nhóm "Đã lưu trữ" dùng cùng kiểu khung.
+- Giữ biểu tượng loại ở đầu dòng (bản mẫu dùng chữ cái đầu vì không có trường loại; spec có).
+- Mục "Tài sản" của tab Tài sản đang trắng: hiện "Sắp có" như các tab chưa làm, cho tới F-002.
+- Sửa hai điểm từ lần kiểm tay: dải "Đã lưu trữ" ở màn chi tiết sát dòng loại bên dưới; nút "Khôi phục" trong form nhạt, trông như chữ thường (đổi sang kiểu nút có viền hoặc tonal).
+- Ghi vào `docs/design/prototype/README.md`, mục "Lệch nhau đã biết": app gọi là "Nền tảng" và đầu dòng là biểu tượng loại.
+
+Hai thứ của bản mẫu cần dữ liệu tài sản nên để F-002: dòng phụ "N tài sản · các nhóm tài sản" và tỷ lệ % trên tổng tài sản ở bên phải.
+
+**Acceptance criteria:**
+- [ ] Có nền tảng: không còn nút nổi "+"; chạm "+ Thêm nền tảng" dưới danh sách thì mở form thêm. Nút nằm giữa nhóm đang hoạt động và nhóm "Đã lưu trữ" (test kiểm vị trí thật).
+- [ ] Có nền tảng: hiện dòng giới thiệu. Màn trống giữ nguyên câu và nút như spec.
+- [ ] Mục "Tài sản" hiện "Sắp có".
+- [ ] Màn chi tiết của bản đã lưu trữ: dải "Đã lưu trữ" cách dòng loại ít nhất `AhaSpace.md`. Nút "Khôi phục" trong form là nút có viền hoặc tonal, không phải nút chữ.
+- [ ] Spec S1 và README bản mẫu đã sửa như trên.
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "*PlatformList*" --tests "*AssetsTab*" --tests "*PlatformDetailScreen*" --tests "*PlatformFormScreen*" --tests "*FlowTest"`
+- [ ] Mở trên máy thật ở cả sáng và tối, so với bản mẫu (bản mẫu là HTML, cần nhìn bằng mắt).
+
+**Blocked by:** Task 11
+
+**Files likely touched:** sửa `docs/specs/f-001-platform-management/spec.md` (S1), `docs/design/prototype/README.md`, `presentation/platform/list/PlatformListScreen.kt`, `presentation/platform/list/PlatformRow.kt`, `presentation/assets/AssetsTabScreen.kt`, `presentation/platform/detail/PlatformDetailScreen.kt`, `presentation/platform/form/PlatformFormScreen.kt`, `strings.xml`; test: `PlatformListScreenTest`, `PlatformDetailScreenTest`, `PlatformFormScreenTest`, các test luồng đang bấm nút nổi "Thêm nền tảng" (`PlatformLifecycleFlowTest`)
+
+**Estimated scope:** M (nhiều file nhưng mỗi chỗ sửa nhỏ, không đụng domain hay data)
+
 ### Checkpoint: F-001 hoàn tất
 - [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug lintDebug assembleDebug` xanh
 - [ ] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới)
@@ -423,4 +454,10 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 
 ## Open Questions
 
-Không còn. Đã chốt Room 3.0.3 (2026-12-05).
+Không còn cho F-001. Đã chốt Room 3.0.3 (2026-12-05); tên gọi "Nền tảng" thay cho "Tài khoản" của bản mẫu (2026-12-05).
+
+**Ghi lại cho plan F-002** (từ bản mẫu giao diện, không thuộc F-001):
+- Form thêm tài sản có nút "+ Tài khoản mới" (đổi thành "+ Nền tảng mới") để tạo nền tảng ngay trong form: form nền tảng cần mở được từ đó và trả về nền tảng vừa tạo.
+- Dòng nền tảng thêm "N tài sản · các nhóm tài sản" và tỷ lệ % trên tổng tài sản (`AssetList.dc.html`).
+- Nút nổi của tab Tài sản là "Thêm tài sản"; mục "Tài sản" thay "Sắp có" bằng màn trống "Chưa có tài sản nào" (`AssetListEmpty`).
+- Tìm và lọc tài sản theo nền tảng (F-015), phân bổ theo nền tảng ở Tổng quan (F-007).
