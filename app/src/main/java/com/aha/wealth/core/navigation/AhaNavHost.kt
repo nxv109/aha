@@ -6,7 +6,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.aha.wealth.presentation.ComingSoonScreen
+import com.aha.wealth.presentation.asset.category.CategoryPickerScreen
 import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
+import com.aha.wealth.presentation.asset.form.AssetFormRoute
 import com.aha.wealth.presentation.assets.AssetsTabScreen
 import com.aha.wealth.presentation.platform.detail.PlatformDetailRoute
 import com.aha.wealth.presentation.platform.form.PlatformFormRoute
@@ -30,7 +32,20 @@ fun AhaNavHost(
                 onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
             )
         }
-        composable(AssetRoutes.ADD) { ComingSoonScreen() }
+        composable(AssetRoutes.ADD) {
+            CategoryPickerScreen(
+                onPick = { navController.navigate(AssetRoutes.form(it)) },
+                onClose = { navController.popBackStack() },
+            )
+        }
+        composable(AssetRoutes.FORM) {
+            AssetFormRoute(
+                onSaved = { id ->
+                    navController.navigate(AssetRoutes.detail(id)) { popUpTo(AssetRoutes.ADD) { inclusive = true } }
+                },
+                onExit = { navController.popBackStack() },
+            )
+        }
         composable(AssetRoutes.DETAIL) {
             AssetDetailRoute(
                 onBack = { navController.popBackStack() },

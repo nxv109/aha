@@ -212,13 +212,23 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** `CategoryPickerScreen` (9 thẻ, lưới 2 cột, chạm là đi tiếp), `AssetFormViewModel` + `AssetFormScreen` ở chế độ thêm cho các trường chung và cách "Tổng giá trị": tên, nền tảng (chỉ nền tảng đang hoạt động, mặc định theo tài sản cùng nhóm tạo gần nhất), ô số tiền có nhãn theo nhóm và dấu chấm nghìn, ngày định giá (DatePicker, không cho ngày tương lai), "Thông tin thêm (tuỳ chọn)". Lưu xong mở S7, S5 và S6 rời back stack. Hỏi "Bỏ thay đổi?" khi quay lại có thay đổi.
 
 **Acceptance criteria:**
-- [ ] Luồng Hilt: S4 trống → "Thêm tài sản đầu tiên" → Tiền gửi → "Sổ tiết kiệm 12 tháng", Vietcombank, Số dư gốc 200.000.000 → Lưu → S7 hiện "200.000.000 ₫" và một mốc; quay lại về S4 (không qua S5, S6), S4 có thẻ "Tiền gửi · 1".
-- [ ] Mỗi lỗi của spec hiện dưới đúng trường khi bấm "Lưu" (tên trống / quá dài / trùng, chưa chọn nền tảng, số tiền trống, ngày sau hôm nay, ghi chú quá dài); sau lần bấm đầu, lỗi cập nhật khi sửa.
-- [ ] Gõ "200000000" hiện "200.000.000"; quay lại khi đã gõ → hỏi "Bỏ thay đổi?".
+- [x] Luồng Hilt: S4 trống → "Thêm tài sản đầu tiên" → Tiền gửi → "Sổ tiết kiệm 12 tháng", Vietcombank, Số dư gốc 200.000.000 → Lưu → S7 hiện "200.000.000 ₫" và một mốc; quay lại về S4 (không qua S5, S6), S4 có thẻ "Tiền gửi · 1".
+- [x] Mỗi lỗi của spec hiện dưới đúng trường khi bấm "Lưu" (tên trống / quá dài / trùng, chưa chọn nền tảng, số tiền trống, ngày sau hôm nay, ghi chú quá dài); sau lần bấm đầu, lỗi cập nhật khi sửa.
+- [x] Gõ "200000000" hiện "200.000.000"; quay lại khi đã gõ → hỏi "Bỏ thay đổi?".
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 - [ ] Manual: điện thoại, thêm một tài sản Tiền gửi bằng bàn phím thật (Telex), bấm giờ: dưới 1 phút.
+
+**Kết quả (2026-12-06):** Xong phần tự động. Cổng xanh: 251 test, độ phủ `domain` + `data` 536/538 dòng (99,6%), 194/206 nhánh (94,2%); lint 0 lỗi, 4 cảnh báo (như trước).
+- Route: `asset/new` (S5) → `asset/new/{categoryId}` (S6) → `asset/{assetId}` (S7). Lưu xong `popUpTo(asset/new, inclusive)` nên quay lại từ S7 về thẳng S4 (test luồng Hilt).
+- `AssetFormViewModel` giữ một `AssetDraft` và bản ban đầu; "có thay đổi" = hai bản khác nhau, nên nền tảng chọn sẵn không bị tính là thay đổi. Lỗi chỉ hiện sau lần bấm "Lưu" đầu; sau đó mỗi lần sửa chạy lại `AssetValidation`. Hai lỗi chỉ use case biết (trùng tên, nền tảng không còn hoạt động) được giữ đến khi sửa tên hoặc nền tảng.
+- Nền tảng mặc định: nền tảng của tài sản cùng nhóm tạo gần nhất, chỉ khi nền tảng đó còn hoạt động. Danh sách nền tảng là chip, chỉ nền tảng đang hoạt động, cập nhật theo DB (Task 8 dùng).
+- Ô số tiền chỉ nhận chữ số; `AmountVisualTransformation` hiện dấu chấm nghìn và giữ đúng vị trí con trỏ (test riêng). Ngày định giá: `DatePickerDialog` không cho chọn ngày sau hôm nay.
+- `AhaTopAppBar` thêm tham số icon điều hướng để S5 có nút "Đóng" (X).
+- Khác bản mẫu, theo spec: nhãn "Nền tảng" (bản mẫu "Tài khoản / nơi lưu giữ"), không có chọn tiền tệ (chỉ VND), "nhập tay" (bản mẫu "nhập thủ công"), tiêu đề S6 "Thêm tài sản" (bản mẫu có 4 bước, F-002 chỉ 2).
+- Nhóm mặc định "Số lượng × giá" (Vàng, Cổ phiếu, ETF, Trái phiếu) chưa có ô giá trị ở commit này; Task 7 thêm.
+- Điện thoại (Android 15, chế độ tối): S5 lưới 2 cột, S6 Tiền gửi, lịch không cho chọn ngày tương lai, quay lại khi chưa sửa không hỏi. Không lưu gì lên máy. Phần bấm giờ với bàn phím Telex thật cần người dùng làm: dời sang checkpoint Phase 2.
 
 **Blocked by:** Task 4, Task 5
 

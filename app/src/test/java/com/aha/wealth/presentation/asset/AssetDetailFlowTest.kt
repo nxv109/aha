@@ -103,6 +103,6 @@ class AssetDetailFlowTest {
     fun theAddButtonStillOpensTheAddAssetRoute() {
         composeRule.onNodeWithContentDescription("Thêm tài sản").performClick()
 
-        waitFor(hasText("Sắp có"))
+        waitFor(hasText("Chọn loại tài sản"))
     }
 }
