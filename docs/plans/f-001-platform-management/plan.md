@@ -418,13 +418,36 @@ Hai thứ của bản mẫu cần dữ liệu tài sản nên để F-002: dòng
 **Estimated scope:** M (nhiều file nhưng mỗi chỗ sửa nhỏ, không đụng domain hay data)
 
 ### Checkpoint: F-001 hoàn tất
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug lintDebug assembleDebug` xanh
-- [ ] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới)
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug lintDebug assembleDebug` xanh
+  - Chạy trên mã của `c6f823c` (sau đó chỉ đổi tài liệu): 159 test, 0 lỗi, 0 bỏ qua; lint 0 lỗi, 4 cảnh báo (bản Kotlin Compose plugin mới hơn bị Hilt chặn, gợi ý số nhiều không áp dụng cho tiếng Việt, `allowBackup` đã cũ, chưa có icon app); `domain` phủ 100% dòng và nhánh, `data` thiếu 1 dòng trong code Hilt tự sinh.
+- [x] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới)
+  - 2026-12-05: 16/16 đã đánh dấu trong spec, trong đó tiêu chí đầu có miễn trừ: app chưa chạy trên Android 8.0 (API 26) và bản mới nhất (API 37), chỉ chạy trên máy thật Android 15 (API 35). Người dùng chấp nhận bỏ qua ở F-001; kiểm khi có máy ảo. Tiêu chí về quyền được viết lại cho đúng thực tế (quyền chữ ký của chính app do `androidx.core` thêm, như đã ghi ở Task 1).
+  - Bằng chứng từng tiêu chí:
+
+    | Tiêu chí | Bằng chứng |
+    |---|---|
+    | Build; chạy trên API 26 và mới nhất | `assembleDebug` xanh; chạy được trên máy thật API 35. API 26 và 37 chưa kiểm, người dùng chấp nhận bỏ qua |
+    | 4 tab, 3 tab "Sắp có" | `AhaNavigationTest`; xem trên máy |
+    | Theme sáng/tối theo token, Manrope đóng gói | `AhaThemeTest`, các test so với file token (màu, chữ, khoảng cách, bo góc); `res/font/manrope_variable.ttf` + `assets/licenses/manrope-OFL.txt`; xem trên máy ở cả hai chế độ |
+    | Không xin quyền nào, không `INTERNET` | `NoPermissionsManifestTest`; `aapt2 dump permissions` trên APK chỉ ra quyền chữ ký của chính app |
+    | `1.json` có và được commit | `git ls-files app/schemas` |
+    | `spotlessCheck testDebugUnitTest koverVerifyDebug` xanh | Cổng ở trên |
+    | Thêm "Vietcombank" → S3 → dòng "· 0 ₫ · 0 tài sản" | `AddPlatformFlowTest`, `PlatformListScreenTest.platformRow_showsNameTotalAndAssetCountTogether`; trên máy làm với tên khác |
+    | Chặn "  vietcombank  " và "VÍ MOMO" | `CreatePlatformUseCaseTest.nameTakenByActivePlatform_*`, `NameNormalizerTest.key_ignoresCaseIncludingVietnameseDiacritics`, `PlatformFormViewModelTest.nameOfAnActivePlatformIsReportedAsTaken`, `PlatformFormScreenTest.takenNameErrorSitsUnderTheNameField` |
+    | Biên 50/51 và 500/501 | `PlatformValidationTest` (fifty/fiftyOne/fiveHundred/fiveHundredOne) |
+    | Sửa trùng chính mình | `UpdatePlatformUseCaseTest.renamingToItsOwnNameInAnotherCase*`, `EditPlatformFlowTest`; trên máy |
+    | Lưu trữ / khôi phục / "Đã lưu trữ (1)" | `PlatformLifecycleFlowTest`; trên máy |
+    | Trùng bản lưu trữ → "Khôi phục" → mở S3 | `PlatformLifecycleFlowTest.addingTheNameOfAnArchivedPlatform*`; trên máy |
+    | Lưu trữ bị chặn khi còn N tài sản | `ArchivePlatformUseCaseTest.trackedAssetsBlockArchiving*`, `PlatformDetailViewModelTest.trackedAssetsShowTheBlockInsteadOfAsking`, `PlatformDetailScreenTest.blockedArchiveSaysHowManyAssetsAreStillTracked` |
+    | Xoá chỉ khi chưa từng có tài sản; xoá xong biến mất | `DeletePlatformUseCaseTest`, `PlatformDetailScreenTest.deleteIsOfferedOnlyWhenAllowed`, `PlatformLifecycleFlowTest`; trên máy |
+    | Sắp xếp tên tiếng Việt | `ObservePlatformsUseCaseTest.activePlatformsAreSortedByVietnameseAlphabet`; trên máy với 2 tên |
+    | "Bỏ thay đổi?" ở S2 | `PlatformFormViewModelTest.leavingWithChangesAsksFirst*`, `PlatformFormScreenTest.discardDialogOffersDiscardAndKeepEditing`; trên máy (Task 9) |
 - [x] Kiểm tay trên thiết bị thật: thêm, sửa, lưu trữ, khôi phục, xoá
   - 2026-12-05, bản `f0dd438`, chế độ tối: thêm "Tét Aha" (Ví điện tử, có ghi chú) → mở chi tiết; sửa thành "Tét Aha 2" → quay lại chi tiết với tên mới; lưu trữ (hỏi xác nhận, hiện dải "Đã lưu trữ", danh sách còn "Đã lưu trữ (1)"); thêm "tét aha 2" → lỗi R2 kèm "Khôi phục" → mở đúng bản cũ; lưu trữ rồi khôi phục bằng menu; xoá (Huỷ được, xác nhận thì về danh sách trống). Không crash, log không có tên hay ghi chú. Đã xoá dữ liệu thử.
   - Chưa kiểm trên máy: báo chặn khi còn tài sản (F-001 chưa có tài sản). Chế độ sáng và thứ tự tên (2 nền tảng: "Ngân hàng A" trước "Ví") đã xem ở Task 12; thứ tự với nhiều tên có dấu ("An", "Ăn", "Ân", "Đông") mới kiểm bằng test.
   - Góp ý giao diện, chưa sửa: dải "Đã lưu trữ" sát dòng loại bên dưới; nút "Khôi phục" trong form nhạt, trông như chữ thường.
-- [ ] Người dùng duyệt trước khi bắt đầu F-002
+- [x] Người dùng duyệt trước khi bắt đầu F-002
+  - 2026-12-05: người dùng duyệt F-001.
 
 ## Đối chiếu tiêu chí của spec → task
 
