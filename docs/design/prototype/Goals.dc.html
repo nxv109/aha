@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Aha — Mục tiêu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+<header style="display: flex; align-items: center; height: 64px; padding: 8px 16px 0 16px; box-sizing: border-box; flex: none">
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Mục tiêu</h1>
+</header>
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 24px 16px">
+<section aria-label="Tổng quan phân bổ" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<span style="font-size: 13px; line-height: 18px; color: var(--onv)">Đã phân bổ cho mục tiêu</span>
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--onv); font-variant-numeric: tabular-nums">{{allocPct}}</span>
+</div>
+<span style="font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums">{{allocTotal}}</span>
+<div aria-hidden="true" style="height: 8px; border-radius: 999px; background: var(--sc); overflow: hidden"><div style="{{allocBarStyle}}"></div></div>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Chưa phân bổ {{freeTotal}} trên tổng {{assetTotal}}. Phân bổ không làm tăng tổng tài sản.</span>
+</section>
+
+<sc-for list="{{activeGoals}}" as="g" hint-placeholder-count="3">
+<button onClick="{{g.open}}" style="background: var(--sf); border: 0; border-radius: 16px; padding: 16px; color: var(--on); text-align: left; font-family: inherit; display: flex; flex-direction: column; gap: 10px; cursor: pointer">
+<span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100%">
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; line-height: 22px; font-weight: 700">{{g.name}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{g.dateText}}</span>
+</span>
+<span style="font-size: 20px; line-height: 28px; font-weight: 700; font-variant-numeric: tabular-nums">{{g.pctText}}</span>
+</span>
+<span aria-hidden="true" style="display: block; width: 100%; height: 8px; border-radius: 999px; background: var(--sc); overflow: hidden"><span style="{{g.barStyle}}"></span></span>
+<span style="display: flex; justify-content: space-between; gap: 12px; width: 100%; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums">
+<span><strong style="font-weight: 700">{{g.allocText}}</strong> <span style="color: var(--onv)">/ {{g.targetText}}</span></span>
+<span style="color: var(--onv)">{{g.leftText}}</span>
+</span>
+<sc-if value="{{g.hasPace}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--onv); background: var(--sc); border-radius: 8px; padding: 6px 10px">{{g.paceText}}</span></sc-if>
+</button>
+</sc-for>
+
+<sc-for list="{{otherSections}}" as="sec" hint-placeholder-count="2">
+<section style="background: var(--sf); border-radius: 16px; padding: 0 16px">
+<button onClick="{{sec.toggle}}" aria-expanded="{{sec.expanded}}" style="width: 100%; min-height: 52px; border: 0; background: transparent; color: var(--on); display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; padding: 0">{{sec.title}} · {{sec.count}}<span style="font-size: 13px; font-weight: 600; color: var(--onv)">{{sec.hint}}</span></button>
+<sc-if value="{{sec.open}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{sec.items}}" as="o" hint-placeholder-count="1">
+<button onClick="{{o.open}}" style="width: 100%; min-height: 60px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: inherit; padding: 10px 0; cursor: pointer">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">{{o.name}}</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{o.statusText}}</span></span>
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{o.targetText}}</span>
+</button>
+</sc-for>
+</sc-if>
+</section>
+</sc-for>
+</main>
+</sc-if>
+
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{false}}">
+<header style="display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 8px 8px 0 8px; box-sizing: border-box; flex: none">
+<button onClick="{{backToList}}" aria-label="Quay lại danh sách mục tiêu" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--on); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<button onClick="{{openMenu}}" aria-label="Thêm thao tác" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--on); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
+</header>
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 0 16px 32px 16px">
+<sc-if value="{{d.notActive}}" hint-placeholder-val="{{false}}">
+<div style="border-radius: 16px; background: var(--sc); padding: 12px 8px 12px 16px; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; font-size: 13px; line-height: 18px"><strong style="font-weight: 700">{{d.statusTitle}}</strong> {{d.statusNote}}</span>
+<button onClick="{{resume}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--act); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Tiếp tục</button>
+</div>
+</sc-if>
+<section aria-labelledby="goal-name" style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px 0">
+<h1 id="goal-name" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">{{d.name}}</h1>
+<span style="font-size: 13px; line-height: 18px; color: var(--onv)">{{d.dateText}}</span>
+<p style="margin: 8px 0 0 0; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums">{{d.allocText}}</p>
+<span style="font-size: 14px; line-height: 20px; color: var(--onv); font-variant-numeric: tabular-nums">trên mục tiêu {{d.targetText}} · <strong style="font-weight: 700; color: var(--on)">{{d.pctText}}</strong></span>
+<div aria-hidden="true" style="margin-top: 6px; height: 10px; border-radius: 999px; background: var(--sc); overflow: hidden"><div style="{{d.barStyle}}"></div></div>
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{d.leftText}}</span>
+<sc-if value="{{d.hasPace}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; line-height: 18px; color: var(--onv); background: var(--sf); border-radius: 12px; padding: 10px 12px">{{d.paceText}}</span></sc-if>
+</section>
+
+<section aria-labelledby="hist-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 id="hist-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Lịch sử tiến độ</h2>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">6 tháng gần nhất</span>
+</div>
+<div role="img" aria-label="{{d.histAria}}" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px">
+<sc-for list="{{d.hist}}" as="b" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
+<span style="font-size: 10px; line-height: 14px; color: var(--onv); font-variant-numeric: tabular-nums">{{b.label}}</span>
+<div style="{{b.style}}"></div>
+</div>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; font-size: 11px; line-height: 16px; color: var(--onv); text-align: center">
+<sc-for list="{{d.hist}}" as="b" hint-placeholder-count="6"><span>{{b.month}}</span></sc-for>
+</div>
+</section>
+
+<section aria-labelledby="alloc-title" style="background: var(--sf); border-radius: 16px; padding: 16px 16px 8px 16px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px">
+<h2 id="alloc-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Tài sản đã phân bổ</h2>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{d.allocCount}}</span>
+</div>
+<sc-for list="{{d.allocs}}" as="r" hint-placeholder-count="2">
+<div style="border-top: 1px solid var(--olv); min-height: 60px; padding: 10px 0; box-sizing: border-box; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.name}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{r.sub}}</span>
+</span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{r.amount}}</span>
+</div>
+</sc-for>
+<sc-if value="{{d.noAlloc}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 12px 0; border-top: 1px solid var(--olv); font-size: 13px; line-height: 18px; color: var(--onv)">Chưa có tài sản nào được phân bổ cho mục tiêu này.</p></sc-if>
+<sc-if value="{{d.isActive}}" hint-placeholder-val="{{true}}">
+<button onClick="{{openAllocate}}" style="margin: 8px 0; height: 48px; border: 1px solid var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Phân bổ thêm tài sản</button>
+</sc-if>
+</section>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Mỗi phần giá trị của một tài sản chỉ được tính cho một mục tiêu, nên tổng các mục tiêu không bao giờ vượt tổng tài sản.</p>
+</main>
+</sc-if>
+
+<sc-if value="{{showFab}}" hint-placeholder-val="{{true}}">
+<button onClick="{{openCreate}}" aria-label="Tạo mục tiêu" style="position: absolute; right: 16px; bottom: 96px; width: 56px; height: 56px; border: 0; border-radius: 16px; background: var(--ac); color: var(--onac); display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(20, 28, 25, 0.18); cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</sc-if>
+
+<nav aria-label="Điều hướng chính" style="margin-top: auto; height: 80px; box-sizing: border-box; padding: 12px 8px 16px 8px; background: var(--sf); border-top: 1px solid var(--olv); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: none">
+<a href="Main.dc.html" style="color: var(--onv); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Tổng quan</span>
+</a>
+<a href="AssetList.dc.html" style="color: var(--onv); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Tài sản</span>
+</a>
+<a href="Goals.dc.html" aria-current="page" style="color: var(--on); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; border-radius: 999px; background: var(--prc); color: var(--onprc); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 700">Mục tiêu</span>
+</a>
+<a href="History.dc.html" style="color: var(--onv); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Lịch sử</span>
+</a>
+</nav>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 96px; border-radius: 12px; background: var(--on); color: var(--bg); padding: 14px 16px; font-size: 14px; line-height: 20px; font-weight: 600">{{toast}}</div>
+</sc-if>
+
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+<button onClick="{{closeSheet}}" aria-label="Đóng" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 28, 25, 0.6); cursor: pointer"></button>
+<div role="dialog" aria-label="{{sheetTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--sf); border-radius: 24px 24px 0 0; padding: 12px 16px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+<div aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 999px; background: var(--ol)"></div>
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">{{sheetTitle}}</h2>
+
+<sc-if value="{{isCreate}}" hint-placeholder-val="{{false}}">
+<div role="group" aria-label="Gợi ý" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{suggestions}}" as="s" hint-placeholder-count="4"><button onClick="{{s.pick}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="g-name" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Tên mục tiêu</label>
+<input id="g-name" value="{{c.name}}" onChange="{{onName}}" placeholder="Ví dụ: Nghỉ hưu sớm" style="{{inp.name}}">
+<sc-if value="{{err.name}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">Đặt tên cho mục tiêu.</span></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="g-target" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Số tiền mục tiêu (₫)</label>
+<input id="g-target" inputMode="numeric" value="{{c.targetShown}}" onChange="{{onTarget}}" placeholder="0" style="{{inp.target}}">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="g-date" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Hạn (tùy chọn)</label>
+<input id="g-date" type="month" value="{{c.date}}" onChange="{{onDate}}" style="{{inp.date}}">
+</div>
+</div>
+<sc-if value="{{err.target}}" hint-placeholder-val="{{false}}"><span style="margin-top: -8px; font-size: 12px; line-height: 16px; color: var(--loss)">Nhập số tiền mục tiêu lớn hơn 0.</span></sc-if>
+<sc-if value="{{c.hasPace}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; line-height: 18px; color: var(--onv); background: var(--sc); border-radius: 12px; padding: 10px 12px">{{c.paceText}}</span></sc-if>
+<button onClick="{{saveGoal}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Tạo mục tiêu</button>
+</sc-if>
+
+<sc-if value="{{isAllocate}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Chỉ phần giá trị chưa phân bổ của mỗi tài sản mới chọn được.</p>
+<div role="group" aria-label="Chọn tài sản" style="display: flex; flex-direction: column; max-height: 260px; overflow-y: auto">
+<sc-for list="{{allocAssets}}" as="x" hint-placeholder-count="4">
+<button onClick="{{x.pick}}" aria-pressed="{{x.pressed}}" style="{{x.style}}">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">{{x.name}}</span><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Còn trống {{x.freeText}}</span></span>
+<span aria-hidden="true" style="{{x.radioStyle}}"></span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="g-amt" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Số tiền phân bổ (₫)</label>
+<input id="g-amt" inputMode="numeric" value="{{al.amountShown}}" onChange="{{onAllocAmount}}" placeholder="0" style="{{inp.alloc}}">
+<sc-if value="{{err.alloc}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">{{al.errText}}</span></sc-if>
+</div>
+<button onClick="{{saveAlloc}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Phân bổ</button>
+</sc-if>
+
+<sc-if value="{{isMenu}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column">
+<button style="min-height: 52px; border: 0; background: transparent; color: var(--on); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Sửa mục tiêu</button>
+<sc-if value="{{d.isActive}}" hint-placeholder-val="{{true}}">
+<button onClick="{{pause}}" style="min-height: 52px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Tạm dừng</button>
+<button onClick="{{complete}}" style="min-height: 52px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Đánh dấu hoàn thành</button>
+</sc-if>
+<sc-if value="{{d.notActive}}" hint-placeholder-val="{{false}}">
+<button onClick="{{resume}}" style="min-height: 52px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Tiếp tục theo đuổi</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["list","detail"],"default":"list","section":"Màn"},"goal":{"editor":"enum","options":["emergency","edu","house"],"default":"edu","section":"Màn"},"sheet":{"editor":"enum","options":["","create"],"default":"","section":"Màn"},"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":1160}}'>
+var THEME = {
+  light: '--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C;',
+  dark: '--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866;'
+};
+var NOW = { y: 2026, m: 12 };
+var ASSETS = {
+  saving12: ['Sổ tiết kiệm 12 tháng', 300000000], saving6: ['Sổ tiết kiệm 6 tháng', 120000000], payacc: ['Tài khoản thanh toán', 30000000],
+  wallet: ['Ví chi tiêu', 15000000], abc: ['Cổ phiếu ABC', 85000000], xyz: ['Cổ phiếu XYZ', 100000000], def: ['Cổ phiếu DEF', 45000000],
+  ghi: ['Cổ phiếu GHI', 35000000], jkl: ['Cổ phiếu JKL', 20000000], nhan: ['Vàng nhẫn 9999', 127500000], mieng: ['Vàng miếng', 111000000],
+  fundC: ['Quỹ cân bằng C', 100000000], fundD: ['Quỹ trái phiếu D', 60000000], etf: ['ETF chỉ số A', 95000000], bondE: ['Trái phiếu doanh nghiệp E', 75000000]
+};
+var TOTAL = 1318500000;
+var MONTHS = ['07', '08', '09', '10', '11', '12'];
+var INITIAL_GOALS = [
+  { id: 'emergency', name: 'Quỹ khẩn cấp', target: 180000000, date: '', status: 'active', alloc: { saving6: 120000000, payacc: 30000000 }, hist: [90, 105, 120, 130, 140, 150] },
+  { id: 'edu', name: 'Học phí cho con', target: 500000000, date: '2032-09', status: 'active', alloc: { saving12: 240000000, fundD: 60000000 }, hist: [250, 260, 270, 280, 290, 300] },
+  { id: 'house', name: 'Mua nhà', target: 2000000000, date: '2035-12', status: 'active', alloc: { abc: 50000000, xyz: 100000000, nhan: 127500000, mieng: 111000000 }, hist: [330, 345, 352, 360, 375, 388.5] },
+  { id: 'travel', name: 'Du lịch Nhật Bản', target: 80000000, date: '2027-10', status: 'paused', statusDate: '10/2026', alloc: {}, hist: [0, 0, 0, 0, 0, 0] },
+  { id: 'bike', name: 'Mua xe máy', target: 45000000, date: '2026-09', status: 'done', statusDate: '15/09/2026', alloc: {}, hist: [40, 45, 0, 0, 0, 0] }
+];
+var SUGGESTIONS = ['Quỹ khẩn cấp', 'Nghỉ hưu', 'Tích lũy dài hạn', 'Mua xe'];
+
+function fmt(n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function vnd(n) { return fmt(n) + ' ₫'; }
+function dec(n, d) { return Math.abs(n).toFixed(d).replace('.', ','); }
+function mil(n) { return dec(n / 1e6, 1) + ' triệu ₫'; }
+function digits(s) { return String(s || '').replace(/\D/g, ''); }
+function monthsLeft(date) { if (!date) return null; var p = date.split('-'); return (Number(p[0]) - NOW.y) * 12 + (Number(p[1]) - NOW.m); }
+function durationText(m) { var y = Math.floor(m / 12), r = m % 12; return (y ? y + ' năm' : '') + (y && r ? ' ' : '') + (r ? r + ' tháng' : ''); }
+function sumAlloc(g) { var s = 0; for (var k in g.alloc) s += g.alloc[k]; return s; }
+function paceFor(target, have, date) {
+  var m = monthsLeft(date);
+  if (m === null || have >= target) return '';
+  if (m <= 0) return 'Đã quá hạn. Cân nhắc dời hạn hoặc giảm số tiền mục tiêu.';
+  return 'Cần phân bổ thêm khoảng ' + mil((target - have) / m) + ' mỗi tháng để kịp hạn.';
+}
+function pill(on) { return 'height: 36px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (on ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: transparent; color: var(--on)'); }
+var INPUT = 'box-sizing: border-box; width: 100%; height: 56px; padding: 0 14px; border-radius: 12px; background: var(--bg); color: var(--on); font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums; ';
+function inputStyle(bad) { return INPUT + 'border: ' + (bad ? '2px solid var(--loss)' : '1px solid var(--ol)'); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      goals: JSON.parse(JSON.stringify(INITIAL_GOALS)),
+      view: props.view === 'detail' ? 'detail' : 'list', goalId: props.goal || 'edu',
+      sheet: props.sheet || '', open: { paused: false, done: false }, toast: '',
+      create: { name: '', target: '', date: '' }, alloc: { asset: '', amount: '' }, tried: false
+    };
+  }
+  updateGoal(id, fn) {
+    var goals = JSON.parse(JSON.stringify(this.state.goals));
+    goals.forEach(function (g) { if (g.id === id) fn(g); });
+    this.setState({ goals: goals });
+  }
+  renderVals() {
+    var self = this, st = this.state, dark = !!this.props.dark;
+    var set = function (p) { return function () { self.setState(p); }; };
+    var flash = function (msg) { self.setState({ toast: msg }); setTimeout(function () { self.setState({ toast: '' }); }, 3000); };
+    var used = {};
+    st.goals.forEach(function (g) { for (var k in g.alloc) used[k] = (used[k] || 0) + g.alloc[k]; });
+    var allocated = 0;
+    for (var k in used) allocated += used[k];
+
+    var card = function (g) {
+      var have = sumAlloc(g), pct = Math.min(100, have / g.target * 100), m = monthsLeft(g.date), done = have >= g.target;
+      return {
+        id: g.id, name: g.name, have: have,
+        pctText: Math.floor(pct) + '%',
+        allocText: vnd(have), targetText: vnd(g.target),
+        dateText: g.date ? 'Hạn ' + g.date.split('-').reverse().join('/') + (m > 0 ? ' · còn ' + durationText(m) : '') : 'Không đặt hạn',
+        leftText: done ? 'Đã đủ số tiền' : 'Còn thiếu ' + vnd(g.target - have),
+        barStyle: 'display: block; height: 100%; border-radius: 999px; width: ' + pct.toFixed(1) + '%; background: ' + (done ? 'var(--gain)' : 'var(--pr)'),
+        paceText: paceFor(g.target, have, g.date), hasPace: !!paceFor(g.target, have, g.date),
+        open: set({ view: 'detail', goalId: g.id, sheet: '' })
+      };
+    };
+    var active = st.goals.filter(function (g) { return g.status === 'active'; });
+    var sections = [['paused', 'Tạm dừng'], ['done', 'Đã hoàn thành']].map(function (s) {
+      var items = st.goals.filter(function (g) { return g.status === s[0]; });
+      var isOpen = !!st.open[s[0]];
+      return {
+        title: s[1], count: items.length, open: isOpen, expanded: isOpen ? 'true' : 'false', hint: isOpen ? 'Thu gọn' : 'Xem',
+        toggle: function () { var o = Object.assign({}, st.open); o[s[0]] = !isOpen; self.setState({ open: o }); },
+        items: items.map(function (g) { return { name: g.name, targetText: vnd(g.target), statusText: (s[0] === 'paused' ? 'Tạm dừng từ ' : 'Hoàn thành ') + g.statusDate, open: set({ view: 'detail', goalId: g.id }) }; })
+      };
+    }).filter(function (s) { return s.count > 0; });
+
+    var g = st.goals.filter(function (x) { return x.id === st.goalId; })[0] || st.goals[0];
+    var dc = card(g), maxH = Math.max.apply(null, g.hist.concat([g.target / 1e6 * 0.1, 1]));
+    var d = Object.assign(dc, {
+      isActive: g.status === 'active', notActive: g.status !== 'active',
+      statusTitle: g.status === 'paused' ? 'Đang tạm dừng.' : 'Đã hoàn thành.',
+      statusNote: g.status === 'paused' ? 'Không nhắc tiến độ cho mục tiêu này.' : 'Tài sản đã phân bổ có thể dùng cho mục tiêu khác.',
+      hist: g.hist.map(function (v, i) { return { month: MONTHS[i] + '/26', label: v ? dec(v, v % 1 ? 1 : 0) : '0', style: 'width: 100%; max-width: 32px; border-radius: 6px 6px 2px 2px; background: ' + (i === 5 ? 'var(--pr)' : 'var(--prc)') + '; height: ' + Math.max(2, v / maxH * 88).toFixed(0) + 'px' }; }),
+      histAria: 'Số tiền đã phân bổ theo tháng, đơn vị triệu đồng: ' + g.hist.map(function (v, i) { return 'tháng ' + MONTHS[i] + ' ' + v; }).join(', '),
+      allocs: Object.keys(g.alloc).map(function (k) { var a = ASSETS[k]; return { name: a[0], amount: vnd(g.alloc[k]), sub: dec(g.alloc[k] / a[1] * 100, 0) + '% giá trị tài sản (' + vnd(a[1]) + ')' }; }),
+      noAlloc: Object.keys(g.alloc).length === 0, allocCount: Object.keys(g.alloc).length + ' tài sản'
+    });
+
+    var c = st.create, target = Number(digits(c.target)) || 0;
+    var al = st.alloc, alAmt = Number(digits(al.amount)) || 0;
+    var freeOf = function (key) { return ASSETS[key][1] - (used[key] || 0); };
+    var alFree = al.asset ? freeOf(al.asset) : 0;
+    var errs = { name: !c.name.trim(), target: !(target > 0), alloc: !al.asset || !(alAmt > 0) || alAmt > alFree };
+    var err = { name: st.tried && st.sheet === 'create' && errs.name, target: st.tried && st.sheet === 'create' && errs.target, alloc: st.tried && st.sheet === 'allocate' && errs.alloc };
+
+    return {
+      rootStyle: 'position: relative; width: 390px; height: 1160px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; ' + THEME[dark ? 'dark' : 'light'],
+      isList: st.view === 'list', isDetail: st.view === 'detail', showFab: st.view === 'list',
+      allocTotal: vnd(allocated), freeTotal: vnd(TOTAL - allocated), assetTotal: vnd(TOTAL),
+      allocPct: dec(allocated / TOTAL * 100, 1) + '% tổng tài sản',
+      allocBarStyle: 'height: 100%; border-radius: 999px; background: var(--pr); width: ' + (allocated / TOTAL * 100).toFixed(1) + '%',
+      activeGoals: active.map(card), otherSections: sections,
+      d: d, backToList: set({ view: 'list', sheet: '' }),
+      toast: st.toast, hasToast: !!st.toast,
+      sheetOpen: !!st.sheet, isCreate: st.sheet === 'create', isAllocate: st.sheet === 'allocate', isMenu: st.sheet === 'menu',
+      sheetTitle: { create: 'Tạo mục tiêu', allocate: 'Phân bổ vào ' + g.name, menu: g.name }[st.sheet] || '',
+      closeSheet: set({ sheet: '', tried: false }), openMenu: set({ sheet: 'menu' }),
+      openCreate: set({ sheet: 'create', tried: false, create: { name: '', target: '', date: '' } }),
+      openAllocate: set({ sheet: 'allocate', tried: false, alloc: { asset: '', amount: '' } }),
+      pause: function () { self.updateGoal(g.id, function (x) { x.status = 'paused'; x.statusDate = '12/2026'; }); self.setState({ sheet: '' }); flash('Đã tạm dừng ' + g.name); },
+      complete: function () { self.updateGoal(g.id, function (x) { x.status = 'done'; x.statusDate = '05/12/2026'; }); self.setState({ sheet: '' }); flash('Chúc mừng! Đã hoàn thành ' + g.name); },
+      resume: function () { self.updateGoal(g.id, function (x) { x.status = 'active'; }); self.setState({ sheet: '' }); flash('Đã tiếp tục ' + g.name); },
+
+      suggestions: SUGGESTIONS.map(function (s) { return { label: s, style: pill(c.name === s), pick: function () { self.setState({ create: Object.assign({}, c, { name: s }) }); } }; }),
+      c: { name: c.name, date: c.date, targetShown: c.target ? fmt(target) : '', paceText: paceFor(target, 0, c.date), hasPace: target > 0 && !!paceFor(target, 0, c.date) },
+      err: err,
+      inp: { name: inputStyle(err.name), target: inputStyle(err.target), date: inputStyle(false), alloc: inputStyle(err.alloc) },
+      onName: function (e) { self.setState({ create: Object.assign({}, c, { name: e.target.value }) }); },
+      onTarget: function (e) { self.setState({ create: Object.assign({}, c, { target: digits(e.target.value) }) }); },
+      onDate: function (e) { self.setState({ create: Object.assign({}, c, { date: e.target.value }) }); },
+      saveGoal: function () {
+        if (errs.name || errs.target) { self.setState({ tried: true }); return; }
+        var goals = st.goals.concat([{ id: 'g' + st.goals.length, name: c.name.trim(), target: target, date: c.date, status: 'active', alloc: {}, hist: [0, 0, 0, 0, 0, 0] }]);
+        self.setState({ goals: goals, sheet: '', tried: false });
+        flash('Đã tạo mục tiêu ' + c.name.trim());
+      },
+
+      allocAssets: Object.keys(ASSETS).filter(function (k) { return freeOf(k) > 0; }).map(function (k) {
+        var on = al.asset === k;
+        return {
+          name: ASSETS[k][0], freeText: vnd(freeOf(k)), pressed: on ? 'true' : 'false',
+          style: 'min-height: 56px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: inherit; padding: 8px 4px; cursor: pointer',
+          radioStyle: 'width: 20px; height: 20px; border-radius: 999px; box-sizing: border-box; flex: none; border: ' + (on ? '6px solid var(--pr)' : '2px solid var(--ol)'),
+          pick: function () { self.setState({ alloc: { asset: k, amount: String(Math.min(freeOf(k), Math.max(0, g.target - sumAlloc(g)))) } }); }
+        };
+      }),
+      al: {
+        amountShown: al.amount ? fmt(alAmt) : '',
+        errText: !al.asset ? 'Chọn một tài sản.' : (alAmt > alFree ? 'Tài sản này chỉ còn ' + vnd(alFree) + ' chưa phân bổ. Không thể tính trùng.' : 'Nhập số tiền lớn hơn 0.')
+      },
+      onAllocAmount: function (e) { self.setState({ alloc: Object.assign({}, al, { amount: digits(e.target.value) }) }); },
+      saveAlloc: function () {
+        if (errs.alloc) { self.setState({ tried: true }); return; }
+        self.updateGoal(g.id, function (x) { x.alloc[al.asset] = (x.alloc[al.asset] || 0) + alAmt; x.hist[5] = Math.round(sumAlloc(x) / 1e5) / 10; });
+        self.setState({ sheet: '', tried: false });
+        flash('Đã phân bổ ' + vnd(alAmt) + ' vào ' + g.name);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

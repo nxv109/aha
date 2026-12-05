@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Aha — Dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 1400px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 8px 8px 0 16px; box-sizing: border-box">
+<div style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px">aha<span style="color: var(--act)">.</span></div>
+<div style="display: flex; gap: 0">
+<button onClick="{{toggleHidden}}" aria-label="{{hideLabel}}" aria-pressed="{{hiddenStr}}" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--on); display: flex; align-items: center; justify-content: center">
+<sc-if value="{{hidden}}" hint-placeholder-val="{{false}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2"></path><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg></sc-if>
+<sc-if value="{{shown}}" hint-placeholder-val="{{true}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if>
+</button>
+<a href="Settings.dc.html" aria-label="Cài đặt" style="width: 48px; height: 48px; border-radius: 999px; color: var(--on); display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+</a>
+</div>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 24px 16px">
+
+<section aria-labelledby="nw-title" style="background: var(--sf); border-radius: 16px; padding: 20px 16px 16px 16px; display: flex; flex-direction: column">
+<h1 id="nw-title" style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--onv)">Tài sản ròng</h1>
+<p style="margin: 4px 0 0 0; font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums">{{netWorth}}</p>
+<p style="margin: 4px 0 0 0; font-size: 14px; line-height: 20px; font-weight: 600; color: {{heroChgColor}}; font-variant-numeric: tabular-nums">{{heroChg}} <span style="font-weight: 400; color: var(--onv)">trong 30 ngày</span></p>
+<div style="height: 1px; background: var(--olv); margin: 16px 0"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Tổng tài sản</span>
+<span style="font-size: 16px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums">{{totalAssets}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Tổng nợ</span>
+<span style="font-size: 16px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums">{{totalDebt}}</span>
+</div>
+</div>
+<p style="margin: 12px 0 0 0; font-size: 12px; line-height: 16px; color: var(--onv)">Cập nhật lúc 09:30 · 05/12/2026</p>
+<button style="margin-top: 12px; min-height: 48px; padding: 8px 8px 8px 12px; border: 0; border-radius: 12px; background: var(--sc); color: var(--on); display: flex; align-items: center; gap: 10px; text-align: left">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; stroke: var(--warn)"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
+<span style="flex: 1; font-size: 13px; line-height: 18px"><strong style="font-weight: 600; color: var(--warn)">2 tài sản</strong> chưa cập nhật giá hơn 30 ngày</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</section>
+
+<section aria-labelledby="trend-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 id="trend-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Biến động tài sản ròng</h2>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv); font-variant-numeric: tabular-nums">{{periodLabel}} · <span style="font-weight: 600; color: {{chgColor}}">{{chgText}}</span></p>
+</div>
+<svg width="326" height="132" viewBox="0 0 326 132" role="img" aria-label="{{chartAria}}" style="display: block">
+<path d="M0 10.5H326M0 66.5H326M0 122.5H326" style="stroke: var(--olv); stroke-width: 1"></path>
+<path d="{{areaPath}}" style="fill: var(--pr); opacity: 0.08"></path>
+<path d="{{linePath}}" style="fill: none; stroke: var(--pr); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round"></path>
+<circle cx="{{endX}}" cy="{{endY}}" r="6" style="fill: var(--sf)"></circle>
+<circle cx="{{endX}}" cy="{{endY}}" r="4" style="fill: var(--pr)"></circle>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 11px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">
+<span>{{startLabel}}</span><span>{{rangeText}}</span><span>{{endLabel}}</span>
+</div>
+<div role="group" aria-label="Chọn kỳ" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="4">
+<button onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="{{p.style}}">{{p.label}}</button>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="alloc-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="alloc-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Phân bổ tài sản</h2>
+<div role="group" aria-label="Phân bổ theo" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sc)">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="{{t.style}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 2px; height: 12px; border-radius: 999px; overflow: hidden">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<div style="{{r.segStyle}}"></div>
+</sc-for>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<li style="border-top: 1px solid var(--olv)">
+<button style="width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: transparent; color: var(--on); display: flex; align-items: center; gap: 12px; text-align: left">
+<span aria-hidden="true" style="{{r.dotStyle}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.name}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{r.sub}}</span>
+</span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.amount}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{r.pct}}</span>
+</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--onv)"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</li>
+</sc-for>
+</ul>
+</section>
+</main>
+
+<button onClick="{{toggleSheet}}" aria-label="Thêm mới" aria-expanded="{{sheetStr}}" style="border: 0; cursor: pointer; position: absolute; right: 16px; bottom: 96px; width: 56px; height: 56px; border-radius: 16px; background: var(--ac); color: var(--onac); display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(20, 28, 25, 0.18)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+
+<nav aria-label="Điều hướng chính" style="margin-top: auto; height: 80px; box-sizing: border-box; padding: 12px 8px 16px 8px; background: var(--sf); border-top: 1px solid var(--olv); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0">
+<button aria-current="page" style="border: 0; background: transparent; color: var(--on); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0">
+<span style="width: 64px; height: 32px; border-radius: 999px; background: var(--prc); color: var(--onprc); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 700">Tổng quan</span>
+</button>
+<a href="AssetList.dc.html" style="text-decoration: none; color: var(--onv); display: flex; flex-direction: column; align-items: center; gap: 4px;">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Tài sản</span>
+</a>
+<a href="Goals.dc.html" style="text-decoration: none; color: var(--onv); display: flex; flex-direction: column; align-items: center; gap: 4px;">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Mục tiêu</span>
+</a>
+<a href="History.dc.html" style="color: var(--onv); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Lịch sử</span>
+</a>
+</nav>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
+<button onClick="{{closeSheet}}" aria-label="Đóng" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 28, 25, 0.6); cursor: pointer"></button>
+<div role="dialog" aria-label="Thêm mới" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--sf); border-radius: 24px 24px 0 0; padding: 12px 16px 32px 16px; display: flex; flex-direction: column; gap: 8px">
+<div aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 999px; background: var(--ol); margin-bottom: 8px"></div>
+<h2 style="margin: 0 0 4px 8px; font-size: 18px; line-height: 24px; font-weight: 700">Thêm mới</h2>
+<a href="AddAsset.dc.html" style="min-height: 64px; padding: 12px; border-radius: 16px; background: var(--bg); color: var(--on); text-decoration: none; display: flex; align-items: center; gap: 12px">
+<span style="width: 40px; height: 40px; border-radius: 12px; background: var(--prc); color: var(--onprc); display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M12 10v6M9 13h6"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Thêm tài sản</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Tài sản mới chưa có trong Aha</span></span>
+</a>
+<a href="RecordTransaction.dc.html" style="min-height: 64px; padding: 12px; border-radius: 16px; background: var(--bg); color: var(--on); text-decoration: none; display: flex; align-items: center; gap: 12px">
+<span style="width: 40px; height: 40px; border-radius: 12px; background: var(--prc); color: var(--onprc); display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Ghi giao dịch</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Mua, bán, nạp, rút cho tài sản đã có</span></span>
+</a>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":1400}}'>
+var PAL = {
+  light: { cash: '#448C56', deposit: '#2C6FAE', gold: '#B97F2B', stock: '#0083A0', etf: '#C06240', fund: '#7457A3', bond: '#808F3B', realEstate: '#AA5478', other: '#8C877D' },
+  dark: { cash: '#63AB74', deposit: '#5590CC', gold: '#C69449', stock: '#009BB1', etf: '#D07758', fund: '#9076BE', bond: '#92A24A', realEstate: '#C06F8F', other: '#8E9A93' }
+};
+var TOTAL = 1318500000, DEBT = 70000000;
+var DATA = {
+  cls: [
+    { key: 'deposit', name: 'Tiền gửi', sub: '2 khoản tiết kiệm', v: 420000000 },
+    { key: 'stock', name: 'Cổ phiếu', sub: '5 mã', v: 285000000 },
+    { key: 'gold', name: 'Vàng', sub: '2 tài sản', v: 238500000 },
+    { key: 'fund', name: 'Quỹ mở', sub: '2 quỹ', v: 160000000 },
+    { key: 'etf', name: 'ETF', sub: '1 quỹ', v: 95000000 },
+    { key: 'bond', name: 'Trái phiếu', sub: '1 tài sản', v: 75000000 },
+    { key: 'cash', name: 'Tiền mặt', sub: '2 ví', v: 45000000 }
+  ],
+  acc: [
+    { key: 'stock', name: 'Công ty chứng khoán B', sub: 'Cổ phiếu · ETF · Trái phiếu', v: 455000000 },
+    { key: 'deposit', name: 'Ngân hàng A', sub: 'Tiền gửi', v: 420000000 },
+    { key: 'gold', name: 'Cất giữ tại nhà', sub: 'Vàng', v: 238500000 },
+    { key: 'fund', name: 'Ứng dụng quỹ C', sub: 'Quỹ mở', v: 160000000 },
+    { key: 'cash', name: 'Tiền mặt', sub: 'Ví', v: 45000000 }
+  ],
+  goal: [
+    { key: 'deposit', name: 'Mua nhà', v: 388500000, target: 2000000000 },
+    { key: 'gold', name: 'Học phí cho con', v: 300000000, target: 500000000 },
+    { key: 'fund', name: 'Quỹ khẩn cấp', v: 150000000, target: 180000000 },
+    { key: 'other', name: 'Chưa phân bổ', sub: 'Chưa gắn với mục tiêu nào', v: 480000000 }
+  ]
+};
+var SERIES = {
+  '1T': { label: '30 ngày qua', from: '05/11', to: '05/12', v: [1236.1, 1239.0, 1234.5, 1241.8, 1245.2, 1248.5] },
+  '3T': { label: '3 tháng qua', from: '05/09', to: '05/12', v: [1190, 1201, 1214, 1208, 1222, 1236.1, 1248.5] },
+  '1N': { label: '12 tháng qua', from: '12/2025', to: '12/2026', v: [1052, 1068, 1090, 1083, 1112, 1135, 1149, 1170, 1190, 1214, 1236.1, 1248.5] },
+  'ALL': { label: 'Từ 2022', from: '2022', to: '2026', v: [640, 760, 880, 1052, 1248.5] }
+};
+var PERIODS = [['1T', '1T'], ['3T', '3T'], ['1N', '1N'], ['ALL', 'Tất cả']];
+var TABS = [['cls', 'Nhóm'], ['acc', 'Tài khoản'], ['goal', 'Mục tiêu']];
+var MASK = '••••••••';
+
+function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function dec(n, d) { return n.toFixed(d).replace('.', ','); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { hidden: false, period: '1T', tab: 'cls', sheet: false };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state;
+    var dark = !!this.props.dark;
+    var pal = dark ? PAL.dark : PAL.light;
+    var money = function (v) { return st.hidden ? MASK + ' ₫' : fmt(v) + ' ₫'; };
+    var change = function (s) {
+      var a = s.v[0] * 1e6, b = s.v[s.v.length - 1] * 1e6, d = b - a;
+      var sign = d >= 0 ? '+' : '−', arrow = d >= 0 ? '▲' : '▼';
+      var pct = sign + dec(Math.abs(d) / a * 100, 1) + '%';
+      return {
+        text: st.hidden ? arrow + ' ' + pct : arrow + ' ' + sign + fmt(Math.abs(d)) + ' ₫ (' + pct + ')',
+        color: d >= 0 ? 'var(--gain)' : 'var(--loss)'
+      };
+    };
+
+    var s = SERIES[st.period];
+    var W = 326, H = 132, T = 10, B = 10;
+    var min = Math.min.apply(null, s.v), max = Math.max.apply(null, s.v);
+    var pts = s.v.map(function (v, i) {
+      return [(6 + i * (W - 12) / (s.v.length - 1)).toFixed(1), (T + (max - v) / (max - min) * (H - T - B)).toFixed(1)];
+    });
+    var line = 'M' + pts.map(function (p) { return p.join(' '); }).join(' L');
+    var last = pts[pts.length - 1];
+    var chg = change(s), heroChg = change(SERIES['1T']);
+    var bn = function (v) { return st.hidden ? MASK : dec(v / 1000, 2) + ' tỷ'; };
+
+    var pillBase = 'height: 40px; border-radius: 999px; font-size: 13px; font-weight: 600; padding: 0 8px; ';
+    var periods = PERIODS.map(function (p) {
+      var on = st.period === p[0];
+      return {
+        label: p[1], pressed: on ? 'true' : 'false',
+        pick: function () { self.setState({ period: p[0] }); },
+        style: pillBase + 'height: 44px; ' + (on ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: transparent; color: var(--on)')
+      };
+    });
+    var tabs = TABS.map(function (t) {
+      var on = st.tab === t[0];
+      return {
+        label: t[1], pressed: on ? 'true' : 'false',
+        pick: function () { self.setState({ tab: t[0] }); },
+        style: pillBase + 'border: 0; ' + (on ? 'background: var(--sf); color: var(--on); box-shadow: 0 1px 2px rgba(20, 28, 25, 0.12)' : 'background: transparent; color: var(--onv)')
+      };
+    });
+    var rows = DATA[st.tab].map(function (r) {
+      var c = pal[r.key];
+      return {
+        name: r.name,
+        sub: r.target ? 'Đạt ' + Math.round(r.v / r.target * 100) + '% · mục tiêu ' + money(r.target) : r.sub,
+        amount: money(r.v),
+        pct: dec(r.v / TOTAL * 100, 1) + '%',
+        dotStyle: 'width: 10px; height: 10px; border-radius: 3px; flex: none; background: ' + c,
+        segStyle: 'flex: ' + r.v + ' 0 0; min-width: 4px; background: ' + c
+      };
+    });
+
+    return {
+      themeClass: dark ? 't-dark' : 't-light',
+      hidden: st.hidden, shown: !st.hidden, hiddenStr: st.hidden ? 'true' : 'false',
+      hideLabel: st.hidden ? 'Hiện số tiền' : 'Ẩn số tiền',
+      toggleHidden: function () { self.setState({ hidden: !st.hidden }); },
+      netWorth: money(TOTAL - DEBT), totalAssets: money(TOTAL), totalDebt: money(DEBT),
+      heroChg: heroChg.text, heroChgColor: heroChg.color,
+      periodLabel: s.label, chgText: chg.text, chgColor: chg.color,
+      linePath: line,
+      areaPath: line + ' L' + last[0] + ' ' + H + ' L' + pts[0][0] + ' ' + H + ' Z',
+      endX: last[0], endY: last[1],
+      startLabel: s.from, endLabel: s.to,
+      rangeText: 'Thấp nhất ' + bn(min) + ' · Cao nhất ' + bn(max),
+      chartAria: 'Biểu đồ đường tài sản ròng, ' + s.label + (st.hidden ? '' : ', từ ' + bn(s.v[0]) + ' đến ' + bn(s.v[s.v.length - 1])),
+      periods: periods, tabs: tabs, rows: rows,
+      sheet: st.sheet, sheetStr: st.sheet ? 'true' : 'false',
+      toggleSheet: function () { self.setState({ sheet: !st.sheet }); },
+      closeSheet: function () { self.setState({ sheet: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
