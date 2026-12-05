@@ -10,6 +10,7 @@ import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformError
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
+import com.aha.wealth.domain.platform.RestorePlatformUseCase
 import com.aha.wealth.domain.platform.UpdatePlatformUseCase
 import com.aha.wealth.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
@@ -45,6 +46,7 @@ class PlatformFormViewModelTest {
         SavedStateHandle(listOfNotNull(editingId?.let { PlatformRoutes.ARG_ID to it }).toMap()),
         CreatePlatformUseCase(repository, ids, clock),
         UpdatePlatformUseCase(repository, clock),
+        RestorePlatformUseCase(repository, clock),
         repository,
     )
 
@@ -166,6 +168,47 @@ class PlatformFormViewModelTest {
         viewModel.save()
 
         assertEquals(PlatformError.NameTakenByArchived("m", "MoMo"), viewModel.state.nameError)
+    }
+
+    @Test
+    fun restoringTheArchivedNamesakeReactivatesItAndOpensIt() {
+        val repository = InMemoryPlatformRepository(listOf(existing("m", "MoMo", PlatformStatus.ARCHIVED)))
+        val viewModel = viewModel(repository)
+        viewModel.onNameChange("momo")
+        viewModel.save()
+
+        viewModel.restoreArchived()
+
+        assertEquals(PlatformStatus.ACTIVE, repository.all.single().status)
+        assertEquals("m", viewModel.state.restoredPlatformId)
+        assertNull(viewModel.state.savedPlatformId)
+    }
+
+    @Test
+    fun restoreDoesNothingWithoutAnArchivedNamesake() {
+        val repository = InMemoryPlatformRepository(listOf(existing("v", "Vietcombank", PlatformStatus.ACTIVE)))
+        val viewModel = viewModel(repository)
+        viewModel.onNameChange("vietcombank")
+        viewModel.save()
+
+        viewModel.restoreArchived()
+
+        assertNull(viewModel.state.restoredPlatformId)
+        assertEquals(PlatformError.NameTaken, viewModel.state.nameError)
+    }
+
+    @Test
+    fun archivedNamesakeDeletedMeanwhileClearsTheErrorSoTheNameCanBeSaved() {
+        val repository = InMemoryPlatformRepository(listOf(existing("m", "MoMo", PlatformStatus.ARCHIVED)))
+        val viewModel = viewModel(repository)
+        viewModel.onNameChange("momo")
+        viewModel.save()
+        kotlinx.coroutines.runBlocking { repository.delete("m") }
+
+        viewModel.restoreArchived()
+
+        assertNull(viewModel.state.restoredPlatformId)
+        assertNull(viewModel.state.nameError)
     }
 
     @Test

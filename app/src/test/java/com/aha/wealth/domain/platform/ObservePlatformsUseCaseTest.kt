@@ -1,9 +1,7 @@
 package com.aha.wealth.domain.platform
 
 import app.cash.turbine.test
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -25,10 +23,7 @@ class ObservePlatformsUseCaseTest {
         updatedAt = 1L,
     )
 
-    private fun holdingsOf(map: Map<String, PlatformHoldings>) =
-        object : PlatformUsageReader {
-            override fun observeHoldings(): Flow<Map<String, PlatformHoldings>> = flowOf(map)
-        }
+    private fun holdingsOf(map: Map<String, PlatformHoldings>) = FakePlatformUsageReader(holdings = map)
 
     private fun useCase(
         repository: PlatformRepository,

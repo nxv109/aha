@@ -1,9 +1,7 @@
 package com.aha.wealth.domain.platform
 
 import app.cash.turbine.test
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -13,11 +11,6 @@ import java.math.BigDecimal
 class ObservePlatformDetailUseCaseTest {
     private val momo = Platform("m", "Ví MoMo", PlatformType.E_WALLET, "Ví phụ", PlatformStatus.ACTIVE, null, 1L, 1L)
 
-    private fun holdingsOf(map: Map<String, PlatformHoldings>) =
-        object : PlatformUsageReader {
-            override fun observeHoldings(): Flow<Map<String, PlatformHoldings>> = flowOf(map)
-        }
-
     @Test
     fun platformComesWithItsHoldings() =
         runTest {
@@ -25,33 +18,65 @@ class ObservePlatformDetailUseCaseTest {
             val useCase =
                 ObservePlatformDetailUseCase(
                     InMemoryPlatformRepository(listOf(momo)),
-                    holdingsOf(
-                        mapOf("m" to holdings),
-                    ),
+                    FakePlatformUsageReader(holdings = mapOf("m" to holdings)),
                 )
 
-            assertEquals(PlatformListItem(momo, holdings), useCase("m").first())
+            assertEquals(PlatformListItem(momo, holdings), useCase("m").first()?.item)
         }
 
     @Test
-    fun platformWithoutHoldingsHasZeroValueAndNoAssets() =
+    fun platformWithoutAssetsHasZeroValueAndCanBeArchivedOrDeleted() =
         runTest {
-            val useCase = ObservePlatformDetailUseCase(InMemoryPlatformRepository(listOf(momo)), holdingsOf(emptyMap()))
+            val useCase =
+                ObservePlatformDetailUseCase(InMemoryPlatformRepository(listOf(momo)), FakePlatformUsageReader())
 
-            assertEquals(PlatformListItem(momo, PlatformHoldings.NONE), useCase("m").first())
+            assertEquals(
+                PlatformDetail(PlatformListItem(momo, PlatformHoldings.NONE), activeAssetCount = 0, canDelete = true),
+                useCase("m").first(),
+            )
+        }
+
+    @Test
+    fun trackedAssetsAreCountedAndForbidDeleting() =
+        runTest {
+            val useCase =
+                ObservePlatformDetailUseCase(
+                    InMemoryPlatformRepository(listOf(momo)),
+                    FakePlatformUsageReader(activeAssets = mapOf("m" to 3)),
+                )
+
+            val detail = useCase("m").first()
+
+            assertEquals(3, detail?.activeAssetCount)
+            assertEquals(false, detail?.canDelete)
+        }
+
+    @Test
+    fun assetHistoryAloneForbidsDeleting() =
+        runTest {
+            val useCase =
+                ObservePlatformDetailUseCase(
+                    InMemoryPlatformRepository(listOf(momo)),
+                    FakePlatformUsageReader(withAssetHistory = setOf("m")),
+                )
+
+            val detail = useCase("m").first()
+
+            assertEquals(0, detail?.activeAssetCount)
+            assertEquals(false, detail?.canDelete)
         }
 
     @Test
     fun followsEditsAndReportsNullOnceDeleted() =
         runTest {
             val repository = InMemoryPlatformRepository(listOf(momo))
-            val useCase = ObservePlatformDetailUseCase(repository, holdingsOf(emptyMap()))
+            val useCase = ObservePlatformDetailUseCase(repository, FakePlatformUsageReader())
 
             useCase("m").test {
-                assertEquals("Ví MoMo", awaitItem()?.platform?.name)
+                assertEquals("Ví MoMo", awaitItem()?.item?.platform?.name)
 
                 repository.update(momo.copy(name = "VÍ MOMO"))
-                assertEquals("VÍ MOMO", awaitItem()?.platform?.name)
+                assertEquals("VÍ MOMO", awaitItem()?.item?.platform?.name)
 
                 repository.delete("m")
                 assertNull(awaitItem())

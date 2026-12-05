@@ -31,11 +31,8 @@ fun AhaNavHost(
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
         composable(PlatformRoutes.ADD) {
             PlatformFormRoute(
-                onSaved = { id ->
-                    navController.navigate(PlatformRoutes.detail(id)) {
-                        popUpTo(PlatformRoutes.ADD) { inclusive = true }
-                    }
-                },
+                onSaved = { id -> navController.openDetailInstead(PlatformRoutes.ADD, id) },
+                onRestored = { id -> navController.openDetailInstead(PlatformRoutes.ADD, id) },
                 onExit = { navController.popBackStack() },
             )
         }
@@ -48,8 +45,14 @@ fun AhaNavHost(
         composable(PlatformRoutes.EDIT) {
             PlatformFormRoute(
                 onSaved = { navController.popBackStack() },
+                onRestored = { id -> navController.openDetailInstead(PlatformRoutes.EDIT, id) },
                 onExit = { navController.popBackStack() },
             )
         }
     }
 }
+
+private fun NavHostController.openDetailInstead(
+    formRoute: String,
+    platformId: String,
+) = navigate(PlatformRoutes.detail(platformId)) { popUpTo(formRoute) { inclusive = true } }

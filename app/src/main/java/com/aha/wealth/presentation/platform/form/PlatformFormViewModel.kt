@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.navigation.PlatformRoutes
 import com.aha.wealth.domain.platform.CreatePlatformUseCase
+import com.aha.wealth.domain.platform.PlatformActionResult
 import com.aha.wealth.domain.platform.PlatformError
 import com.aha.wealth.domain.platform.PlatformInput
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformResult
 import com.aha.wealth.domain.platform.PlatformType
 import com.aha.wealth.domain.platform.PlatformValidation
+import com.aha.wealth.domain.platform.RestorePlatformUseCase
 import com.aha.wealth.domain.platform.UpdatePlatformUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +31,7 @@ data class PlatformFormUiState(
     val isSaving: Boolean = false,
     val showDiscardDialog: Boolean = false,
     val savedPlatformId: String? = null,
+    val restoredPlatformId: String? = null,
     val exitRequested: Boolean = false,
     val isEditing: Boolean = false,
     val isLoading: Boolean = false,
@@ -46,6 +49,7 @@ class PlatformFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val createPlatform: CreatePlatformUseCase,
     private val updatePlatform: UpdatePlatformUseCase,
+    private val restorePlatform: RestorePlatformUseCase,
     private val repository: PlatformRepository,
 ) : ViewModel() {
     private val editingId: String? = savedStateHandle[PlatformRoutes.ARG_ID]
@@ -112,6 +116,21 @@ class PlatformFormViewModel @Inject constructor(
                 )
             }
         }
+
+    fun restoreArchived() {
+        val archived = state.value.nameError as? PlatformError.NameTakenByArchived ?: return
+        viewModelScope.launch {
+            when (restorePlatform(archived.id)) {
+                PlatformActionResult.Done -> {
+                    state.update { it.copy(restoredPlatformId = archived.id) }
+                }
+
+                else -> {
+                    state.update { it.copy(nameError = null) }
+                }
+            }
+        }
+    }
 
     fun requestExit() =
         state.update { if (it.hasChanges) it.copy(showDiscardDialog = true) else it.copy(exitRequested = true) }

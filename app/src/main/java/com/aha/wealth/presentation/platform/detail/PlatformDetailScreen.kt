@@ -5,23 +5,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,6 +29,7 @@ import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.core.designsystem.AmountLarge
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.platform.PlatformListItem
+import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.presentation.platform.icon
 import com.aha.wealth.presentation.platform.labelRes
 
@@ -44,16 +40,45 @@ fun PlatformDetailRoute(
     viewModel: PlatformDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    PlatformDetailScreen(state = state, onBack = onBack, onEdit = onEdit)
+    val dialog by viewModel.dialog.collectAsStateWithLifecycle()
+    val exitRequested by viewModel.exitRequested.collectAsStateWithLifecycle()
+    LaunchedEffect(exitRequested) { if (exitRequested) onBack() }
+    PlatformDetailScreen(
+        state = state,
+        dialog = dialog,
+        actions =
+            PlatformDetailActions(
+                onBack = onBack,
+                onEdit = onEdit,
+                onArchive = viewModel::requestArchive,
+                onRestore = viewModel::restore,
+                onDelete = viewModel::requestDelete,
+                onConfirmArchive = viewModel::confirmArchive,
+                onConfirmDelete = viewModel::confirmDelete,
+                onDismissDialog = viewModel::dismissDialog,
+            ),
+    )
 }
+
+class PlatformDetailActions(
+    val onBack: () -> Unit,
+    val onEdit: (platformId: String) -> Unit,
+    val onArchive: () -> Unit,
+    val onRestore: () -> Unit,
+    val onDelete: () -> Unit,
+    val onConfirmArchive: () -> Unit,
+    val onConfirmDelete: () -> Unit,
+    val onDismissDialog: () -> Unit,
+)
 
 @Composable
 fun PlatformDetailScreen(
     state: PlatformDetailUiState,
-    onBack: () -> Unit,
-    onEdit: (platformId: String) -> Unit,
+    dialog: PlatformDetailDialog?,
+    actions: PlatformDetailActions,
     modifier: Modifier = Modifier,
 ) {
+    val onBack = actions.onBack
     Column(modifier = modifier.fillMaxSize()) {
         when (state) {
             PlatformDetailUiState.Loading -> {
@@ -71,32 +96,16 @@ fun PlatformDetailScreen(
             }
 
             is PlatformDetailUiState.Loaded -> {
+                val platform = state.detail.item.platform
                 AhaTopAppBar(
-                    title = state.item.platform.name,
+                    title = platform.name,
                     onBack = onBack,
-                    actions = { DetailMenu(onEdit = { onEdit(state.item.platform.id) }) },
+                    actions = { PlatformDetailMenu(state.detail, actions) },
                 )
-                PlatformDetailContent(state.item)
+                if (platform.status == PlatformStatus.ARCHIVED) ArchivedBanner()
+                PlatformDetailContent(state.detail.item)
+                PlatformDetailDialogHost(dialog = dialog, platformName = platform.name, actions = actions)
             }
-        }
-    }
-}
-
-@Composable
-private fun DetailMenu(onEdit: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.platform_edit)) },
-                onClick = {
-                    expanded = false
-                    onEdit()
-                },
-            )
         }
     }
 }
@@ -140,6 +149,22 @@ private fun PlatformDetailContent(item: PlatformListItem) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ArchivedBanner() {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.sm),
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Text(
+            text = stringResource(R.string.platform_archived_banner),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = AhaSpace.md, vertical = AhaSpace.sm),
+        )
     }
 }
 

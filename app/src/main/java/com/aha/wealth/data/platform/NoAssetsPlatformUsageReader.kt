@@ -8,4 +8,8 @@ import javax.inject.Inject
 
 class NoAssetsPlatformUsageReader @Inject constructor() : PlatformUsageReader {
     override fun observeHoldings(): Flow<Map<String, PlatformHoldings>> = flowOf(emptyMap())
+
+    override suspend fun activeAssetCount(platformId: String): Int = 0
+
+    override suspend fun hasAnyAsset(platformId: String): Boolean = false
 }

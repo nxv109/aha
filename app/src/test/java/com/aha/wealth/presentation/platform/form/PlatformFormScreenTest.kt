@@ -43,6 +43,7 @@ class PlatformFormScreenTest {
                     onBack = { calls += "back" },
                     onConfirmDiscard = { calls += "discard" },
                     onDismissDiscard = { calls += "keep" },
+                    onRestoreArchived = { calls += "restore" },
                 )
             }
         }
@@ -91,6 +92,22 @@ class PlatformFormScreenTest {
     }
 
     @Test
+    fun archivedNameErrorOffersToRestoreThatPlatform() {
+        show(PlatformFormUiState(name = "momo", nameError = PlatformError.NameTakenByArchived("m", "MoMo")))
+
+        composeRule.onNodeWithText("Khôi phục").performClick()
+
+        assertEquals(listOf("restore"), calls)
+    }
+
+    @Test
+    fun otherNameErrorsOfferNoRestore() {
+        show(PlatformFormUiState(name = "vietcombank", nameError = PlatformError.NameTaken))
+
+        composeRule.onNodeWithText("Khôi phục").assertDoesNotExist()
+    }
+
+    @Test
     fun noteErrorSitsUnderTheNoteField() {
         show(PlatformFormUiState(name = "Vietcombank", note = "a".repeat(501), noteError = PlatformError.NoteTooLong))
 
@@ -134,6 +151,7 @@ class PlatformFormScreenTest {
                     onBack = {},
                     onConfirmDiscard = {},
                     onDismissDiscard = {},
+                    onRestoreArchived = {},
                 )
             }
         }

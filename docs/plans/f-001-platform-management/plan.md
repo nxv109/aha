@@ -340,7 +340,7 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Verification:**
 - [x] `./gradlew testDebugUnitTest --tests "*UpdatePlatformUseCaseTest*" --tests "*PlatformDetail*" --tests "*PlatformForm*"`
 
-**Kết quả (2026-12-05):** Xong, 25 test mới, toàn bộ 119 test xanh; lint 0 lỗi; `domain` + `data` phủ 100% dòng và nhánh. Đã cài lên điện thoại, app mở không crash; chưa bấm thử màn chi tiết và sửa vì máy đang khoá và trên máy chưa có nền tảng nào (không lưu dữ liệu thử khi chưa có chức năng xoá). Kiểm tay đầy đủ để ở checkpoint F-001.
+**Kết quả (2026-12-05):** Xong, 25 test mới, toàn bộ 119 test xanh; lint 0 lỗi; `koverVerifyDebug` đạt (con số 100% ghi lúc đầu là đọc nhầm báo cáo cũ, xem Task 11). Đã cài lên điện thoại, app mở không crash; chưa bấm thử màn chi tiết và sửa vì máy đang khoá và trên máy chưa có nền tảng nào (không lưu dữ liệu thử khi chưa có chức năng xoá). Kiểm tay đầy đủ để ở checkpoint F-001.
 - Route mới `platform/{platformId}/edit`. Chạm một dòng ở danh sách (cả nhóm đã lưu trữ) mở chi tiết; menu ⋮ → "Sửa" mở form; lưu hoặc bỏ thì quay về chi tiết, màn chi tiết tự cập nhật vì nó theo dõi bản ghi (`observeById`), không cần truyền kết quả về.
 - Form dùng chung cho thêm và sửa: có `platformId` trong route là chế độ sửa (tiêu đề "Sửa nền tảng", điền sẵn giá trị đã lưu, "có thay đổi" so với giá trị đã lưu). Nền tảng không còn tồn tại khi mở form hoặc khi lưu (lỗi `NotFound`) thì form tự đóng.
 - R3 so trùng tên bỏ qua chính nền tảng đang sửa; trùng với bản đã lưu trữ vẫn báo kèm tên bản đó như khi thêm (dùng chung `asNameConflict()`).
@@ -359,12 +359,20 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** `PlatformUsageReader` + `NoAssetsPlatformUsageReader`; `ArchivePlatformUseCase` (R4), `RestorePlatformUseCase` (R5), `DeletePlatformUseCase` (R6). Menu chi tiết: Lưu trữ / Khôi phục / Xoá (Xoá chỉ hiện khi `hasAnyAsset = false`) với hộp thoại xác nhận; dải "Đã lưu trữ". Form: lỗi R2 kèm nút "Khôi phục" → khôi phục và mở chi tiết của bản đó.
 
 **Acceptance criteria:**
-- [ ] R4: `activeAssetCount = 3` → lỗi mang N = 3, không đổi trạng thái; `= 0` → `ARCHIVED`, `archivedAt = clock`. R5: khôi phục → `ACTIVE`, `archivedAt = null`. R6: `hasAnyAsset = true` → xoá bị từ chối; `false` → bản ghi biến mất (test domain với `PlatformUsageReader` giả ở ranh giới).
-- [ ] UI test: lưu trữ → biến khỏi danh sách chính, hiện trong "Đã lưu trữ (1)"; khôi phục → trở lại; xoá → về danh sách, không còn dòng đó.
-- [ ] UI test: thêm tên trùng một bản đã lưu trữ → thông báo kèm "Khôi phục" → chạm → mở chi tiết của bản đó, trạng thái đang hoạt động.
+- [x] R4: `activeAssetCount = 3` → lỗi mang N = 3, không đổi trạng thái; `= 0` → `ARCHIVED`, `archivedAt = clock`. R5: khôi phục → `ACTIVE`, `archivedAt = null`. R6: `hasAnyAsset = true` → xoá bị từ chối; `false` → bản ghi biến mất (test domain với `PlatformUsageReader` giả ở ranh giới).
+- [x] UI test: lưu trữ → biến khỏi danh sách chính, hiện trong "Đã lưu trữ (1)"; khôi phục → trở lại; xoá → về danh sách, không còn dòng đó.
+- [x] UI test: thêm tên trùng một bản đã lưu trữ → thông báo kèm "Khôi phục" → chạm → mở chi tiết của bản đó, trạng thái đang hoạt động.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*Archive*" --tests "*Restore*" --tests "*DeletePlatform*" --tests "*PlatformDetail*" --tests "*PlatformForm*"`
+- [x] `./gradlew testDebugUnitTest --tests "*Archive*" --tests "*Restore*" --tests "*DeletePlatform*" --tests "*PlatformDetail*" --tests "*PlatformForm*"`
+
+**Kết quả (2026-12-05):** Xong, 37 test mới, toàn bộ 156 test xanh; lint 0 lỗi; `domain` phủ 100% dòng và nhánh, `data` thiếu đúng 1 dòng nằm trong code Hilt tự sinh (`NoAssetsPlatformUsageReader_Factory`). Đã cài lên điện thoại, app mở không crash; chưa bấm thử vì máy đang khoá. Kiểm tay để ở checkpoint F-001.
+- `PlatformUsageReader` thêm `activeAssetCount(id)` và `hasAnyAsset(id)` đúng như spec; `NoAssetsPlatformUsageReader` trả `0` / `false`. Test dùng chung `FakePlatformUsageReader` (đặt số tài sản đang theo dõi và tập nền tảng đã từng có tài sản).
+- Ba use case trả cùng một kiểu `PlatformActionResult` (`Done`, `NotFound`, `ActiveAssetsRemain(n)`, `HasAssetHistory`). Lưu trữ và khôi phục cũng đặt `updatedAt` = đồng hồ (spec không nói, chọn vì đây là một lần đổi bản ghi). Lưu trữ lại bản đã lưu trữ hoặc khôi phục bản đang hoạt động không ghi gì, giữ `archivedAt` cũ. Xoá cũng bị chặn khi còn tài sản đang theo dõi (có tài sản thì đương nhiên đã "từng có").
+- Màn chi tiết lấy thêm số tài sản đang theo dõi và cờ "được xoá" (`PlatformDetail`), nên chọn Lưu trữ khi còn tài sản sẽ báo "Còn N tài sản…" ngay thay vì hỏi xác nhận; use case vẫn kiểm lại lúc lưu. Xoá xong màn tự đóng về danh sách.
+- R2 trong form: nút "Khôi phục" nằm ngay dưới lỗi của ô Tên. Chạm → khôi phục bản đó và mở chi tiết của nó, thay chỗ form (cả khi đang thêm lẫn đang sửa). Nếu bản đó đã bị xoá trong lúc ấy thì lỗi biến mất để lưu lại được.
+- Test luồng `PlatformLifecycleFlowTest`: lưu trữ → "Đã lưu trữ (1)" → khôi phục → xoá → danh sách trống; và thêm tên trùng bản đã lưu trữ → "Khôi phục" → mở chi tiết, trạng thái đang hoạt động. Đã thử gỡ điều hướng sau khi khôi phục và gỡ việc đóng màn sau khi xoá thì cả hai test đỏ.
+- **Sửa số liệu Task 10:** con số "phủ 100%" ghi ở Task 10 đọc từ `reportDebug.xml` cũ (`koverVerifyDebug` không tạo lại file này). Thực tế thiếu 1 nhánh: đổi sang một tên chưa ai dùng; đã thêm test ở task này. Từ giờ đọc độ phủ sau khi chạy `koverXmlReportDebug`.
 
 **Blocked by:** Task 10
 

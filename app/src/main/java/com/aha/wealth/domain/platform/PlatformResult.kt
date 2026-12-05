@@ -29,3 +29,15 @@ sealed interface PlatformError {
 
 internal fun Platform.asNameConflict(): PlatformError =
     if (status == PlatformStatus.ARCHIVED) PlatformError.NameTakenByArchived(id, name) else PlatformError.NameTaken
+
+sealed interface PlatformActionResult {
+    data object Done : PlatformActionResult
+
+    data object NotFound : PlatformActionResult
+
+    data class ActiveAssetsRemain(
+        val count: Int,
+    ) : PlatformActionResult
+
+    data object HasAssetHistory : PlatformActionResult
+}

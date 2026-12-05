@@ -42,6 +42,17 @@ class UpdatePlatformUseCaseTest {
         }
 
     @Test
+    fun renamingToANameNobodyUsesIsSaved() =
+        runTest {
+            val repository = InMemoryPlatformRepository(listOf(platform("m", "Ví MoMo"), platform("v", "Vietcombank")))
+
+            val result = useCase(repository)("m", PlatformInput("Ví chính", PlatformType.E_WALLET, null))
+
+            assertEquals(PlatformResult.Saved("m"), result)
+            assertEquals("Ví chính", repository.all.first { it.id == "m" }.name)
+        }
+
+    @Test
     fun typeAndNoteChangeWhileStatusAndArchivedAtStay() =
         runTest {
             val archived = platform("m", "Ví MoMo", PlatformStatus.ARCHIVED, note = "cũ")

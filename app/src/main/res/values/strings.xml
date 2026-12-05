@@ -40,4 +40,14 @@
     <string name="more_options">Thêm lựa chọn</string>
     <string name="platform_edit">Sửa</string>
     <string name="platform_edit_title">Sửa nền tảng</string>
+    <string name="platform_archive">Lưu trữ</string>
+    <string name="platform_restore">Khôi phục</string>
+    <string name="platform_delete">Xoá</string>
+    <string name="platform_archived_banner">Đã lưu trữ</string>
+    <string name="platform_archive_confirm_title">Lưu trữ «%1$s»?</string>
+    <string name="platform_archive_confirm_text">Nền tảng sẽ ẩn khỏi danh sách, lịch sử vẫn giữ nguyên.</string>
+    <string name="platform_delete_confirm_title">Xoá vĩnh viễn «%1$s»?</string>
+    <string name="platform_archive_blocked">Còn %1$d tài sản đang theo dõi. Hãy ngừng theo dõi chúng trước.</string>
+    <string name="action_cancel">Huỷ</string>
+    <string name="action_understood">Đã hiểu</string>
 </resources>
