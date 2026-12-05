@@ -296,9 +296,18 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Estimated scope:** M
 
 ### Checkpoint: Xem và thêm (sau Task 4–8)
-- [ ] Cổng xanh, độ phủ đạt.
-- [ ] Manual trên điện thoại (sáng và tối): thêm một tài sản mỗi cách định giá, một lần qua "+ Nền tảng mới"; S4 và S7 đúng số. Dọn dữ liệu test sau khi kiểm.
+- [x] Cổng xanh, độ phủ đạt.
+- [x] Manual trên điện thoại (sáng và tối): thêm một tài sản mỗi cách định giá, một lần qua "+ Nền tảng mới"; S4 và S7 đúng số. Dọn dữ liệu test sau khi kiểm.
 - [ ] Người dùng xem trước khi sang Phase 3.
+
+**Kết quả (2026-12-06):** Điện thoại Android 15, bản build sau Task 8.
+- Sao lưu DB trước khi kiểm (app đã dừng, `run-as` + `tar`): version 2, 1 nền tảng thật (mã băm giống bản sao lưu version 1), 0 tài sản.
+- Thêm "So tiet kiem" (Tiền gửi, 200.000.000) → S7 đúng giá trị, dòng "Định giá 06/12/2026 · nhập tay", một mốc; quay lại về thẳng S4: "Tiền gửi · 1", 100,0%.
+- Thêm "FPT" (Cổ phiếu) qua "+ Nền tảng mới" tạo "TCBS": quay về S6 với TCBS được chọn, tên và số lượng còn nguyên; ô Giá trị hiện tại "1.000 cổ phiếu × 85.000 ₫" / "85.000.000 ₫"; S7 "Định giá 85.000 ₫ / cổ phiếu · 06/12/2026 · nhập tay", ô Số lượng "1.000 cổ phiếu". S4: 2 tài sản, 285.000.000 ₫, 70,2% / 29,8%.
+- Xem cả chế độ sáng và tối: S4, S7, form Cổ phiếu, form Vàng (3 chip đơn vị, không chọn sẵn nền tảng vì chưa có tài sản Vàng nào).
+- Dọn dữ liệu: dừng app, khôi phục bản sao lưu; ba file DB giống hệt bản sao lưu (so mã băm), app mở lại thấy "Chưa có tài sản nào" và đúng 1 nền tảng cũ. Trả lại chế độ tối, tắt giữ màn hình sáng.
+- Còn lại cho người dùng: bấm giờ thêm một tài sản Tiền gửi bằng bàn phím Telex thật (mục tiêu dưới 1 phút, Task 6). `adb input` không gõ được tiếng Việt nên phần này chưa làm.
+
 
 ### Phase 3: Vòng đời và nối với nền tảng
 
