@@ -6,7 +6,7 @@
         android:allowBackup="false"
         android:label="Aha"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/Theme.Aha">
         <activity
             android:name=".MainActivity"
             android:exported="true">

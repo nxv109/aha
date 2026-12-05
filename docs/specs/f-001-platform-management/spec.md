@@ -33,7 +33,7 @@
 | Database | Room 3 (`androidx.room3`, qua KSP) trên SQLite với `BundledSQLiteDriver`, `AhaDatabase` version 1, `exportSchema = true`, schema xuất ra `app/schemas/` và commit vào git. Chọn Room 3 để để ngỏ đường làm app iOS (Kotlin Multiplatform) |
 | DI | Hilt |
 | Điều hướng | Navigation Compose; thanh điều hướng dưới 4 tab: **Tổng quan**, **Tài sản**, **Mục tiêu**, **Lịch sử**. Tổng quan / Mục tiêu / Lịch sử hiện màn trống "Sắp có" cho đến khi spec của chúng được làm |
-| Theme | Material 3; màu từ PRD §1.0: Deep Forest `#202C28` (primary), Warm Ivory `#EAE7DC` (background sáng), Sage `#A9B6A9` (secondary), Muted Gold `#B89A70` (tertiary/điểm nhấn). Font Manrope (đóng gói trong app, không tải qua mạng). Chỉ giao diện sáng ở Phase 1 |
+| Theme | Material 3, **sáng và tối** theo cài đặt hệ thống (chốt 2026-12-05). Màu theo vai trò lấy từ bộ token thiết kế (`docs/design/aha-design-tokens.md`), dựa trên 4 màu thương hiệu PRD §1.0: Deep Forest `#202C28`, Warm Ivory `#EAE7DC`, Sage `#A9B6A9`, Muted Gold `#B89A70`. Chế độ tối là bảng màu riêng, không đảo màu tự động; không dùng màu động (Material You). Font Manrope (đóng gói trong app, không tải qua mạng); mọi số tiền dùng chữ số đều độ rộng (`tnum`) |
 | Tiền | Mọi số tiền là `BigDecimal` trong domain, lưu dạng chuỗi thập phân trong DB. Hiển thị qua **một** composable `MoneyText` dùng `vi-VN` (`1.234.567 ₫`). F-009 sẽ che số tại đúng chỗ này |
 | Thời gian | Lưu epoch millis UTC; lấy giờ qua interface `Clock` (inject được trong test) |
 | ID | UUID dạng chuỗi, sinh qua interface `IdGenerator` |
@@ -218,7 +218,7 @@ class CreatePlatformUseCase @Inject constructor(
 **Phần 0**
 - [ ] `./gradlew assembleDebug` build thành công; app mở được trên Android 8.0 (API 26) và bản mới nhất.
 - [ ] Thanh điều hướng dưới có đúng 4 tab Tổng quan / Tài sản / Mục tiêu / Lịch sử; 3 tab chưa làm hiện "Sắp có".
-- [ ] Theme dùng đúng 4 màu thương hiệu và font Manrope đóng gói trong app.
+- [ ] Theme sáng và tối dùng đúng bảng màu theo vai trò của bộ token, đổi theo cài đặt hệ thống; font Manrope đóng gói trong app.
 - [ ] Manifest đã merge không có quyền nào, đặc biệt không có `android.permission.INTERNET` (kiểm bằng `aapt dump permissions` hoặc test đọc manifest đã merge).
 - [ ] `app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json` tồn tại và được commit.
 - [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug` xanh.

@@ -143,16 +143,25 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 
 #### Task 3: Theme thương hiệu
 
-**Description:** Theme Material 3 chỉ có nền sáng: Deep Forest `#202C28` (primary), Warm Ivory `#EAE7DC` (background), Sage `#A9B6A9` (secondary), Muted Gold `#B89A70` (tertiary). Font Manrope (giấy phép SIL OFL) đóng gói trong `res/font/`.
+**Description:** Theme Material 3 **sáng và tối** (người dùng chốt 2026-12-05), đổi theo cài đặt hệ thống, không dùng màu động. Màu theo vai trò lấy từ bộ token `docs/design/aha-design-tokens.md` (bản nháp v0.1; mọi giá trị nằm trong `Color.kt` để sửa một chỗ khi token được duyệt). Font Manrope variable (giấy phép SIL OFL) đóng gói trong `res/font/`, kèm file giấy phép trong `assets/licenses/`. Kiểu chữ cho số tiền bật `tnum`. Nền cửa sổ trước khi Compose vẽ cũng theo sáng/tối để không chớp trắng.
 
 **Acceptance criteria:**
-- [ ] `AhaTheme` cung cấp đúng 4 màu cho các vai trò trên; test Robolectric đọc `MaterialTheme.colorScheme` bên trong `AhaTheme` và so khớp.
-- [ ] Typography dùng Manrope từ `res/font/` (không có font tải qua mạng — `GoogleFont` provider không được dùng).
+- [x] `AhaThemeTest` (Robolectric) đọc `MaterialTheme.colorScheme` bên trong `AhaTheme`: chế độ sáng có `primary #202C28`, `background #EAE7DC`, `tertiary #B89A70`; chế độ tối có `primary #A9B6A9`, `background #141C19`, `surface #202C28`.
+- [x] `AhaTheme()` không truyền tham số đi theo hệ thống: chạy với cấu hình `night` thì ra bảng màu tối.
+- [x] Typography dùng Manrope từ `res/font/` (không có font tải qua mạng — `GoogleFont` provider không được dùng); cỡ chữ đúng token (vd. `bodyLarge` 16sp/24sp).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*AhaThemeTest*"`
+- [x] `./gradlew testDebugUnitTest --tests "*AhaThemeTest*"`
 
 **Blocked by:** Task 2
+
+**Kết quả (2026-12-05):** Xong, 6 test mới, toàn bộ 45 test xanh; `lintDebug` 0 lỗi.
+- Font: `Manrope[wght].ttf` từ `github.com/google/fonts` (`ofl/manrope`, SHA-256 `3ae11c49…6ae6`), lưu thành `res/font/manrope_variable.ttf`; đã kiểm bảng ký tự có đủ chữ có dấu tiếng Việt và `₫`. Bốn độ đậm 400/500/600/700 lấy từ một file variable (`FontVariation`, cần API 26 — đúng `minSdk`).
+- Material không có vai trò `accent`: `accent`/`onAccent` của token map vào `tertiary`/`onTertiary` (đúng mục 8 của token). Token không định nghĩa `secondary`; đặt `secondary` = `primary` và `secondaryContainer` = `primaryContainer` vì thanh điều hướng của Material 3 tô chỉ báo tab bằng `secondaryContainer`, còn token muốn chỉ báo tab dùng `primaryContainer`. `onError` không có trong token, dùng giá trị mặc định của Material 3.
+- Chưa làm màu mở rộng (`gain`, `loss`, `warning`, `accentText`, `chart.*`) và `AhaDimens`: F-001 chưa dùng tới; thêm ở chức năng đầu tiên cần.
+- `MoneyText` luôn bật `tnum` trên kiểu chữ được truyền vào; có sẵn `AmountHero` / `AmountLarge` / `AmountMedium`.
+- Nền cửa sổ (`res/values*/themes.xml`) theo sáng/tối nên lúc mở app không chớp trắng ở chế độ tối.
+- Bộ token vẫn là bản nháp và chưa được commit (thuộc phiên thiết kế khác); khi token đổi chỉ cần sửa `Color.kt` / `Type.kt`.
 
 **Files likely touched (mới):** `core/designsystem/Color.kt`, `core/designsystem/Type.kt`, `core/designsystem/Theme.kt`, `app/src/main/res/font/manrope_*.ttf`, `app/src/test/.../core/designsystem/AhaThemeTest.kt`
 

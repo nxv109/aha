@@ -13,5 +13,9 @@ fun MoneyText(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
 ) {
-    Text(text = MoneyFormatter.formatVnd(amount), modifier = modifier, style = style)
+    Text(
+        text = MoneyFormatter.formatVnd(amount),
+        modifier = modifier,
+        style = style.copy(fontFeatureSettings = "tnum"),
+    )
 }
