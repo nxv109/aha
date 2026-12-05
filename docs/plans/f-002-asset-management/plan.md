@@ -91,12 +91,18 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** Mô hình domain (`Asset`, `AssetStatus`, `Valuation`, `ValuationMethod`, `ValuationSource`, `AssetUnit`, `AssetCategory`, `DefaultAssetCategories`), `ValuationMath`, `DecimalInput`, `AssetValidation` (A1), `AssetRepository` (interface), `AssetError` / `AssetResult`, và `CreateAssetUseCase` (A1, A2, A3) chạy với repository giả trong bộ nhớ. Thêm `ZoneId` vào `CoreModule`.
 
 **Acceptance criteria:**
-- [ ] A1 đúng ở các biên: tên 50/51 ký tự, ghi chú 500/501, số lượng 6/7 chữ số thập phân, giá và số tiền 0/1, giá vốn trống / 0 / âm, ngày hôm nay / ngày mai, đơn vị không thuộc nhóm, nhóm không đổi được cách định giá mà chọn "Số lượng × giá".
-- [ ] A2: trùng tên tài sản đang theo dõi cùng nền tảng bị chặn ("VÍ" = "ví"); khác nền tảng hoặc trùng tài sản đã ngừng thì lưu được. Nền tảng đã lưu trữ bị chặn.
-- [ ] A3: tạo xong có một `Asset` và một `Valuation` (`MANUAL`, đúng ngày, `value` = 1,5 × 3 → 5). `DecimalInput.parse("1.234.567")` = 1234567, `parse("1,5")` = 1.5, chuỗi rác → `null`.
+- [x] A1 đúng ở các biên: tên 50/51 ký tự, ghi chú 500/501, số lượng 6/7 chữ số thập phân, giá và số tiền 0/1, giá vốn trống / 0 / âm, ngày hôm nay / ngày mai, đơn vị không thuộc nhóm, nhóm không đổi được cách định giá mà chọn "Số lượng × giá".
+- [x] A2: trùng tên tài sản đang theo dõi cùng nền tảng bị chặn ("VÍ" = "ví"); khác nền tảng hoặc trùng tài sản đã ngừng thì lưu được. Nền tảng đã lưu trữ bị chặn.
+- [x] A3: tạo xong có một `Asset` và một `Valuation` (`MANUAL`, đúng ngày, `value` = 1,5 × 3 → 5). `DecimalInput.parse("1.234.567")` = 1234567, `parse("1,5")` = 1.5, chuỗi rác → `null`.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug`
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 190 test (thêm 26), độ phủ `domain` + `data` 400/401 dòng, 148/150 nhánh (2 nhánh thiếu nằm trong lớp `*_Factory` do Hilt sinh); lint 0 lỗi.
+- `AssetValidation.validate` trả **tập lỗi** thay vì một lỗi như nền tảng, vì form tài sản hiện mọi lỗi cùng lúc (bản mẫu). `CreateAssetUseCase` thêm `PlatformUnavailable` (nền tảng không có hoặc đã lưu trữ) và `NameTaken` vào cùng tập.
+- `DecimalInput.parse` bỏ mọi dấu chấm rồi nhận `\d+(,\d+)?`; không nhận dấu âm. Số lượng lưu ở dạng đã bỏ số 0 thừa (`1,5000000` → `1.5`).
+- Số đếm ký tự dùng lại `PlatformValidation.charCount` (đếm theo NFC).
+- `ZoneId` cung cấp qua `CoreModule` (`ZoneId.systemDefault()`); test dùng `Asia/Ho_Chi_Minh`.
 
 **Blocked by:** None — có thể bắt đầu ngay.
 
