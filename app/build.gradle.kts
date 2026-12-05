@@ -1,9 +1,12 @@
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room3)
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -34,10 +37,30 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 room3 {
     schemaDirectory("$projectDir/schemas")
+}
+
+kover {
+    reports {
+        filters {
+            includes {
+                packages("com.aha.wealth.domain", "com.aha.wealth.data")
+            }
+        }
+        verify {
+            rule {
+                minBound(90, CoverageUnit.LINE)
+                minBound(80, CoverageUnit.BRANCH)
+            }
+        }
+    }
 }
 
 dependencies {
@@ -55,4 +78,14 @@ dependencies {
     implementation(libs.room3.runtime)
     implementation(libs.androidx.sqlite.bundled)
     ksp(libs.room3.compiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

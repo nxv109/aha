@@ -42,7 +42,11 @@ Dựng project Android từ con số 0 (repo hiện chỉ có README, PRD, brief
 | Dagger / Hilt | 2.61 | Maven Central `com.google.dagger` |
 | AndroidX Hilt (`hilt-navigation-compose`) | 1.4.0 | developer.android.com/jetpack/androidx/releases/hilt |
 | Robolectric | 4.18.1 | Maven Central `org.robolectric:robolectric` |
-| Navigation Compose, Lifecycle, coroutines-test, Turbine, Kover, Spotless, ktlint | Tra ở task đầu tiên dùng tới (Task 2, Task 4), chọn bản ổn định mới nhất | Chưa tra |
+| `androidx.sqlite:sqlite-bundled-jvm` (chỉ cho test) | 2.7.1 | Google Maven |
+| JUnit / `androidx.test:core-ktx` | 4.13.2 / 1.7.0 | Maven Central, Google Maven |
+| kotlinx-coroutines-test / Turbine | 1.11.0 / 1.2.1 | Maven Central |
+| Kover / Spotless / ktlint | 0.9.11 / 8.12.0 / 1.8.0 | Gradle Plugin Portal, Maven Central |
+| Navigation Compose, Lifecycle | Tra ở Task 4, chọn bản ổn định mới nhất | Chưa tra |
 
 ## Dependency Graph
 
@@ -118,13 +122,18 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** Thêm JUnit4, kotlinx-coroutines-test, Turbine, Robolectric, Compose UI Test (chạy trên Robolectric), Kover (ngưỡng 90% dòng / 80% nhánh cho `com.aha.wealth.domain..` và `com.aha.wealth.data..`), Spotless + ktlint. Test đầu tiên kiểm manifest đã merge không có quyền nào.
 
 **Acceptance criteria:**
-- [ ] `NoPermissionsManifestTest` đọc manifest đã merge (qua `PackageManager` trên Robolectric) và khẳng định danh sách quyền rỗng; thêm thử `INTERNET` vào manifest thì test đỏ.
-- [ ] `./gradlew spotlessCheck` và `./gradlew koverVerifyDebug` chạy được.
-- [ ] `.editorconfig` cấu hình ktlint cho Compose (cho phép tên hàm `@Composable` viết hoa).
-- [ ] `SqliteDriverSmokeTest` mở `BundledSQLiteDriver().open(":memory:")`, chạy `SELECT 1` và ra kết quả 1 trong `testDebugUnitTest`.
+- [x] `NoPermissionsManifestTest` đọc manifest đã merge (qua `PackageManager` trên Robolectric) và khẳng định không có quyền nào ngoài quyền chữ ký `<package>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` do `androidx.core` tự khai báo (xem ghi chú Task 1); thêm thử `INTERNET` vào manifest thì test đỏ.
+- [x] `./gradlew spotlessCheck` và `./gradlew koverVerifyDebug` chạy được.
+- [x] `.editorconfig` cấu hình ktlint cho Compose (cho phép tên hàm `@Composable` viết hoa).
+- [x] `SqliteDriverSmokeTest` mở `BundledSQLiteDriver().open(":memory:")`, chạy `SELECT 1` và ra kết quả 1 trong `testDebugUnitTest`.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug`
+
+**Kết quả (2026-12-05):** Xong, 2/2 test xanh.
+- Rủi ro driver đã xảy ra đúng như dự đoán: `sqlite-bundled` bản Android chỉ có `.so` cho điện thoại, test JVM báo `UnsatisfiedLinkError`. Khắc phục bằng `testImplementation` bản `sqlite-bundled-jvm` (có thư viện native cho macOS/Linux), không cần lùi về `AndroidSQLiteDriver`.
+- Đã kiểm hai chiều: thêm `INTERNET` thì `NoPermissionsManifestTest` đỏ ở dòng assert; thêm khoảng trắng thừa thì `spotlessCheck` báo lỗi.
+- `koverVerifyDebug` đang qua vì chưa có lớp nào trong `domain`/`data`; ngưỡng bắt đầu có tác dụng từ Task 6.
 
 **Blocked by:** Task 1
 
