@@ -53,6 +53,9 @@ kover {
             includes {
                 packages("com.aha.wealth.domain", "com.aha.wealth.data")
             }
+            excludes {
+                classes("*_Factory", "*_MembersInjector", "*_HiltModules*", "Hilt_*")
+            }
         }
         verify {
             rule {

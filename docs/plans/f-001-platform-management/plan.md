@@ -211,14 +211,21 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** Mô hình `Platform`, `PlatformType` (7 loại), `PlatformStatus`, `PlatformInput`, `PlatformError`/`PlatformResult`, interface `PlatformRepository` (gồm `findByNameKey`, `insert`, `update`, `delete`, `observeAll`, `getById`), `PlatformValidation`, `CreatePlatformUseCase` như đoạn mẫu trong spec. Test dùng repository trong bộ nhớ.
 
 **Acceptance criteria:**
-- [ ] Validation: tên 0 ký tự (sau chuẩn hoá) → lỗi trống; 1 và 50 → hợp lệ; 51 → lỗi độ dài; ghi chú 500 → hợp lệ, 501 → lỗi; ghi chú toàn khoảng trắng → lưu `null`.
-- [ ] R1: tên trùng bản đang hoạt động → `NameTaken`; R2: trùng bản đã lưu trữ → `NameTakenByArchived(id, name)`; không ghi gì vào repository khi lỗi.
-- [ ] Tạo thành công: `status = ACTIVE`, `createdAt = updatedAt = clock`, `id` từ `IdGenerator`.
+- [x] Validation: tên 0 ký tự (sau chuẩn hoá) → lỗi trống; 1 và 50 → hợp lệ; 51 → lỗi độ dài; ghi chú 500 → hợp lệ, 501 → lỗi; ghi chú toàn khoảng trắng → lưu `null`.
+- [x] R1: tên trùng bản đang hoạt động → `NameTaken`; R2: trùng bản đã lưu trữ → `NameTakenByArchived(id, name)`; không ghi gì vào repository khi lỗi.
+- [x] Tạo thành công: `status = ACTIVE`, `createdAt = updatedAt = clock`, `id` từ `IdGenerator`.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.platform.*"`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.platform.*"`
 
 **Blocked by:** Task 5
+
+**Kết quả (2026-12-05):** Xong, 15 test mới, toàn bộ 33 test xanh; `koverVerifyDebug` giờ đã đo thật trên `domain`.
+- "Ký tự" đếm theo code point sau khi chuẩn hoá NFC (`PlatformValidation.charCount`), không theo đơn vị UTF-16: chữ "ế" gõ dạng tổ hợp vẫn là 1 ký tự, emoji 💰 là 1. Bộ đếm `x/50`, `x/500` ở Task 9 dùng chung hàm này.
+- Độ dài ghi chú tính sau khi cắt khoảng trắng hai đầu, khớp với giá trị thực sự được lưu.
+- Lỗi tên được báo trước lỗi ghi chú (một lỗi mỗi lần bấm Lưu, theo mẫu code của spec).
+- `Platform` không mang `nameKey`; khoá được tính từ `name` qua `NameNormalizer.key` khi tra cứu và khi lưu (Task 7).
+- Kover loại trừ lớp do Hilt sinh (`*_Factory`, `*_MembersInjector`, `Hilt_*`, `*_HiltModules*`), vì `CreatePlatformUseCase_Factory` làm độ phủ dòng tụt xuống 89,2%. Lần đo này cũng lộ ra nhánh "tạo khi không có ghi chú" chưa có test, đã bổ sung.
 
 **Files likely touched (mới):** `domain/platform/Platform.kt` (gồm type/status/input), `domain/platform/PlatformResult.kt`, `domain/platform/PlatformRepository.kt`, `domain/platform/PlatformValidation.kt`, `domain/platform/CreatePlatformUseCase.kt` (+ tests, `InMemoryPlatformRepository` trong `src/test`)
 
