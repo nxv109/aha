@@ -2,6 +2,7 @@ package com.aha.wealth.core.database
 
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.aha.wealth.data.asset.AssetDao
 import com.aha.wealth.data.platform.PlatformDao
 import dagger.Module
 import dagger.Provides
@@ -25,4 +26,7 @@ object InMemoryDatabaseModule {
 
     @Provides
     fun providePlatformDao(database: AhaDatabase): PlatformDao = database.platformDao()
+
+    @Provides
+    fun provideAssetDao(database: AhaDatabase): AssetDao = database.assetDao()
 }

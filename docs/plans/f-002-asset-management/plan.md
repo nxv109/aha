@@ -118,12 +118,18 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** `AssetDao` (thêm asset + mốc trong một transaction, đọc giá trị hiện tại theo A8, quan sát danh sách tài sản kèm giá trị hiện tại, quan sát một tài sản và lịch sử mốc, đếm mốc), mapping entity ↔ domain, `RoomAssetRepository`, `AssetDataModule` (Hilt). Thêm test so 9 dòng migration với `DefaultAssetCategories`.
 
 **Acceptance criteria:**
-- [ ] Lỗi giữa chừng khi tạo (giả lập bằng mốc vi phạm khoá ngoại) không để lại asset thiếu mốc.
-- [ ] Giá trị hiện tại lấy mốc ngày lớn nhất; cùng ngày lấy mốc tạo sau. Flow phát lại khi thêm tài sản hoặc thêm mốc.
-- [ ] `BigDecimal` đi qua DB không mất chữ số (ví dụ `0.000001`, `123456789012345`).
+- [x] Lỗi giữa chừng khi tạo (giả lập bằng mốc vi phạm khoá ngoại) không để lại asset thiếu mốc.
+- [x] Giá trị hiện tại lấy mốc ngày lớn nhất; cùng ngày lấy mốc tạo sau. Flow phát lại khi thêm tài sản hoặc thêm mốc.
+- [x] `BigDecimal` đi qua DB không mất chữ số (ví dụ `0.000001`, `123456789012345`).
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug`
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 196 test (thêm 6), độ phủ `domain` + `data` 466/468 dòng (99,6%), 160/170 nhánh (94,1%); lint 0 lỗi.
+- Giá trị hiện tại lấy bằng một truy vấn: `JOIN valuation` theo id của mốc mới nhất (subquery `ORDER BY valuation_date DESC, created_at DESC LIMIT 1`), đọc vào `AssetWithCurrentValuation` (`@Embedded` với tiền tố `current_`).
+- Transaction tạo tài sản là phương thức mặc định `@Transaction` của `AssetDao`. Test chứng minh: mốc vi phạm khoá ngoại → không còn tài sản nào.
+- `AssetRepository` thêm `observeAll`, `observeById`, `observeValuations`, `valuationCount`, kiểu `AssetWithValue`. `InMemoryAssetRepository` (test) làm theo cùng quy tắc chọn mốc.
+- Lần chạy cổng đầu tiên gặp lỗi nội bộ của lint (`lintAnalyzeDebugUnitTest`, "Unexpected failure during lint analysis of NoPermissionsManifestTest.kt"); chạy lại thì xanh, không đổi gì. Ghi lại nếu lặp lại.
 
 **Blocked by:** Task 1, Task 2
 
@@ -135,8 +141,9 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Estimated scope:** M
 
 ### Checkpoint: Nền dữ liệu (sau Task 1–3)
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh (đọc sau `koverXmlReportDebug`).
-- [ ] App cài đè trên điện thoại vẫn mở được, nền tảng cũ còn nguyên.
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh (đọc sau `koverXmlReportDebug`).
+- [x] App cài đè trên điện thoại vẫn mở được, nền tảng cũ còn nguyên.
+  - 2026-12-06: cổng xanh ở Task 3 (99,6% dòng, 94,1% nhánh). Cài đè lần hai: DB version 2, 1 nền tảng, 9 nhóm, không crash.
 
 ### Phase 2: Xem và thêm tài sản
 
