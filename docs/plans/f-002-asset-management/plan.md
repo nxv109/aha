@@ -152,13 +152,19 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** `ObserveAssetsUseCase` (nhóm theo `AssetCategory`, tổng và % theo A9, thứ tự thẻ và dòng như spec, tách nhóm "Đã ngừng theo dõi"), `AssetListViewModel`, `AssetListScreen` thay `ComingSoonScreen` trong mục "Tài sản". Nút nổi "Thêm tài sản" chỉ ở mục "Tài sản"; ở task này nút mở route `asset/new` đã đăng ký với một màn tạm `ComingSoonScreen` (Task 6 thay).
 
 **Acceptance criteria:**
-- [ ] Trống: "Chưa có tài sản nào", câu mô tả và nút "Thêm tài sản đầu tiên" đúng spec; mục "Nền tảng" không có nút nổi.
-- [ ] Dữ liệu dựng sẵn (repository giả): thẻ theo nhóm xếp theo tổng giảm dần; đầu thẻ "{nhóm} · {số}", tổng và "{x,x}%"; dòng phụ "{nền tảng} · {số lượng} {đơn vị}"; dòng tóm tắt "{N} tài sản" và tổng.
-- [ ] Tài sản đã ngừng nằm trong "Đã ngừng theo dõi (n)" thu gọn, không tính vào tổng và %.
+- [x] Trống: "Chưa có tài sản nào", câu mô tả và nút "Thêm tài sản đầu tiên" đúng spec; mục "Nền tảng" không có nút nổi.
+- [x] Dữ liệu dựng sẵn (repository giả): thẻ theo nhóm xếp theo tổng giảm dần; đầu thẻ "{nhóm} · {số}", tổng và "{x,x}%"; dòng phụ "{nền tảng} · {số lượng} {đơn vị}"; dòng tóm tắt "{N} tài sản" và tổng.
+- [x] Tài sản đã ngừng nằm trong "Đã ngừng theo dõi (n)" thu gọn, không tính vào tổng và %.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
-- [ ] Manual: điện thoại, chế độ sáng và tối, mục "Tài sản" hiện màn trống và nút nổi; mục "Nền tảng" không có nút nổi.
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] Manual: điện thoại, chế độ sáng và tối, mục "Tài sản" hiện màn trống và nút nổi; mục "Nền tảng" không có nút nổi.
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 212 test (thêm 16), độ phủ `domain` + `data` 512/514 dòng (99,6%), 177/194 nhánh (91,2%); lint 0 lỗi.
+- `ObserveAssetsUseCase` trả `AssetOverview` (số tài sản đang theo dõi, tổng, các nhóm, danh sách đã ngừng); % tính bằng `SharePercent.of` (một chữ số, half-up, tổng 0 thì không có %).
+- `AhaNavigationTest` chuyển sang Hilt (`MainActivity`) vì mục "Tài sản" giờ dùng `hiltViewModel()`; thêm test nút nổi chỉ có ở mục "Tài sản". `AddPlatformFlowTest` đợi chữ "Chưa có tài sản nào" thay cho "Sắp có".
+- Route `asset/new` tạm mở `ComingSoonScreen`; chạm dòng tài sản chưa làm gì cho tới Task 5.
+- Kiểm trên điện thoại (sáng và tối): mục "Tài sản" hiện màn trống và nút nổi "Thêm tài sản"; mục "Nền tảng" không có nút nổi; không crash. Màn có dữ liệu kiểm ở checkpoint Phase 2.
 
 **Blocked by:** Task 3
 

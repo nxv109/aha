@@ -45,10 +45,10 @@ class AddPlatformFlowTest {
     @Test
     fun addingAPlatformFromTheEmptyListOpensItsDetailAndListsIt() {
         composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
-        composeRule.onNodeWithText("Sắp có").assertExists()
+        waitFor(hasText("Chưa có tài sản nào"))
         composeRule.onNodeWithText("Nền tảng").performClick()
         waitFor(hasText("Thêm nền tảng"))
-        composeRule.onNodeWithText("Sắp có").assertDoesNotExist()
+        composeRule.onNodeWithText("Chưa có tài sản nào").assertDoesNotExist()
         composeRule.onNodeWithText("Thêm nền tảng").performClick()
 
         composeRule.onNode(hasText("Tổng quan") and tabRole).assertDoesNotExist()

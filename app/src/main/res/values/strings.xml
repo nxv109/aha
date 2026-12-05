@@ -51,4 +51,30 @@
     <string name="platform_archive_blocked">Còn %1$d tài sản đang theo dõi. Hãy ngừng theo dõi chúng trước.</string>
     <string name="action_cancel">Huỷ</string>
     <string name="action_understood">Đã hiểu</string>
+    <string name="asset_add">Thêm tài sản</string>
+    <string name="asset_add_first">Thêm tài sản đầu tiên</string>
+    <string name="asset_list_empty_title">Chưa có tài sản nào</string>
+    <string name="asset_list_empty_body">Thêm tài sản đầu tiên, như sổ tiết kiệm, vàng hay cổ phiếu, để thấy bức tranh tài chính của bạn.</string>
+    <string name="asset_list_count" tools:ignore="PluralsCandidate">%1$d tài sản</string>
+    <string name="asset_group_header">%1$s · %2$d</string>
+    <string name="asset_share_percent">%1$s%%</string>
+    <string name="asset_row_platform_quantity">%1$s · %2$s %3$s</string>
+    <string name="asset_stopped_header">Đã ngừng theo dõi (%1$d)</string>
+    <string name="asset_stopped_on">Đã ngừng %1$s</string>
+    <string name="asset_category_cash">Tiền mặt</string>
+    <string name="asset_category_deposit">Tiền gửi</string>
+    <string name="asset_category_gold">Vàng</string>
+    <string name="asset_category_stock">Cổ phiếu</string>
+    <string name="asset_category_etf">ETF</string>
+    <string name="asset_category_fund">Quỹ mở</string>
+    <string name="asset_category_bond">Trái phiếu</string>
+    <string name="asset_category_real_estate">Bất động sản</string>
+    <string name="asset_category_other">Tài sản khác</string>
+    <string name="asset_unit_chi">chỉ</string>
+    <string name="asset_unit_luong">lượng</string>
+    <string name="asset_unit_gram">gram</string>
+    <string name="asset_unit_share">cổ phiếu</string>
+    <string name="asset_unit_fund_cert">CCQ</string>
+    <string name="asset_unit_bond">trái phiếu</string>
+    <string name="asset_unit_unit">đơn vị</string>
 </resources>

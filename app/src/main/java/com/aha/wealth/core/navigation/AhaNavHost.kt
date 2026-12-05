@@ -25,8 +25,11 @@ fun AhaNavHost(
             AssetsTabScreen(
                 onAddPlatform = { navController.navigate(PlatformRoutes.ADD) },
                 onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
+                onAddAsset = { navController.navigate(AssetRoutes.ADD) },
+                onOpenAsset = {},
             )
         }
+        composable(AssetRoutes.ADD) { ComingSoonScreen() }
         composable(TopLevelDestination.GOALS.route) { ComingSoonScreen() }
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
         composable(PlatformRoutes.ADD) {
