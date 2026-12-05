@@ -42,6 +42,7 @@ Dựng project Android từ con số 0 (repo hiện chỉ có README, PRD, brief
 | Dagger / Hilt | 2.61 | Maven Central `com.google.dagger` |
 | AndroidX Hilt (`hilt-lifecycle-viewmodel-compose`, nơi có `hiltViewModel()` từ 1.3) | 1.4.0 | Google Maven `androidx.hilt` |
 | Robolectric | 4.18.1 | Maven Central `org.robolectric:robolectric` |
+| `hilt-android-testing` (chỉ cho test, qua `kspTest`) | 2.61 (cùng Dagger) | Maven Central `com.google.dagger` |
 | `androidx.sqlite:sqlite-bundled-jvm` (chỉ cho test) | 2.7.1 | Google Maven |
 | JUnit / `androidx.test:core-ktx` | 4.13.2 / 1.7.0 | Maven Central, Google Maven |
 | kotlinx-coroutines-test / Turbine | 1.11.0 / 1.2.1 | Maven Central |
@@ -304,12 +305,22 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** `PlatformFormViewModel` + `PlatformFormScreen` (chế độ thêm): Tên với bộ đếm `x/50`, Loại (mặc định Ngân hàng), Ghi chú với bộ đếm `x/500`; lỗi hiện dưới đúng trường khi bấm Lưu; hỏi "Bỏ thay đổi?" khi quay lại lúc có thay đổi. Lưu xong điều hướng sang route chi tiết (màn chi tiết đầy đủ ở Task 10; ở task này route chi tiết hiện tên nền tảng).
 
 **Acceptance criteria:**
-- [ ] UI test: từ màn trống → "Thêm nền tảng" → nhập "Vietcombank" → Lưu → tới route chi tiết; quay lại thấy dòng trong danh sách.
-- [ ] Nhập "  vietcombank  " khi đã có "Vietcombank" → dưới ô Tên hiện "Đã có nền tảng tên này"; tên trống → "Nhập tên nền tảng".
-- [ ] Có thay đổi chưa lưu, bấm quay lại → hộp thoại "Bỏ thay đổi?" với Bỏ / Tiếp tục sửa.
+- [x] UI test: từ màn trống → "Thêm nền tảng" → nhập "Vietcombank" → Lưu → tới route chi tiết; quay lại thấy dòng trong danh sách.
+- [x] Nhập "  vietcombank  " khi đã có "Vietcombank" → dưới ô Tên hiện "Đã có nền tảng tên này"; tên trống → "Nhập tên nền tảng".
+- [x] Có thay đổi chưa lưu, bấm quay lại → hộp thoại "Bỏ thay đổi?" với Bỏ / Tiếp tục sửa.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*PlatformForm*"`
+- [x] `./gradlew testDebugUnitTest --tests "*PlatformForm*"` (và `*AddPlatformFlowTest*`)
+
+**Kết quả (2026-12-05):** Xong, 21 test mới, toàn bộ 94 test xanh; lint 0 lỗi. Đã thử trên điện thoại: lưu khi tên trống, chọn loại, quay lại → "Bỏ thay đổi?" → Bỏ.
+- **Lỗi thật tìm được trên điện thoại** (commit riêng `fix(core)`): `NameNormalizer` dùng `Regex("(?U)\\s+")`; regex của Android không nhận cờ `(?U)` nên app crash ngay khi bấm Lưu, trong khi JVM nhận cờ đó nên mọi test vẫn xanh. Đã thay bằng vòng lặp theo `Char.isWhitespace()`, thêm test cho khoảng trắng không ngắt, khoảng trắng Unicode và emoji. Bài học: mọi task có giao diện phải mở trên máy thật trước khi commit.
+- Test luồng `AddPlatformFlowTest` chạy app thật (`MainActivity`) với Hilt thật trên Robolectric; database thay bằng Room trong bộ nhớ qua `@TestInstallIn` (`InMemoryDatabaseModule`). Thêm `hilt-android-testing` cho test.
+- KSP 2.3.15 hỏng bộ nhớ đệm tăng dần của `kspDebugUnitTestKotlin` sau khi có `kspTest` ("Number of loaded files in snapshots differs", lặp lại sau mỗi lần sửa test). Đặt `ksp.incremental=false` trong `gradle.properties`; thử 3 lần sửa-rồi-chạy liên tiếp đều xanh. Bỏ dòng này khi KSP sửa lỗi.
+- Route: `platform/new` (form) và `platform/{platformId}` (chi tiết). Lưu xong thay form bằng màn chi tiết (`popUpTo` form), nên quay lại là về danh sách. Màn chi tiết hiện chỉ có thanh tiêu đề với tên nền tảng; Task 10 làm đầy đủ. Thanh tab dưới ẩn trên hai màn toàn trang này.
+- Lỗi và bộ đếm `x/50`, `x/500` nằm trên một dòng riêng ngay dưới ô (test kiểm vị trí thật), ô vẫn được đánh dấu lỗi cho TalkBack. Bộ đếm đếm ký tự đang gõ (NFC, chưa cắt khoảng trắng) và chuyển màu đỏ khi vượt giới hạn. Sửa một ô thì lỗi của ô đó biến mất.
+- R2: dưới ô Tên hiện "Nền tảng «X» đang được lưu trữ"; **nút "Khôi phục" chưa có**, vì khôi phục là Task 11 (đã nằm trong AC của Task 11).
+- Chọn loại dùng `DropdownMenu` trong `ExposedDropdownMenuBox`: trình biên dịch không nhận hàm `ExposedDropdownMenu` của Material3 1.5.0 dù có trong jar.
+- Test giao diện của form đặt màn hình cỡ điện thoại (`w411dp-h891dp`); màn mặc định của Robolectric chỉ khoảng 320×470 px làm danh sách loại bị cắt.
 
 **Blocked by:** Task 8
 

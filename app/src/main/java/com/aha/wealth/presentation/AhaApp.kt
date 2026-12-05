@@ -22,18 +22,22 @@ import com.aha.wealth.core.navigation.TopLevelDestination
 fun AhaApp(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val onTopLevel =
+        currentDestination == null || TopLevelDestination.entries.any { it.route == currentDestination.route }
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                TopLevelDestination.entries.forEach { destination ->
-                    val label = stringResource(destination.labelRes)
-                    NavigationBarItem(
-                        selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true,
-                        onClick = { navController.navigateToTopLevel(destination) },
-                        icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(label) },
-                    )
+            if (onTopLevel) {
+                NavigationBar {
+                    TopLevelDestination.entries.forEach { destination ->
+                        val label = stringResource(destination.labelRes)
+                        NavigationBarItem(
+                            selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true,
+                            onClick = { navController.navigateToTopLevel(destination) },
+                            icon = { Icon(destination.icon, contentDescription = null) },
+                            label = { Text(label) },
+                        )
+                    }
                 }
             }
         },

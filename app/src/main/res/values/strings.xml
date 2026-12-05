@@ -19,4 +19,18 @@
     <string name="platform_type_cash">Tiền mặt/Két</string>
     <string name="platform_type_gold_vault">Nơi giữ vàng</string>
     <string name="platform_type_other">Khác</string>
+    <string name="platform_field_name">Tên</string>
+    <string name="platform_field_type">Loại</string>
+    <string name="platform_field_note">Ghi chú</string>
+    <string name="platform_char_count">%1$d/%2$d</string>
+    <string name="platform_save">Lưu</string>
+    <string name="navigate_back">Quay lại</string>
+    <string name="platform_error_name_empty">Nhập tên nền tảng</string>
+    <string name="platform_error_name_too_long">Tên tối đa %1$d ký tự</string>
+    <string name="platform_error_name_taken">Đã có nền tảng tên này</string>
+    <string name="platform_error_name_archived">Nền tảng «%1$s» đang được lưu trữ</string>
+    <string name="platform_error_note_too_long">Ghi chú tối đa %1$d ký tự</string>
+    <string name="discard_changes_title">Bỏ thay đổi?</string>
+    <string name="discard_changes_confirm">Bỏ</string>
+    <string name="discard_changes_keep_editing">Tiếp tục sửa</string>
 </resources>

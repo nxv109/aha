@@ -7,6 +7,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.aha.wealth.presentation.ComingSoonScreen
 import com.aha.wealth.presentation.assets.AssetsTabScreen
+import com.aha.wealth.presentation.platform.detail.PlatformDetailRoute
+import com.aha.wealth.presentation.platform.form.PlatformFormRoute
 
 @Composable
 fun AhaNavHost(
@@ -19,8 +21,21 @@ fun AhaNavHost(
         modifier = modifier,
     ) {
         composable(TopLevelDestination.OVERVIEW.route) { ComingSoonScreen() }
-        composable(TopLevelDestination.ASSETS.route) { AssetsTabScreen(onAddPlatform = {}) }
+        composable(TopLevelDestination.ASSETS.route) {
+            AssetsTabScreen(onAddPlatform = { navController.navigate(PlatformRoutes.ADD) })
+        }
         composable(TopLevelDestination.GOALS.route) { ComingSoonScreen() }
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
+        composable(PlatformRoutes.ADD) {
+            PlatformFormRoute(
+                onSaved = { id ->
+                    navController.navigate(PlatformRoutes.detail(id)) {
+                        popUpTo(PlatformRoutes.ADD) { inclusive = true }
+                    }
+                },
+                onExit = { navController.popBackStack() },
+            )
+        }
+        composable(PlatformRoutes.DETAIL) { PlatformDetailRoute(onBack = { navController.popBackStack() }) }
     }
 }
