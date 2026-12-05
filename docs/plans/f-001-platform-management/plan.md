@@ -180,14 +180,20 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** `Clock` và `IdGenerator` (interface + bản hệ thống, cung cấp qua Hilt), `NameNormalizer` (`displayName`: cắt hai đầu, gộp khoảng trắng; `key`: NFC + `lowercase(Locale.ROOT)`), `MoneyText` hiển thị `BigDecimal` theo `vi-VN` (`1.234.567 ₫`).
 
 **Acceptance criteria:**
-- [ ] `NameNormalizer`: `"  Ví   MoMo "` → hiển thị `"Ví MoMo"`; `key("VÍ MOMO") == key("ví momo")`; chuỗi tổ hợp dấu (NFD) và dựng sẵn (NFC) cho cùng `key`.
-- [ ] Bộ định dạng tiền: `0` → `"0 ₫"`, `1234567` → `"1.234.567 ₫"`, số âm có dấu trừ; VND làm tròn đến đồng.
-- [ ] `IdGenerator` hệ thống sinh UUID hợp lệ, hai lần gọi khác nhau.
+- [x] `NameNormalizer`: `"  Ví   MoMo "` → hiển thị `"Ví MoMo"`; `key("VÍ MOMO") == key("ví momo")`; chuỗi tổ hợp dấu (NFD) và dựng sẵn (NFC) cho cùng `key`.
+- [x] Bộ định dạng tiền: `0` → `"0 ₫"`, `1234567` → `"1.234.567 ₫"`, số âm có dấu trừ; VND làm tròn đến đồng.
+- [x] `IdGenerator` hệ thống sinh UUID hợp lệ, hai lần gọi khác nhau.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.*"`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.*"`
 
 **Blocked by:** Task 2
+
+**Kết quả (2026-12-05):** Xong, 16 test mới, toàn bộ 18 test xanh.
+- Định dạng tiền tách thành `MoneyFormatter.formatVnd` (thuần Kotlin, test được) và composable `MoneyText` gọi nó. Dấu phân cách hàng nghìn, dấu trừ và ký hiệu đặt cứng, không phụ thuộc dữ liệu locale của máy, để JVM và Android ra cùng kết quả.
+- Giữa số và `₫` là khoảng trắng không ngắt dòng (U+00A0), để `₫` không bị đẩy xuống dòng riêng. Làm tròn `HALF_UP` (0,5 đồng lên 1); số âm làm tròn về 0 hiện `0 ₫`.
+- `NameNormalizer` coi tab, xuống dòng và khoảng trắng không ngắt là khoảng trắng; `key` tự gọi `displayName` trước khi chuẩn hoá.
+- ktlint tách `class X @Inject constructor()` thành nhiều dòng, trái với mẫu code của spec. Đã tắt rule `standard:annotation` (trong `.editorconfig` cho IDE và trong `editorConfigOverride` của Spotless, vì Spotless không đọc tuỳ chọn tắt rule từ `.editorconfig`).
 
 **Files likely touched (mới):** `core/common/Clock.kt`, `core/common/IdGenerator.kt`, `core/common/NameNormalizer.kt`, `core/common/CoreModule.kt`, `core/designsystem/MoneyText.kt` (+ test cho từng file logic)
 
