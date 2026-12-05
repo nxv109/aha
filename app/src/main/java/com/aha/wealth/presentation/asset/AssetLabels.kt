@@ -6,6 +6,8 @@ import androidx.compose.ui.graphics.Color
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.ValuationSource
 
 @StringRes
 fun categoryLabelRes(categoryId: String): Int =
@@ -48,4 +50,21 @@ val AssetUnit.labelRes: Int
             AssetUnit.FUND_CERT -> R.string.asset_unit_fund_cert
             AssetUnit.BOND -> R.string.asset_unit_bond
             AssetUnit.UNIT -> R.string.asset_unit_unit
+        }
+
+@get:StringRes
+val ValuationMethod.labelRes: Int
+    get() =
+        when (this) {
+            ValuationMethod.TOTAL_VALUE -> R.string.asset_method_total_value
+            ValuationMethod.QUANTITY_PRICE -> R.string.asset_method_quantity_price
+        }
+
+@get:StringRes
+val ValuationSource.labelRes: Int
+    get() =
+        when (this) {
+            ValuationSource.MANUAL -> R.string.asset_source_manual
+            ValuationSource.CSV_IMPORT -> R.string.asset_source_csv_import
+            ValuationSource.API -> R.string.asset_source_api
         }

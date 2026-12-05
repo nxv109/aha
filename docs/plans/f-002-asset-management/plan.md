@@ -182,12 +182,20 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** `ObserveAssetDetailUseCase`, `AssetDetailViewModel`, `AssetDetailScreen` với đầu trang, dòng định giá, thống kê, "Lịch sử định giá", "Thông tin", dải "Đã ngừng theo dõi" (hiển thị theo trạng thái; nút trên dải nối ở Task 10). Menu ở task này chỉ có các mục chưa nối, nên chưa hiện. Route `asset/{id}`; chạm dòng ở S4 mở S7 nếu Task 4 xong trước, không thì nối ở task sau.
 
 **Acceptance criteria:**
-- [ ] Tài sản "Số lượng × giá": "Định giá 85.000 ₫ / cổ phiếu · dd/MM/yyyy · nhập tay", ô Số lượng, Tổng giá vốn, Giá vốn trung bình (làm tròn đến đồng); tài sản "Tổng giá trị" không có ô Số lượng.
-- [ ] Lịch sử định giá liệt kê mọi mốc, mới nhất trước, cùng ngày thì mốc tạo sau đứng trước.
-- [ ] Mục "Thông tin" đủ trường; không có ghi chú thì hiện "—". Chạm "Nền tảng" mở S3. Id không tồn tại → quay lại.
+- [x] Tài sản "Số lượng × giá": "Định giá 85.000 ₫ / cổ phiếu · dd/MM/yyyy · nhập tay", ô Số lượng, Tổng giá vốn, Giá vốn trung bình (làm tròn đến đồng); tài sản "Tổng giá trị" không có ô Số lượng.
+- [x] Lịch sử định giá liệt kê mọi mốc, mới nhất trước, cùng ngày thì mốc tạo sau đứng trước.
+- [x] Mục "Thông tin" đủ trường; không có ghi chú thì hiện "—". Chạm "Nền tảng" mở S3. Id không tồn tại → quay lại.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 227 test, độ phủ `domain` + `data` 536/538 dòng (99,6%), 188/206 nhánh (91,3%); lint 0 lỗi, 4 cảnh báo (như trước).
+- `ObserveAssetDetailUseCase` ghép tài sản, mốc hiện tại, mọi mốc (thứ tự lấy từ repository: ngày mới trước, cùng ngày thì mốc tạo sau trước) và tên nền tảng. Giá vốn trung bình = giá vốn ÷ số lượng của mốc hiện tại, làm tròn HALF_UP đến đồng; không có giá vốn hoặc số lượng thì không có ô này.
+- Màn S7 theo spec, không theo các phần của bản mẫu thuộc tính năng sau (Cập nhật giá, Ghi giao dịch, lãi/lỗ, Tỷ trọng, biểu đồ, Phân bổ mục tiêu). Nhãn trong "Thông tin" theo spec ("Nhóm", "Nền tảng"), bản mẫu còn ghi "Loại tài sản", "Tài khoản".
+- Số tiền nằm giữa câu (dòng định giá, "{số lượng} × {giá}") dùng chung `MoneyFormatter` với `MoneyText`.
+- Route `asset/{assetId}`; chạm dòng ở S4 mở S7, chạm "Nền tảng" mở S3. Id không tồn tại: route gọi `onBack`. Test luồng Hilt xác nhận nút "Thêm tài sản" vẫn vào `asset/new`, không bị khớp nhầm với `asset/{assetId}`.
+- Tệp giao diện: `AssetDetailScreen.kt` và `AssetDetailSections.kt` (lịch sử + thông tin) thay cho tên `AssetValuationHistory.kt` dự kiến.
+- Chưa kiểm trên điện thoại: chưa tạo được tài sản bằng giao diện trước Task 6. Kiểm ở checkpoint Phase 2.
 
 **Blocked by:** Task 3
 

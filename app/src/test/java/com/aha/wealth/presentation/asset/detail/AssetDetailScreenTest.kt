@@ -1,0 +1,228 @@
+package com.aha.wealth.presentation.asset.detail
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.SavedStateHandle
+import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.asset.Asset
+import com.aha.wealth.domain.asset.AssetDetail
+import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
+import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.presentation.asset.AssetFormat
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.math.BigDecimal
+import java.time.LocalDate
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class AssetDetailScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val openedPlatforms = mutableListOf<String>()
+    private val createdAt = 1_764_979_200_000L
+
+    private val fpt =
+        Asset(
+            id = "fpt",
+            name = "FPT",
+            categoryId = "stock",
+            platformId = "tcbs",
+            valuationMethod = ValuationMethod.QUANTITY_PRICE,
+            unit = AssetUnit.SHARE,
+            currency = "VND",
+            costBasis = BigDecimal("72000000"),
+            note = null,
+            status = AssetStatus.TRACKED,
+            stoppedAt = null,
+            createdAt = createdAt,
+            updatedAt = createdAt,
+        )
+
+    private fun stockValuation(
+        id: String,
+        date: LocalDate,
+        price: String,
+    ) = Valuation(
+        id,
+        "fpt",
+        date,
+        BigDecimal("1000"),
+        BigDecimal(price),
+        BigDecimal(price).multiply(BigDecimal("1000")),
+        "VND",
+        ValuationSource.MANUAL,
+        1L,
+    )
+
+    private val latest = stockValuation("new", LocalDate.of(2026, 12, 6), "85000")
+    private val older = stockValuation("old", LocalDate.of(2026, 11, 1), "80000")
+
+    private val fptDetail =
+        AssetDetail(fpt, latest, "TCBS", listOf(latest, older), averageCost = BigDecimal("72000"))
+
+    private val deposit =
+        AssetDetail(
+            asset =
+                fpt.copy(
+                    id = "sav",
+                    name = "Sổ tiết kiệm 12 tháng",
+                    categoryId = "deposit",
+                    platformId = "vcb",
+                    valuationMethod = ValuationMethod.TOTAL_VALUE,
+                    unit = null,
+                    costBasis = null,
+                    note = "Đáo hạn tháng 6",
+                ),
+            current =
+                Valuation(
+                    "d",
+                    "sav",
+                    LocalDate.of(2026, 12, 5),
+                    null,
+                    null,
+                    BigDecimal("200000000"),
+                    "VND",
+                    ValuationSource.MANUAL,
+                    1L,
+                ),
+            platformName = "Vietcombank",
+            valuations = emptyList(),
+            averageCost = null,
+        )
+
+    private fun show(state: AssetDetailUiState) {
+        composeRule.setContent {
+            AhaTheme {
+                AssetDetailScreen(state = state, onBack = {}, onOpenPlatform = { openedPlatforms += it })
+            }
+        }
+    }
+
+    private fun text(value: String) = composeRule.onNodeWithText(value, useUnmergedTree = true)
+
+    @Test
+    fun aQuantityPriceAssetShowsItsValuationLineAndEveryStat() {
+        show(AssetDetailUiState.Loaded(fptDetail))
+
+        text("Cổ phiếu · TCBS").assertIsDisplayed()
+        text("FPT").assertIsDisplayed()
+        val value = composeRule.onAllNodesWithText("85.000.000\u00A0₫", useUnmergedTree = true)
+        assertEquals(2, value.fetchSemanticsNodes().size)
+        value[0].assertIsDisplayed()
+        text("Định giá 85.000\u00A0₫ / cổ phiếu · 06/12/2026 · nhập tay").assertIsDisplayed()
+        text("Số lượng").assertIsDisplayed()
+        text("1.000 cổ phiếu").assertIsDisplayed()
+        text("Giá vốn trung bình").assertIsDisplayed()
+        text("72.000\u00A0₫").assertIsDisplayed()
+        text("Tổng giá vốn").assertIsDisplayed()
+        text("72.000.000\u00A0₫").assertIsDisplayed()
+    }
+
+    @Test
+    fun theHistoryListsEveryValuationInTheGivenOrderWithQuantityTimesPrice() {
+        show(AssetDetailUiState.Loaded(fptDetail))
+
+        val newer =
+            text("06/12/2026")
+                .performScrollTo()
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        val old =
+            text("01/11/2026")
+                .performScrollTo()
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        assertEquals(true, newer < old)
+        text("1.000 × 85.000\u00A0₫").performScrollTo().assertIsDisplayed()
+        text("1.000 × 80.000\u00A0₫").performScrollTo().assertIsDisplayed()
+        assertEquals(2, composeRule.onAllNodesWithText("Nhập tay", useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun aTotalValueAssetHasNoQuantityAndShowsADashForAMissingNote() {
+        show(AssetDetailUiState.Loaded(deposit.copy(asset = deposit.asset.copy(note = null))))
+
+        text("Định giá 05/12/2026 · nhập tay").assertIsDisplayed()
+        assertEquals(0, composeRule.onAllNodesWithText("Số lượng").fetchSemanticsNodes().size)
+        assertEquals(0, composeRule.onAllNodesWithText("Đơn vị").fetchSemanticsNodes().size)
+        assertEquals(0, composeRule.onAllNodesWithText("Tổng giá vốn").fetchSemanticsNodes().size)
+        text("Ghi chú").performScrollTo().assertIsDisplayed()
+        text("—").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun theInfoSectionHasEveryFieldAndThePlatformOpensItsScreen() {
+        show(AssetDetailUiState.Loaded(fptDetail.copy(asset = fpt.copy(note = "Mua đợt 1"))))
+
+        listOf(
+            "Thông tin",
+            "Nhóm",
+            "Nền tảng",
+            "Cách định giá",
+            "Số lượng × giá",
+            "Đơn vị",
+            "Tiền tệ",
+            "VND",
+            "Ngày tạo",
+            AssetFormat.dateOf(createdAt),
+            "Ghi chú",
+            "Mua đợt 1",
+        ).forEach { text(it).performScrollTo().assertIsDisplayed() }
+
+        text("Nền tảng").performScrollTo().performClick()
+
+        assertEquals(listOf("tcbs"), openedPlatforms)
+    }
+
+    @Test
+    fun aStoppedAssetShowsTheStoppedBanner() {
+        show(AssetDetailUiState.Loaded(fptDetail.copy(asset = fpt.copy(status = AssetStatus.STOPPED, stoppedAt = 9L))))
+
+        composeRule
+            .onNodeWithText("Đã ngừng theo dõi. Không tính vào tổng tài sản, lịch sử vẫn được giữ.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun aTrackedAssetHasNoStoppedBanner() {
+        show(AssetDetailUiState.Loaded(fptDetail))
+
+        assertEquals(
+            0,
+            composeRule.onAllNodesWithText("Đã ngừng theo dõi.", substring = true).fetchSemanticsNodes().size,
+        )
+    }
+
+    @Test
+    fun anUnknownAssetGoesBack() {
+        var backs = 0
+        val viewModel =
+            AssetDetailViewModel(
+                SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "gone")),
+                ObserveAssetDetailUseCase(InMemoryAssetRepository(), InMemoryPlatformRepository()),
+            )
+
+        composeRule.setContent {
+            AhaTheme { AssetDetailRoute(onBack = { backs++ }, onOpenPlatform = {}, viewModel = viewModel) }
+        }
+
+        composeRule.waitUntil(timeoutMillis = 5_000) { backs == 1 }
+    }
+}
