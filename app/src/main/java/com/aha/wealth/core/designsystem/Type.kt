@@ -41,7 +41,7 @@ val AhaTypography =
         displaySmall = default.displaySmall.copy(fontFamily = Manrope),
         headlineLarge = manrope(28, 36, 600),
         headlineMedium = manrope(24, 32, 600),
-        headlineSmall = default.headlineSmall.copy(fontFamily = Manrope),
+        headlineSmall = manrope(22, 28, 600),
         titleLarge = manrope(20, 28, 600),
         titleMedium = manrope(16, 24, 600, 0.15.sp),
         titleSmall = default.titleSmall.copy(fontFamily = Manrope),
