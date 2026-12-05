@@ -69,12 +69,14 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** Cài Android Studio (kèm JDK JetBrains Runtime và SDK Manager), SDK Platform bản mới nhất + Build-Tools, và Gradle để sinh wrapper lần đầu.
 
 **Acceptance criteria:**
-- [ ] `java -version` chạy được (JDK 17 trở lên, ví dụ JBR đi kèm Android Studio, đặt qua `JAVA_HOME`).
-- [ ] `ANDROID_HOME` trỏ tới SDK (mặc định `~/Library/Android/sdk`) và có ít nhất một `platforms/android-*`.
-- [ ] `gradle --version` chạy được (ví dụ `brew install gradle`), chỉ dùng một lần để sinh wrapper.
+- [x] `java -version` chạy được (JDK 17 trở lên, ví dụ JBR đi kèm Android Studio, đặt qua `JAVA_HOME`).
+- [x] `ANDROID_HOME` trỏ tới SDK (mặc định `~/Library/Android/sdk`) và có ít nhất một `platforms/android-*`.
+- [x] `gradle --version` chạy được (ví dụ `brew install gradle`), chỉ dùng một lần để sinh wrapper.
 
 **Verification:**
-- [ ] Ba lệnh trên in phiên bản, không báo lỗi.
+- [x] Ba lệnh trên in phiên bản, không báo lỗi.
+
+**Kết quả (2026-12-05):** Xong. Cài qua Homebrew: OpenJDK 21.0.13.1 (`JAVA_HOME` trong `~/.zshrc`), Gradle 9.9.3, Android command-line tools; SDK tại `~/Library/Android/sdk` gồm `platforms;android-37.0`, `build-tools;37.0.0`, `platform-tools`. Chưa cài Android Studio và máy ảo (máy còn ~18 GB trống); kiểm tay trên thiết bị thật qua `adb` hoặc cài sau.
 
 **Blocked by:** None — có thể bắt đầu ngay.
 
