@@ -16,6 +16,16 @@ class NameNormalizerTest {
     }
 
     @Test
+    fun displayName_collapsesNoBreakAndOtherUnicodeSpaces() {
+        assertEquals("Ví MoMo Pay", NameNormalizer.displayName("\u00A0Ví\u00A0\u00A0MoMo\u2003\u3000Pay\u00A0"))
+    }
+
+    @Test
+    fun displayName_keepsCharactersOutsideTheBasicPlane() {
+        assertEquals("Quỹ 💰 vàng", NameNormalizer.displayName(" Quỹ  💰\tvàng "))
+    }
+
+    @Test
     fun displayName_ofBlankInputIsEmpty() {
         assertEquals("", NameNormalizer.displayName("   "))
     }
