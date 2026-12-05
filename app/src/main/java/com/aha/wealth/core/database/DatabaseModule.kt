@@ -26,6 +26,7 @@ object DatabaseModule {
             .databaseBuilder<AhaDatabase>(context, context.getDatabasePath(DATABASE_NAME).absolutePath)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
+            .withAhaSetup()
             .build()
 
     @Provides

@@ -20,6 +20,7 @@ object InMemoryDatabaseModule {
             .inMemoryDatabaseBuilder<AhaDatabase>()
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
+            .withAhaSetup()
             .build()
 
     @Provides

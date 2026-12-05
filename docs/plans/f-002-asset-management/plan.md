@@ -60,14 +60,21 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** Thêm 3 entity (`AssetCategoryEntity`, `AssetEntity`, `ValuationEntity`) đúng bảng dữ liệu của spec, nâng `AhaDatabase` lên version 2, viết `Migration1To2` (tạo 3 bảng, index `(platformId, nameKey)`, khoá ngoại, chèn 9 nhóm theo `sortOrder`), đăng ký migration trong `DatabaseModule`. DB tạo mới cũng có 9 nhóm (callback `onCreate` dùng chung câu lệnh chèn). Thêm `room3-testing` (đã được hỏi ở spec) và cho test đọc thư mục `app/schemas`. Làm đầu tiên vì rủi ro cao nhất: dữ liệu thật trên điện thoại đi qua migration này.
 
 **Acceptance criteria:**
-- [ ] Test migration: DB version 1 có 2 nền tảng → migrate lên 2 → 2 nền tảng còn nguyên từng trường, bảng `asset_categories` có đúng 9 dòng theo thứ tự spec, Room mở DB version 2 không báo lệch schema.
-- [ ] DB tạo mới (in-memory) cũng có đúng 9 nhóm.
-- [ ] Xoá một nền tảng còn tài sản bị khoá ngoại chặn; xoá tài sản kéo theo mốc của nó (test DAO tối thiểu bằng câu SQL).
-- [ ] `app/schemas/.../2.json` được sinh và commit.
+- [x] Test migration: DB version 1 có 2 nền tảng → migrate lên 2 → 2 nền tảng còn nguyên từng trường, bảng `asset_categories` có đúng 9 dòng theo thứ tự spec, Room mở DB version 2 không báo lệch schema.
+- [x] DB tạo mới (in-memory) cũng có đúng 9 nhóm.
+- [x] Xoá một nền tảng còn tài sản bị khoá ngoại chặn; xoá tài sản kéo theo mốc của nó (test DAO tối thiểu bằng câu SQL).
+- [x] `app/schemas/.../2.json` được sinh và commit.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
-- [ ] Manual: cài **đè** lên bản F-001 đang có trên điện thoại (không gỡ app), mở tab Tài sản → Nền tảng: các nền tảng cũ còn nguyên, không crash.
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] Manual: cài **đè** lên bản F-001 đang có trên điện thoại (không gỡ app), mở tab Tài sản → Nền tảng: các nền tảng cũ còn nguyên, không crash.
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 164 test, độ phủ `domain` + `data` 217/218 dòng (99,5%), 62/62 nhánh; lint 0 lỗi, 4 cảnh báo (như trước).
+- Tên bảng số ít như `platform` có sẵn: `asset_category`, `asset`, `valuation`. Câu SQL trong `Migration1To2` chép từ `2.json` do Room sinh.
+- `MigrationTestHelper` của `room3-testing` chạy được trên Robolectric. Robolectric chỉ đọc assets của bản debug (`mergeDebugAssets`), không đọc source set `test`, nên `app/schemas` được gắn vào assets của `debug`. Bản release không chứa file schema.
+- 9 nhóm được chèn ở hai chỗ dùng chung một câu lệnh (`DefaultCategorySeed`): trong migration và trong callback `onCreate` cho DB mới. `withAhaSetup()` gắn cả hai vào builder của `DatabaseModule` và `InMemoryDatabaseModule`.
+- Đưa sớm một `AssetDao` tối thiểu (thêm, đọc nhóm, đọc tài sản, đọc mốc, xoá) từ Task 3: không có nó thì 3 entity không được dùng ở đâu và độ phủ tụt còn 85,3%. Test DAO kiểm entity khớp bảng, khoá ngoại chặn xoá nền tảng còn tài sản, xoá tài sản kéo theo mốc. Task 3 mở rộng DAO này.
+- Kiểm trên điện thoại (Android 15): sao lưu DB version 1 (1 nền tảng) bằng `run-as`, cài đè, mở mục Nền tảng → DB version 2, nền tảng giống hệt trước (so mã băm các dòng, không in nội dung), 9 nhóm, không crash. Bản sao lưu để trong scratchpad của phiên tới hết F-002.
 
 **Blocked by:** None — có thể bắt đầu ngay.
 
