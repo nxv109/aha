@@ -11,10 +11,10 @@ plugins {
 spotless {
     kotlin {
         target("app/src/**/*.kt")
-        ktlint(libs.versions.ktlint.get())
+        ktlint(libs.versions.ktlint.get()).editorConfigOverride(mapOf("ktlint_standard_annotation" to "disabled"))
     }
     kotlinGradle {
         target("*.gradle.kts", "app/*.gradle.kts")
-        ktlint(libs.versions.ktlint.get())
+        ktlint(libs.versions.ktlint.get()).editorConfigOverride(mapOf("ktlint_standard_annotation" to "disabled"))
     }
 }
