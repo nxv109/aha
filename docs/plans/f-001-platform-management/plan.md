@@ -1,0 +1,337 @@
+# Implementation Plan: F-001 — Quản lý nền tảng (kèm Phần 0: Nền móng)
+
+**Trạng thái:** Đã duyệt 2026-12-05 (chọn Room 3).
+
+Spec: [`docs/specs/f-001-platform-management/spec.md`](../../specs/f-001-platform-management/spec.md) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md)
+
+## Overview
+
+Dựng project Android từ con số 0 (repo hiện chỉ có README, PRD, brief, spec) rồi làm F-001: tạo, sửa, lưu trữ, khôi phục, xoá nền tảng với danh sách và màn chi tiết. Phần 0 đi trước vì mọi thứ phụ thuộc vào nó; F-001 được cắt theo lát dọc từ domain → database → giao diện.
+
+## Hiện trạng repo và máy (đã kiểm tra 2026-12-05)
+
+- Chưa có file Gradle, mã nguồn hay test nào. Mọi đường dẫn trong kế hoạch là **file mới**.
+- Máy phát triển **chưa có JDK, Android SDK, Android Studio, Gradle** (`java -version` báo không có Java runtime; `ANDROID_HOME` trống; không có `~/Library/Android/sdk`). Task 0 xử lý việc này.
+- `.gitignore` đã có sẵn mẫu Android (bỏ qua `build/`, `.gradle/`, `local.properties`, `*.jks`...).
+- Các lệnh trong spec (`./gradlew ...`) chỉ tồn tại sau Task 1.
+
+## Architecture Decisions
+
+| Quyết định | Lý do |
+|---|---|
+| Phiên bản đã tra (bảng dưới), ghim trong `gradle/libs.versions.toml` | Spec yêu cầu tra thật, không đoán |
+| **Room 3.0.3** (`androidx.room3`), driver `BundledSQLiteDriver` (`androidx.sqlite:sqlite-bundled`) | Người dùng chọn 2026-12-05: Room 3 hỗ trợ Kotlin Multiplatform, để ngỏ đường làm app iOS sau này; Room 2 chỉ còn vá lỗi. Room 3 bắt buộc có `SQLiteDriver`; bản bundled chạy giống nhau trên Android, iOS và JVM của test. Hệ quả: chỉ dùng KSP; DAO phải là `suspend` hoặc trả `Flow`; converter dùng `@ColumnTypeConverter`; không dùng LiveData/RxJava/SupportSQLite |
+| Chưa tách module Multiplatform | YAGNI: iOS chưa nằm trong phạm vi. Hilt, `java.math.BigDecimal`, `java.text.Collator`, Robolectric đều chỉ có trên Android/JVM; khi làm iOS sẽ phải thay. Để chuyển dễ: `domain/` không import `android.*` |
+| Giữ **Navigation Compose** như spec | Spec đã duyệt; một app 4 tab không cần đổi thư viện điều hướng |
+| `PlatformUsageReader` có bản cài đặt `NoAssetsPlatformUsageReader` trả về `0` / `false` | Đúng với dữ liệu khi chưa có bảng tài sản (spec R4/R6); F-002 thay bằng truy vấn thật |
+| Mọi test chạy bằng `./gradlew testDebugUnitTest` (Robolectric cho DAO và Compose) | Spec, Testing Strategy |
+
+### Phiên bản đã tra
+
+| Thành phần | Phiên bản | Nguồn |
+|---|---|---|
+| Android Gradle Plugin | 9.5.3 | developer.android.com — Android Gradle plugin API reference |
+| Kotlin | 2.5.0 (phát hành 2026-12-02) | kotlinlang.org/docs/releases.html |
+| KSP | 2.3.12 (cặp với Kotlin 2.5.0 trong tài liệu KSP; xác nhận lại trên GitHub Releases ở Task 1) | kotlinlang.org/docs/ksp-quickstart.html |
+| Compose BOM | 2026.11.01 (Compose 1.13, Material 3 1.5.0) | Android Developers Blog, Compose November '26 |
+| Room 3 (`androidx.room3:room3-runtime`, `room3-compiler` qua KSP, plugin `androidx.room3`) | 3.0.3 (2026-09-09) | developer.android.com/jetpack/androidx/releases/room3 |
+| `androidx.sqlite:sqlite-bundled` | Tra trong Task 1 (bản ổn định đi kèm Room 3.0.3) | developer.android.com/jetpack/androidx/releases/sqlite |
+| Dagger / Hilt | 2.60.1 | Maven Central `com.google.dagger` |
+| AndroidX Hilt (`hilt-navigation-compose`) | 1.4.0 | developer.android.com/jetpack/androidx/releases/hilt |
+| Robolectric | 4.18.1 | Maven Central `org.robolectric:robolectric` |
+| Gradle wrapper, Navigation Compose, Lifecycle, coroutines-test, Turbine, Kover, Spotless, ktlint | Tra trên Maven Central / trang phát hành **trong Task 1**, chọn bản ổn định mới nhất tương thích AGP 9.5.3 | Chưa tra ở bước lập kế hoạch |
+
+## Dependency Graph
+
+```
+T0 Môi trường (người dùng)
+ └─ T1 Khung Gradle + Activity rỗng
+     └─ T2 Bộ công cụ test & định dạng
+         ├─ T3 Theme thương hiệu ──┐
+         │                         ├─ T4 Khung điều hướng 4 tab ─┐
+         ├─ T5 Hạ tầng lõi (Clock, IdGenerator, NameNormalizer, MoneyText)
+         │     └─ T6 Domain nền tảng + tạo nền tảng
+         │           └─ T7 Database v1 + repository
+         │                 └─ T8 Danh sách nền tảng (cần T4) ──┐
+         │                       └─ T9 Form thêm nền tảng       │
+         │                             └─ T10 Chi tiết + sửa    │
+         │                                   └─ T11 Lưu trữ / khôi phục / xoá
+```
+
+Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** (T4 cần T3; T6 cần T5).
+
+## Task List
+
+### Phase 0: Môi trường
+
+#### Task 0: Cài môi trường phát triển (người dùng làm)
+
+**Description:** Cài Android Studio (kèm JDK JetBrains Runtime và SDK Manager), SDK Platform bản mới nhất + Build-Tools, và Gradle để sinh wrapper lần đầu.
+
+**Acceptance criteria:**
+- [ ] `java -version` chạy được (JDK 17 trở lên, ví dụ JBR đi kèm Android Studio, đặt qua `JAVA_HOME`).
+- [ ] `ANDROID_HOME` trỏ tới SDK (mặc định `~/Library/Android/sdk`) và có ít nhất một `platforms/android-*`.
+- [ ] `gradle --version` chạy được (ví dụ `brew install gradle`), chỉ dùng một lần để sinh wrapper.
+
+**Verification:**
+- [ ] Ba lệnh trên in phiên bản, không báo lỗi.
+
+**Blocked by:** None — có thể bắt đầu ngay.
+
+**Files likely touched:** không có (cấu hình máy; `local.properties` do Android Studio tạo, đã bị `.gitignore` bỏ qua).
+
+**Estimated scope:** XS
+
+### Phase 1: Nền móng (Phần 0 của spec)
+
+#### Task 1: Khung Gradle build được với Activity rỗng
+
+**Description:** Tạo project một module `:app`, namespace/applicationId `com.aha.wealth`, `minSdk 26`, `compileSdk`/`targetSdk` = SDK mới nhất đã cài. Tra và ghim các phiên bản còn thiếu trong bảng trên. Hilt được bật (`@HiltAndroidApp`, `@AndroidEntryPoint`). Manifest không khai báo quyền nào.
+
+**Acceptance criteria:**
+- [ ] `./gradlew assembleDebug` thành công; app mở ra màn trắng trên máy ảo/thiết bị.
+- [ ] Mọi phiên bản nằm trong `gradle/libs.versions.toml`, không có số phiên bản viết thẳng trong `build.gradle.kts`.
+- [ ] Room 3 được cấu hình qua plugin `androidx.room3` với `room3 { schemaDirectory("$projectDir/schemas") }`, `exportSchema = true`.
+
+**Verification:**
+- [ ] `./gradlew assembleDebug`
+- [ ] Manual: `./gradlew installDebug`, app mở không crash.
+
+**Blocked by:** Task 0
+
+**Files likely touched (mới):**
+- `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradle/wrapper/*`, `gradlew`, `gradlew.bat`
+- `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`
+- `app/src/main/java/com/aha/wealth/AhaApplication.kt`, `MainActivity.kt`
+
+**Estimated scope:** M (phần lớn là file cấu hình sinh một lần)
+
+#### Task 2: Bộ công cụ test, độ phủ và định dạng
+
+**Description:** Thêm JUnit4, kotlinx-coroutines-test, Turbine, Robolectric, Compose UI Test (chạy trên Robolectric), Kover (ngưỡng 90% dòng / 80% nhánh cho `com.aha.wealth.domain..` và `com.aha.wealth.data..`), Spotless + ktlint. Test đầu tiên kiểm manifest đã merge không có quyền nào.
+
+**Acceptance criteria:**
+- [ ] `NoPermissionsManifestTest` đọc manifest đã merge (qua `PackageManager` trên Robolectric) và khẳng định danh sách quyền rỗng; thêm thử `INTERNET` vào manifest thì test đỏ.
+- [ ] `./gradlew spotlessCheck` và `./gradlew koverVerifyDebug` chạy được.
+- [ ] `.editorconfig` cấu hình ktlint cho Compose (cho phép tên hàm `@Composable` viết hoa).
+- [ ] `SqliteDriverSmokeTest` mở `BundledSQLiteDriver().open(":memory:")`, chạy `SELECT 1` và ra kết quả 1 trong `testDebugUnitTest`.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug`
+
+**Blocked by:** Task 1
+
+**Files likely touched (mới):** `app/build.gradle.kts` (sửa), `gradle/libs.versions.toml` (sửa), `.editorconfig`, `app/src/test/java/com/aha/wealth/NoPermissionsManifestTest.kt`
+
+**Estimated scope:** S
+
+#### Task 3: Theme thương hiệu
+
+**Description:** Theme Material 3 chỉ có nền sáng: Deep Forest `#202C28` (primary), Warm Ivory `#EAE7DC` (background), Sage `#A9B6A9` (secondary), Muted Gold `#B89A70` (tertiary). Font Manrope (giấy phép SIL OFL) đóng gói trong `res/font/`.
+
+**Acceptance criteria:**
+- [ ] `AhaTheme` cung cấp đúng 4 màu cho các vai trò trên; test Robolectric đọc `MaterialTheme.colorScheme` bên trong `AhaTheme` và so khớp.
+- [ ] Typography dùng Manrope từ `res/font/` (không có font tải qua mạng — `GoogleFont` provider không được dùng).
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "*AhaThemeTest*"`
+
+**Blocked by:** Task 2
+
+**Files likely touched (mới):** `core/designsystem/Color.kt`, `core/designsystem/Type.kt`, `core/designsystem/Theme.kt`, `app/src/main/res/font/manrope_*.ttf`, `app/src/test/.../core/designsystem/AhaThemeTest.kt`
+
+**Estimated scope:** S
+
+#### Task 4: Khung điều hướng 4 tab
+
+**Description:** Thanh điều hướng dưới với Tổng quan / Tài sản / Mục tiêu / Lịch sử. Tab Tài sản mở màn có mục chuyển "Tài sản | Nền tảng" (chưa có nội dung). Ba tab còn lại hiện "Sắp có". Mọi chuỗi trong `strings.xml`.
+
+**Acceptance criteria:**
+- [ ] Mở app thấy đúng 4 tab với đúng nhãn; chạm từng tab chuyển màn.
+- [ ] Tab Tổng quan, Mục tiêu, Lịch sử hiện "Sắp có"; tab Tài sản hiện mục chuyển "Tài sản | Nền tảng".
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "*AhaNavigationTest*"` (Compose UI Test trên Robolectric)
+
+**Blocked by:** Task 3
+
+**Files likely touched (mới):** `core/navigation/TopLevelDestination.kt`, `core/navigation/AhaNavHost.kt`, `presentation/AhaApp.kt`, `presentation/assets/AssetsTabScreen.kt`, `res/values/strings.xml`, test `presentation/AhaNavigationTest.kt`; sửa `MainActivity.kt`
+
+**Estimated scope:** M
+
+#### Task 5: Hạ tầng lõi — thời gian, ID, chuẩn hoá tên, hiển thị tiền
+
+**Description:** `Clock` và `IdGenerator` (interface + bản hệ thống, cung cấp qua Hilt), `NameNormalizer` (`displayName`: cắt hai đầu, gộp khoảng trắng; `key`: NFC + `lowercase(Locale.ROOT)`), `MoneyText` hiển thị `BigDecimal` theo `vi-VN` (`1.234.567 ₫`).
+
+**Acceptance criteria:**
+- [ ] `NameNormalizer`: `"  Ví   MoMo "` → hiển thị `"Ví MoMo"`; `key("VÍ MOMO") == key("ví momo")`; chuỗi tổ hợp dấu (NFD) và dựng sẵn (NFC) cho cùng `key`.
+- [ ] Bộ định dạng tiền: `0` → `"0 ₫"`, `1234567` → `"1.234.567 ₫"`, số âm có dấu trừ; VND làm tròn đến đồng.
+- [ ] `IdGenerator` hệ thống sinh UUID hợp lệ, hai lần gọi khác nhau.
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.*"`
+
+**Blocked by:** Task 2
+
+**Files likely touched (mới):** `core/common/Clock.kt`, `core/common/IdGenerator.kt`, `core/common/NameNormalizer.kt`, `core/common/CoreModule.kt`, `core/designsystem/MoneyText.kt` (+ test cho từng file logic)
+
+**Estimated scope:** M
+
+### Checkpoint: Nền móng
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug assembleDebug` xanh
+- [ ] App mở trên thiết bị: 4 tab, đúng màu và font, không quyền nào
+- [ ] Người dùng xem qua trước khi sang F-001
+
+### Phase 2: F-001
+
+#### Task 6: Domain nền tảng và tạo nền tảng
+
+**Description:** Mô hình `Platform`, `PlatformType` (7 loại), `PlatformStatus`, `PlatformInput`, `PlatformError`/`PlatformResult`, interface `PlatformRepository` (gồm `findByNameKey`, `insert`, `update`, `delete`, `observeAll`, `getById`), `PlatformValidation`, `CreatePlatformUseCase` như đoạn mẫu trong spec. Test dùng repository trong bộ nhớ.
+
+**Acceptance criteria:**
+- [ ] Validation: tên 0 ký tự (sau chuẩn hoá) → lỗi trống; 1 và 50 → hợp lệ; 51 → lỗi độ dài; ghi chú 500 → hợp lệ, 501 → lỗi; ghi chú toàn khoảng trắng → lưu `null`.
+- [ ] R1: tên trùng bản đang hoạt động → `NameTaken`; R2: trùng bản đã lưu trữ → `NameTakenByArchived(id, name)`; không ghi gì vào repository khi lỗi.
+- [ ] Tạo thành công: `status = ACTIVE`, `createdAt = updatedAt = clock`, `id` từ `IdGenerator`.
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.platform.*"`
+
+**Blocked by:** Task 5
+
+**Files likely touched (mới):** `domain/platform/Platform.kt` (gồm type/status/input), `domain/platform/PlatformResult.kt`, `domain/platform/PlatformRepository.kt`, `domain/platform/PlatformValidation.kt`, `domain/platform/CreatePlatformUseCase.kt` (+ tests, `InMemoryPlatformRepository` trong `src/test`)
+
+**Estimated scope:** M
+
+#### Task 7: Database v1 và repository Room
+
+**Description:** `PlatformEntity` (bảng `platform`, unique index trên `name_key`), `PlatformDao`, `AhaDatabase` version 1 (Room 3, `setDriver(BundledSQLiteDriver())`, dispatcher IO), `DatabaseModule`, `RoomPlatformRepository` + `PlatformDataModule` (bind vào `PlatformRepository`). Schema `1.json` được sinh và commit.
+
+**Acceptance criteria:**
+- [ ] Chèn hai bản ghi cùng `name_key` → DAO ném lỗi ràng buộc (index thật sự chặn). Mọi hàm DAO là `suspend` hoặc trả `Flow`.
+- [ ] Test DAO chạy với `Room.inMemoryDatabaseBuilder` + `BundledSQLiteDriver` trên JVM (Robolectric nếu cần `Context`).
+- [ ] `observeAll` phát lại khi chèn/sửa/xoá (Turbine); ánh xạ entity ↔ domain giữ đúng mọi trường, kể cả `note = null`, `archivedAt`.
+- [ ] `app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json` tồn tại.
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.platform.*"`
+- [ ] `ls app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json`
+
+**Blocked by:** Task 6
+
+**Files likely touched (mới):** `data/platform/PlatformEntity.kt`, `data/platform/PlatformDao.kt`, `data/platform/RoomPlatformRepository.kt`, `data/platform/PlatformDataModule.kt`, `core/database/AhaDatabase.kt`, `core/database/DatabaseModule.kt` (+ test DAO/repository)
+
+**Estimated scope:** M
+
+#### Task 8: Danh sách nền tảng
+
+**Description:** `ObservePlatformsUseCase` tách đang hoạt động / đã lưu trữ và sắp xếp (tổng giá trị giảm dần, rồi tên theo `Collator` tiếng Việt). `PlatformListViewModel` + `PlatformListScreen` trong mục "Nền tảng" của tab Tài sản: dòng gồm biểu tượng loại, tên, `MoneyText` tổng (0 ₫), "N tài sản"; nhóm "Đã lưu trữ (n)" thu gọn; trạng thái trống có nút "Thêm nền tảng"; nút nổi "+".
+
+**Acceptance criteria:**
+- [ ] Sắp xếp: "An", "Ăn", "Ân", "Dung", "Đông" ra đúng thứ tự đó (test use case).
+- [ ] Màn trống hiện câu giới thiệu và nút "Thêm nền tảng"; có dữ liệu thì hiện dòng "Vietcombank · 0 ₫ · 0 tài sản".
+- [ ] Nhóm "Đã lưu trữ" chỉ hiện khi có ≥ 1 bản lưu trữ, mặc định thu gọn.
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "*ObservePlatformsUseCaseTest*" --tests "*PlatformList*"`
+
+**Blocked by:** Task 4, Task 7
+
+**Files likely touched (mới):** `domain/platform/ObservePlatformsUseCase.kt`, `presentation/platform/list/PlatformListViewModel.kt`, `presentation/platform/list/PlatformListScreen.kt`, `presentation/platform/PlatformTypeIcon.kt`; sửa `presentation/assets/AssetsTabScreen.kt`, `strings.xml`
+
+**Estimated scope:** M
+
+#### Task 9: Form thêm nền tảng
+
+**Description:** `PlatformFormViewModel` + `PlatformFormScreen` (chế độ thêm): Tên với bộ đếm `x/50`, Loại (mặc định Ngân hàng), Ghi chú với bộ đếm `x/500`; lỗi hiện dưới đúng trường khi bấm Lưu; hỏi "Bỏ thay đổi?" khi quay lại lúc có thay đổi. Lưu xong điều hướng sang route chi tiết (màn chi tiết đầy đủ ở Task 10; ở task này route chi tiết hiện tên nền tảng).
+
+**Acceptance criteria:**
+- [ ] UI test: từ màn trống → "Thêm nền tảng" → nhập "Vietcombank" → Lưu → tới route chi tiết; quay lại thấy dòng trong danh sách.
+- [ ] Nhập "  vietcombank  " khi đã có "Vietcombank" → dưới ô Tên hiện "Đã có nền tảng tên này"; tên trống → "Nhập tên nền tảng".
+- [ ] Có thay đổi chưa lưu, bấm quay lại → hộp thoại "Bỏ thay đổi?" với Bỏ / Tiếp tục sửa.
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "*PlatformForm*"`
+
+**Blocked by:** Task 8
+
+**Files likely touched (mới):** `presentation/platform/form/PlatformFormViewModel.kt`, `presentation/platform/form/PlatformFormScreen.kt`, `presentation/platform/form/PlatformErrorText.kt` (lỗi → chuỗi); sửa `core/navigation/AhaNavHost.kt`, `strings.xml`
+
+**Estimated scope:** M
+
+#### Task 10: Chi tiết và sửa nền tảng
+
+**Description:** `PlatformDetailViewModel` + `PlatformDetailScreen`: tên, loại, ghi chú, vùng tổng giá trị ("0 ₫") và vùng tài sản ("Chưa có tài sản"), menu Sửa. `UpdatePlatformUseCase` (R3); form dùng lại ở chế độ sửa.
+
+**Acceptance criteria:**
+- [ ] R3: sửa "Ví MoMo" thành "VÍ MOMO" (chính nó) lưu được; sửa thành tên của nền tảng khác → `NameTaken`; `updatedAt` đổi, `createdAt` giữ nguyên.
+- [ ] Màn chi tiết hiện đúng tên, loại, ghi chú; "0 ₫" và "Chưa có tài sản".
+- [ ] Sửa xong quay lại màn chi tiết với dữ liệu mới.
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "*UpdatePlatformUseCaseTest*" --tests "*PlatformDetail*" --tests "*PlatformForm*"`
+
+**Blocked by:** Task 9
+
+**Files likely touched:** mới `domain/platform/UpdatePlatformUseCase.kt`, `presentation/platform/detail/PlatformDetailViewModel.kt`, `presentation/platform/detail/PlatformDetailScreen.kt`; sửa `presentation/platform/form/PlatformFormViewModel.kt`, `core/navigation/AhaNavHost.kt`
+
+**Estimated scope:** M
+
+#### Task 11: Lưu trữ, khôi phục, xoá
+
+**Description:** `PlatformUsageReader` + `NoAssetsPlatformUsageReader`; `ArchivePlatformUseCase` (R4), `RestorePlatformUseCase` (R5), `DeletePlatformUseCase` (R6). Menu chi tiết: Lưu trữ / Khôi phục / Xoá (Xoá chỉ hiện khi `hasAnyAsset = false`) với hộp thoại xác nhận; dải "Đã lưu trữ". Form: lỗi R2 kèm nút "Khôi phục" → khôi phục và mở chi tiết của bản đó.
+
+**Acceptance criteria:**
+- [ ] R4: `activeAssetCount = 3` → lỗi mang N = 3, không đổi trạng thái; `= 0` → `ARCHIVED`, `archivedAt = clock`. R5: khôi phục → `ACTIVE`, `archivedAt = null`. R6: `hasAnyAsset = true` → xoá bị từ chối; `false` → bản ghi biến mất (test domain với `PlatformUsageReader` giả ở ranh giới).
+- [ ] UI test: lưu trữ → biến khỏi danh sách chính, hiện trong "Đã lưu trữ (1)"; khôi phục → trở lại; xoá → về danh sách, không còn dòng đó.
+- [ ] UI test: thêm tên trùng một bản đã lưu trữ → thông báo kèm "Khôi phục" → chạm → mở chi tiết của bản đó, trạng thái đang hoạt động.
+
+**Verification:**
+- [ ] `./gradlew testDebugUnitTest --tests "*Archive*" --tests "*Restore*" --tests "*DeletePlatform*" --tests "*PlatformDetail*" --tests "*PlatformForm*"`
+
+**Blocked by:** Task 10
+
+**Files likely touched:** mới `domain/platform/PlatformUsageReader.kt` (+ `NoAssetsPlatformUsageReader` trong `data/platform/`), `domain/platform/ArchivePlatformUseCase.kt`, `RestorePlatformUseCase.kt`, `DeletePlatformUseCase.kt`; sửa `presentation/platform/detail/*`, `presentation/platform/form/PlatformFormViewModel.kt`, `data/platform/PlatformDataModule.kt`
+
+**Estimated scope:** M (ba use case nhỏ cùng khuôn; nếu quá một phiên thì tách UI ra task riêng)
+
+### Checkpoint: F-001 hoàn tất
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug lintDebug assembleDebug` xanh
+- [ ] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới)
+- [ ] Kiểm tay trên thiết bị thật: thêm, sửa, lưu trữ, khôi phục, xoá
+- [ ] Người dùng duyệt trước khi bắt đầu F-002
+
+## Đối chiếu tiêu chí của spec → task
+
+| Tiêu chí (spec, Success Criteria) | Task |
+|---|---|
+| Phần 0: build thành công, mở được trên API 26 và mới nhất | T1 |
+| Phần 0: 4 tab, 3 tab "Sắp có" | T4 |
+| Phần 0: 4 màu thương hiệu, Manrope đóng gói | T3 |
+| Phần 0: không có quyền nào, đặc biệt `INTERNET` | T2 |
+| Phần 0: `1.json` tồn tại và được commit | T7 |
+| Phần 0: `spotlessCheck testDebugUnitTest koverVerifyDebug` xanh | T2, các checkpoint |
+| Thêm "Vietcombank" → S3; danh sách hiện "Vietcombank · 0 ₫ · 0 tài sản" | T8, T9 |
+| Chặn "  vietcombank  " và "VÍ MOMO" trùng | T5, T6, T9 |
+| Biên 50/51 ký tự tên, 500/501 ký tự ghi chú | T6 |
+| Sửa trùng chính mình lưu được | T10 |
+| Lưu trữ / khôi phục / nhóm "Đã lưu trữ (1)" | T8, T11 |
+| Trùng tên bản đã lưu trữ → "Khôi phục" | T6, T11 |
+| Lưu trữ bị chặn khi `activeAssetCount > 0` | T11 |
+| Xoá chỉ hiện khi `hasAnyAsset = false` | T11 |
+| Sắp xếp tên tiếng Việt đúng thứ tự | T8 |
+| "Bỏ thay đổi?" ở S2 | T9 |
+
+## Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Máy chưa có JDK/SDK/Android Studio | High | Task 0 trước mọi việc; không task nào bắt đầu khi ba lệnh kiểm tra chưa chạy được |
+| AGP 9 thay đổi lớn (Kotlin tích hợp sẵn, DSL mới); nhiều hướng dẫn trên mạng còn theo AGP 8 | Med | Task 1 làm theo tài liệu chính thức của AGP 9.5; build xanh mới sang Task 2 |
+| Robolectric 4.18.1 có thể chưa hỗ trợ SDK mới nhất dùng cho `targetSdk` | Med | Ghim `@Config(sdk = [...])` / `robolectric.properties` về SDK cao nhất Robolectric hỗ trợ; phát hiện ngay ở Task 2 |
+| `Collator` tiếng Việt trên JVM khác thiết bị | Low | Test sắp xếp chạy trên Robolectric; kiểm tay lại ở checkpoint F-001 |
+| Room 3 mới, ít ví dụ; driver bundled có thể chưa nạp được thư viện native trong test JVM/Robolectric | Med | Task 2 thêm một test mở kết nối `BundledSQLiteDriver().open(":memory:")` trong `testDebugUnitTest`, để biết sớm, không đợi Task 7; nếu driver bundled không chạy trên JVM thì test dùng `AndroidSQLiteDriver` qua Robolectric, app vẫn dùng bundled |
+| Hiệu chỉnh `PlatformUsageReader` ở F-002 làm vỡ R4/R6 | Low | Test domain của T11 đã phủ cả nhánh có tài sản qua bản giả ở ranh giới; F-002 chỉ đổi bản cài đặt |
+
+## Open Questions
+
+Không còn. Đã chốt Room 3.0.3 (2026-12-05).
