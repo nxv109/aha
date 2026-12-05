@@ -172,13 +172,19 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** Thanh điều hướng dưới với Tổng quan / Tài sản / Mục tiêu / Lịch sử. Tab Tài sản mở màn có mục chuyển "Tài sản | Nền tảng" (chưa có nội dung). Ba tab còn lại hiện "Sắp có". Mọi chuỗi trong `strings.xml`.
 
 **Acceptance criteria:**
-- [ ] Mở app thấy đúng 4 tab với đúng nhãn; chạm từng tab chuyển màn.
-- [ ] Tab Tổng quan, Mục tiêu, Lịch sử hiện "Sắp có"; tab Tài sản hiện mục chuyển "Tài sản | Nền tảng".
+- [x] Mở app thấy đúng 4 tab với đúng nhãn; chạm từng tab chuyển màn.
+- [x] Tab Tổng quan, Mục tiêu, Lịch sử hiện "Sắp có"; tab Tài sản hiện mục chuyển "Tài sản | Nền tảng".
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*AhaNavigationTest*"` (Compose UI Test trên Robolectric)
+- [x] `./gradlew testDebugUnitTest --tests "*AhaNavigationTest*"` (Compose UI Test trên Robolectric)
 
 **Blocked by:** Task 3
+
+**Kết quả (2026-12-05):** Xong, 3 test mới (Compose UI Test trên Robolectric, API `junit4.v2`), toàn bộ 48 test xanh.
+- Navigation Compose 2.10.2 với route dạng chuỗi; không dùng route kiểu an toàn vì cần thêm plugin `kotlinx.serialization` ngoài Tech Stack.
+- Icon lấy từ `material-icons-core` (có trong Compose BOM): Tổng quan `Home`, Tài sản `List`, Mục tiêu `Star`, Lịch sử `DateRange`. Là icon tạm, đổi khi có thiết kế màn hình.
+- Chuyển tab giữ trạng thái từng tab (`saveState`/`restoreState`); mục chọn "Tài sản | Nền tảng" nhớ qua xoay màn (`rememberSaveable`), mặc định "Tài sản".
+- `MainActivity` bật `enableEdgeToEdge()`; `Scaffold` lo phần thụt lề cho thanh trạng thái và thanh điều hướng hệ thống. Tên app trong manifest chuyển sang `@string/app_name`.
 
 **Files likely touched (mới):** `core/navigation/TopLevelDestination.kt`, `core/navigation/AhaNavHost.kt`, `presentation/AhaApp.kt`, `presentation/assets/AssetsTabScreen.kt`, `res/values/strings.xml`, test `presentation/AhaNavigationTest.kt`; sửa `MainActivity.kt`
 
@@ -209,7 +215,7 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Estimated scope:** M
 
 ### Checkpoint: Nền móng
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug assembleDebug` xanh
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug assembleDebug` xanh
 - [ ] App mở trên thiết bị: 4 tab, đúng màu và font, không quyền nào
 - [ ] Người dùng xem qua trước khi sang F-001
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aha</string>
+    <string name="tab_overview">Tổng quan</string>
+    <string name="tab_assets">Tài sản</string>
+    <string name="tab_goals">Mục tiêu</string>
+    <string name="tab_history">Lịch sử</string>
+    <string name="coming_soon">Sắp có</string>
+    <string name="assets_section_assets">Tài sản</string>
+    <string name="assets_section_platforms">Nền tảng</string>
+</resources>
