@@ -1,0 +1,61 @@
+# Bản mẫu giao diện Aha
+
+Bản sao mã nguồn của canvas thiết kế trên claude.ai, chép ngày 2026-12-05 từ phiên bản `1796480079-f511`.
+
+- **Xem bằng mắt:** <https://claude.ai/artifact/6ZQA7qLJ3UfUSeh2BEPgC1> (riêng tư, chỉ chủ sở hữu mở được). Thêm `#artboard-<Tên>` vào cuối link để mở thẳng một màn, ví dụ `#artboard-Main`.
+- **Đọc khi code:** các file `.dc.html` trong thư mục này. Mỗi file chứa HTML, CSS, logic JS và dữ liệu mẫu của một màn. Đọc file là thấy bố cục, câu chữ, các trạng thái và quy tắc kiểm tra dữ liệu nhập.
+- File không mở riêng được trong trình duyệt: chúng cần `support.js` và runtime của canvas, hai thứ này không có trong repo.
+
+## Khi dựng màn bằng Compose
+
+1. **Màu, chữ, khoảng cách lấy từ theme, không chép từ HTML.** Dùng `MaterialTheme.colorScheme`, `AhaTheme.extendedColors`, `MaterialTheme.typography`, `Amount*`, `AhaSpace`, `AhaRadius`, `AhaSize`. Mã màu trong CSS của bản mẫu chỉ để minh họa; nguồn chuẩn là [bộ token](../aha-design-tokens.md).
+2. **Mỗi trạng thái trong bảng dưới là một tiêu chí nghiệm thu**, kiểm tra được bằng Compose UI Test.
+3. **Logic trong `class Component` là tham chiếu, không phải đặc tả.** Quy tắc nghiệp vụ chuẩn nằm trong PRD và spec của từng chức năng. Bản mẫu và spec lệch nhau thì hỏi lại, không tự chọn.
+
+## Bảng tra màn hình
+
+Cột "Trạng thái dựng sẵn" là các file nhỏ chỉ nhúng màn chính với tham số khác (`<dc-import>`), để canvas hiện sẵn trạng thái đó.
+
+| Màn | File chính | Trạng thái dựng sẵn | PRD |
+|---|---|---|---|
+| Tổng quan (Dashboard) | `Main.dc.html` | — | FR-01, FR-05 |
+| Thêm tài sản (5 bước) | `AddAsset.dc.html` | `AddAssetStep2Details` (`start-step=2`), `AddAssetStep3Goals` (3), `AddAssetStep4Review` (4), `AddAssetStep5Saved` (5) | FR-02, FR-06 |
+| Ghi giao dịch (4 bước) | `RecordTransaction.dc.html` | `RecordTransactionStep2Details` (`start-step=2`), `RecordTransactionStep3Preview` (3), `RecordTransactionStep4Done` (4) | FR-03, mục 5.6 |
+| Danh sách tài sản | `AssetList.dc.html` | `AssetListEmpty` (`empty=true`) | FR-02, FR-08 |
+| Chi tiết tài sản | `AssetDetail.dc.html` | `AssetDetailStale` (`asset="fundD"`, giá cũ 38 ngày) | FR-02, FR-05, mục 5.7 |
+| Mục tiêu | `Goals.dc.html` | `GoalsDetail` (`view="detail" goal="edu"`), `GoalsCreate` (`sheet="create"`) | FR-06, mục 5.5 |
+| Lịch sử và báo cáo | `History.dc.html` | `HistoryReports` (`view="reports"`) | FR-04, FR-07, FR-08 |
+| Cài đặt | `Settings.dc.html` | `SettingsBackup` (`view="backup"`), `SettingsExport` (`demo="export"`), `SettingsRestore` (`demo="restore"`), `SettingsRestoreInvalid` (`demo="invalid"`) | FR-09, FR-10, NFR-01 |
+
+`canvas.json` lưu vị trí, kích thước khung (rộng 390) và ghi chú của từng màn trên canvas.
+
+## Những trạng thái chỉ có khi bấm thử
+
+Không có file riêng, phải đọc logic trong file chính hoặc bấm thử trên canvas:
+
+- **Dashboard:** đổi kỳ biểu đồ 1T/3T/1N/Tất cả, đổi kiểu phân bổ (nhóm / tài khoản / mục tiêu), ẩn số dư, sheet của nút + mở Thêm tài sản hoặc Ghi giao dịch.
+- **Danh sách tài sản:** tìm kiếm, chip nhóm, sheet lọc (tài khoản, mục tiêu, trạng thái, sắp xếp), chế độ xem theo tài khoản.
+- **Chi tiết tài sản:** sheet cập nhật giá (cảnh báo khi giá đổi quá 20%), đóng và mở lại tài sản.
+- **Mục tiêu:** sheet phân bổ (chặn phân bổ vượt giá trị tài sản), mục tạm dừng và đã xong.
+- **Lịch sử:** hủy giao dịch có xác nhận.
+- **Cài đặt:** sheet mã PIN, sheet tỷ giá USD; xuất file có hoặc không mã hóa; khôi phục với 4 file mẫu.
+  - Mật khẩu `aha12345` trong `Settings.dc.html` là mật khẩu của file mẫu, chỉ để bấm thử, không phải thông tin thật.
+
+## Lệch nhau đã biết trong dữ liệu mẫu
+
+- Vàng nhẫn là 1,5 lượng ở Danh sách tài sản, nhưng 2 lượng ở các màn khác.
+- Lệnh mua ABC trong luồng Ghi giao dịch không xuất hiện trong Lịch sử.
+- Bản mẫu gọi nơi giữ tài sản là "Tài khoản". App gọi là **"Nền tảng"** (chốt 2026-12-05, theo brief và spec F-001), và đầu mỗi dòng nền tảng là biểu tượng loại thay cho chữ cái đầu, vì nền tảng có trường loại.
+
+## Việc PRD chưa chốt mà bản mẫu đã tạm chọn
+
+- **Sửa số dư:** không sửa thẳng. Lệch với thực tế thì ghi giao dịch loại "Điều chỉnh" (`RecordTransaction.dc.html`).
+- **Giá vốn:** bình quân gia quyền khi mua thêm (`RecordTransaction.dc.html`, hàm `compute`), chưa có FIFO.
+- **Giá trong giao dịch có thành giá định giá mới không:** bản mẫu chưa thể hiện.
+- **Ngừng theo dõi tài sản khi vẫn còn số lượng:** cho phép, chỉ cảnh báo và gợi ý ghi giao dịch Bán trước (`AssetDetail.dc.html`).
+- **Hoàn thành mục tiêu:** chỉ đổi trạng thái sang "Đã xong", phần phân bổ giữ nguyên (`Goals.dc.html`).
+- **Hợp nhất bản sao lưu:** mục trùng giữ bản cập nhật mới hơn (`Settings.dc.html`).
+
+## Cập nhật bản sao
+
+Sửa canvas xong thì chép lại các file đã đổi vào thư mục này và sửa phiên bản ở đầu file. Commit cùng spec liên quan, để thiết kế và code đi cùng một lịch sử.

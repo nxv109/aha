@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Aha — Chi tiết tài sản</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+<header style="display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 8px 8px 0 8px; box-sizing: border-box; flex: none">
+<a href="AssetList.dc.html" aria-label="Quay lại danh sách tài sản" style="width: 48px; height: 48px; border-radius: 999px; color: var(--on); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<button onClick="{{openMenu}}" aria-label="Thêm thao tác" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--on); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 0 16px 32px 16px">
+
+<sc-if value="{{closed}}" hint-placeholder-val="{{false}}">
+<div style="border-radius: 16px; background: var(--sc); padding: 12px 8px 12px 16px; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; font-size: 13px; line-height: 18px"><strong style="font-weight: 700">Đã ngừng theo dõi.</strong> Không tính vào tổng tài sản, lịch sử vẫn được giữ.</span>
+<button onClick="{{reopen}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--act); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Mở lại</button>
+</div>
+</sc-if>
+
+<section aria-labelledby="asset-name" style="display: flex; flex-direction: column; gap: 4px; padding: 4px 0 8px 0">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: var(--onv)"><span aria-hidden="true" style="{{dotStyle}}"></span>{{a.className}} · {{a.account}}</div>
+<h1 id="asset-name" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">{{a.name}}</h1>
+<p style="margin: 8px 0 0 0; font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums">{{valueText}}</p>
+<p style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: {{plColor}}; font-variant-numeric: tabular-nums">{{plText}} <span style="font-weight: 400; color: var(--onv)">so với giá vốn</span></p>
+<p style="margin: 4px 0 0 0; font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{valuationLine}}</p>
+</section>
+
+<sc-if value="{{stale}}" hint-placeholder-val="{{false}}">
+<div style="border-radius: 16px; border: 1px solid var(--warn); background: var(--sf); padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--warn); margin-top: 1px"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; line-height: 20px; font-weight: 700; color: var(--warn)">Giá đã cũ {{ageDays}} ngày</span>
+<span style="font-size: 13px; line-height: 18px; color: var(--onv)">Giá trị đang hiển thị có thể khác giá thị trường. Cập nhật giá để số liệu đáng tin hơn.</span>
+</span>
+</div>
+</sc-if>
+
+<sc-if value="{{active}}" hint-placeholder-val="{{true}}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{openPrice}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Cập nhật giá</button>
+<a href="RecordTransaction.dc.html" style="height: 48px; box-sizing: border-box; border: 1px solid var(--ol); border-radius: 999px; color: var(--on); font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Ghi giao dịch</a>
+</div>
+</sc-if>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div style="background: var(--sf); border-radius: 16px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{s.k}}</span>
+<span style="font-size: 16px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums">{{s.v}}</span>
+</div>
+</sc-for>
+</div>
+
+<section aria-labelledby="val-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 id="val-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Lịch sử định giá</h2>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{priceUnitLabel}}</span>
+</div>
+<svg width="326" height="100" viewBox="0 0 326 100" role="img" aria-label="{{chartAria}}" style="display: block">
+<path d="M0 8.5H326M0 50.5H326M0 92.5H326" style="stroke: var(--olv); stroke-width: 1"></path>
+<path d="{{linePath}}" style="fill: none; stroke: var(--pr); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round"></path>
+<sc-for list="{{chartDots}}" as="d" hint-placeholder-count="5">
+<circle cx="{{d.x}}" cy="{{d.y}}" r="5" style="fill: var(--sf)"></circle>
+<circle cx="{{d.x}}" cy="{{d.y}}" r="3" style="fill: var(--pr)"></circle>
+</sc-for>
+</svg>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{historyRows}}" as="h" hint-placeholder-count="4">
+<li style="border-top: 1px solid var(--olv); min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{h.date}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{h.source}}</span>
+</span>
+<span style="font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{h.price}}</span>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<section aria-labelledby="tx-title" style="background: var(--sf); border-radius: 16px; padding: 16px 16px 4px 16px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px">
+<h2 id="tx-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Giao dịch</h2>
+<button style="height: 40px; padding: 0 4px 0 12px; border: 0; background: transparent; color: var(--act); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Xem tất cả</button>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{txRows}}" as="t" hint-placeholder-count="3">
+<li style="border-top: 1px solid var(--olv); min-height: 64px; padding: 10px 0; box-sizing: border-box; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 12px; background: var(--sc); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex: none">{{t.badge}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; line-height: 20px; font-weight: 600">{{t.title}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{t.sub}}</span>
+</span>
+<span style="font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums">{{t.amount}}</span>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<section aria-labelledby="goal-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 id="goal-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Phân bổ vào mục tiêu</h2>
+<button style="height: 40px; padding: 0 4px 0 12px; border: 0; background: transparent; color: var(--act); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Sửa</button>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 2px; height: 12px; border-radius: 999px; overflow: hidden">
+<sc-for list="{{goalRows}}" as="g" hint-placeholder-count="2"><div style="{{g.segStyle}}"></div></sc-for>
+</div>
+<sc-for list="{{goalRows}}" as="g" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums">
+<span aria-hidden="true" style="{{g.dotStyle}}"></span>
+<span style="flex: 1; font-size: 14px; line-height: 20px">{{g.name}}</span>
+<span style="font-size: 14px; line-height: 20px; font-weight: 600">{{g.amount}}</span>
+<span style="width: 52px; text-align: right; font-size: 12px; line-height: 16px; color: var(--onv)">{{g.pct}}</span>
+</div>
+</sc-for>
+</section>
+
+<section aria-labelledby="info-title" style="background: var(--sf); border-radius: 16px; padding: 16px 16px 4px 16px">
+<h2 id="info-title" style="margin: 0 0 8px 0; font-size: 16px; line-height: 24px; font-weight: 600">Thông tin</h2>
+<dl style="margin: 0">
+<sc-for list="{{info}}" as="i" hint-placeholder-count="6">
+<div style="border-top: 1px solid var(--olv); min-height: 44px; padding: 10px 0; box-sizing: border-box; display: flex; justify-content: space-between; gap: 16px">
+<dt style="font-size: 13px; line-height: 20px; color: var(--onv)">{{i.k}}</dt>
+<dd style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; text-align: right">{{i.v}}</dd>
+</div>
+</sc-for>
+</dl>
+</section>
+
+<sc-if value="{{active}}" hint-placeholder-val="{{true}}">
+<button onClick="{{openClose}}" style="height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--loss); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Ngừng theo dõi tài sản</button>
+</sc-if>
+</main>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 24px; border-radius: 12px; background: var(--on); color: var(--bg); padding: 14px 16px; font-size: 14px; line-height: 20px; font-weight: 600">{{toast}}</div>
+</sc-if>
+
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+<button onClick="{{closeSheet}}" aria-label="Đóng" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 28, 25, 0.6); cursor: pointer"></button>
+<div role="dialog" aria-label="{{sheetTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--sf); border-radius: 24px 24px 0 0; padding: 12px 16px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+<div aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 999px; background: var(--ol)"></div>
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">{{sheetTitle}}</h2>
+
+<sc-if value="{{isMenu}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column">
+<button style="min-height: 52px; border: 0; background: transparent; color: var(--on); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Sửa thông tin</button>
+<sc-if value="{{active}}" hint-placeholder-val="{{true}}">
+<button onClick="{{openPrice}}" style="min-height: 52px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Cập nhật giá</button>
+<button onClick="{{openClose}}" style="min-height: 52px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--loss); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Ngừng theo dõi</button>
+</sc-if>
+<sc-if value="{{closed}}" hint-placeholder-val="{{false}}">
+<button onClick="{{reopen}}" style="min-height: 52px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Mở lại theo dõi</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isPrice}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="p-new" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">{{priceInputLabel}}</label>
+<div style="position: relative">
+<input id="p-new" inputMode="numeric" value="{{draftPriceShown}}" onChange="{{onDraftPrice}}" placeholder="0" style="{{priceInputStyle}}">
+<span aria-hidden="true" style="position: absolute; right: 16px; top: 16px; font-size: 16px; color: var(--onv)">₫</span>
+</div>
+<sc-if value="{{priceErr}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">Nhập giá lớn hơn 0.</span></sc-if>
+<sc-if value="{{bigJump}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: var(--warn)">{{bigJumpText}}</span></sc-if>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="p-date" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Ngày định giá</label>
+<input id="p-date" type="date" value="{{draftDate}}" onChange="{{onDraftDate}}" style="box-sizing: border-box; width: 100%; height: 56px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ol); background: var(--bg); color: var(--on); font-family: inherit; font-size: 15px">
+</div>
+<div role="group" aria-label="Nguồn định giá" style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Nguồn</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{sources}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+</div>
+<div style="background: var(--sc); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Giá trị mới</span>
+<span style="font-size: 20px; line-height: 28px; font-weight: 700">{{draftValueText}}</span>
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; color: {{draftDeltaColor}}">{{draftDeltaText}}</span>
+</div>
+<button onClick="{{savePrice}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Lưu giá mới</button>
+</sc-if>
+
+<sc-if value="{{isClose}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--onv)">Tài sản sẽ không còn tính vào tổng tài sản. Giao dịch và lịch sử định giá vẫn được giữ, có thể mở lại bất cứ lúc nào.</p>
+<sc-if value="{{hasHoldings}}" hint-placeholder-val="{{true}}">
+<div style="border-radius: 12px; background: var(--sc); padding: 12px 16px; font-size: 13px; line-height: 18px"><strong style="font-weight: 700; color: var(--warn)">Bạn vẫn đang có {{holdingText}}.</strong> Nếu đã bán, hãy ghi giao dịch Bán trước để tiền và lãi/lỗ được tính đúng.</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{closeSheet}}" style="height: 48px; border: 1px solid var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Hủy</button>
+<button onClick="{{confirmClose}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--loss); color: var(--bg); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Ngừng theo dõi</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"asset":{"editor":"enum","options":["abc","fundD"],"default":"abc","section":"Dữ liệu"},"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":1800}}'>
+var THEME = {
+  light: '--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C;',
+  dark: '--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866;'
+};
+var PAL = { light: { stock: '#0083A0', fund: '#7457A3', other: '#8C877D' }, dark: { stock: '#009BB1', fund: '#9076BE', other: '#8E9A93' } };
+var GOAL_COLORS = { light: ['#2C6FAE', '#B97F2B'], dark: ['#5590CC', '#C69449'] };
+var TODAY = '2026-12-05';
+var TOTAL = 1318500000;
+var ASSETS = {
+  abc: {
+    name: 'Cổ phiếu ABC', cls: 'stock', className: 'Cổ phiếu', account: 'Công ty chứng khoán B', qty: 1000, unit: 'cổ phiếu', cost: 72000000,
+    created: '12/03/2026', note: 'Nắm giữ dài hạn',
+    history: [['2026-12-05', 85000, 'Nhập thủ công'], ['2026-11-20', 83500, 'Nhập thủ công'], ['2026-10-31', 80000, 'Nhập thủ công'], ['2026-06-15', 78000, 'Giá giao dịch'], ['2026-03-12', 68000, 'Giá giao dịch']],
+    tx: [['C', 'Nhận cổ tức', '20/08/2026 · về Tiền mặt', '+1.000.000 ₫'], ['M', 'Mua 400 cổ phiếu', '15/06/2026 · 400 × 78.000 ₫', '31.200.000 ₫'], ['M', 'Mua 600 cổ phiếu', '12/03/2026 · 600 × 68.000 ₫', '40.800.000 ₫']],
+    goals: [['Mua nhà', 50000000]]
+  },
+  fundD: {
+    name: 'Quỹ trái phiếu D', cls: 'fund', className: 'Quỹ mở', account: 'Ứng dụng quỹ C', qty: 5000, unit: 'CCQ', cost: 58000000,
+    created: '15/03/2026', note: '',
+    history: [['2026-10-28', 12000, 'Nhập thủ công'], ['2026-09-30', 11900, 'Nhập thủ công'], ['2026-08-31', 11800, 'Nhập thủ công'], ['2026-06-10', 11750, 'Giá giao dịch'], ['2026-03-15', 11500, 'Giá giao dịch']],
+    tx: [['M', 'Mua 2.000 CCQ', '10/06/2026 · 2.000 × 11.750 ₫', '23.500.000 ₫'], ['M', 'Mua 3.000 CCQ', '15/03/2026 · 3.000 × 11.500 ₫', '34.500.000 ₫']],
+    goals: [['Học phí cho con', 60000000]]
+  }
+};
+
+function fmt(n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function vnd(n) { return fmt(n) + ' ₫'; }
+function dec(n, d) { return Math.abs(n).toFixed(d).replace('.', ','); }
+function dmy(iso) { return iso.split('-').reverse().join('/'); }
+function days(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
+function digits(s) { return String(s || '').replace(/\D/g, ''); }
+function signedMoney(n) { return n === 0 ? 'Không đổi' : (n > 0 ? '▲ +' : '▼ −') + vnd(n); }
+function pill(on) { return 'height: 40px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (on ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: transparent; color: var(--on)'); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var a = ASSETS[props.asset] || ASSETS.abc;
+    this.state = { history: a.history.slice(), sheet: '', closed: false, toast: '', draftPrice: '', draftDate: TODAY, draftSource: 'Nhập thủ công', triedPrice: false };
+  }
+  renderVals() {
+    var self = this, st = this.state, dark = !!this.props.dark, mode = dark ? 'dark' : 'light';
+    var a = ASSETS[this.props.asset] || ASSETS.abc;
+    var cur = st.history[0], price = cur[1], value = a.qty * price, pl = value - a.cost, plPct = pl / a.cost * 100;
+    var age = days(cur[0], TODAY), stale = !st.closed && age > 30;
+    var set = function (p) { return function () { self.setState(p); }; };
+    var flash = function (msg) { self.setState({ toast: msg }); setTimeout(function () { self.setState({ toast: '' }); }, 3000); };
+
+    var pts = st.history.slice().reverse();
+    var t0 = new Date(pts[0][0]).getTime(), t1 = new Date(pts[pts.length - 1][0]).getTime();
+    var vals = pts.map(function (p) { return p[1]; }), min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var dots = pts.map(function (p) {
+      var x = 6 + (t1 === t0 ? 0 : (new Date(p[0]).getTime() - t0) / (t1 - t0)) * 314;
+      var y = 8 + (max === min ? 42 : (max - p[1]) / (max - min) * 84);
+      return { x: x.toFixed(1), y: y.toFixed(1) };
+    });
+
+    var draft = Number(digits(st.draftPrice)) || 0, draftValue = a.qty * draft, allocated = 0;
+    a.goals.forEach(function (g) { allocated += g[1]; });
+    var goalList = a.goals.concat(value - allocated > 0 ? [['Chưa phân bổ', value - allocated]] : []);
+    var gcol = GOAL_COLORS[mode];
+
+    return {
+      rootStyle: 'position: relative; width: 390px; height: 1800px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; ' + THEME[mode],
+      a: a, dotStyle: 'width: 10px; height: 10px; border-radius: 3px; background: ' + PAL[mode][a.cls],
+      closed: st.closed, active: !st.closed, stale: stale, ageDays: age,
+      valueText: vnd(value),
+      plText: (pl >= 0 ? '▲ +' : '▼ −') + vnd(pl) + ' (' + (pl >= 0 ? '+' : '−') + dec(plPct, 1) + '%)',
+      plColor: pl >= 0 ? 'var(--gain)' : 'var(--loss)',
+      valuationLine: 'Định giá ' + vnd(price) + ' / ' + a.unit + ' · ' + dmy(cur[0]) + ' · ' + cur[2].toLowerCase(),
+      stats: [
+        { k: 'Số lượng', v: fmt(a.qty) + ' ' + a.unit }, { k: 'Giá vốn trung bình', v: vnd(a.cost / a.qty) },
+        { k: 'Tổng giá vốn', v: vnd(a.cost) }, { k: 'Tỷ trọng', v: st.closed ? '—' : dec(value / TOTAL * 100, 1) + '% tổng tài sản' }
+      ],
+      priceUnitLabel: 'Giá 1 ' + a.unit,
+      linePath: 'M' + dots.map(function (d) { return d.x + ' ' + d.y; }).join(' L'),
+      chartDots: dots,
+      chartAria: 'Biểu đồ giá ' + a.unit + ' từ ' + dmy(pts[0][0]) + ' đến ' + dmy(pts[pts.length - 1][0]) + ', từ ' + vnd(pts[0][1]) + ' đến ' + vnd(price),
+      historyRows: st.history.slice(0, 4).map(function (h) { return { date: dmy(h[0]), source: h[2], price: vnd(h[1]) }; }),
+      txRows: a.tx.map(function (t) { return { badge: t[0], title: t[1], sub: t[2], amount: t[3] }; }),
+      goalRows: goalList.map(function (g, i) {
+        var c = g[0] === 'Chưa phân bổ' ? PAL[mode].other : gcol[i % gcol.length];
+        return { name: g[0], amount: vnd(g[1]), pct: dec(g[1] / value * 100, 1) + '%', dotStyle: 'width: 10px; height: 10px; border-radius: 3px; flex: none; background: ' + c, segStyle: 'flex: ' + g[1] + ' 0 0; background: ' + c };
+      }),
+      info: [
+        { k: 'Loại tài sản', v: a.className }, { k: 'Tài khoản', v: a.account }, { k: 'Đơn vị', v: a.unit },
+        { k: 'Tiền tệ', v: 'VND' }, { k: 'Ngày tạo', v: a.created }, { k: 'Ghi chú', v: a.note || '—' }
+      ],
+
+      toast: st.toast, hasToast: !!st.toast,
+      sheetOpen: !!st.sheet, isMenu: st.sheet === 'menu', isPrice: st.sheet === 'price', isClose: st.sheet === 'close',
+      sheetTitle: { menu: 'Thao tác', price: 'Cập nhật giá', close: 'Ngừng theo dõi ' + a.name + '?' }[st.sheet] || '',
+      openMenu: set({ sheet: 'menu' }), closeSheet: set({ sheet: '' }),
+      openPrice: set({ sheet: 'price', draftPrice: String(price), draftDate: TODAY, draftSource: 'Nhập thủ công', triedPrice: false }),
+      openClose: set({ sheet: 'close' }),
+      confirmClose: function () { self.setState({ closed: true, sheet: '' }); flash('Đã ngừng theo dõi ' + a.name); },
+      reopen: function () { self.setState({ closed: false, sheet: '' }); flash('Đã mở lại theo dõi'); },
+      priceInputLabel: 'Giá mới cho 1 ' + a.unit + ' (hiện tại ' + vnd(price) + ')',
+      draftPriceShown: st.draftPrice ? fmt(draft) : '',
+      onDraftPrice: function (e) { self.setState({ draftPrice: digits(e.target.value) }); },
+      priceErr: st.triedPrice && !(draft > 0),
+      priceInputStyle: 'box-sizing: border-box; width: 100%; height: 56px; padding: 0 44px 0 16px; border-radius: 12px; background: var(--bg); color: var(--on); font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums; border: ' + (st.triedPrice && !(draft > 0) ? '2px solid var(--loss)' : '1px solid var(--ol)'),
+      draftDate: st.draftDate, onDraftDate: function (e) { self.setState({ draftDate: e.target.value }); },
+      sources: ['Nhập thủ công', 'Nguồn khác'].map(function (s) { var on = st.draftSource === s; return { label: s === 'Nhập thủ công' ? 'Thủ công' : 'Khác', pressed: on ? 'true' : 'false', style: pill(on), pick: set({ draftSource: s }) }; }),
+      draftValueText: fmt(a.qty) + ' × ' + vnd(draft) + ' = ' + vnd(draftValue),
+      draftDeltaText: signedMoney(draftValue - value),
+      draftDeltaColor: draftValue > value ? 'var(--gain)' : (draftValue < value ? 'var(--loss)' : 'var(--onv)'),
+      savePrice: function () {
+        if (!(draft > 0)) { self.setState({ triedPrice: true }); return; }
+        var h = st.history.filter(function (r) { return r[0] !== st.draftDate; });
+        h.push([st.draftDate || TODAY, draft, st.draftSource]);
+        h.sort(function (x, y) { return x[0] < y[0] ? 1 : -1; });
+        self.setState({ history: h, sheet: '' });
+        flash('Đã lưu giá ' + vnd(draft) + ' ngày ' + dmy(st.draftDate || TODAY));
+      },
+      bigJump: draft > 0 && Math.abs(draft / price - 1) > 0.2,
+      bigJumpText: 'Giá mới chênh ' + dec((draft / price - 1) * 100, 0) + '% so với giá hiện tại. Kiểm tra lại số 0 trước khi lưu.',
+      hasHoldings: a.qty > 0, holdingText: fmt(a.qty) + ' ' + a.unit
+    };
+  }
+}
+</script>
+</body>
+</html>

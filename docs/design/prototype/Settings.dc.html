@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Aha — Cài đặt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+<header style="display: flex; align-items: center; gap: 4px; height: 64px; padding: 8px 8px 0 8px; box-sizing: border-box; flex: none">
+<sc-if value="{{isList}}" hint-placeholder-val="{{true}}"><a href="Main.dc.html" aria-label="Quay lại Tổng quan" style="width: 48px; height: 48px; border-radius: 999px; color: var(--on); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a></sc-if>
+<sc-if value="{{isBackup}}" hint-placeholder-val="{{false}}"><button onClick="{{toList}}" aria-label="Quay lại Cài đặt" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--on); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button></sc-if>
+<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">{{pageTitle}}</h1>
+</header>
+
+<sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+<main style="display: flex; flex-direction: column; gap: 20px; padding: 4px 16px 32px 16px">
+<sc-for list="{{sections}}" as="sec" hint-placeholder-count="4">
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--onv)">{{sec.title}}</h2>
+<ul style="list-style: none; margin: 0; padding: 0 16px; background: var(--sf); border-radius: 16px">
+<sc-for list="{{sec.rows}}" as="r" hint-placeholder-count="3">
+<li style="{{r.liStyle}}">
+<sc-if value="{{r.isSwitch}}" hint-placeholder-val="{{false}}">
+<button role="switch" aria-checked="{{r.checked}}" onClick="{{r.action}}" style="width: 100%; min-height: 60px; padding: 10px 0; border: 0; background: transparent; color: var(--on); display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.label}}</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{r.desc}}</span></span>
+<span aria-hidden="true" style="{{r.trackStyle}}"><span style="{{r.knobStyle}}"></span></span>
+</button>
+</sc-if>
+<sc-if value="{{r.isNav}}" hint-placeholder-val="{{true}}">
+<button onClick="{{r.action}}" style="width: 100%; min-height: 56px; padding: 10px 0; border: 0; background: transparent; color: var(--on); display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.label}}</span><sc-if value="{{r.hasDesc}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{r.desc}}</span></sc-if></span>
+<span style="font-size: 14px; line-height: 20px; color: var(--onv); text-align: right">{{r.value}}</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--onv)"><path d="M9 6l6 6-6 6"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{r.isInfo}}" hint-placeholder-val="{{false}}">
+<div style="min-height: 52px; padding: 10px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.label}}</span><span style="font-size: 14px; line-height: 20px; color: var(--onv)">{{r.value}}</span></div>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-for>
+<div style="border-radius: 16px; border: 1px solid var(--ol); padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span style="font-size: 13px; line-height: 18px; color: var(--onv)"><strong style="font-weight: 700; color: var(--on)">Dữ liệu chỉ nằm trên máy này.</strong> Aha dùng được khi không có mạng và không gửi số dư hay giao dịch của bạn đi đâu khi chưa có sự đồng ý.</span>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isBackup}}" hint-placeholder-val="{{false}}">
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 32px 16px">
+<section style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Sao lưu gần nhất</span>
+<span style="font-size: 20px; line-height: 28px; font-weight: 700">{{lastBackup}}</span>
+<span style="{{lastBackupNoteStyle}}">{{lastBackupNote}}</span>
+</section>
+<div style="border-radius: 16px; background: var(--sc); padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--warn); margin-top: 1px"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
+<span style="font-size: 13px; line-height: 18px">File sao lưu chứa toàn bộ số dư, giao dịch và mục tiêu. Nên đặt mật khẩu và cất ở nơi chỉ bạn truy cập được.</span>
+</div>
+<button onClick="{{openExport}}" style="min-height: 72px; border: 0; border-radius: 16px; background: var(--sf); color: var(--on); padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: var(--prc); color: var(--onprc); display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Xuất file sao lưu</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{dataSummary}}</span></span>
+</button>
+<button onClick="{{openImport}}" style="min-height: 72px; border: 0; border-radius: 16px; background: var(--sf); color: var(--on); padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: var(--sc); color: var(--on); display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Khôi phục từ file</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Ghi đè hoặc hợp nhất với dữ liệu hiện tại</span></span>
+</button>
+<p style="margin: 4px 4px 0 4px; font-size: 12px; line-height: 16px; color: var(--onv)">Định dạng file: .aha (đã mã hóa) hoặc .json có ghi phiên bản cấu trúc dữ liệu. Aha kiểm tra phiên bản và tính toàn vẹn trước khi nhập.</p>
+</main>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 24px; border-radius: 12px; background: var(--on); color: var(--bg); padding: 14px 16px; font-size: 14px; line-height: 20px; font-weight: 600">{{toast}}</div>
+</sc-if>
+
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+<button onClick="{{closeSheet}}" aria-label="Đóng" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 28, 25, 0.6); cursor: pointer"></button>
+<div role="dialog" aria-label="{{sheetTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; overflow-y: auto; box-sizing: border-box; background: var(--sf); border-radius: 24px 24px 0 0; padding: 12px 16px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+<div aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 999px; background: var(--ol); flex: none"></div>
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">{{sheetTitle}}</h2>
+
+<sc-if value="{{isChoice}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{choiceHasNote}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">{{choiceNote}}</p></sc-if>
+<div role="radiogroup" aria-label="{{sheetTitle}}" style="display: flex; flex-direction: column">
+<sc-for list="{{choices}}" as="o" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="{{o.style}}">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">{{o.label}}</span><sc-if value="{{o.hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{o.sub}}</span></sc-if></span>
+<span aria-hidden="true" style="{{o.radioStyle}}"></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isFx}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Dùng để quy đổi tài sản USD sang VND trong tổng tài sản. Aha không tự lấy tỷ giá từ mạng.</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="fx" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">1 USD bằng bao nhiêu đồng?</label>
+<input id="fx" inputMode="numeric" value="{{fxShown}}" onChange="{{onFx}}" placeholder="Nhập tỷ giá" style="{{fxStyle}}">
+<sc-if value="{{fxErr}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">Nhập tỷ giá lớn hơn 0.</span></sc-if>
+</div>
+<button onClick="{{saveFx}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Lưu tỷ giá</button>
+</sc-if>
+
+<sc-if value="{{isPin}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Mã PIN 6 số dùng để mở Aha. Nếu máy hỗ trợ, bạn có thể mở bằng vân tay hoặc khuôn mặt sau khi đặt PIN.</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pin1" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Mã PIN mới</label>
+<input id="pin1" type="password" inputMode="numeric" maxLength="6" autoComplete="new-password" value="{{pin1}}" onChange="{{onPin1}}" placeholder="6 số" style="{{pinStyle1}}">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pin2" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Nhập lại mã PIN</label>
+<input id="pin2" type="password" inputMode="numeric" maxLength="6" autoComplete="new-password" value="{{pin2}}" onChange="{{onPin2}}" placeholder="6 số" style="{{pinStyle2}}">
+<sc-if value="{{pinHasErr}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">{{pinErr}}</span></sc-if>
+</div>
+<button onClick="{{savePin}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Bật khóa ứng dụng</button>
+</sc-if>
+
+<sc-if value="{{isExport}}" hint-placeholder-val="{{false}}">
+<div style="border-radius: 12px; background: var(--sc); padding: 12px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Tên file</span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; word-break: break-all">{{exportName}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{dataSummary}}</span>
+</div>
+<button role="switch" aria-checked="{{encryptStr}}" onClick="{{toggleEncrypt}}" style="min-height: 56px; border: 0; background: transparent; color: var(--on); display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; padding: 0; cursor: pointer">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Mã hóa bằng mật khẩu</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Khuyến nghị. Quên mật khẩu thì không mở được file.</span></span>
+<span aria-hidden="true" style="{{encTrack}}"><span style="{{encKnob}}"></span></span>
+</button>
+<sc-if value="{{encrypt}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pw1" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Mật khẩu file (ít nhất 8 ký tự)</label>
+<input id="pw1" type="password" autoComplete="new-password" value="{{pw1}}" onChange="{{onPw1}}" style="{{pwStyle1}}">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="pw2" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Nhập lại mật khẩu</label>
+<input id="pw2" type="password" autoComplete="new-password" value="{{pw2}}" onChange="{{onPw2}}" style="{{pwStyle2}}">
+<sc-if value="{{pwHasErr}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">{{pwErr}}</span></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{plain}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--warn)">File không mã hóa: ai có file đều đọc được toàn bộ số liệu tài chính của bạn.</p></sc-if>
+<button onClick="{{doExport}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Lưu file sao lưu</button>
+</sc-if>
+
+<sc-if value="{{isImportPick}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Chọn file (mô phỏng trình chọn file của hệ thống):</p>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="4">
+<button onClick="{{f.pick}}" style="min-height: 60px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; padding: 10px 0; cursor: pointer">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: var(--sc); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex: none">{{f.ext}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; line-height: 20px; font-weight: 600; word-break: break-all">{{f.name}}</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{f.meta}}</span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isImportError}}" hint-placeholder-val="{{false}}">
+<div style="border-radius: 12px; border: 2px solid var(--loss); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; color: var(--loss)">{{importErrTitle}}</span>
+<span style="font-size: 13px; line-height: 18px">{{importErrText}}</span>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Dữ liệu hiện tại không bị thay đổi.</p>
+<button onClick="{{openImport}}" style="height: 48px; border: 1px solid var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Chọn file khác</button>
+</sc-if>
+
+<sc-if value="{{isImportOk}}" hint-placeholder-val="{{false}}">
+<div style="border-radius: 12px; background: var(--sc); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; line-height: 20px; font-weight: 700; color: var(--gain)">✓ File hợp lệ</span>
+<span style="font-size: 13px; line-height: 18px">{{fileInfo}}</span>
+<sc-if value="{{fileUpgrade}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; font-weight: 600; color: var(--warn)">Bản sao lưu dùng cấu trúc cũ (v1). Aha sẽ nâng cấp lên v3 trước khi nhập.</span></sc-if>
+</div>
+<sc-if value="{{fileEncrypted}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="ipw" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Mật khẩu file</label>
+<input id="ipw" type="password" autoComplete="current-password" value="{{ipw}}" onChange="{{onIpw}}" placeholder="Gợi ý mẫu: aha12345" style="{{ipwStyle}}">
+<sc-if value="{{ipwErr}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">Mật khẩu không đúng.</span></sc-if>
+</div>
+</sc-if>
+<div role="radiogroup" aria-label="Cách khôi phục" style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+<button role="radio" aria-checked="{{m.checked}}" onClick="{{m.pick}}" style="{{m.style}}">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 700">{{m.label}}</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{m.sub}}</span></span>
+<span aria-hidden="true" style="{{m.radioStyle}}"></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{confirmingRestore}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; border-radius: 12px; background: var(--sc); padding: 12px; font-size: 13px; line-height: 18px">{{restoreWarning}}</p>
+</sc-if>
+<button onClick="{{doRestore}}" style="{{restoreBtnStyle}}">{{restoreLabel}}</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["list","backup"],"default":"list","section":"Màn"},"demo":{"editor":"enum","options":["","export","restore","invalid"],"default":"","section":"Màn"},"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":1240}}'>
+var THEME = {
+  light: '--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C;',
+  dark: '--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866;'
+};
+var CHOICES = {
+  currency: { title: 'Tiền tệ cơ sở', note: 'Tổng tài sản và báo cáo hiển thị theo tiền tệ này. Tài sản bằng tiền tệ khác được quy đổi theo tỷ giá bạn nhập.', opts: [['VND', 'Việt Nam đồng (₫)'], ['USD', 'Đô la Mỹ ($)']] },
+  lang: { title: 'Ngôn ngữ', opts: [['vi', 'Tiếng Việt'], ['en', 'English']] },
+  dateFmt: { title: 'Định dạng ngày', opts: [['dmy', '05/12/2026', 'Ngày/tháng/năm'], ['ymd', '2026-12-05', 'Năm-tháng-ngày']] },
+  numFmt: { title: 'Định dạng số', opts: [['vn', '1.234.567,89', 'Dấu chấm ngăn hàng nghìn'], ['us', '1,234,567.89', 'Dấu phẩy ngăn hàng nghìn']] },
+  theme: { title: 'Giao diện', opts: [['system', 'Theo hệ thống'], ['light', 'Sáng'], ['dark', 'Tối']] },
+  autoLock: { title: 'Tự khóa sau', opts: [['0', 'Ngay khi rời ứng dụng'], ['1', '1 phút'], ['5', '5 phút']] },
+  stale: { title: 'Cảnh báo giá cũ sau', note: 'Tài sản chưa cập nhật giá quá số ngày này sẽ được đánh dấu "Giá cũ".', opts: [['7', '7 ngày'], ['14', '14 ngày'], ['30', '30 ngày'], ['60', '60 ngày']] }
+};
+var FILES = [
+  { id: 'ok', name: 'aha-backup-2026-11-20.aha', ext: 'AHA', meta: '20/11/2026 · 84 KB', valid: true, encrypted: true, upgrade: false, info: 'Tạo ngày 20/11/2026 · cấu trúc v3 · 14 tài sản · 15 giao dịch · 5 mục tiêu' },
+  { id: 'old', name: 'aha-backup-2026-03-01.json', ext: 'JSON', meta: '01/03/2026 · 31 KB', valid: true, encrypted: false, upgrade: true, info: 'Tạo ngày 01/03/2026 · cấu trúc v1 · 6 tài sản · 4 giao dịch · 2 mục tiêu' },
+  { id: 'xlsx', name: 'bang-tinh-tai-san.xlsx', ext: 'XLSX', meta: '12/10/2026 · 22 KB', valid: false, errTitle: 'Không phải file sao lưu của Aha', errText: 'Chỉ nhận file .aha hoặc .json do Aha xuất ra. Nhập từ bảng tính chưa được hỗ trợ ở bản này.' },
+  { id: 'bad', name: 'aha-backup-2026-10-02.aha', ext: 'AHA', meta: '02/10/2026 · 12 KB', valid: false, errTitle: 'File bị hỏng hoặc không đầy đủ', errText: 'Kiểm tra toàn vẹn thất bại: nội dung không khớp mã kiểm tra. File có thể bị cắt khi tải hoặc chép.' }
+];
+var SAMPLE_PASSWORD = 'aha12345';
+var DATA_SUMMARY = '15 tài sản · 17 giao dịch · 5 mục tiêu · 52 lần định giá';
+
+function trackCss(on) { return 'width: 52px; height: 32px; border-radius: 999px; box-sizing: border-box; flex: none; position: relative; background: ' + (on ? 'var(--pr)' : 'var(--sc)') + '; border: 2px solid ' + (on ? 'var(--pr)' : 'var(--ol)'); }
+function knobCss(on) { return 'position: absolute; top: 50%; transform: translateY(-50%); border-radius: 999px; ' + (on ? 'right: 4px; width: 20px; height: 20px; background: var(--onpr)' : 'left: 6px; width: 16px; height: 16px; background: var(--ol)'); }
+function radioCss(on) { return 'width: 20px; height: 20px; border-radius: 999px; box-sizing: border-box; flex: none; border: ' + (on ? '6px solid var(--pr)' : '2px solid var(--ol)'); }
+var INPUT = 'box-sizing: border-box; width: 100%; height: 56px; padding: 0 16px; border-radius: 12px; background: var(--bg); color: var(--on); font-family: inherit; font-size: 16px; ';
+function inputStyle(bad) { return INPUT + 'border: ' + (bad ? '2px solid var(--loss)' : '1px solid var(--ol)'); }
+function labelOf(key, val) { var o = CHOICES[key].opts.filter(function (x) { return x[0] === val; })[0]; return o ? o[1] : ''; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var demo = props.demo || '';
+    this.state = {
+      view: props.view === 'backup' || demo ? 'backup' : 'list',
+      prefs: { currency: 'VND', lang: 'vi', dateFmt: 'dmy', numFmt: 'vn', theme: 'system', autoLock: '1', stale: '30' },
+      hideOnOpen: false, lock: false, bio: false, fx: '', fxDraft: '',
+      sheet: demo === 'export' ? 'export' : (demo === 'restore' ? 'importOk' : (demo === 'invalid' ? 'importError' : '')),
+      choiceKey: '', file: demo === 'invalid' ? 'bad' : 'ok', mode: 'merge', confirming: false,
+      pin1: '', pin2: '', encrypt: true, pw1: '', pw2: '', ipw: '', tried: false,
+      lastBackup: '20/11/2026', lastNote: '15 ngày trước · có 18 thay đổi chưa được sao lưu', toast: ''
+    };
+  }
+  renderVals() {
+    var self = this, st = this.state, dark = !!this.props.dark;
+    var set = function (p) { return function () { self.setState(p); }; };
+    var flash = function (msg) { self.setState({ toast: msg }); setTimeout(function () { self.setState({ toast: '' }); }, 3000); };
+    var openChoice = function (key) { return set({ sheet: 'choice', choiceKey: key }); };
+    var nav = function (label, key, desc) { return { isNav: true, label: label, value: labelOf(key, st.prefs[key]), desc: desc || '', hasDesc: !!desc, action: openChoice(key) }; };
+    var sw = function (label, desc, on, action) { return { isSwitch: true, label: label, desc: desc, checked: on ? 'true' : 'false', trackStyle: trackCss(on), knobStyle: knobCss(on), action: action }; };
+    var sections = [
+      { title: 'Hiển thị', rows: [
+        nav('Tiền tệ cơ sở', 'currency'), nav('Ngôn ngữ', 'lang'), nav('Định dạng ngày', 'dateFmt'), nav('Định dạng số', 'numFmt'), nav('Giao diện', 'theme'),
+        sw('Ẩn số dư khi mở ứng dụng', 'Số tiền hiện dạng •••• cho tới khi bạn bấm vào con mắt', st.hideOnOpen, function () { self.setState({ hideOnOpen: !st.hideOnOpen }); })
+      ] },
+      { title: 'Bảo mật', rows: [
+        sw('Khóa ứng dụng', st.lock ? 'Đang bật bằng mã PIN 6 số' : 'Yêu cầu mã PIN khi mở Aha', st.lock, function () { if (st.lock) { self.setState({ lock: false, bio: false }); flash('Đã tắt khóa ứng dụng'); } else self.setState({ sheet: 'pin', pin1: '', pin2: '', tried: false }); })
+      ].concat(st.lock ? [
+        sw('Mở bằng sinh trắc học', 'Vân tay hoặc khuôn mặt, nếu máy hỗ trợ', st.bio, function () { self.setState({ bio: !st.bio }); }),
+        nav('Tự khóa sau', 'autoLock')
+      ] : []) },
+      { title: 'Dữ liệu', rows: [
+        { isNav: true, label: 'Sao lưu và khôi phục', value: '', desc: 'Lần gần nhất ' + st.lastBackup, hasDesc: true, action: set({ view: 'backup' }) },
+        { isNav: true, label: 'Tỷ giá USD', value: st.fx ? Number(st.fx).toLocaleString('vi-VN') + ' ₫' : 'Chưa đặt', desc: 'Dùng khi có tài sản bằng USD', hasDesc: true, action: set({ sheet: 'fx', fxDraft: st.fx, tried: false }) },
+        nav('Cảnh báo giá cũ sau', 'stale')
+      ] },
+      { title: 'Giới thiệu', rows: [
+        { isInfo: true, label: 'Phiên bản', value: '0.1.0 (bản mẫu)' },
+        { isInfo: true, label: 'Cấu trúc dữ liệu', value: 'v3' }
+      ] }
+    ].map(function (s) { s.rows = s.rows.map(function (r, i) { r.isSwitch = !!r.isSwitch; r.isNav = !!r.isNav; r.isInfo = !!r.isInfo; r.liStyle = i ? 'border-top: 1px solid var(--olv)' : ''; return r; }); return s; });
+
+    var ch = CHOICES[st.choiceKey];
+    var pinErrText = !/^\d{6}$/.test(st.pin1) ? 'Mã PIN phải gồm đúng 6 chữ số.' : (st.pin1 !== st.pin2 ? 'Hai lần nhập không khớp.' : '');
+    var pwErrText = st.pw1.length < 8 ? 'Mật khẩu cần ít nhất 8 ký tự.' : (st.pw1 !== st.pw2 ? 'Hai lần nhập không khớp.' : '');
+    var file = FILES.filter(function (f) { return f.id === st.file; })[0];
+    var ipwWrong = file.encrypted && st.ipw !== SAMPLE_PASSWORD;
+    var fxNum = Number(String(st.fxDraft).replace(/\D/g, '')) || 0;
+
+    return {
+      rootStyle: 'position: relative; width: 390px; height: ' + (st.view === 'list' ? 1240 : 844) + 'px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; ' + THEME[dark ? 'dark' : 'light'],
+      isList: st.view === 'list', isBackup: st.view === 'backup', pageTitle: st.view === 'list' ? 'Cài đặt' : 'Sao lưu và khôi phục',
+      toList: set({ view: 'list', sheet: '' }), sections: sections,
+      toast: st.toast, hasToast: !!st.toast,
+      sheetOpen: !!st.sheet, closeSheet: set({ sheet: '', confirming: false, tried: false }),
+      sheetTitle: { choice: ch ? ch.title : '', fx: 'Tỷ giá USD', pin: 'Đặt mã PIN', export: 'Xuất file sao lưu', importPick: 'Khôi phục từ file', importError: 'Không thể khôi phục', importOk: file.name }[st.sheet] || '',
+      isChoice: st.sheet === 'choice' && !!ch, choiceNote: ch && ch.note ? ch.note : '', choiceHasNote: !!(ch && ch.note),
+      choices: ch ? ch.opts.map(function (o, i) {
+        var on = st.prefs[st.choiceKey] === o[0];
+        return {
+          label: o[1], sub: o[2] || '', hasSub: !!o[2], checked: on ? 'true' : 'false', radioStyle: radioCss(on),
+          style: 'min-height: 56px; border: 0; ' + (i ? 'border-top: 1px solid var(--olv); ' : '') + 'background: transparent; color: var(--on); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: inherit; padding: 8px 0; cursor: pointer',
+          pick: function () { var p = Object.assign({}, st.prefs); p[st.choiceKey] = o[0]; self.setState({ prefs: p, sheet: '' }); }
+        };
+      }) : [],
+
+      isFx: st.sheet === 'fx', fxShown: fxNum ? fxNum.toLocaleString('vi-VN') : '', fxErr: st.tried && !(fxNum > 0), fxStyle: inputStyle(st.tried && !(fxNum > 0)),
+      onFx: function (e) { self.setState({ fxDraft: e.target.value.replace(/\D/g, '') }); },
+      saveFx: function () { if (!(fxNum > 0)) { self.setState({ tried: true }); return; } self.setState({ fx: String(fxNum), sheet: '', tried: false }); flash('Đã lưu tỷ giá 1 USD = ' + fxNum.toLocaleString('vi-VN') + ' ₫'); },
+
+      isPin: st.sheet === 'pin', pin1: st.pin1, pin2: st.pin2,
+      onPin1: function (e) { self.setState({ pin1: e.target.value.replace(/\D/g, '').slice(0, 6) }); },
+      onPin2: function (e) { self.setState({ pin2: e.target.value.replace(/\D/g, '').slice(0, 6) }); },
+      pinHasErr: st.tried && !!pinErrText, pinErr: pinErrText,
+      pinStyle1: inputStyle(st.tried && !/^\d{6}$/.test(st.pin1)) + '; letter-spacing: 8px', pinStyle2: inputStyle(st.tried && !!pinErrText) + '; letter-spacing: 8px',
+      savePin: function () { if (pinErrText) { self.setState({ tried: true }); return; } self.setState({ lock: true, sheet: '', tried: false, pin1: '', pin2: '' }); flash('Đã bật khóa ứng dụng'); },
+
+      dataSummary: DATA_SUMMARY, lastBackup: st.lastBackup, lastBackupNote: st.lastNote,
+      lastBackupNoteStyle: 'font-size: 13px; line-height: 18px; font-weight: 600; color: ' + (st.lastNote.indexOf('chưa') >= 0 ? 'var(--warn)' : 'var(--gain)'),
+      openExport: set({ sheet: 'export', tried: false, pw1: '', pw2: '', encrypt: true }),
+      isExport: st.sheet === 'export', encrypt: st.encrypt, plain: !st.encrypt, encryptStr: st.encrypt ? 'true' : 'false',
+      encTrack: trackCss(st.encrypt), encKnob: knobCss(st.encrypt), toggleEncrypt: function () { self.setState({ encrypt: !st.encrypt }); },
+      exportName: 'aha-backup-2026-12-05.' + (st.encrypt ? 'aha' : 'json'),
+      pw1: st.pw1, pw2: st.pw2, onPw1: function (e) { self.setState({ pw1: e.target.value }); }, onPw2: function (e) { self.setState({ pw2: e.target.value }); },
+      pwHasErr: st.tried && st.encrypt && !!pwErrText, pwErr: pwErrText,
+      pwStyle1: inputStyle(st.tried && st.encrypt && st.pw1.length < 8), pwStyle2: inputStyle(st.tried && st.encrypt && !!pwErrText),
+      doExport: function () {
+        if (st.encrypt && pwErrText) { self.setState({ tried: true }); return; }
+        var name = 'aha-backup-2026-12-05.' + (st.encrypt ? 'aha' : 'json');
+        self.setState({ sheet: '', tried: false, lastBackup: '05/12/2026', lastNote: 'Hôm nay · mọi thay đổi đã được sao lưu' });
+        flash('Đã lưu ' + name + ' vào thư mục Tải xuống');
+      },
+
+      openImport: set({ sheet: 'importPick', confirming: false, ipw: '', tried: false, mode: 'merge' }),
+      isImportPick: st.sheet === 'importPick',
+      files: FILES.map(function (f) { return { name: f.name, ext: f.ext, meta: f.meta, pick: set({ file: f.id, sheet: f.valid ? 'importOk' : 'importError', confirming: false, ipw: '', tried: false }) }; }),
+      isImportError: st.sheet === 'importError', importErrTitle: file.errTitle || '', importErrText: file.errText || '',
+      isImportOk: st.sheet === 'importOk', fileInfo: file.info || '', fileUpgrade: !!file.upgrade, fileEncrypted: !!file.encrypted,
+      ipw: st.ipw, onIpw: function (e) { self.setState({ ipw: e.target.value }); }, ipwErr: st.tried && ipwWrong, ipwStyle: inputStyle(st.tried && ipwWrong),
+      modes: [['merge', 'Hợp nhất', 'Giữ dữ liệu hiện tại, thêm những mục chưa có. Mục trùng giữ bản cập nhật mới hơn.'], ['replace', 'Ghi đè toàn bộ', 'Xóa dữ liệu hiện tại và thay bằng nội dung file.']].map(function (m) {
+        var on = st.mode === m[0];
+        return { label: m[1], sub: m[2], checked: on ? 'true' : 'false', radioStyle: radioCss(on), style: 'border-radius: 12px; padding: 12px 16px; background: transparent; color: var(--on); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: inherit; cursor: pointer; border: ' + (on ? '2px solid var(--pr)' : '1px solid var(--ol)'), pick: set({ mode: m[0], confirming: false }) };
+      }),
+      confirmingRestore: st.confirming,
+      restoreWarning: st.mode === 'replace' ? 'Toàn bộ 15 tài sản, 17 giao dịch và 5 mục tiêu hiện có sẽ bị thay thế. Nên xuất một bản sao lưu trước khi tiếp tục.' : 'Dữ liệu từ file sẽ được thêm vào. Dữ liệu hiện tại được giữ nguyên, mục trùng giữ bản mới hơn.',
+      restoreLabel: st.confirming ? (st.mode === 'replace' ? 'Xác nhận ghi đè' : 'Xác nhận hợp nhất') : 'Tiếp tục',
+      restoreBtnStyle: 'height: 48px; border: 0; border-radius: 999px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; color: var(--bg); background: ' + (st.confirming && st.mode === 'replace' ? 'var(--loss)' : 'var(--pr)'),
+      doRestore: function () {
+        if (ipwWrong) { self.setState({ tried: true }); return; }
+        if (!st.confirming) { self.setState({ confirming: true }); return; }
+        self.setState({ sheet: '', confirming: false });
+        flash(st.mode === 'replace' ? 'Đã khôi phục từ ' + file.name : 'Đã hợp nhất dữ liệu từ ' + file.name);
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

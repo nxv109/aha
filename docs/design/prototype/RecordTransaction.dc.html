@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Aha — Ghi giao dịch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+<sc-if value="{{inFlow}}" hint-placeholder-val="{{true}}">
+<header style="display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 12px 8px; flex: none">
+<div style="display: flex; align-items: center; gap: 4px">
+<sc-if value="{{is1}}" hint-placeholder-val="{{true}}">
+<a href="Main.dc.html" aria-label="Đóng" style="width: 48px; height: 48px; border-radius: 999px; color: var(--on); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+</sc-if>
+<sc-if value="{{notFirst}}" hint-placeholder-val="{{false}}">
+<button onClick="{{back}}" aria-label="Quay lại" style="width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: var(--on); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+</sc-if>
+<div style="flex: 1; display: flex; flex-direction: column">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Ghi giao dịch · Bước {{step}}/3</span>
+<span style="font-size: 18px; line-height: 24px; font-weight: 700">{{stepTitle}}</span>
+</div>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 0 8px">
+<sc-for list="{{progress}}" as="pg" hint-placeholder-count="3"><div style="{{pg.style}}"></div></sc-for>
+</div>
+</header>
+</sc-if>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 24px 16px; display: flex; flex-direction: column; gap: 20px">
+
+<sc-if value="{{is1}}" hint-placeholder-val="{{true}}">
+<div style="position: relative">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Tìm tài sản</label>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 16px; top: 18px; color: var(--onv)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input id="q" type="search" value="{{query}}" onChange="{{onQuery}}" placeholder="Tìm theo tên hoặc tài khoản" style="box-sizing: border-box; width: 100%; height: 56px; padding: 0 16px 0 48px; border-radius: 999px; border: 1px solid var(--ol); background: var(--sf); color: var(--on); font-family: inherit; font-size: 16px">
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; background: var(--sf); border-radius: 16px; overflow: hidden">
+<sc-for list="{{assetRows}}" as="a" hint-placeholder-count="7">
+<li style="{{a.liStyle}}">
+<button onClick="{{a.pick}}" style="width: 100%; min-height: 64px; padding: 10px 16px; border: 0; background: transparent; color: var(--on); display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+<span aria-hidden="true" style="{{a.dotStyle}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{a.name}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{a.account}}</span>
+</span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums">
+<span style="font-size: 14px; line-height: 20px; font-weight: 600">{{a.value}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{a.holding}}</span>
+</span>
+</button>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{noResult}}" hint-placeholder-val="{{false}}"><p style="margin: 0; text-align: center; font-size: 14px; color: var(--onv)">Không tìm thấy tài sản phù hợp.</p></sc-if>
+</sc-if>
+
+<sc-if value="{{is2}}" hint-placeholder-val="{{false}}">
+<div style="background: var(--sf); border-radius: 16px; padding: 12px 8px 12px 16px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="{{assetDot}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{asset.name}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{assetHolding}}</span>
+</span>
+<button onClick="{{back}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--act); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Đổi</button>
+</div>
+
+<div role="group" aria-labelledby="tx-type" style="display: flex; flex-direction: column; gap: 8px">
+<span id="tx-type" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Loại giao dịch</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{txTypes}}" as="t" hint-placeholder-count="5"><button onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-date" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Ngày giao dịch</label>
+<input id="f-date" type="date" value="{{f.date}}" onChange="{{on.date}}" style="{{inp.plain}}">
+</div>
+
+<sc-if value="{{showTrade}}" hint-placeholder-val="{{true}}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="f-qty" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Số lượng ({{asset.unit}})</label>
+<input id="f-qty" inputMode="decimal" value="{{f.qty}}" onChange="{{on.qty}}" placeholder="0" style="{{inp.qty}}">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<label for="f-price" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Đơn giá (₫)</label>
+<input id="f-price" inputMode="numeric" value="{{shown.price}}" onChange="{{on.price}}" placeholder="0" style="{{inp.price}}">
+</div>
+</div>
+<sc-if value="{{has.qty}}" hint-placeholder-val="{{false}}"><span style="margin-top: -12px; font-size: 12px; line-height: 16px; color: var(--loss)">{{err.qty}}</span></sc-if>
+<sc-if value="{{has.price}}" hint-placeholder-val="{{false}}"><span style="margin-top: -12px; font-size: 12px; line-height: 16px; color: var(--loss)">{{err.price}}</span></sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-fee" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Phí và thuế (₫)</label>
+<input id="f-fee" inputMode="numeric" value="{{shown.fee}}" onChange="{{on.fee}}" placeholder="0" style="{{inp.plain}}">
+</div>
+</sc-if>
+
+<sc-if value="{{showAmount}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-amount" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">{{amountLabel}}</label>
+<input id="f-amount" inputMode="numeric" value="{{shown.amount}}" onChange="{{on.amount}}" placeholder="0" style="{{inp.amount}}">
+<sc-if value="{{has.amount}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">{{err.amount}}</span></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showAdjust}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-new" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">{{adjustLabel}}</label>
+<input id="f-new" inputMode="decimal" value="{{shown.newVal}}" onChange="{{on.newVal}}" placeholder="0" style="{{inp.newVal}}">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Hiện tại: {{adjustCurrent}}. Dùng khi số liệu trong Aha lệch với thực tế.</span>
+<sc-if value="{{has.newVal}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">{{err.newVal}}</span></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showCash}}" hint-placeholder-val="{{true}}">
+<div role="group" aria-labelledby="f-cash" style="display: flex; flex-direction: column; gap: 8px">
+<span id="f-cash" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">{{cashLabel}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{cashOpts}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+</div>
+<sc-if value="{{has.cash}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">{{err.cash}}</span></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showDest}}" hint-placeholder-val="{{false}}">
+<div role="group" aria-labelledby="f-dest" style="display: flex; flex-direction: column; gap: 8px">
+<span id="f-dest" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Chuyển đến</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{destOpts}}" as="d" hint-placeholder-count="2"><button onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" style="{{d.style}}">{{d.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showTotal}}" hint-placeholder-val="{{true}}">
+<div style="background: var(--sc); border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{totalLabel}}</span>
+<span style="font-size: 22px; line-height: 30px; font-weight: 700; font-variant-numeric: tabular-nums">{{totalText}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{calcText}}</span>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="f-note" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Ghi chú (tùy chọn)</label>
+<textarea id="f-note" rows="2" value="{{f.note}}" onChange="{{on.note}}" placeholder="Ví dụ: mua thêm theo kế hoạch tháng 12" style="{{inp.note}}"></textarea>
+</div>
+</sc-if>
+
+<sc-if value="{{is3}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; line-height: 18px; color: var(--onv)">{{dateText}}</span>
+<span style="font-size: 20px; line-height: 28px; font-weight: 700">{{headline}}</span>
+</div>
+
+<sc-for list="{{impact.rows}}" as="r" hint-placeholder-count="2">
+<div style="background: var(--sf); border-radius: 16px; padding: 4px 16px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 0 8px 0">
+<span aria-hidden="true" style="{{r.dotStyle}}"></span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.name}}</span>
+</div>
+<sc-for list="{{r.lines}}" as="l" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0 10px 0; border-top: 1px solid var(--olv)">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{l.k}}</span>
+<span style="font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums"><span style="color: var(--onv)">{{l.before}}</span> → <strong style="font-weight: 700">{{l.after}}</strong></span>
+</div>
+</sc-for>
+</div>
+</sc-for>
+
+<div style="background: var(--sc); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; line-height: 18px; color: var(--onv)">Tổng tài sản</span>
+<span style="font-size: 15px; line-height: 22px; font-weight: 600; font-variant-numeric: tabular-nums">{{impact.totalText}}</span>
+<span style="font-size: 13px; line-height: 18px; font-weight: 700; color: {{impact.deltaColor}}; font-variant-numeric: tabular-nums">{{impact.deltaText}}</span>
+</div>
+
+<div style="border: 1px solid var(--ol); border-radius: 16px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5v.5"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; line-height: 18px; font-weight: 700">{{impact.flowTitle}}</span>
+<span style="font-size: 13px; line-height: 18px; color: var(--onv)">{{impact.flowText}}</span>
+</span>
+</div>
+<sc-if value="{{impact.hasNote}}" hint-placeholder-val="{{true}}"><p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">{{impact.note}}</p></sc-if>
+</sc-if>
+
+<sc-if value="{{is4}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 48px 8px 0 8px">
+<span style="width: 72px; height: 72px; border-radius: 999px; background: var(--prc); color: var(--onprc); display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<h1 style="margin: 8px 0 0 0; font-size: 24px; line-height: 32px; font-weight: 700">Đã ghi giao dịch</h1>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: var(--onv)">{{headline}}</p>
+<div style="margin-top: 12px; width: 100%; background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Tổng tài sản mới</span>
+<span style="font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums">{{impact.newTotal}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Có thể sửa hoặc hủy giao dịch này trong Lịch sử. Số dư sẽ tự tính lại.</span>
+</div>
+</div>
+</sc-if>
+</div>
+
+<div style="flex: none; padding: 12px 16px 24px 16px; background: var(--bg); border-top: 1px solid var(--olv); display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{is1}}" hint-placeholder-val="{{true}}"><p style="margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--onv)">Chọn tài sản có giao dịch</p></sc-if>
+<sc-if value="{{is2}}" hint-placeholder-val="{{false}}"><button onClick="{{next}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Xem trước tác động</button></sc-if>
+<sc-if value="{{is3}}" hint-placeholder-val="{{false}}"><button onClick="{{save}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Ghi giao dịch</button></sc-if>
+<sc-if value="{{is4}}" hint-placeholder-val="{{false}}">
+<a href="Main.dc.html" style="height: 48px; border-radius: 999px; background: var(--pr); color: var(--onpr); font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Về Tổng quan</a>
+<button onClick="{{restart}}" style="height: 48px; border: 1px solid var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Ghi giao dịch khác</button>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startStep":{"editor":"int","min":1,"max":4,"default":1,"section":"Luồng"},"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+var THEME = {
+  light: '--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;',
+  dark: '--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;'
+};
+var PAL = {
+  light: { cash: '#448C56', deposit: '#2C6FAE', gold: '#B97F2B', stock: '#0083A0', etf: '#C06240', fund: '#7457A3', bond: '#808F3B' },
+  dark: { cash: '#63AB74', deposit: '#5590CC', gold: '#C69449', stock: '#009BB1', etf: '#D07758', fund: '#9076BE', bond: '#92A24A' }
+};
+var ASSETS = [
+  { id: 'abc', name: 'Cổ phiếu ABC', cls: 'stock', account: 'Công ty chứng khoán B', qty: 1000, unit: 'cổ phiếu', price: 85000, avg: 72000 },
+  { id: 'xyz', name: 'Cổ phiếu XYZ', cls: 'stock', account: 'Công ty chứng khoán B', qty: 2000, unit: 'cổ phiếu', price: 50000, avg: 46500 },
+  { id: 'etf', name: 'ETF chỉ số A', cls: 'etf', account: 'Công ty chứng khoán B', qty: 5000, unit: 'CCQ', price: 19000, avg: 17800 },
+  { id: 'fund', name: 'Quỹ cân bằng C', cls: 'fund', account: 'Ứng dụng quỹ C', qty: 4000, unit: 'CCQ', price: 25000, avg: 23000 },
+  { id: 'gold', name: 'Vàng nhẫn 9999', cls: 'gold', account: 'Cất giữ tại nhà', qty: 2, unit: 'lượng', price: 85000000, avg: 85000000 },
+  { id: 'saving', name: 'Sổ tiết kiệm 12 tháng', cls: 'deposit', account: 'Ngân hàng A', balance: 300000000 },
+  { id: 'cash', name: 'Tiền mặt', cls: 'cash', account: 'Ví', balance: 45000000 }
+];
+var TX = {
+  buy: { label: 'Mua', kind: 'trade' }, sell: { label: 'Bán', kind: 'trade' },
+  dividend: { label: 'Nhận cổ tức', kind: 'income' }, interest: { label: 'Nhận lãi', kind: 'income' },
+  deposit: { label: 'Nạp tiền', kind: 'flowIn' }, withdraw: { label: 'Rút tiền', kind: 'flowOut' },
+  transfer: { label: 'Chuyển tiền', kind: 'transfer' }, fee: { label: 'Phí', kind: 'fee' }, adjust: { label: 'Điều chỉnh', kind: 'adjust' }
+};
+var ALLOWED = {
+  stock: ['buy', 'sell', 'dividend', 'fee', 'adjust'], etf: ['buy', 'sell', 'dividend', 'fee', 'adjust'],
+  fund: ['buy', 'sell', 'fee', 'adjust'], gold: ['buy', 'sell', 'fee', 'adjust'], bond: ['buy', 'sell', 'interest', 'fee', 'adjust'],
+  cash: ['deposit', 'withdraw', 'transfer', 'adjust'], deposit: ['deposit', 'withdraw', 'interest', 'transfer', 'fee', 'adjust']
+};
+var STEP_TITLES = ['', 'Chọn tài sản', 'Chi tiết giao dịch', 'Xem trước tác động'];
+var TOTAL = 1318500000;
+var DEFAULT_FORM = { asset: 'abc', tx: 'buy', date: '2026-12-05', qty: '200', price: '85000', fee: '25500', amount: '', newVal: '', cash: 'cash', dest: '', note: '' };
+
+function fmt(n) { var neg = n < 0; var s = String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return neg ? '−' + s : s; }
+function fmtQ(n) { var i = Math.floor(n), d = Math.round((n - i) * 100); return fmt(i) + (d ? ',' + String(d).replace(/0+$/, '') : ''); }
+function vnd(n) { return fmt(n) + ' ₫'; }
+function signed(n) { return (n > 0 ? '+' : '') + vnd(n); }
+function digits(s) { return String(s || '').replace(/\D/g, ''); }
+function decClean(v) { var s = String(v).replace(/[^0-9,]/g, ''); var i = s.indexOf(','); return i < 0 ? s : s.slice(0, i + 1) + s.slice(i + 1).replace(/,/g, ''); }
+function num(s) { return parseFloat(String(s || '').replace(/\./g, '').replace(',', '.')) || 0; }
+function byId(id) { for (var i = 0; i < ASSETS.length; i++) if (ASSETS[i].id === id) return ASSETS[i]; return null; }
+function isUnit(a) { return a.balance === undefined; }
+function valueOf(a) { return isUnit(a) ? a.qty * a.price : a.balance; }
+function holding(a) { return isUnit(a) ? fmtQ(a.qty) + ' ' + a.unit + ' · ' + vnd(valueOf(a)) : 'Số dư ' + vnd(a.balance); }
+function freshForm(a, tx) {
+  var others = ASSETS.filter(function (o) { return !isUnit(o) && o.id !== a.id; });
+  return Object.assign({}, DEFAULT_FORM, { asset: a.id, tx: tx, qty: '', price: isUnit(a) ? String(a.price) : '', fee: '', amount: '', newVal: tx === 'adjust' ? String(isUnit(a) ? a.qty : a.balance) : '', cash: 'cash', dest: others.length ? others[0].id : '' });
+}
+
+var INPUT = 'box-sizing: border-box; width: 100%; height: 56px; padding: 0 16px; border-radius: 12px; background: var(--sf); color: var(--on); font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums; ';
+function inputStyle(bad) { return INPUT + 'border: ' + (bad ? '2px solid var(--loss)' : '1px solid var(--ol)'); }
+function pill(on) { return 'height: 40px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (on ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: transparent; color: var(--on)'); }
+
+function compute(f, pal) {
+  var a = byId(f.asset), t = TX[f.tx], unit = isUnit(a), cash = byId('cash'), internalCash = f.cash === 'cash';
+  var q = num(f.qty), p = num(f.price), fee = num(f.fee), amt = num(f.amount), nv = num(f.newVal);
+  var rows = [], delta = 0, flowTitle = '', flowText = '', note = '', err = {};
+  var row = function (asset, lines) { return { name: asset.name, dotStyle: 'width: 10px; height: 10px; border-radius: 3px; background: ' + pal[asset.cls], lines: lines.map(function (l) { return { k: l[0], before: l[1], after: l[2] }; }) }; };
+  var cashRow = function (change) { return row(cash, [['Số dư', vnd(cash.balance), vnd(cash.balance + change)]]); };
+  var total = 0, calc = '';
+
+  if (t.kind === 'trade') {
+    if (!(q > 0)) err.qty = 'Nhập số lượng lớn hơn 0.';
+    if (!(p > 0)) err.price = 'Nhập đơn giá.';
+    if (f.tx === 'sell' && q > a.qty) err.qty = 'Bạn chỉ đang có ' + fmtQ(a.qty) + ' ' + a.unit + '.';
+    if (f.tx === 'buy') {
+      total = q * p + fee;
+      var qa = a.qty + q, avgA = qa ? (a.qty * a.avg + total) / qa : a.avg;
+      rows.push(row(a, [['Số lượng', fmtQ(a.qty) + ' ' + a.unit, fmtQ(qa) + ' ' + a.unit], ['Giá trị', vnd(valueOf(a)), vnd(qa * a.price)], ['Giá vốn trung bình', vnd(a.avg), vnd(avgA)]]));
+      if (internalCash) { if (total > cash.balance) err.cash = 'Tiền mặt chỉ còn ' + vnd(cash.balance) + '.'; rows.push(cashRow(-total)); delta = q * a.price - total; }
+      else delta = q * a.price;
+    } else {
+      total = q * p - fee;
+      var qs = a.qty - q;
+      rows.push(row(a, [['Số lượng', fmtQ(a.qty) + ' ' + a.unit, fmtQ(Math.max(0, qs)) + ' ' + a.unit], ['Giá trị', vnd(valueOf(a)), vnd(Math.max(0, qs) * a.price)], ['Lãi/lỗ đã thực hiện', '—', signed((p - a.avg) * q - fee)]]));
+      if (internalCash) { rows.push(cashRow(total)); delta = total - q * a.price; } else delta = -q * a.price;
+    }
+    calc = fmtQ(q) + ' × ' + vnd(p) + (fee ? (f.tx === 'buy' ? ' + phí ' : ' − phí ') + vnd(fee) : '');
+    flowTitle = internalCash ? 'Giao dịch nội bộ' : (f.tx === 'buy' ? 'Tiền từ ngoài vào' : 'Tiền ra ngoài Aha');
+    flowText = internalCash ? 'Tiền chuyển giữa các tài sản trong Aha, nên tổng tài sản chỉ đổi phần phí và chênh lệch giá.' : (f.tx === 'buy' ? 'Tiền mua không lấy từ tài sản nào trong Aha, nên tổng tài sản tăng.' : 'Tiền bán không về tài sản nào trong Aha, nên tổng tài sản giảm.');
+    note = 'Giá trị tính theo giá gần nhất ' + vnd(a.price) + '. Giá vốn trung bình đã gồm phí.';
+  } else if (t.kind === 'adjust') {
+    if (f.newVal === '') err.newVal = 'Nhập giá trị mới.';
+    if (unit) { rows.push(row(a, [['Số lượng', fmtQ(a.qty) + ' ' + a.unit, fmtQ(nv) + ' ' + a.unit], ['Giá trị', vnd(valueOf(a)), vnd(nv * a.price)]])); delta = (nv - a.qty) * a.price; }
+    else { rows.push(row(a, [['Số dư', vnd(a.balance), vnd(nv)]])); delta = nv - a.balance; }
+    flowTitle = 'Điều chỉnh số liệu';
+    flowText = 'Không tính là lãi/lỗ đầu tư hay dòng tiền. Chỉ sửa cho khớp thực tế.';
+  } else {
+    if (!(amt > 0)) err.amount = 'Nhập số tiền lớn hơn 0.';
+    var bal = unit ? 0 : a.balance;
+    if (t.kind === 'flowIn') { rows.push(row(a, [['Số dư', vnd(bal), vnd(bal + amt)]])); delta = amt; flowTitle = 'Tiền từ ngoài vào'; flowText = 'Tiền mới vào Aha, tổng tài sản tăng.'; }
+    if (t.kind === 'flowOut') { if (amt > bal) err.amount = 'Số dư chỉ còn ' + vnd(bal) + '.'; rows.push(row(a, [['Số dư', vnd(bal), vnd(bal - amt)]])); delta = -amt; flowTitle = 'Tiền ra ngoài Aha'; flowText = 'Tiền rời khỏi các tài sản đang theo dõi, tổng tài sản giảm.'; }
+    if (t.kind === 'transfer') {
+      var d = byId(f.dest);
+      if (amt > bal) err.amount = 'Số dư chỉ còn ' + vnd(bal) + '.';
+      rows.push(row(a, [['Số dư', vnd(bal), vnd(bal - amt)]]));
+      if (d) rows.push(row(d, [['Số dư', vnd(d.balance), vnd(d.balance + amt)]]));
+      flowTitle = 'Chuyển nội bộ'; flowText = 'Hai đầu nguồn và đích được liên kết. Tổng tài sản không đổi.';
+    }
+    if (t.kind === 'income') {
+      if (!unit) { rows.push(row(a, [['Số dư', vnd(bal), vnd(bal + amt)]])); delta = amt; }
+      else if (internalCash) { rows.push(cashRow(amt)); delta = amt; }
+      flowTitle = 'Thu nhập đầu tư';
+      flowText = delta ? 'Ghi là thu nhập của ' + a.name + ', tổng tài sản tăng.' : 'Tiền nhận ngoài Aha: chỉ ghi nhận thu nhập, tổng tài sản không đổi.';
+    }
+    if (t.kind === 'fee') {
+      if (!unit) { if (amt > bal) err.amount = 'Số dư chỉ còn ' + vnd(bal) + '.'; rows.push(row(a, [['Số dư', vnd(bal), vnd(bal - amt)]])); delta = -amt; }
+      else if (internalCash) { if (amt > cash.balance) err.cash = 'Tiền mặt chỉ còn ' + vnd(cash.balance) + '.'; rows.push(cashRow(-amt)); delta = -amt; }
+      flowTitle = 'Chi phí';
+      flowText = delta ? 'Phí làm giảm tổng tài sản.' : 'Phí trả ngoài Aha: chỉ ghi nhận chi phí, tổng tài sản không đổi.';
+    }
+    total = amt;
+  }
+  return { asset: a, tx: t, rows: rows, delta: delta, total: total, calc: calc, flowTitle: flowTitle, flowText: flowText, note: note, err: err };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var s = Math.min(4, Math.max(1, parseInt(props.startStep, 10) || 1));
+    this.state = { step: s, form: Object.assign({}, DEFAULT_FORM), tried: false, query: '' };
+  }
+  setForm(patch) { this.setState({ form: Object.assign({}, this.state.form, patch) }); }
+  renderVals() {
+    var self = this, st = this.state, f = st.form;
+    var dark = !!this.props.dark, pal = dark ? PAL.dark : PAL.light;
+    var c = compute(f, pal), a = c.asset, kind = c.tx.kind, unit = isUnit(a);
+    var errKeys = ['qty', 'price', 'amount', 'newVal', 'cash'];
+    var err = {}, has = {};
+    errKeys.forEach(function (k) { err[k] = c.err[k] || ''; has[k] = !!(st.tried && c.err[k]); });
+    var invalid = errKeys.some(function (k) { return !!c.err[k]; });
+    var setter = function (key, clean) { return function (e) { var p = {}; p[key] = clean ? clean(e.target.value) : e.target.value; self.setForm(p); }; };
+    var q = st.query.trim().toLowerCase();
+    var list = ASSETS.filter(function (x) { return !q || (x.name + ' ' + x.account).toLowerCase().indexOf(q) >= 0; });
+    var showCash = (kind === 'trade') || (unit && (kind === 'income' || kind === 'fee'));
+    var dateText = f.date ? 'Ngày ' + f.date.split('-').reverse().join('/') : '';
+    var headline = c.tx.label + ' · ' + a.name + (kind === 'trade' ? ' · ' + fmtQ(num(f.qty)) + ' ' + a.unit : (kind === 'adjust' ? '' : ' · ' + vnd(num(f.amount))));
+
+    return {
+      rootStyle: 'position: relative; width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; ' + THEME[dark ? 'dark' : 'light'],
+      step: st.step, stepTitle: STEP_TITLES[st.step] || '',
+      inFlow: st.step < 4, is1: st.step === 1, is2: st.step === 2, is3: st.step === 3, is4: st.step === 4, notFirst: st.step > 1 && st.step < 4,
+      progress: [1, 2, 3].map(function (i) { return { style: 'height: 4px; border-radius: 999px; background: ' + (i <= st.step ? 'var(--pr)' : 'var(--olv)') }; }),
+      back: function () { self.setState({ step: st.step - 1 }); },
+      next: function () { if (invalid) { self.setState({ tried: true }); return; } self.setState({ step: 3 }); },
+      save: function () { self.setState({ step: 4 }); },
+      restart: function () { self.setState({ step: 1, tried: false, query: '', form: Object.assign({}, DEFAULT_FORM) }); },
+
+      query: st.query, onQuery: function (e) { self.setState({ query: e.target.value }); },
+      noResult: list.length === 0,
+      assetRows: list.map(function (x, i) {
+        return {
+          name: x.name, account: x.account, value: vnd(valueOf(x)), holding: isUnit(x) ? fmtQ(x.qty) + ' ' + x.unit : 'Số dư',
+          liStyle: i ? 'border-top: 1px solid var(--olv)' : '',
+          dotStyle: 'width: 10px; height: 10px; border-radius: 3px; flex: none; background: ' + pal[x.cls],
+          pick: function () {
+            var form = x.id === f.asset ? f : freshForm(x, ALLOWED[x.cls][0]);
+            self.setState({ step: 2, tried: false, form: form });
+          }
+        };
+      }),
+
+      asset: a, assetHolding: holding(a), assetDot: 'width: 12px; height: 12px; border-radius: 4px; flex: none; background: ' + pal[a.cls],
+      txTypes: ALLOWED[a.cls].map(function (id) {
+        var on = id === f.tx;
+        return { label: TX[id].label, pressed: on ? 'true' : 'false', style: pill(on), pick: function () { if (!on) self.setState({ tried: false, form: Object.assign(freshForm(a, id), { date: f.date, note: f.note }) }); } };
+      }),
+      f: f, err: err, has: has,
+      on: { date: setter('date'), qty: setter('qty', decClean), price: setter('price', digits), fee: setter('fee', digits), amount: setter('amount', digits), newVal: setter('newVal', unit ? decClean : digits), note: setter('note') },
+      shown: { price: f.price ? fmt(num(f.price)) : '', fee: f.fee ? fmt(num(f.fee)) : '', amount: f.amount ? fmt(num(f.amount)) : '', newVal: unit ? f.newVal : (f.newVal ? fmt(num(f.newVal)) : '') },
+      inp: { plain: inputStyle(false), qty: inputStyle(has.qty), price: inputStyle(has.price), amount: inputStyle(has.amount), newVal: inputStyle(has.newVal), note: INPUT + 'height: auto; padding: 12px 16px; border: 1px solid var(--ol); resize: none' },
+      showTrade: kind === 'trade', showAdjust: kind === 'adjust',
+      showAmount: kind !== 'trade' && kind !== 'adjust', amountLabel: c.tx.label === 'Phí' ? 'Số tiền phí (₫)' : 'Số tiền (₫)',
+      adjustLabel: unit ? 'Số lượng thực tế (' + a.unit + ')' : 'Số dư thực tế (₫)', adjustCurrent: unit ? fmtQ(a.qty) + ' ' + a.unit : vnd(a.balance),
+      showCash: showCash,
+      cashLabel: f.tx === 'buy' || kind === 'fee' ? 'Tiền thanh toán từ' : 'Tiền nhận về',
+      cashOpts: [['cash', 'Tiền mặt · ' + vnd(byId('cash').balance)], ['outside', 'Ngoài Aha']].map(function (o) { var on = o[0] === f.cash; return { label: o[1], pressed: on ? 'true' : 'false', style: pill(on), pick: function () { self.setForm({ cash: o[0] }); } }; }),
+      showDest: kind === 'transfer',
+      destOpts: ASSETS.filter(function (o) { return !isUnit(o) && o.id !== a.id; }).map(function (o) { var on = o.id === f.dest; return { label: o.name, pressed: on ? 'true' : 'false', style: pill(on), pick: function () { self.setForm({ dest: o.id }); } }; }),
+      showTotal: kind === 'trade',
+      totalLabel: f.tx === 'buy' ? 'Tổng thanh toán' : 'Tiền nhận về',
+      totalText: vnd(c.total), calcText: c.calc || ' ',
+
+      dateText: dateText, headline: headline,
+      impact: {
+        rows: c.rows,
+        totalText: vnd(TOTAL) + ' → ' + vnd(TOTAL + c.delta),
+        deltaText: c.delta === 0 ? 'Không đổi' : (c.delta > 0 ? '▲ ' : '▼ ') + signed(c.delta),
+        deltaColor: c.delta > 0 ? 'var(--gain)' : (c.delta < 0 ? 'var(--loss)' : 'var(--onv)'),
+        flowTitle: c.flowTitle, flowText: c.flowText, note: c.note, hasNote: !!c.note,
+        newTotal: vnd(TOTAL + c.delta)
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

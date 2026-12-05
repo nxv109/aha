@@ -32,8 +32,8 @@
 | Phiên bản thư viện | Bản ổn định mới nhất khi tạo project, ghim trong `gradle/libs.versions.toml` (tra thật lúc lập kế hoạch, không đoán) |
 | Database | Room 3 (`androidx.room3`, qua KSP) trên SQLite với `BundledSQLiteDriver`, `AhaDatabase` version 1, `exportSchema = true`, schema xuất ra `app/schemas/` và commit vào git. Chọn Room 3 để để ngỏ đường làm app iOS (Kotlin Multiplatform) |
 | DI | Hilt |
-| Điều hướng | Navigation Compose; thanh điều hướng dưới 4 tab: **Tổng quan**, **Tài sản**, **Mục tiêu**, **Lịch sử**. Tổng quan / Mục tiêu / Lịch sử hiện màn trống "Sắp có" cho đến khi spec của chúng được làm |
-| Theme | Material 3; màu từ PRD §1.0: Deep Forest `#202C28` (primary), Warm Ivory `#EAE7DC` (background sáng), Sage `#A9B6A9` (secondary), Muted Gold `#B89A70` (tertiary/điểm nhấn). Font Manrope (đóng gói trong app, không tải qua mạng). Chỉ giao diện sáng ở Phase 1 |
+| Điều hướng | Navigation Compose; thanh điều hướng dưới 4 tab: **Tổng quan**, **Tài sản**, **Mục tiêu**, **Lịch sử**. Tổng quan / Mục tiêu / Lịch sử hiện màn trống "Sắp có" cho đến khi spec của chúng được làm; mục "Tài sản" của tab Tài sản cũng hiện "Sắp có" cho tới F-002 |
+| Theme | Material 3, **sáng và tối** theo cài đặt hệ thống (chốt 2026-12-05). Màu theo vai trò lấy từ bộ token thiết kế (`docs/design/aha-design-tokens.md`), dựa trên 4 màu thương hiệu PRD §1.0: Deep Forest `#202C28`, Warm Ivory `#EAE7DC`, Sage `#A9B6A9`, Muted Gold `#B89A70`. Chế độ tối là bảng màu riêng, không đảo màu tự động; không dùng màu động (Material You). Font Manrope (đóng gói trong app, không tải qua mạng); mọi số tiền dùng chữ số đều độ rộng (`tnum`) |
 | Tiền | Mọi số tiền là `BigDecimal` trong domain, lưu dạng chuỗi thập phân trong DB. Hiển thị qua **một** composable `MoneyText` dùng `vi-VN` (`1.234.567 ₫`). F-009 sẽ che số tại đúng chỗ này |
 | Thời gian | Lưu epoch millis UTC; lấy giờ qua interface `Clock` (inject được trong test) |
 | ID | UUID dạng chuỗi, sinh qua interface `IdGenerator` |
@@ -72,11 +72,12 @@
 
 ### Màn hình
 
-**S1 — Danh sách nền tảng** (tab Tài sản → mục chuyển "Tài sản | Nền tảng" → "Nền tảng")
-- Mỗi dòng: biểu tượng loại, tên, tổng giá trị (`MoneyText`), số tài sản ("3 tài sản").
+**S1 — Danh sách nền tảng** (tab Tài sản → mục chuyển "Tài sản | Nền tảng" → "Nền tảng"). Bố cục theo chế độ xem "Tài khoản" của bản mẫu (`docs/design/prototype/AssetList.dc.html`); app giữ tên "Nền tảng" (chốt 2026-12-05).
+- Trên danh sách: dòng giới thiệu "Nơi bạn đang giữ tài sản. Aha không lưu tên đăng nhập hay mật khẩu của các nền tảng này."
+- Mỗi dòng: biểu tượng loại, tên, tổng giá trị (`MoneyText`), số tài sản ("3 tài sản"). Các dòng nằm trong một khung bo góc, có đường kẻ ngăn giữa các dòng.
 - Sắp xếp: tổng giá trị giảm dần, cùng giá trị thì theo tên (so sánh theo `Collator` tiếng Việt). Ở F-001 mọi tổng là 0 nên thực chất là theo tên.
 - Nhóm "Đã lưu trữ (n)" ở cuối, mặc định thu gọn; chỉ hiện khi n > 0.
-- Nút nổi "+" → S2 (thêm).
+- Nút viền nét đứt "+ Thêm nền tảng" ngay dưới nhóm đang hoạt động, trước nhóm "Đã lưu trữ" → S2 (thêm). Mục này không có nút nổi: nút nổi của tab Tài sản dành cho "Thêm tài sản" (F-002).
 - Trống: "Chưa có nền tảng nào. Nền tảng là nơi giữ tài sản của bạn: ngân hàng, công ty chứng khoán, ví..." + nút "Thêm nền tảng".
 - Chạm một dòng → S3.
 
@@ -216,24 +217,24 @@ class CreatePlatformUseCase @Inject constructor(
 ## Success Criteria
 
 **Phần 0**
-- [ ] `./gradlew assembleDebug` build thành công; app mở được trên Android 8.0 (API 26) và bản mới nhất.
-- [ ] Thanh điều hướng dưới có đúng 4 tab Tổng quan / Tài sản / Mục tiêu / Lịch sử; 3 tab chưa làm hiện "Sắp có".
-- [ ] Theme dùng đúng 4 màu thương hiệu và font Manrope đóng gói trong app.
-- [ ] Manifest đã merge không có quyền nào, đặc biệt không có `android.permission.INTERNET` (kiểm bằng `aapt dump permissions` hoặc test đọc manifest đã merge).
-- [ ] `app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json` tồn tại và được commit.
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug` xanh.
+- [x] `./gradlew assembleDebug` build thành công; app mở được trên Android 8.0 (API 26) và bản mới nhất. *Mới chạy trên máy thật Android 15 (API 35); người dùng chấp nhận bỏ qua API 26 và API 37 ở F-001 (2026-12-05), kiểm khi có máy ảo.*
+- [x] Thanh điều hướng dưới có đúng 4 tab Tổng quan / Tài sản / Mục tiêu / Lịch sử; 3 tab chưa làm hiện "Sắp có".
+- [x] Theme sáng và tối dùng đúng bảng màu theo vai trò của bộ token, đổi theo cài đặt hệ thống; font Manrope đóng gói trong app.
+- [x] Manifest đã merge không xin quyền nào ngoài quyền chữ ký của chính app (`com.aha.wealth.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, do `androidx.core` tự thêm), đặc biệt không có `android.permission.INTERNET` (kiểm bằng `aapt dump permissions` hoặc test đọc manifest đã merge).
+- [x] `app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json` tồn tại và được commit.
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug` xanh.
 
 **F-001**
-- [ ] Từ màn trống, thêm "Vietcombank" loại Ngân hàng → mở S3 của nó; quay lại S1 thấy một dòng "Vietcombank · 0 ₫ · 0 tài sản".
-- [ ] Thêm "  vietcombank  " → bị chặn với "Đã có nền tảng tên này". Thêm "VÍ MOMO" khi đã có "Ví MoMo" → bị chặn.
-- [ ] Tên 50 ký tự lưu được; 51 ký tự bị chặn. Ghi chú 500 ký tự lưu được; 501 bị chặn.
-- [ ] Sửa "Ví MoMo" thành "VÍ MOMO" (chính nó) lưu được.
-- [ ] Lưu trữ nền tảng → biến khỏi danh sách chính, hiện trong "Đã lưu trữ (1)"; khôi phục → trở lại danh sách chính.
-- [ ] Thêm tên trùng với một nền tảng đã lưu trữ → thấy thông báo kèm nút "Khôi phục"; chạm → nền tảng đó trở lại và mở S3 của nó.
-- [ ] Lưu trữ khi `activeAssetCount > 0` bị chặn với thông báo đúng số N (test domain).
-- [ ] Xoá chỉ hiện khi `hasAnyAsset = false`; xoá xong nền tảng biến mất hoàn toàn.
-- [ ] Danh sách sắp xếp theo tên tiếng Việt đúng thứ tự (ví dụ "Ă..." sau "A...", "Đ..." sau "D...").
-- [ ] Bấm quay lại ở S2 khi có thay đổi chưa lưu → hỏi "Bỏ thay đổi?".
+- [x] Từ màn trống, thêm "Vietcombank" loại Ngân hàng → mở S3 của nó; quay lại S1 thấy một dòng "Vietcombank · 0 ₫ · 0 tài sản".
+- [x] Thêm "  vietcombank  " → bị chặn với "Đã có nền tảng tên này". Thêm "VÍ MOMO" khi đã có "Ví MoMo" → bị chặn.
+- [x] Tên 50 ký tự lưu được; 51 ký tự bị chặn. Ghi chú 500 ký tự lưu được; 501 bị chặn.
+- [x] Sửa "Ví MoMo" thành "VÍ MOMO" (chính nó) lưu được.
+- [x] Lưu trữ nền tảng → biến khỏi danh sách chính, hiện trong "Đã lưu trữ (1)"; khôi phục → trở lại danh sách chính.
+- [x] Thêm tên trùng với một nền tảng đã lưu trữ → thấy thông báo kèm nút "Khôi phục"; chạm → nền tảng đó trở lại và mở S3 của nó.
+- [x] Lưu trữ khi `activeAssetCount > 0` bị chặn với thông báo đúng số N (test domain).
+- [x] Xoá chỉ hiện khi `hasAnyAsset = false`; xoá xong nền tảng biến mất hoàn toàn.
+- [x] Danh sách sắp xếp theo tên tiếng Việt đúng thứ tự (ví dụ "Ă..." sau "A...", "Đ..." sau "D...").
+- [x] Bấm quay lại ở S2 khi có thay đổi chưa lưu → hỏi "Bỏ thay đổi?".
 
 ## Open Questions
 

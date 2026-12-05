@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Aha — Danh sách tài sản</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+
+<header style="display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 8px 8px 0 16px; box-sizing: border-box; flex: none">
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Tài sản</h1>
+</header>
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 32px 80px 32px; text-align: center">
+<span style="width: 72px; height: 72px; border-radius: 24px; background: var(--sc); color: var(--on); display: flex; align-items: center; justify-content: center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg></span>
+<h2 style="margin: 8px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 700">Chưa có tài sản nào</h2>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--onv)">Thêm tài sản đầu tiên, như sổ tiết kiệm, vàng hay cổ phiếu, để thấy bức tranh tài chính của bạn.</p>
+<a href="AddAsset.dc.html" style="margin-top: 12px; height: 48px; padding: 0 24px; border-radius: 999px; background: var(--pr); color: var(--onpr); font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center">Thêm tài sản đầu tiên</a>
+</div>
+</sc-if>
+
+<sc-if value="{{hasData}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 24px 16px">
+<div role="group" aria-label="Chế độ xem" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sc)">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="2"><button onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="{{v.style}}">{{v.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isAssets}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; gap: 8px">
+<div style="position: relative; flex: 1; min-width: 0">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Tìm tài sản</label>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 16px; top: 14px; color: var(--onv)"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input id="q" type="search" value="{{query}}" onChange="{{onQuery}}" placeholder="Tên, tài khoản, ghi chú" style="box-sizing: border-box; width: 100%; height: 48px; padding: 0 16px 0 46px; border-radius: 999px; border: 1px solid var(--ol); background: var(--sf); color: var(--on); font-family: inherit; font-size: 15px">
+</div>
+<button onClick="{{openSheet}}" aria-label="{{filterAria}}" style="{{filterBtnStyle}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+<span>{{filterLabel}}</span>
+</button>
+</div>
+
+<div role="group" aria-label="Lọc theo loại tài sản" style="display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px 16px">
+<sc-for list="{{classChips}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; line-height: 18px; color: var(--onv); font-variant-numeric: tabular-nums">
+<span>{{countText}}</span><span style="font-weight: 600; color: var(--on)">{{sumText}}</span>
+</div>
+
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<section style="background: var(--sf); border-radius: 16px; padding: 0 16px">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 48px">
+<span aria-hidden="true" style="{{g.dotStyle}}"></span>
+<h2 style="margin: 0; flex: 1; font-size: 14px; line-height: 20px; font-weight: 700">{{g.name}} <span style="font-weight: 500; color: var(--onv)">· {{g.count}}</span></h2>
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{g.total}} <span style="font-weight: 500; color: var(--onv)">· {{g.share}}</span></span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
+<li style="border-top: 1px solid var(--olv)">
+<a href="AssetDetail.dc.html" style="box-sizing: border-box; width: 100%; min-height: 64px; padding: 10px 0; color: var(--on); text-decoration: none; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.name}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{r.sub}}</span>
+<sc-if value="{{r.stale}}" hint-placeholder-val="{{false}}"><span style="display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--warn)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>{{r.staleText}}</span></sc-if>
+</span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{r.value}}</span>
+<span style="{{r.plStyle}}">{{r.pl}}</span>
+</span>
+</a>
+</li>
+</sc-for>
+</ul>
+</section>
+</sc-for>
+
+<sc-if value="{{noResult}}" hint-placeholder-val="{{false}}">
+<div style="background: var(--sf); border-radius: 16px; padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">Không có tài sản phù hợp</span>
+<span style="font-size: 13px; line-height: 18px; color: var(--onv)">Thử từ khóa khác hoặc bỏ bớt bộ lọc.</span>
+<button onClick="{{clearAll}}" style="margin-top: 4px; height: 44px; padding: 0 20px; border: 1px solid var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Xóa tìm kiếm và bộ lọc</button>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isAccounts}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Nơi bạn đang giữ tài sản. Aha không lưu tên đăng nhập hay mật khẩu của các nền tảng này.</p>
+<ul style="list-style: none; margin: 0; padding: 0 16px; background: var(--sf); border-radius: 16px">
+<sc-for list="{{accounts}}" as="a" hint-placeholder-count="5">
+<li style="{{a.liStyle}}">
+<button style="width: 100%; min-height: 72px; padding: 12px 0; border: 0; background: transparent; color: var(--on); display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+<span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 12px; background: var(--sc); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; flex: none">{{a.initial}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{a.name}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{a.sub}}</span>
+</span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{a.total}}</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{a.share}}</span>
+</span>
+</button>
+</li>
+</sc-for>
+</ul>
+<button style="height: 48px; border: 1px dashed var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Thêm tài khoản</button>
+</sc-if>
+</div>
+</sc-if>
+
+<a href="AddAsset.dc.html" aria-label="Thêm tài sản" style="position: absolute; right: 16px; bottom: 96px; width: 56px; height: 56px; border-radius: 16px; background: var(--ac); color: var(--onac); display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(20, 28, 25, 0.18)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+
+<nav aria-label="Điều hướng chính" style="margin-top: auto; height: 80px; box-sizing: border-box; padding: 12px 8px 16px 8px; background: var(--sf); border-top: 1px solid var(--olv); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: none">
+<a href="Main.dc.html" style="color: var(--onv); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Tổng quan</span>
+</a>
+<a href="AssetList.dc.html" aria-current="page" style="color: var(--on); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; border-radius: 999px; background: var(--prc); color: var(--onprc); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"></rect><path d="M3 10h18M16 15h2"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 700">Tài sản</span>
+</a>
+<a href="Goals.dc.html" style="color: var(--onv); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Mục tiêu</span>
+</a>
+<a href="History.dc.html" style="color: var(--onv); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+<span style="font-size: 12px; line-height: 16px; font-weight: 500">Lịch sử</span>
+</a>
+</nav>
+
+<sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
+<button onClick="{{closeSheet}}" aria-label="Đóng bộ lọc" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 28, 25, 0.6); cursor: pointer"></button>
+<div role="dialog" aria-label="Lọc và sắp xếp" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--sf); border-radius: 24px 24px 0 0; padding: 12px 16px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+<div aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 999px; background: var(--ol)"></div>
+<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Lọc và sắp xếp</h2>
+<sc-for list="{{sheetGroups}}" as="sg" hint-placeholder-count="4">
+<div role="group" aria-label="{{sg.title}}" style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--onv)">{{sg.title}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{sg.opts}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px">
+<button onClick="{{resetFilters}}" style="height: 48px; border: 1px solid var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Đặt lại</button>
+<button onClick="{{closeSheet}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{applyLabel}}</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"empty":{"editor":"boolean","default":false,"section":"Trạng thái"},"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":1840}}'>
+var THEME = {
+  light: '--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C;',
+  dark: '--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866;'
+};
+var PAL = {
+  light: { cash: '#448C56', deposit: '#2C6FAE', gold: '#B97F2B', stock: '#0083A0', etf: '#C06240', fund: '#7457A3', bond: '#808F3B' },
+  dark: { cash: '#63AB74', deposit: '#5590CC', gold: '#C69449', stock: '#009BB1', etf: '#D07758', fund: '#9076BE', bond: '#92A24A' }
+};
+var CLASS_NAMES = { cash: 'Tiền mặt', deposit: 'Tiền gửi', gold: 'Vàng', stock: 'Cổ phiếu', etf: 'ETF', fund: 'Quỹ mở', bond: 'Trái phiếu' };
+var ACCOUNTS = [
+  { id: 'bank', name: 'Ngân hàng A', short: 'Ngân hàng A' }, { id: 'broker', name: 'Công ty chứng khoán B', short: 'CTCK B' },
+  { id: 'home', name: 'Cất giữ tại nhà', short: 'Tại nhà' }, { id: 'fundapp', name: 'Ứng dụng quỹ C', short: 'Ứng dụng quỹ C' }, { id: 'wallet', name: 'Ví', short: 'Ví' }
+];
+var GOALS = [{ id: 'emergency', name: 'Quỹ khẩn cấp' }, { id: 'edu', name: 'Học phí cho con' }, { id: 'house', name: 'Mua nhà' }];
+var TODAY = new Date('2026-12-05');
+var STALE_DAYS = 30;
+var ASSETS = [
+  { name: 'Sổ tiết kiệm 12 tháng', cls: 'deposit', acc: 'bank', balance: 300000000, goals: ['edu'], date: '2026-12-01', note: 'Lãi suất cố định' },
+  { name: 'Sổ tiết kiệm 6 tháng', cls: 'deposit', acc: 'bank', balance: 120000000, goals: ['emergency'], date: '2026-12-01' },
+  { name: 'Cổ phiếu ABC', cls: 'stock', acc: 'broker', qty: 1000, unit: 'cổ phiếu', price: 85000, cost: 72000000, goals: ['house'], date: '2026-12-05' },
+  { name: 'Cổ phiếu XYZ', cls: 'stock', acc: 'broker', qty: 2000, unit: 'cổ phiếu', price: 50000, cost: 93000000, goals: ['house'], date: '2026-12-05' },
+  { name: 'Cổ phiếu DEF', cls: 'stock', acc: 'broker', qty: 1500, unit: 'cổ phiếu', price: 30000, cost: 48000000, goals: [], date: '2026-12-05' },
+  { name: 'Cổ phiếu GHI', cls: 'stock', acc: 'broker', qty: 500, unit: 'cổ phiếu', price: 70000, cost: 31500000, goals: [], date: '2026-12-05' },
+  { name: 'Cổ phiếu JKL', cls: 'stock', acc: 'broker', qty: 1000, unit: 'cổ phiếu', price: 20000, cost: 22000000, goals: [], date: '2026-12-05' },
+  { name: 'Vàng nhẫn 9999', cls: 'gold', acc: 'home', qty: 1.5, unit: 'lượng', price: 85000000, cost: 120000000, goals: ['house'], date: '2026-12-04', note: 'Mua dịp Tết' },
+  { name: 'Vàng miếng', cls: 'gold', acc: 'home', qty: 1.25, unit: 'lượng', price: 88800000, cost: 99000000, goals: ['house'], date: '2026-12-04' },
+  { name: 'Quỹ cân bằng C', cls: 'fund', acc: 'fundapp', qty: 4000, unit: 'CCQ', price: 25000, cost: 92000000, goals: [], date: '2026-12-03' },
+  { name: 'Quỹ trái phiếu D', cls: 'fund', acc: 'fundapp', qty: 5000, unit: 'CCQ', price: 12000, cost: 58000000, goals: ['edu'], date: '2026-10-28' },
+  { name: 'ETF chỉ số A', cls: 'etf', acc: 'broker', qty: 5000, unit: 'CCQ', price: 19000, cost: 89000000, goals: [], date: '2026-12-05' },
+  { name: 'Trái phiếu doanh nghiệp E', cls: 'bond', acc: 'broker', qty: 750, unit: 'trái phiếu', price: 100000, cost: 75000000, goals: [], date: '2026-10-20' },
+  { name: 'Tài khoản thanh toán', cls: 'cash', acc: 'bank', balance: 30000000, goals: ['emergency'], date: '2026-12-05' },
+  { name: 'Ví chi tiêu', cls: 'cash', acc: 'wallet', balance: 15000000, goals: [], date: '2026-12-05' },
+  { name: 'Cổ phiếu MNO', cls: 'stock', acc: 'broker', qty: 0, unit: 'cổ phiếu', price: 0, cost: 0, goals: [], date: '2026-08-15', closed: true }
+];
+var TOTAL = 1318500000;
+var SORTS = [['value', 'Giá trị cao nhất'], ['name', 'Tên A–Z'], ['pl', 'Lãi/lỗ %'], ['date', 'Cập nhật lâu nhất']];
+
+function fmt(n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function vnd(n) { return fmt(n) + ' ₫'; }
+function dec(n, d) { return n.toFixed(d).replace('.', ','); }
+function fmtQ(n) { return String(n).replace('.', ','); }
+function value(a) { return a.balance !== undefined ? a.balance : a.qty * a.price; }
+function plPct(a) { return a.cost ? (value(a) - a.cost) / a.cost * 100 : null; }
+function ageDays(a) { return Math.round((TODAY - new Date(a.date)) / 86400000); }
+function accOf(id) { for (var i = 0; i < ACCOUNTS.length; i++) if (ACCOUNTS[i].id === id) return ACCOUNTS[i]; return null; }
+function pill(on, h) { return 'flex: none; height: ' + (h || 40) + 'px; padding: 0 14px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; ' + (on ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: transparent; color: var(--on)'); }
+function seg(on) { return 'height: 40px; border: 0; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' + (on ? 'background: var(--sf); color: var(--on); box-shadow: 0 1px 2px rgba(20, 28, 25, 0.12)' : 'background: transparent; color: var(--onv)'); }
+var DEFAULT_FILTERS = { cls: 'all', acc: 'all', goal: 'all', status: 'active', sort: 'value' };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({ view: 'assets', query: '', sheet: false }, DEFAULT_FILTERS);
+  }
+  renderVals() {
+    var self = this, st = this.state, dark = !!this.props.dark, pal = dark ? PAL.dark : PAL.light, empty = !!this.props.empty;
+    var q = st.query.trim().toLowerCase();
+    var set = function (patch) { return function () { self.setState(patch); }; };
+    var matches = ASSETS.filter(function (a) {
+      if (st.status === 'active' && a.closed) return false;
+      if (st.status === 'closed' && !a.closed) return false;
+      if (st.cls !== 'all' && a.cls !== st.cls) return false;
+      if (st.acc !== 'all' && a.acc !== st.acc) return false;
+      if (st.goal === 'none' && a.goals.length) return false;
+      if (st.goal !== 'all' && st.goal !== 'none' && a.goals.indexOf(st.goal) < 0) return false;
+      return !q || (a.name + ' ' + accOf(a.acc).name + ' ' + (a.note || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    var cmp = {
+      value: function (x, y) { return value(y) - value(x); },
+      name: function (x, y) { return x.name.localeCompare(y.name, 'vi'); },
+      pl: function (x, y) { return (plPct(y) === null ? -1e9 : plPct(y)) - (plPct(x) === null ? -1e9 : plPct(x)); },
+      date: function (x, y) { return new Date(x.date) - new Date(y.date); }
+    }[st.sort];
+    var byCls = {};
+    matches.forEach(function (a) { (byCls[a.cls] = byCls[a.cls] || []).push(a); });
+    var groups = Object.keys(byCls).map(function (k) {
+      var list = byCls[k].slice().sort(cmp), sum = list.reduce(function (s, a) { return s + value(a); }, 0);
+      return {
+        key: k, sum: sum, name: CLASS_NAMES[k], count: list.length, total: vnd(sum), share: dec(sum / TOTAL * 100, 1) + '%',
+        dotStyle: 'width: 10px; height: 10px; border-radius: 3px; flex: none; background: ' + pal[k],
+        rows: list.map(function (a) {
+          var pl = plPct(a), age = ageDays(a), stale = !a.closed && age > STALE_DAYS, acc = accOf(a.acc);
+          return {
+            name: a.name,
+            sub: a.closed ? acc.short + ' · Đã đóng ' + a.date.split('-').reverse().join('/') : acc.short + (a.qty !== undefined ? ' · ' + fmtQ(a.qty) + ' ' + a.unit : ''),
+            value: vnd(value(a)),
+            pl: a.closed ? 'Đã đóng' : (pl === null ? 'Số dư' : (pl > 0 ? '▲ +' : (pl < 0 ? '▼ −' : '')) + dec(Math.abs(pl), 1) + '%'),
+            plStyle: 'font-size: 12px; line-height: 16px; font-weight: 600; color: ' + (a.closed || pl === null || pl === 0 ? 'var(--onv)' : (pl > 0 ? 'var(--gain)' : 'var(--loss)')),
+            stale: stale, staleText: 'Giá cũ ' + age + ' ngày, cần cập nhật'
+          };
+        })
+      };
+    }).sort(function (x, y) { return y.sum - x.sum; });
+    var sum = matches.reduce(function (s, a) { return s + value(a); }, 0);
+    var activeCount = ['acc', 'goal'].filter(function (k) { return st[k] !== 'all'; }).length + (st.status !== 'active' ? 1 : 0) + (st.sort !== 'value' ? 1 : 0);
+    var classesPresent = Object.keys(CLASS_NAMES).filter(function (k) { return ASSETS.some(function (a) { return a.cls === k && !a.closed; }); });
+    var opt = function (key, id, label) { var on = st[key] === id; var p = {}; p[key] = id; return { label: label, pressed: on ? 'true' : 'false', style: pill(on, 40), pick: set(p) }; };
+
+    var accTotals = ACCOUNTS.map(function (ac) {
+      var list = ASSETS.filter(function (a) { return a.acc === ac.id && !a.closed; });
+      var s = list.reduce(function (t, a) { return t + value(a); }, 0);
+      var kinds = [];
+      list.forEach(function (a) { if (kinds.indexOf(CLASS_NAMES[a.cls]) < 0) kinds.push(CLASS_NAMES[a.cls]); });
+      return { name: ac.name, s: s, initial: ac.name.charAt(0), sub: list.length + ' tài sản · ' + kinds.join(', '), total: vnd(s), share: dec(s / TOTAL * 100, 1) + '%' };
+    }).sort(function (x, y) { return y.s - x.s; }).map(function (a, i) { a.liStyle = i ? 'border-top: 1px solid var(--olv)' : ''; return a; });
+
+    return {
+      rootStyle: 'position: relative; width: 390px; height: ' + (empty ? 844 : 1840) + 'px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; ' + THEME[dark ? 'dark' : 'light'],
+      isEmpty: empty, hasData: !empty,
+      views: [['assets', 'Tài sản'], ['accounts', 'Tài khoản']].map(function (v) { var on = st.view === v[0]; return { label: v[1], pressed: on ? 'true' : 'false', style: seg(on), pick: set({ view: v[0] }) }; }),
+      isAssets: st.view === 'assets', isAccounts: st.view === 'accounts',
+      query: st.query, onQuery: function (e) { self.setState({ query: e.target.value }); },
+      filterLabel: activeCount ? 'Lọc · ' + activeCount : 'Lọc',
+      filterAria: activeCount ? 'Lọc và sắp xếp, đang bật ' + activeCount : 'Lọc và sắp xếp',
+      filterBtnStyle: 'flex: none; height: 48px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; gap: 6px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; ' + (activeCount ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: var(--sf); color: var(--on)'),
+      openSheet: set({ sheet: true }), closeSheet: set({ sheet: false }), sheet: st.sheet,
+      classChips: [opt('cls', 'all', 'Tất cả')].concat(classesPresent.map(function (k) { return opt('cls', k, CLASS_NAMES[k]); })),
+      countText: matches.length + ' tài sản' + (st.status === 'closed' ? ' đã đóng' : ''),
+      sumText: vnd(sum),
+      groups: groups, noResult: matches.length === 0,
+      clearAll: set(Object.assign({ query: '' }, DEFAULT_FILTERS)),
+      resetFilters: set(DEFAULT_FILTERS),
+      applyLabel: 'Xem ' + matches.length + ' tài sản',
+      sheetGroups: [
+        { title: 'Tài khoản', opts: [opt('acc', 'all', 'Tất cả')].concat(ACCOUNTS.map(function (a) { return opt('acc', a.id, a.short); })) },
+        { title: 'Mục tiêu', opts: [opt('goal', 'all', 'Tất cả')].concat(GOALS.map(function (g) { return opt('goal', g.id, g.name); }), [opt('goal', 'none', 'Chưa phân bổ')]) },
+        { title: 'Trạng thái', opts: [opt('status', 'active', 'Đang theo dõi'), opt('status', 'closed', 'Đã đóng'), opt('status', 'all', 'Tất cả')] },
+        { title: 'Sắp xếp trong nhóm', opts: SORTS.map(function (s) { return opt('sort', s[0], s[1]); }) }
+      ],
+      accounts: accTotals
+    };
+  }
+}
+</script>
+</body>
+</html>
