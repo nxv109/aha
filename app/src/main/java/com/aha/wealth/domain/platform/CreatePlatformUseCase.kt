@@ -30,7 +30,7 @@ class CreatePlatformUseCase @Inject constructor(
                 id = idGenerator.newId(),
                 name = name,
                 type = input.type,
-                note = input.note?.trim()?.ifEmpty { null },
+                note = input.note?.let { it.trim().ifEmpty { null } },
                 status = PlatformStatus.ACTIVE,
                 archivedAt = null,
                 createdAt = now,

@@ -54,7 +54,8 @@ kover {
                 packages("com.aha.wealth.domain", "com.aha.wealth.data")
             }
             excludes {
-                classes("*_Factory", "*_MembersInjector", "*_HiltModules*", "Hilt_*")
+                classes("*_Factory", "*_MembersInjector", "*_HiltModules*", "Hilt_*", "*_Impl", "*_Impl$*")
+                annotatedBy("dagger.Module")
             }
         }
         verify {

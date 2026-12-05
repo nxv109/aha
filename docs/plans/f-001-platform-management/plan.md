@@ -236,16 +236,23 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** `PlatformEntity` (bảng `platform`, unique index trên `name_key`), `PlatformDao`, `AhaDatabase` version 1 (Room 3, `setDriver(BundledSQLiteDriver())`, dispatcher IO), `DatabaseModule`, `RoomPlatformRepository` + `PlatformDataModule` (bind vào `PlatformRepository`). Schema `1.json` được sinh và commit.
 
 **Acceptance criteria:**
-- [ ] Chèn hai bản ghi cùng `name_key` → DAO ném lỗi ràng buộc (index thật sự chặn). Mọi hàm DAO là `suspend` hoặc trả `Flow`.
-- [ ] Test DAO chạy với `Room.inMemoryDatabaseBuilder` + `BundledSQLiteDriver` trên JVM (Robolectric nếu cần `Context`).
-- [ ] `observeAll` phát lại khi chèn/sửa/xoá (Turbine); ánh xạ entity ↔ domain giữ đúng mọi trường, kể cả `note = null`, `archivedAt`.
-- [ ] `app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json` tồn tại.
+- [x] Chèn hai bản ghi cùng `name_key` → DAO ném lỗi ràng buộc (index thật sự chặn). Mọi hàm DAO là `suspend` hoặc trả `Flow`.
+- [x] Test DAO chạy với `Room.inMemoryDatabaseBuilder` + `BundledSQLiteDriver` trên JVM (Robolectric nếu cần `Context`).
+- [x] `observeAll` phát lại khi chèn/sửa/xoá (Turbine); ánh xạ entity ↔ domain giữ đúng mọi trường, kể cả `note = null`, `archivedAt`.
+- [x] `app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json` tồn tại.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.platform.*"`
-- [ ] `ls app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.platform.*"`
+- [x] `ls app/schemas/com.aha.wealth.core.database.AhaDatabase/1.json`
 
 **Blocked by:** Task 6
+
+**Kết quả (2026-12-05):** Xong, 6 test mới, toàn bộ 39 test xanh; `domain` + `data` phủ 100% dòng và nhánh.
+- Test DAO chạy bằng `Room.inMemoryDatabaseBuilder<AhaDatabase>()` bản không cần `Context` (có sẵn trong artifact Android của Room 3), không cần Robolectric.
+- Trên Android, `androidx.sqlite.SQLiteException` chính là `android.database.SQLException`; trong test JVM lớp này là bản giả nên mất thông báo lỗi. Test ràng buộc bắt đúng kiểu `SQLiteException` và kiểm bản ghi thứ hai không được lưu (trước khi có index, test đỏ ở `fail()`).
+- `nameKey` chỉ có ở `PlatformEntity`, tính từ `name` khi ghi (`PlatformEntityMapping.kt`); `update` đổi tên thì `name_key` đổi theo.
+- Kiểu enum lưu bằng tên qua bộ chuyển đổi có sẵn của Room (`TEXT`), đúng spec. Không bật `fallbackToDestructiveMigration`: đổi schema mà thiếu migration thì app báo lỗi chứ không xoá dữ liệu.
+- Kover loại thêm lớp Room sinh (`*_Impl`, `*_Impl$*`) và lớp có `@dagger.Module`. Dòng ghi chú trong `CreatePlatformUseCase` viết lại thành `input.note?.let { it.trim().ifEmpty { null } }`, vì `?.` sau `trim()` sinh một nhánh null không bao giờ chạy tới.
 
 **Files likely touched (mới):** `data/platform/PlatformEntity.kt`, `data/platform/PlatformDao.kt`, `data/platform/RoomPlatformRepository.kt`, `data/platform/PlatformDataModule.kt`, `core/database/AhaDatabase.kt`, `core/database/DatabaseModule.kt` (+ test DAO/repository)
 
