@@ -31,15 +31,18 @@ Dựng project Android từ con số 0 (repo hiện chỉ có README, PRD, brief
 | Thành phần | Phiên bản | Nguồn |
 |---|---|---|
 | Android Gradle Plugin | 9.5.3 | developer.android.com — Android Gradle plugin API reference |
-| Kotlin | 2.5.0 (phát hành 2026-12-02) | kotlinlang.org/docs/releases.html |
-| KSP | 2.3.12 (cặp với Kotlin 2.5.0 trong tài liệu KSP; xác nhận lại trên GitHub Releases ở Task 1) | kotlinlang.org/docs/ksp-quickstart.html |
-| Compose BOM | 2026.11.01 (Compose 1.13, Material 3 1.5.0) | Android Developers Blog, Compose November '26 |
+| Kotlin | **2.4.21** (Task 1: 2.5.0 làm Hilt 2.61 báo lỗi "Metadata version 2.5.0, maximum supported 2.4.0"; lên 2.5 khi Dagger hỗ trợ) | Maven Central `org.jetbrains.kotlin` |
+| KSP | 2.3.15 | Maven Central `com.google.devtools.ksp` |
+| Compose BOM | 2026.12.00 (cần `compileSdk` ≥ 37.1) | Google Maven `androidx.compose:compose-bom` |
+| `compileSdk` / `targetSdk` | 37.2 / 37 (`platforms;android-37.2`) | sdkmanager |
+| Gradle wrapper | 9.9.3 | services.gradle.org |
+| `androidx.core:core-ktx` / `androidx.activity:activity-compose` | 1.19.1 / 1.13.0 | Google Maven |
 | Room 3 (`androidx.room3:room3-runtime`, `room3-compiler` qua KSP, plugin `androidx.room3`) | 3.0.3 (2026-09-09) | developer.android.com/jetpack/androidx/releases/room3 |
-| `androidx.sqlite:sqlite-bundled` | Tra trong Task 1 (bản ổn định đi kèm Room 3.0.3) | developer.android.com/jetpack/androidx/releases/sqlite |
-| Dagger / Hilt | 2.60.1 | Maven Central `com.google.dagger` |
+| `androidx.sqlite:sqlite-bundled` | 2.7.1 (đúng bản Room 3.0.3 yêu cầu trong file `.module`) | Google Maven |
+| Dagger / Hilt | 2.61 | Maven Central `com.google.dagger` |
 | AndroidX Hilt (`hilt-navigation-compose`) | 1.4.0 | developer.android.com/jetpack/androidx/releases/hilt |
 | Robolectric | 4.18.1 | Maven Central `org.robolectric:robolectric` |
-| Gradle wrapper, Navigation Compose, Lifecycle, coroutines-test, Turbine, Kover, Spotless, ktlint | Tra trên Maven Central / trang phát hành **trong Task 1**, chọn bản ổn định mới nhất tương thích AGP 9.5.3 | Chưa tra ở bước lập kế hoạch |
+| Navigation Compose, Lifecycle, coroutines-test, Turbine, Kover, Spotless, ktlint | Tra ở task đầu tiên dùng tới (Task 2, Task 4), chọn bản ổn định mới nhất | Chưa tra |
 
 ## Dependency Graph
 
@@ -91,13 +94,15 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** Tạo project một module `:app`, namespace/applicationId `com.aha.wealth`, `minSdk 26`, `compileSdk`/`targetSdk` = SDK mới nhất đã cài. Tra và ghim các phiên bản còn thiếu trong bảng trên. Hilt được bật (`@HiltAndroidApp`, `@AndroidEntryPoint`). Manifest không khai báo quyền nào.
 
 **Acceptance criteria:**
-- [ ] `./gradlew assembleDebug` thành công; app mở ra màn trắng trên máy ảo/thiết bị.
-- [ ] Mọi phiên bản nằm trong `gradle/libs.versions.toml`, không có số phiên bản viết thẳng trong `build.gradle.kts`.
-- [ ] Room 3 được cấu hình qua plugin `androidx.room3` với `room3 { schemaDirectory("$projectDir/schemas") }`, `exportSchema = true`.
+- [x] `./gradlew assembleDebug` thành công; app mở ra màn trắng trên máy ảo/thiết bị. *(Build xong; chưa mở trên máy vì chưa có thiết bị/máy ảo.)*
+- [x] Mọi phiên bản nằm trong `gradle/libs.versions.toml`, không có số phiên bản viết thẳng trong `build.gradle.kts`.
+- [x] Room 3 được cấu hình qua plugin `androidx.room3` với `room3 { schemaDirectory("$projectDir/schemas") }`, `exportSchema = true`. *(`exportSchema` nằm trên `@Database`, đặt ở Task 7.)*
 
 **Verification:**
-- [ ] `./gradlew assembleDebug`
-- [ ] Manual: `./gradlew installDebug`, app mở không crash.
+- [x] `./gradlew assembleDebug`
+- [ ] Manual: `./gradlew installDebug`, app mở không crash. *(Chờ: `adb devices` chưa có thiết bị.)*
+
+**Kết quả (2026-12-05):** Build được. Ghi chú cho Task 2: manifest đã merge có 2 quyền do thư viện thêm vào, không phải quyền người dùng thấy: `com.aha.wealth.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (quyền chữ ký do `androidx.core` tự khai báo cho chính app) và `android.permission.DUMP` bảo vệ receiver của `profileinstaller`. AC "danh sách quyền rỗng" của Task 2 cần sửa thành "không có `uses-permission` nào ngoài quyền chữ ký của chính app". `allowBackup="false"` để dữ liệu chỉ rời máy qua file backup (NFR Privacy).
 
 **Blocked by:** Task 0
 
