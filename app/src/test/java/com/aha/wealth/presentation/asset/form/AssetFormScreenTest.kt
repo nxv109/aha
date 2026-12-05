@@ -41,6 +41,7 @@ class AssetFormScreenTest {
         AssetFormActions(
             onNameChange = { calls += "name:$it" },
             onPlatformChange = { calls += "platform:$it" },
+            onAddPlatform = { calls += "addPlatform" },
             onMethodChange = { calls += "method:$it" },
             onUnitChange = { calls += "unit:$it" },
             onQuantityChange = { calls += "quantity:$it" },
@@ -156,10 +157,11 @@ class AssetFormScreenTest {
         show(state())
 
         text("Techcombank").performClick()
+        text("Nền tảng mới").performClick()
         text("Thông tin thêm (tuỳ chọn)").performScrollTo().performClick()
         text("Lưu").performScrollTo().performClick()
 
-        assertEquals(listOf("platform:tcb", "more", "save"), calls)
+        assertEquals(listOf("platform:tcb", "addPlatform", "more", "save"), calls)
     }
 
     @Test

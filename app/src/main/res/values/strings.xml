@@ -132,6 +132,7 @@
     <string name="asset_form_amount_real_estate">Giá trị ước tính</string>
     <string name="asset_form_amount_default">Giá trị hiện tại</string>
     <string name="asset_form_currency_symbol" translatable="false">₫</string>
+    <string name="asset_form_new_platform">Nền tảng mới</string>
     <string name="asset_form_method">Cách định giá</string>
     <string name="asset_form_quantity">Số lượng</string>
     <string name="asset_form_unit">Đơn vị</string>

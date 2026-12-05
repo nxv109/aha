@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -96,6 +98,7 @@ internal fun PlatformChips(
     platforms: List<Platform>,
     selectedId: String?,
     onSelect: (String) -> Unit,
+    onAddPlatform: () -> Unit,
     error: String?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
@@ -108,6 +111,11 @@ internal fun PlatformChips(
                     label = { Text(platform.name) },
                 )
             }
+            AssistChip(
+                onClick = onAddPlatform,
+                label = { Text(stringResource(R.string.asset_form_new_platform)) },
+                leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+            )
         }
         if (error != null) {
             Text(text = error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

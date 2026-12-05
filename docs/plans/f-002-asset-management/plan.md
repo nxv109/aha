@@ -272,12 +272,18 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** Route `platform/new?pick=true` dùng lại `PlatformFormRoute`; ở chế độ chọn, lưu xong ghi id vào `savedStateHandle` của màn trước và quay lại. `AssetFormViewModel` nhận id đó, chọn sẵn nền tảng; dữ liệu đã gõ giữ nguyên (state sống trong ViewModel của S6). Luồng "Thêm nền tảng" thường vẫn mở S3.
 
 **Acceptance criteria:**
-- [ ] Luồng Hilt: đang thêm tài sản, đã gõ tên và số → "+ Nền tảng mới" → tạo "TCBS" → quay về S6, "TCBS" được chọn, tên và số còn nguyên.
-- [ ] Huỷ ở form nền tảng → quay về S6, lựa chọn nền tảng không đổi.
-- [ ] `AddPlatformFlowTest` (thêm nền tảng từ S1 → S3) vẫn xanh.
+- [x] Luồng Hilt: đang thêm tài sản, đã gõ tên và số → "+ Nền tảng mới" → tạo "TCBS" → quay về S6, "TCBS" được chọn, tên và số còn nguyên.
+- [x] Huỷ ở form nền tảng → quay về S6, lựa chọn nền tảng không đổi.
+- [x] `AddPlatformFlowTest` (thêm nền tảng từ S1 → S3) vẫn xanh.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 268 test, độ phủ `domain` + `data` 536/538 dòng (99,6%), 194/206 nhánh (94,2%); lint 0 lỗi, 4 cảnh báo (như trước).
+- Route form nền tảng đổi thành `platform/new?pick={pick}` (mặc định `false`), nên `navigate("platform/new")` cũ vẫn khớp. Ở chế độ chọn, lưu (hoặc khôi phục nền tảng đã lưu trữ trùng tên) ghi id vào `savedStateHandle` của màn trước dưới khoá `PlatformRoutes.PICKED_ID` rồi quay lại; chế độ thường vẫn mở S3. `PlatformFormRoute` không phải sửa: `AhaNavHost` chọn hành động sau khi lưu theo tham số `pick`.
+- S6 đọc id đó từ `savedStateHandle` của chính nó, gọi `AssetFormViewModel.onPlatformCreated` rồi xoá khoá, để xoay màn hình không chọn lại. Dữ liệu đã gõ còn nguyên vì ViewModel của S6 vẫn sống trong back stack.
+- "+ Nền tảng mới" là một chip có icon "+" đứng sau các chip nền tảng.
+- Test: `PickPlatformFlowTest` (tạo "TCBS" → được chọn, tên và số còn; quay lại từ form nền tảng → lựa chọn cũ giữ nguyên); `AddPlatformFlowTest` vẫn xanh.
 
 **Blocked by:** Task 6
 

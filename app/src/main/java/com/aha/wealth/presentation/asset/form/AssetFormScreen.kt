@@ -35,9 +35,18 @@ import com.aha.wealth.domain.asset.ValuationMethod
 fun AssetFormRoute(
     onSaved: (assetId: String) -> Unit,
     onExit: () -> Unit,
+    onAddPlatform: () -> Unit = {},
+    pickedPlatformId: String? = null,
+    onPickedPlatformHandled: () -> Unit = {},
     viewModel: AssetFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(pickedPlatformId) {
+        pickedPlatformId?.let {
+            viewModel.onPlatformCreated(it)
+            onPickedPlatformHandled()
+        }
+    }
     LaunchedEffect(state.savedAssetId) { state.savedAssetId?.let(onSaved) }
     LaunchedEffect(state.exitRequested) { if (state.exitRequested) onExit() }
     AssetFormScreen(
@@ -46,6 +55,7 @@ fun AssetFormRoute(
             AssetFormActions(
                 onNameChange = viewModel::onNameChange,
                 onPlatformChange = viewModel::onPlatformChange,
+                onAddPlatform = onAddPlatform,
                 onMethodChange = viewModel::onMethodChange,
                 onUnitChange = viewModel::onUnitChange,
                 onQuantityChange = viewModel::onQuantityChange,
@@ -101,6 +111,7 @@ fun AssetFormScreen(
                 platforms = state.platforms,
                 selectedId = draft.platformId,
                 onSelect = actions.onPlatformChange,
+                onAddPlatform = actions.onAddPlatform,
                 error = state.errors.messageFor(AssetField.PLATFORM),
             )
             if (state.canChangeMethod) MethodSelector(draft.valuationMethod, actions.onMethodChange)

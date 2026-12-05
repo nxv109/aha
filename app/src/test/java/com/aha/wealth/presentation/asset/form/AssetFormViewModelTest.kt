@@ -307,4 +307,20 @@ class AssetFormViewModelTest {
 
         assertEquals(setOf(AssetError.QuantityTooPrecise, AssetError.PriceInvalid), stock.uiState.value.errors)
     }
+
+    @Test
+    fun aPlatformCreatedFromTheFormIsPickedAndWhatWasTypedStays() {
+        val viewModel = viewModel()
+        viewModel.onNameChange("Sổ tiết kiệm")
+        viewModel.onTotalValueChange("5")
+        viewModel.onPlatformChange("vcb")
+        viewModel.save()
+
+        viewModel.onPlatformCreated("tcb")
+
+        val draft = viewModel.uiState.value.draft
+        assertEquals("tcb", draft.platformId)
+        assertEquals("Sổ tiết kiệm", draft.name)
+        assertEquals("5", draft.totalValue)
+    }
 }

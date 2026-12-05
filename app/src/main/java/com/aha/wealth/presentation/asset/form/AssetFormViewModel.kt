@@ -100,6 +100,9 @@ class AssetFormViewModel @Inject constructor(
 
     fun onPlatformChange(platformId: String) = edit(clears = SERVER_ERRORS) { copy(platformId = platformId) }
 
+    /** A platform made through "+ Nền tảng mới" is picked; it joins [AssetFormUiState.platforms] from the DB. */
+    fun onPlatformCreated(platformId: String) = onPlatformChange(platformId)
+
     fun onMethodChange(method: ValuationMethod) {
         if (state.value.canChangeMethod) edit { copy(valuationMethod = method) }
     }

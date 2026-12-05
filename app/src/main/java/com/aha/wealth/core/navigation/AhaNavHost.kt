@@ -1,10 +1,13 @@
 package com.aha.wealth.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.aha.wealth.presentation.ComingSoonScreen
 import com.aha.wealth.presentation.asset.category.CategoryPickerScreen
 import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
@@ -38,12 +41,16 @@ fun AhaNavHost(
                 onClose = { navController.popBackStack() },
             )
         }
-        composable(AssetRoutes.FORM) {
+        composable(AssetRoutes.FORM) { entry ->
+            val picked by entry.savedStateHandle.getStateFlow<String?>(PlatformRoutes.PICKED_ID, null).collectAsState()
             AssetFormRoute(
                 onSaved = { id ->
                     navController.navigate(AssetRoutes.detail(id)) { popUpTo(AssetRoutes.ADD) { inclusive = true } }
                 },
                 onExit = { navController.popBackStack() },
+                onAddPlatform = { navController.navigate(PlatformRoutes.ADD_TO_PICK) },
+                pickedPlatformId = picked,
+                onPickedPlatformHandled = { entry.savedStateHandle.remove<String>(PlatformRoutes.PICKED_ID) },
             )
         }
         composable(AssetRoutes.DETAIL) {
@@ -54,12 +61,17 @@ fun AhaNavHost(
         }
         composable(TopLevelDestination.GOALS.route) { ComingSoonScreen() }
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
-        composable(PlatformRoutes.ADD) {
-            PlatformFormRoute(
-                onSaved = { id -> navController.openDetailInstead(PlatformRoutes.ADD, id) },
-                onRestored = { id -> navController.openDetailInstead(PlatformRoutes.ADD, id) },
-                onExit = { navController.popBackStack() },
-            )
+        composable(
+            PlatformRoutes.ADD_PATTERN,
+            arguments = listOf(navArgument(PlatformRoutes.ARG_PICK) { defaultValue = false }),
+        ) { entry ->
+            val handBack: (String) -> Unit =
+                if (entry.arguments?.getBoolean(PlatformRoutes.ARG_PICK) == true) {
+                    { id -> navController.handBackPickedPlatform(id) }
+                } else {
+                    { id -> navController.openDetailInstead(PlatformRoutes.ADD_PATTERN, id) }
+                }
+            PlatformFormRoute(onSaved = handBack, onRestored = handBack, onExit = { navController.popBackStack() })
         }
         composable(PlatformRoutes.DETAIL) {
             PlatformDetailRoute(
@@ -75,6 +87,11 @@ fun AhaNavHost(
             )
         }
     }
+}
+
+private fun NavHostController.handBackPickedPlatform(platformId: String) {
+    previousBackStackEntry?.savedStateHandle?.set(PlatformRoutes.PICKED_ID, platformId)
+    popBackStack()
 }
 
 private fun NavHostController.openDetailInstead(

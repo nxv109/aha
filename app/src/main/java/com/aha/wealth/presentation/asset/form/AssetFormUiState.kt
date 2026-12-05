@@ -69,6 +69,7 @@ data class AssetFormUiState(
 class AssetFormActions(
     val onNameChange: (String) -> Unit,
     val onPlatformChange: (String) -> Unit,
+    val onAddPlatform: () -> Unit,
     val onMethodChange: (ValuationMethod) -> Unit,
     val onUnitChange: (AssetUnit) -> Unit,
     val onQuantityChange: (String) -> Unit,
