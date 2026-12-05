@@ -40,13 +40,13 @@ Dựng project Android từ con số 0 (repo hiện chỉ có README, PRD, brief
 | Room 3 (`androidx.room3:room3-runtime`, `room3-compiler` qua KSP, plugin `androidx.room3`) | 3.0.3 (2026-09-09) | developer.android.com/jetpack/androidx/releases/room3 |
 | `androidx.sqlite:sqlite-bundled` | 2.7.1 (đúng bản Room 3.0.3 yêu cầu trong file `.module`) | Google Maven |
 | Dagger / Hilt | 2.61 | Maven Central `com.google.dagger` |
-| AndroidX Hilt (`hilt-navigation-compose`) | 1.4.0 | developer.android.com/jetpack/androidx/releases/hilt |
+| AndroidX Hilt (`hilt-lifecycle-viewmodel-compose`, nơi có `hiltViewModel()` từ 1.3) | 1.4.0 | Google Maven `androidx.hilt` |
 | Robolectric | 4.18.1 | Maven Central `org.robolectric:robolectric` |
 | `androidx.sqlite:sqlite-bundled-jvm` (chỉ cho test) | 2.7.1 | Google Maven |
 | JUnit / `androidx.test:core-ktx` | 4.13.2 / 1.7.0 | Maven Central, Google Maven |
 | kotlinx-coroutines-test / Turbine | 1.11.0 / 1.2.1 | Maven Central |
 | Kover / Spotless / ktlint | 0.9.11 / 8.12.0 / 1.8.0 | Gradle Plugin Portal, Maven Central |
-| Navigation Compose, Lifecycle | Tra ở Task 4, chọn bản ổn định mới nhất | Chưa tra |
+| Navigation Compose / `lifecycle-runtime-compose` | 2.10.2 / 2.11.1 (2.12 còn alpha) | Google Maven |
 
 ## Dependency Graph
 
@@ -104,7 +104,7 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 
 **Verification:**
 - [x] `./gradlew assembleDebug`
-- [ ] Manual: `./gradlew installDebug`, app mở không crash. *(Chờ: `adb devices` chưa có thiết bị.)*
+- [x] Manual: `./gradlew installDebug`, app mở không crash. *(Điện thoại thật Android 15, 2026-12-05.)*
 
 **Kết quả (2026-12-05):** Build được. Ghi chú cho Task 2: manifest đã merge có 2 quyền do thư viện thêm vào, không phải quyền người dùng thấy: `com.aha.wealth.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (quyền chữ ký do `androidx.core` tự khai báo cho chính app) và `android.permission.DUMP` bảo vệ receiver của `profileinstaller`. AC "danh sách quyền rỗng" của Task 2 cần sửa thành "không có `uses-permission` nào ngoài quyền chữ ký của chính app". `allowBackup="false"` để dữ liệu chỉ rời máy qua file backup (NFR Privacy).
 
@@ -216,8 +216,8 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 
 ### Checkpoint: Nền móng
 - [x] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug assembleDebug` xanh
-- [ ] App mở trên thiết bị: 4 tab, đúng màu và font, không quyền nào
-- [ ] Người dùng xem qua trước khi sang F-001
+- [x] App mở trên thiết bị: 4 tab, đúng màu và font, không quyền nào *(Điện thoại Android 15, 2026-12-05: font Manrope hiện đủ dấu, sáng/tối theo hệ thống, chỉ có quyền chữ ký nội bộ của AndroidX. Phát hiện ô nổi tab đang chọn ở chế độ tối trùng màu thanh tab `#2A3833`; session thiết kế đã sửa thành `#44564E` trong `aa91178`, kiểm lại trên máy thấy rõ.)*
+- [x] Người dùng xem qua trước khi sang F-001 *(Người dùng cho làm tiếp Task 8, 2026-12-05.)*
 
 ### Phase 2: F-001
 
@@ -278,12 +278,20 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 **Description:** `ObservePlatformsUseCase` tách đang hoạt động / đã lưu trữ và sắp xếp (tổng giá trị giảm dần, rồi tên theo `Collator` tiếng Việt). `PlatformListViewModel` + `PlatformListScreen` trong mục "Nền tảng" của tab Tài sản: dòng gồm biểu tượng loại, tên, `MoneyText` tổng (0 ₫), "N tài sản"; nhóm "Đã lưu trữ (n)" thu gọn; trạng thái trống có nút "Thêm nền tảng"; nút nổi "+".
 
 **Acceptance criteria:**
-- [ ] Sắp xếp: "An", "Ăn", "Ân", "Dung", "Đông" ra đúng thứ tự đó (test use case).
-- [ ] Màn trống hiện câu giới thiệu và nút "Thêm nền tảng"; có dữ liệu thì hiện dòng "Vietcombank · 0 ₫ · 0 tài sản".
-- [ ] Nhóm "Đã lưu trữ" chỉ hiện khi có ≥ 1 bản lưu trữ, mặc định thu gọn.
+- [x] Sắp xếp: "An", "Ăn", "Ân", "Dung", "Đông" ra đúng thứ tự đó (test use case).
+- [x] Màn trống hiện câu giới thiệu và nút "Thêm nền tảng"; có dữ liệu thì hiện dòng "Vietcombank · 0 ₫ · 0 tài sản".
+- [x] Nhóm "Đã lưu trữ" chỉ hiện khi có ≥ 1 bản lưu trữ, mặc định thu gọn.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*ObservePlatformsUseCaseTest*" --tests "*PlatformList*"`
+- [x] `./gradlew testDebugUnitTest --tests "*ObservePlatformsUseCaseTest*" --tests "*PlatformList*"`
+
+**Kết quả (2026-12-05):** Xong, 14 test mới, toàn bộ 71 test xanh; lint 0 lỗi. Đã mở trên điện thoại thật: màn trống hiện đúng ở cả sáng và tối.
+- Tổng giá trị và số tài sản lấy từ `PlatformUsageReader.observeHoldings()` (tên theo Architecture Decisions). Bản `NoAssetsPlatformUsageReader` phát map rỗng nên mọi dòng là "0 ₫ · 0 tài sản"; F-002 thay bằng truy vấn thật. Task 11 thêm `activeAssetCount` / `hasAnyAsset` vào cùng interface này.
+- Sắp xếp so tổng giá trị bằng `compareTo` (`1000000` và `1000000.00` coi là bằng nhau, rồi xếp theo tên), tên theo `Collator` `vi-VN`. Sắp xếp chuỗi thường cho ra "An, Ba, …, Ánh, Ân, Ăn, Đông", test đã đỏ đúng chỗ này.
+- Trạng thái mở/thu nhóm "Đã lưu trữ" nằm trong ViewModel (màn hình không giữ trạng thái, theo spec). Mỗi dòng gộp ngữ nghĩa (`mergeDescendants`) để TalkBack đọc "tên · số tài sản · số tiền" một lần.
+- Nút nổi "+" chỉ hiện khi đã có nền tảng; lúc trống chỉ có nút "Thêm nền tảng". Cả hai gọi `onAddPlatform`, **hiện chưa làm gì** cho tới Task 9 (`AhaNavHost` truyền `{}`).
+- Biểu tượng loại là icon tạm từ `material-icons-core` (ngân hàng: hộp tài khoản, chứng khoán: cờ lê, quỹ: trái tim, ví: giỏ hàng, tiền mặt: ổ khoá, vàng: ghim vị trí, khác: ba chấm). Đổi khi có thiết kế; bộ icon đầy đủ (`material-icons-extended`) nằm ngoài Tech Stack nên chưa thêm.
+- Lint: tắt `PluralsCandidate` cho "N tài sản" (tiếng Việt không có số nhiều); "..." trong câu giới thiệu đổi thành "…".
 
 **Blocked by:** Task 4, Task 7
 

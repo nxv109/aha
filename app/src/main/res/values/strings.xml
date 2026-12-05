@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Aha</string>
     <string name="tab_overview">Tổng quan</string>
     <string name="tab_assets">Tài sản</string>
@@ -8,4 +8,15 @@
     <string name="coming_soon">Sắp có</string>
     <string name="assets_section_assets">Tài sản</string>
     <string name="assets_section_platforms">Nền tảng</string>
+    <string name="platform_list_empty">Chưa có nền tảng nào. Nền tảng là nơi giữ tài sản của bạn: ngân hàng, công ty chứng khoán, ví…</string>
+    <string name="platform_add">Thêm nền tảng</string>
+    <string name="platform_asset_count" tools:ignore="PluralsCandidate">%1$d tài sản</string>
+    <string name="platform_archived_header">Đã lưu trữ (%1$d)</string>
+    <string name="platform_type_bank">Ngân hàng</string>
+    <string name="platform_type_securities">Công ty chứng khoán</string>
+    <string name="platform_type_fund">Nền tảng quỹ</string>
+    <string name="platform_type_e_wallet">Ví điện tử</string>
+    <string name="platform_type_cash">Tiền mặt/Két</string>
+    <string name="platform_type_gold_vault">Nơi giữ vàng</string>
+    <string name="platform_type_other">Khác</string>
 </resources>

@@ -19,7 +19,7 @@ fun AhaNavHost(
         modifier = modifier,
     ) {
         composable(TopLevelDestination.OVERVIEW.route) { ComingSoonScreen() }
-        composable(TopLevelDestination.ASSETS.route) { AssetsTabScreen() }
+        composable(TopLevelDestination.ASSETS.route) { AssetsTabScreen(onAddPlatform = {}) }
         composable(TopLevelDestination.GOALS.route) { ComingSoonScreen() }
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
     }

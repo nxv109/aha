@@ -1,0 +1,115 @@
+package com.aha.wealth.presentation.platform.list
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.platform.Platform
+import com.aha.wealth.domain.platform.PlatformHoldings
+import com.aha.wealth.domain.platform.PlatformListItem
+import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.domain.platform.PlatformType
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class PlatformListScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var addClicks = 0
+    private var toggleClicks = 0
+
+    private fun item(
+        id: String,
+        name: String,
+        status: PlatformStatus = PlatformStatus.ACTIVE,
+    ) = PlatformListItem(
+        Platform(id, name, PlatformType.BANK, null, status, null, 1L, 1L),
+        PlatformHoldings.NONE,
+    )
+
+    private fun show(state: PlatformListUiState) {
+        composeRule.setContent {
+            AhaTheme {
+                PlatformListScreen(
+                    state = state,
+                    onAddPlatform = { addClicks++ },
+                    onToggleArchived = { toggleClicks++ },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun emptyState_showsIntroAndAddButton() {
+        show(PlatformListUiState(isLoading = false))
+
+        composeRule.onNodeWithText("Chưa có nền tảng nào", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Thêm nền tảng").performClick()
+
+        assertEquals(1, addClicks)
+    }
+
+    @Test
+    fun platformRow_showsNameTotalAndAssetCountTogether() {
+        show(PlatformListUiState(isLoading = false, active = listOf(item("v", "Vietcombank"))))
+
+        composeRule
+            .onNode(hasText("Vietcombank") and hasText("0 ₫") and hasText("0 tài sản"))
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Chưa có nền tảng nào", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun addButtonFloatsOverTheList() {
+        show(PlatformListUiState(isLoading = false, active = listOf(item("v", "Vietcombank"))))
+
+        composeRule.onNodeWithContentDescription("Thêm nền tảng").performClick()
+
+        assertEquals(1, addClicks)
+    }
+
+    @Test
+    fun archivedGroup_isHiddenWhenThereIsNoArchivedPlatform() {
+        show(PlatformListUiState(isLoading = false, active = listOf(item("v", "Vietcombank"))))
+
+        composeRule.onNodeWithText("Đã lưu trữ", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun archivedGroup_isCollapsedByDefaultAndTogglesOnTap() {
+        show(
+            PlatformListUiState(
+                isLoading = false,
+                active = listOf(item("v", "Vietcombank")),
+                archived = listOf(item("m", "MoMo", PlatformStatus.ARCHIVED)),
+            ),
+        )
+
+        composeRule.onNodeWithText("MoMo").assertDoesNotExist()
+        composeRule.onNodeWithText("Đã lưu trữ (1)").performClick()
+
+        assertEquals(1, toggleClicks)
+    }
+
+    @Test
+    fun archivedGroup_whenExpanded_listsArchivedPlatforms() {
+        show(
+            PlatformListUiState(
+                isLoading = false,
+                archived = listOf(item("m", "MoMo", PlatformStatus.ARCHIVED)),
+                archivedExpanded = true,
+            ),
+        )
+
+        composeRule.onNodeWithText("MoMo").assertIsDisplayed()
+        composeRule.onNodeWithText("Chưa có nền tảng nào", substring = true).assertDoesNotExist()
+    }
+}

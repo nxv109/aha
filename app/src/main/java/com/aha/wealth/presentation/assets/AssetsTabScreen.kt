@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aha.wealth.R
+import com.aha.wealth.presentation.platform.list.PlatformListRoute
 
 enum class AssetsSection(
     val labelRes: Int,
@@ -26,7 +27,10 @@ enum class AssetsSection(
 }
 
 @Composable
-fun AssetsTabScreen(modifier: Modifier = Modifier) {
+fun AssetsTabScreen(
+    onAddPlatform: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var section by rememberSaveable { mutableStateOf(AssetsSection.ASSETS) }
 
     Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
@@ -38,6 +42,15 @@ fun AssetsTabScreen(modifier: Modifier = Modifier) {
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = AssetsSection.entries.size),
                     label = { Text(stringResource(item.labelRes)) },
                 )
+            }
+        }
+        when (section) {
+            AssetsSection.ASSETS -> {
+                Unit
+            }
+
+            AssetsSection.PLATFORMS -> {
+                PlatformListRoute(onAddPlatform = onAddPlatform, modifier = Modifier.weight(1f))
             }
         }
     }
