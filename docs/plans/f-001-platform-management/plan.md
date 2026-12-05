@@ -383,7 +383,10 @@ Song song được: **T3 ∥ T5** (sau T2, không chung file); **T4 ∥ T6/T7** 
 ### Checkpoint: F-001 hoàn tất
 - [ ] `./gradlew spotlessCheck testDebugUnitTest koverVerifyDebug lintDebug assembleDebug` xanh
 - [ ] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới)
-- [ ] Kiểm tay trên thiết bị thật: thêm, sửa, lưu trữ, khôi phục, xoá
+- [x] Kiểm tay trên thiết bị thật: thêm, sửa, lưu trữ, khôi phục, xoá
+  - 2026-12-05, bản `f0dd438`, chế độ tối: thêm "Tét Aha" (Ví điện tử, có ghi chú) → mở chi tiết; sửa thành "Tét Aha 2" → quay lại chi tiết với tên mới; lưu trữ (hỏi xác nhận, hiện dải "Đã lưu trữ", danh sách còn "Đã lưu trữ (1)"); thêm "tét aha 2" → lỗi R2 kèm "Khôi phục" → mở đúng bản cũ; lưu trữ rồi khôi phục bằng menu; xoá (Huỷ được, xác nhận thì về danh sách trống). Không crash, log không có tên hay ghi chú. Đã xoá dữ liệu thử.
+  - Chưa kiểm trên máy: sắp xếp tên tiếng Việt (cần nhiều nền tảng), chế độ sáng, báo chặn khi còn tài sản (F-001 chưa có tài sản).
+  - Góp ý giao diện, chưa sửa: dải "Đã lưu trữ" sát dòng loại bên dưới; nút "Khôi phục" trong form nhạt, trông như chữ thường.
 - [ ] Người dùng duyệt trước khi bắt đầu F-002
 
 ## Đối chiếu tiêu chí của spec → task
