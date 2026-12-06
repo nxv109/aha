@@ -11,9 +11,11 @@ import com.aha.wealth.data.platform.PlatformDao
 import com.aha.wealth.data.platform.PlatformEntity
 import com.aha.wealth.data.quickupdate.QuickUpdateDao
 import com.aha.wealth.data.quickupdate.QuickUpdateEntity
+import com.aha.wealth.data.settings.AppSettingDao
+import com.aha.wealth.data.settings.AppSettingEntity
 
 /** The schema version, also shown as "Cấu trúc dữ liệu" in the settings. */
-const val AHA_DATABASE_VERSION = 5
+const val AHA_DATABASE_VERSION = 6
 
 @Database(
     entities = [
@@ -22,6 +24,7 @@ const val AHA_DATABASE_VERSION = 5
         AssetEntity::class,
         ValuationEntity::class,
         QuickUpdateEntity::class,
+        AppSettingEntity::class,
     ],
     version = AHA_DATABASE_VERSION,
     exportSchema = true,
@@ -34,4 +37,6 @@ abstract class AhaDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
 
     abstract fun quickUpdateDao(): QuickUpdateDao
+
+    abstract fun appSettingDao(): AppSettingDao
 }

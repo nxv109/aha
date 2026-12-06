@@ -102,9 +102,9 @@ T1 và T2 chạy song song được. T4, T5, T6 cũng song song được sau T3,
 - `AppSettingsRepository` (domain) và `RoomAppSettingsRepository` (data), cùng module Hilt `SettingsDataModule`.
 
 **Acceptance criteria:**
-- [ ] Test migration 5 → 6: có bảng `app_setting` rỗng; mọi bảng và dòng cũ giữ nguyên; các test migration cũ vẫn xanh.
-- [ ] Repository: thiếu khoá → `false`; `setHideAmounts(true)` → `Flow` phát `true`; đặt lại `false` → phát `false`; giá trị lạ (`"abc"`) → `false`.
-- [ ] "Cấu trúc dữ liệu" trong Cài đặt hiện 6 (đọc từ hằng, test có sẵn đổi số).
+- [x] Test migration 5 → 6: có bảng `app_setting` rỗng; mọi bảng và dòng cũ giữ nguyên; các test migration cũ vẫn xanh.
+- [x] Repository: thiếu khoá → `false`; `setHideAmounts(true)` → `Flow` phát `true`; đặt lại `false` → phát `false`; giá trị lạ (`"abc"`) → `false`.
+- [x] "Cấu trúc dữ liệu" trong Cài đặt hiện 6 (đọc từ hằng, test có sẵn đổi số).
 
 **Verification:** cổng đầy đủ (`./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`).
 
@@ -113,6 +113,11 @@ T1 và T2 chạy song song được. T4, T5, T6 cũng song song được sau T3,
 **Files likely touched:** `data/settings/AppSettingEntity.kt` (mới), `data/settings/AppSettingDao.kt` (mới), `data/settings/RoomAppSettingsRepository.kt` (mới), `data/settings/SettingsDataModule.kt` (mới), `domain/settings/AppSettingsRepository.kt` (mới), `core/database/AhaDatabase.kt`, `core/database/Migration5To6.kt` (mới), `core/database/AhaDatabaseSetup.kt`, `app/schemas/.../6.json` (sinh ra). Test: `Migration5To6Test`, `RoomAppSettingsRepositoryTest` (mới).
 
 **Estimated scope:** M (chủ yếu là file mới nhỏ).
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 706 test; độ phủ `domain` + `data` 1277/1293 dòng (98,8%), 540/574 nhánh (94,1%); lint 0 lỗi, 7 cảnh báo có sẵn.
+- `AppSettingDao.upsert` dùng `@Insert(onConflict = REPLACE)` thay cho `@Upsert`: nhánh xung đột của `@Upsert` dựng `android.database.SQLException`, không chạy được trong test JVM. Bảng khoá–giá trị nên hai cách như nhau.
+- `DashboardFlowTest` đổi "v5" thành "v6" (đọc hằng `AHA_DATABASE_VERSION`). `SettingsScreenTest` truyền số cố định nên không đổi.
+
 
 #### Task 2: Prefactor — `AmountVisibility` và helper cho test cũ
 
