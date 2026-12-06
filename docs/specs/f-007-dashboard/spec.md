@@ -186,32 +186,32 @@ Dữ liệu mẫu dùng trong các tiêu chí dưới (dựng trong test):
 FPT còn một mốc cũ 80.000.000 ₫ (1.000 × 80.000) ngày 01/12/2026. Mốc 05/12/2026 của FPT là của lượt cập nhật nhanh ngày 05/12/2026 (FPT sửa giá, ba khoản kia không động tới). Tổng tại 04/12/2026 là 310.000.000 ₫.
 
 **Thẻ Tổng tài sản**
-- [ ] S0 hiện "Tổng tài sản", "315.000.000 ₫", "▲ +5.000.000 ₫ (+1,6%) so với trước lần cập nhật nhanh 05/12/2026", "Cập nhật 05/12/2026". Không có chữ "Tài sản ròng", "Tổng nợ" hay "trong 30 ngày".
-- [ ] Cùng dữ liệu nhưng chưa có lượt cập nhật nhanh nào (mốc 05/12 của FPT thêm ở S7) → không có dòng thay đổi.
-- [ ] Từ tab Tài sản mở Cập nhật nhanh, lưu một lượt có thay đổi → quay về S0 thấy dòng thay đổi của lượt đó.
-- [ ] Chạm thẻ → tab Tài sản ở mục "Tài sản", kể cả khi trước đó đã chọn mục "Nền tảng".
+- [x] S0 hiện "Tổng tài sản", "315.000.000 ₫", "▲ +5.000.000 ₫ (+1,6%) so với trước lần cập nhật nhanh 05/12/2026", "Cập nhật 05/12/2026". Không có chữ "Tài sản ròng", "Tổng nợ" hay "trong 30 ngày".
+- [x] Cùng dữ liệu nhưng chưa có lượt cập nhật nhanh nào (mốc 05/12 của FPT thêm ở S7) → không có dòng thay đổi.
+- [x] Từ tab Tài sản mở Cập nhật nhanh, lưu một lượt có thay đổi → quay về S0 thấy dòng thay đổi của lượt đó.
+- [x] Chạm thẻ → tab Tài sản ở mục "Tài sản", kể cả khi trước đó đã chọn mục "Nền tảng".
 
 **Phân bổ**
-- [ ] Tab Nhóm theo thứ tự: Tiền gửi 200.000.000 ₫ 63,5% · Cổ phiếu 85.000.000 ₫ 27,0% · Vàng 15.000.000 ₫ 4,8% · ETF 15.000.000 ₫ 4,8% (Vàng trước ETF vì `sortOrder`). Mỗi dòng có "1 tài sản". Có thanh chia phần 4 màu.
-- [ ] Tab Nền tảng: Vietcombank 63,5% "1 tài sản · Tiền gửi" · TCBS 100.000.000 ₫ 31,7% "2 tài sản · Cổ phiếu, ETF" · Két nhà 4,8%. Không có thanh chia phần.
-- [ ] Chỉ có hai tab "Nhóm" | "Nền tảng".
-- [ ] Chạm "Tiền gửi" → S8 "Tiền gửi" với 200.000.000 ₫, "1 tài sản · 63,5% tổng tài sản" và dòng "Sổ tiết kiệm 12 tháng"; chạm dòng → S7.
-- [ ] Chạm "TCBS" → S3 của TCBS.
+- [x] Tab Nhóm theo thứ tự: Tiền gửi 200.000.000 ₫ 63,5% · Cổ phiếu 85.000.000 ₫ 27,0% · Vàng 15.000.000 ₫ 4,8% · ETF 15.000.000 ₫ 4,8% (Vàng trước ETF vì `sortOrder`). Mỗi dòng có "1 tài sản". Có thanh chia phần 4 màu.
+- [x] Tab Nền tảng: Vietcombank 63,5% "1 tài sản · Tiền gửi" · TCBS 100.000.000 ₫ 31,7% "2 tài sản · Cổ phiếu, ETF" · Két nhà 4,8%. Không có thanh chia phần.
+- [x] Chỉ có hai tab "Nhóm" | "Nền tảng".
+- [x] Chạm "Tiền gửi" → S8 "Tiền gửi" với 200.000.000 ₫, "1 tài sản · 63,5% tổng tài sản" và dòng "Sổ tiết kiệm 12 tháng"; chạm dòng → S7.
+- [x] Chạm "TCBS" → S3 của TCBS.
 
 **Cập nhật theo dữ liệu**
-- [ ] Ngừng theo dõi FPT (hôm nay 06/12/2026) → S0 hiện 230.000.000 ₫, "▼ −80.000.000 ₫ (−25,8%) so với trước lần cập nhật nhanh 05/12/2026" và "Cập nhật 03/12/2026"; dòng Cổ phiếu biến mất; TCBS còn 15.000.000 ₫ "1 tài sản · ETF".
-- [ ] Ngừng theo dõi Vàng nhẫn khi đang mở S8 "Vàng" (qua S7) rồi quay lại → "Nhóm này không còn tài sản đang theo dõi.", 0 ₫.
-- [ ] Nút nổi → S5 → thêm một tài sản → quay lại từ S7 về S0, tổng tăng đúng giá trị tài sản mới.
+- [x] Ngừng theo dõi FPT (hôm nay 06/12/2026) → S0 hiện 230.000.000 ₫, "▼ −80.000.000 ₫ (−25,8%) so với trước lần cập nhật nhanh 05/12/2026" và "Cập nhật 03/12/2026"; dòng Cổ phiếu biến mất; TCBS còn 15.000.000 ₫ "1 tài sản · ETF".
+- [x] Ngừng theo dõi Vàng nhẫn khi đang mở S8 "Vàng" (qua S7) rồi quay lại → "Nhóm này không còn tài sản đang theo dõi.", 0 ₫.
+- [x] Nút nổi → S5 → thêm một tài sản → quay lại từ S7 về S0, tổng tăng đúng giá trị tài sản mới.
 
 **Trống**
-- [ ] Cài mới → S0 hiện "Chưa có tài sản nào" và nút "Thêm tài sản đầu tiên"; không có nút nổi, không có thẻ phân bổ.
-- [ ] Chỉ còn tài sản đã ngừng theo dõi → "Chưa có tài sản đang theo dõi".
+- [x] Cài mới → S0 hiện "Chưa có tài sản nào" và nút "Thêm tài sản đầu tiên"; không có nút nổi, không có thẻ phân bổ.
+- [x] Chỉ còn tài sản đã ngừng theo dõi → "Chưa có tài sản đang theo dõi".
 
 **Chung**
-- [ ] Test DAO trên 100 tài sản × 120 mốc xanh; query plan của cả hai truy vấn dùng index `(asset_id, valuation_date)`.
-- [ ] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Không log số tiền; manifest vẫn không có `INTERNET`; database vẫn version 4.
-- [ ] Đã kiểm trên máy thật ở chế độ sáng và tối, cả cỡ chữ hệ thống lớn (bản mẫu là HTML, không phải ảnh; S8 và trạng thái trống không có bản mẫu).
+- [x] Test DAO trên 100 tài sản × 120 mốc xanh; query plan của cả hai truy vấn dùng index `(asset_id, valuation_date)`.
+- [x] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Không log số tiền; manifest vẫn không có `INTERNET`; database vẫn version 4.
+- [x] Đã kiểm trên máy thật ở chế độ sáng và tối, cả cỡ chữ hệ thống lớn (bản mẫu là HTML, không phải ảnh; S8 và trạng thái trống không có bản mẫu).
 
 ## Open Questions
 

@@ -405,7 +405,7 @@ Cổng xanh, 636 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh b�
 Cổng xanh, 639 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như trước.
 
 ### Checkpoint: Phân bổ và điều hướng (sau Task 8–11)
-- [ ] Cổng xanh, độ phủ đạt.
+- [x] Cổng xanh, độ phủ đạt (sau Task 11: 639 test, dòng 99,1 %, nhánh 94,1 %).
 
 ### Phase 4: Nghiệm thu
 
@@ -420,14 +420,14 @@ Cổng xanh, 639 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh b�
 - Kiểm trên máy.
 
 **Acceptance criteria:**
-- [ ] Ngừng theo dõi FPT thì S0 hiện:
+- [x] Ngừng theo dõi FPT thì S0 hiện:
   - 230.000.000 ₫;
   - "▼ −80.000.000 ₫ (−25,8%) …";
   - "Cập nhật 03/12/2026";
   - không còn dòng Cổ phiếu;
   - TCBS còn 15.000.000 ₫ "1 tài sản · ETF".
-- [ ] S8 "Vàng" → S7 → ngừng theo dõi → quay lại: "Nhóm này không còn tài sản đang theo dõi.", 0 ₫.
-- [ ] Mọi mục Success Criteria được đánh dấu kèm test che nó, trừ mục kiểm trên máy.
+- [x] S8 "Vàng" → S7 → ngừng theo dõi → quay lại: "Nhóm này không còn tài sản đang theo dõi.", 0 ₫.
+- [x] Mọi mục Success Criteria được đánh dấu kèm test che nó, trừ mục kiểm trên máy.
 
 **Verification:** cổng đầy đủ, rồi kiểm trên máy:
 - Bật `stayon usb` trước khi kiểm. Sao lưu APK và DB trước; sau đó khôi phục và so hash.
@@ -441,8 +441,33 @@ Cổng xanh, 639 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh b�
 
 **Estimated scope:** S
 
+**Kết quả (2026-12-06):**
+- Ba test luồng mới trong `DashboardFlowTest`, dựng đúng dữ liệu mẫu của spec vào Room (cả lượt cập nhật nhanh 05/12/2026):
+  - ngừng theo dõi FPT qua S8 "Cổ phiếu" → S7 → S0;
+  - ngừng theo dõi Vàng nhẫn khi đang ở S8 "Vàng";
+  - thêm tài sản từ nút nổi.
+- Đối chiếu Success Criteria → test:
+  - Thẻ tổng (số, ngày, không có "Tài sản ròng"…): `DashboardScreenTest.theTotalCardShows…`, `ObserveDashboardUseCaseTest.theSampleAddsUp…`; dòng +5.000.000 ₫ (+1,6%): `TotalChangeTest.theSampleRose…`, `DashboardScreenTest.aRise…`.
+  - Chưa có lượt cập nhật nhanh: `TotalChangeTest.noQuickUpdateYetHasNoChange`, `DashboardScreenTest.noQuickUpdateYetHasNoChangeLine`.
+  - Cập nhật nhanh xong → S0: `DashboardFlowTest.aQuickUpdateFromTheAssetsTab…`.
+  - Chạm thẻ → mục "Tài sản": `DashboardFlowTest.theTotalOpensTheAssetsSection…`.
+  - Tab Nhóm, hai tab, thanh: `DashboardScreenTest.theGroupTab…`, `theBarIsDecorationOnly…`, `AllocationBarTest`. Màu từng phần lấy từ `categoryColor` của nhóm; trên máy thấy hai nhóm hai màu khác nhau.
+  - Tab Nền tảng: `DashboardScreenTest.thePlatformTab…`; chạm → S3: `DashboardFlowTest.aPlatformRowOpensItsDetail…`.
+  - Tiền gửi → S8 → S7: `CategoryAssetsScreenTest.aGroupShows…` (63,5%), `DashboardFlowTest.aGroupRowOpensItsAssets…`.
+  - Ba tiêu chí "Cập nhật theo dữ liệu": ba test luồng mới ở trên.
+  - Hai trạng thái trống: `DashboardScreenTest.noAssetAsks…`, `onlyStoppedAssets…`, `DashboardFlowTest.theAppOpensOnTheEmptyOverview…`.
+  - DAO 100 × 120 và query plan: `AssetDaoPerformanceTest`.
+  - Không log, không `INTERNET`, DB version 4: không có lệnh log trong code mới; manifest, schema và migration không đổi so với `upstream/main`.
+- Kiểm trên máy (Android 15): sáng, tối, cỡ chữ 2.0.
+  - Cỡ chữ 2.0 làm lộ một lỗi: ở tab Nền tảng, tên nền tảng bị bẻ từng chữ vì cột số tiền chiếm gần hết chiều ngang.
+  - Đã sửa trong commit riêng: `ShareListItem` (core/designsystem). Từ cỡ chữ 1.5 trở lên, số tiền và % xuống dưới dòng phụ, chỉ còn mũi tên ở cuối. Có test `ShareListItemTest`.
+  - S1 dùng chung dòng này nên cũng đổi theo ở cỡ chữ lớn; ở cỡ chữ thường không đổi.
+  - Dữ liệu thử thêm trên máy đã xoá bằng cách khôi phục bản sao lưu: hash của DB và APK khớp với trước khi kiểm. Đã trả lại cỡ chữ 0.85 và chế độ tối, tắt `stayon`.
+
+Cổng xanh, 644 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như trước.
+
 ### Checkpoint: Hoàn tất
-- [ ] Mọi Success Criteria đạt; cổng xanh; độ phủ đạt.
+- [x] Mọi Success Criteria đạt; cổng xanh; độ phủ đạt (644 test, dòng 99,1 %, nhánh 94,1 %).
 - [ ] Tóm tắt bằng tiếng Việt, chờ duyệt rồi mới push và mở PR vào `upstream/main`.
 
 ## Đối chiếu Success Criteria → Task
