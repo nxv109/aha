@@ -395,4 +395,22 @@
     <string name="goal_month_picker_title">Chọn hạn</string>
     <string name="goal_month_clear">Bỏ hạn</string>
     <string name="goal_month_label">Tháng %1$d</string>
+    <!-- G-S4, G-S5 -->
+    <string name="allocate_title">Phân bổ vào %1$s</string>
+    <string name="allocate_intro">Chỉ phần còn trống của mỗi tài sản mới chọn được.</string>
+    <string name="allocate_row">%1$s · Còn trống %2$d%% · ≈ %3$s</string>
+    <string name="allocate_empty">Không còn tài sản nào có phần chưa phân bổ.</string>
+    <string name="allocate_percent">Phần trăm phân bổ</string>
+    <string name="allocate_percent_suffix">%</string>
+    <string name="allocate_approx">≈ %1$s</string>
+    <string name="allocate_action">Phân bổ</string>
+    <string name="allocate_error_asset">Chọn một tài sản.</string>
+    <string name="allocate_error_whole">Nhập số nguyên từ 1 đến 100.</string>
+    <string name="allocate_error_exceeds">Tài sản này chỉ còn %1$d%% chưa phân bổ.</string>
+    <string name="allocation_free_more">Còn trống thêm %1$d%%</string>
+    <string name="allocation_stopped_note">Tài sản đã ngừng theo dõi, chỉ giảm hoặc gỡ được.</string>
+    <string name="allocation_save">Lưu</string>
+    <string name="allocation_remove">Gỡ phân bổ</string>
+    <string name="goal_allocated_message">Đã phân bổ %1$d%% %2$s vào %3$s</string>
+    <string name="goal_unallocated_message">Đã gỡ phân bổ</string>
 </resources>

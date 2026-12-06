@@ -380,9 +380,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - Nối từ G-S2.
 
 **Acceptance criteria:**
-- [ ] "Mua xe" mới tạo, chọn A, gõ 50 → "Tài sản này chỉ còn 40% chưa phân bổ."; "Quỹ khẩn cấp" thiếu 30tr, chọn FPT (85tr, chưa phân bổ) → điền sẵn min(100, ⌈30/85 × 100⌉) = 36; A không có trong danh sách vì đã thuộc mục tiêu này.
-- [ ] Không còn tài sản nào → "Không còn tài sản nào có phần chưa phân bổ.". Phân bổ xong → snackbar "Đã phân bổ 36% FPT vào Quỹ khẩn cấp".
-- [ ] G-S5 tài sản đã ngừng: tăng → lỗi; "Gỡ phân bổ" → "Đã gỡ phân bổ". Đang ẩn: dòng tài sản ở G-S4 che "≈ {x}", "≈" dưới ô % không che.
+- [x] "Mua xe" mới tạo, chọn A, gõ 50 → "Tài sản này chỉ còn 40% chưa phân bổ."; "Quỹ khẩn cấp" thiếu 30tr, chọn FPT (85tr, chưa phân bổ) → điền sẵn min(100, ⌈30/85 × 100⌉) = 36; A không có trong danh sách vì đã thuộc mục tiêu này.
+- [x] Không còn tài sản nào → "Không còn tài sản nào có phần chưa phân bổ.". Phân bổ xong → snackbar "Đã phân bổ 36% FPT vào Quỹ khẩn cấp".
+- [x] G-S5 tài sản đã ngừng: tăng → lỗi; "Gỡ phân bổ" → "Đã gỡ phân bổ". Đang ẩn: dòng tài sản ở G-S4 che "≈ {x}", "≈" dưới ô % không che.
 
 **Verification:** cổng đầy đủ.
 
@@ -391,6 +391,8 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched (mới):** `presentation/goal/allocation/AllocateSheet.kt`, `AllocateViewModel.kt`, `EditAllocationSheet.kt`, `EditAllocationViewModel.kt`; sửa `GoalDetailScreen.kt`, `strings.xml`. Test: `AllocateSheetTest`, `AllocateViewModelTest`, `EditAllocationSheetTest`.
 
 **Estimated scope:** M–L.
+
+**Kết quả:** `presentation/goal/allocation/`: `AllocateSheet` + `AllocateViewModel` (G-S4), `EditAllocationSheet` + `EditAllocationViewModel` (G-S5), phần chung `AllocationSheetParts` (`PercentField`, câu lỗi), `AllocationSheetRoutes`. Thêm `ObserveAllocationChoicesUseCase` ở `domain/goal` (plan chưa có): mọi tài sản kèm phần của mục tiêu này, phần còn trống và số còn thiếu, nên danh sách G-S4 và "Còn trống thêm" của G-S5 tính trong domain (M13). `GoalDetailRoute` tách ra file riêng, mở ba sheet trên G-S2 và hiện snackbar "Đã phân bổ {p}% {tài sản} vào {mục tiêu}" / "Đã gỡ phân bổ". Spec không ghi snackbar cho "Lưu" ở G-S5 nên sheet đóng không báo gì. Cổng xanh, line 98,9%, branch 93,1%, lint vẫn 8. Luồng phân bổ đầu-cuối nằm ở T15.
 
 ### Checkpoint: Tab Mục tiêu
 - [ ] Cổng xanh. Người dùng thử tab Mục tiêu (trống, tạo, phân bổ, tạm dừng, hoàn thành, xoá, ẩn số tiền) trước khi sang Phase 4.

@@ -53,56 +53,6 @@ data class GoalDetailActions(
     val onMessageShown: () -> Unit = {},
 )
 
-@Composable
-fun GoalDetailRoute(
-    onBack: () -> Unit,
-    onDeleted: (String) -> Unit,
-    createdName: String? = null,
-    onCreatedShown: () -> Unit = {},
-    viewModel: GoalDetailViewModel = hiltViewModel(),
-    formViewModel: GoalFormViewModel = hiltViewModel(),
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val deleted by viewModel.deletedName.collectAsStateWithLifecycle()
-    val confirmingDelete by viewModel.confirmingDelete.collectAsStateWithLifecycle()
-    val message by viewModel.message.collectAsStateWithLifecycle()
-    // Deleted here: back with "Đã xoá mục tiêu {tên}"; gone otherwise (deleted elsewhere): back without a word.
-    LaunchedEffect(state, deleted) {
-        val name = deleted
-        if (name != null) {
-            onDeleted(name)
-        } else if (state == GoalDetailUiState.Missing) {
-            onBack()
-        }
-    }
-    LaunchedEffect(createdName) {
-        if (createdName != null) {
-            viewModel.show(GoalDetailMessage.Created(createdName))
-            onCreatedShown()
-        }
-    }
-    GoalDetailScreen(
-        state = state,
-        actions =
-            GoalDetailActions(
-                onBack = onBack,
-                onEdit = {
-                    (state as? GoalDetailUiState.Loaded)?.let { formViewModel.openEdit(it.detail.summary.goal.id) }
-                },
-                onPause = { viewModel.changeStatus(GoalStatus.PAUSED) },
-                onComplete = { viewModel.changeStatus(GoalStatus.COMPLETED) },
-                onResume = { viewModel.changeStatus(GoalStatus.ACTIVE) },
-                onDelete = viewModel::requestDelete,
-                onConfirmDelete = viewModel::confirmDelete,
-                onDismissDelete = viewModel::dismissDelete,
-                onMessageShown = viewModel::onMessageShown,
-            ),
-        confirmingDelete = confirmingDelete,
-        message = message,
-    )
-    GoalFormRoute(formViewModel) { viewModel.show(GoalDetailMessage.Saved) }
-}
-
 /** G-S2: one goal. */
 @Composable
 fun GoalDetailScreen(
@@ -143,6 +93,8 @@ private fun GoalDetailMessage.text(): String =
         is GoalDetailMessage.Resumed -> stringResource(R.string.goal_resumed_message, name)
         is GoalDetailMessage.Created -> stringResource(R.string.goal_created_message, name)
         GoalDetailMessage.Saved -> stringResource(R.string.goal_saved_message)
+        is GoalDetailMessage.Allocated -> stringResource(R.string.goal_allocated_message, percent, assetName, goalName)
+        GoalDetailMessage.Unallocated -> stringResource(R.string.goal_unallocated_message)
     }
 
 @Composable

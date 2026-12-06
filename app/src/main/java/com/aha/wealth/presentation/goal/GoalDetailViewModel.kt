@@ -49,6 +49,16 @@ sealed interface GoalDetailMessage {
     ) : GoalDetailMessage
 
     data object Saved : GoalDetailMessage
+
+    /** G-S4: "Đã phân bổ {p}% {tên tài sản} vào {tên mục tiêu}". */
+    data class Allocated(
+        val percent: Int,
+        val assetName: String,
+        val goalName: String,
+    ) : GoalDetailMessage
+
+    /** G-S5: "Đã gỡ phân bổ". */
+    data object Unallocated : GoalDetailMessage
 }
 
 @HiltViewModel

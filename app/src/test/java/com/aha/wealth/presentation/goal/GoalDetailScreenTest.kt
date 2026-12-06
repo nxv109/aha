@@ -200,7 +200,7 @@ class GoalDetailScreenTest {
     }
 
     @Test
-    fun creatingOrEditingTheGoalIsConfirmedInASnackbar() {
+    fun whatTheSheetsDidIsConfirmedInASnackbar() {
         var message by mutableStateOf<GoalDetailMessage?>(GoalDetailMessage.Created("Quỹ khẩn cấp"))
         composeRule.setContent {
             AmountsVisible { GoalDetailScreen(GoalDetailUiState.Loaded(detail()), actions, message = message) }
@@ -209,6 +209,10 @@ class GoalDetailScreenTest {
         composeRule.onNodeWithText("Đã tạo mục tiêu Quỹ khẩn cấp").assertIsDisplayed()
         message = GoalDetailMessage.Saved
         composeRule.onNodeWithText("Đã lưu mục tiêu").assertIsDisplayed()
+        message = GoalDetailMessage.Allocated(36, "FPT", "Quỹ khẩn cấp")
+        composeRule.onNodeWithText("Đã phân bổ 36% FPT vào Quỹ khẩn cấp").assertIsDisplayed()
+        message = GoalDetailMessage.Unallocated
+        composeRule.onNodeWithText("Đã gỡ phân bổ").assertIsDisplayed()
     }
 
     @Test
