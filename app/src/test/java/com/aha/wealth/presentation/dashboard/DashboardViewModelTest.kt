@@ -11,6 +11,9 @@ import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample
 import com.aha.wealth.domain.dashboard.ObserveChangeBaselineUseCase
 import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
+import com.aha.wealth.domain.history.HistoryPeriod
+import com.aha.wealth.domain.history.MonthlyPoint
+import com.aha.wealth.domain.history.ObserveWealthHistoryUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
@@ -22,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
+import java.time.YearMonth
 
 class DashboardViewModelTest {
     @get:Rule
@@ -45,6 +49,7 @@ class DashboardViewModelTest {
         return DashboardViewModel(
             handle,
             ObserveDashboardUseCase(observeAssets, platforms, baseline, mainDispatcherRule.dispatcher),
+            ObserveWealthHistoryUseCase(assets, fixedAssetClock, testZone, mainDispatcherRule.dispatcher),
             settings,
         )
     }
@@ -121,6 +126,55 @@ class DashboardViewModelTest {
                 assertEquals(AllocationTab.PLATFORM, (awaitUntilLoaded() as DashboardUiState.Content).tab)
             }
         }
+
+    @Test
+    fun oneYearComesFirstAndAPickedPeriodOutlivesTheViewModel() =
+        runTest {
+            val handle = SavedStateHandle()
+            val assets = InMemoryAssetRepository(DashboardSample.assets, DashboardSample.valuations)
+            val viewModel = viewModelOver(assets, handle)
+
+            viewModel.uiState.test {
+                assertEquals(HistoryPeriod.ONE_YEAR, (awaitUntilLoaded() as DashboardUiState.Content).period)
+
+                viewModel.selectPeriod(HistoryPeriod.ALL)
+
+                assertEquals(HistoryPeriod.ALL, (awaitItem() as DashboardUiState.Content).period)
+            }
+            viewModelOver(assets, handle).uiState.test {
+                assertEquals(HistoryPeriod.ALL, (awaitUntilLoaded() as DashboardUiState.Content).period)
+            }
+        }
+
+    @Test
+    fun theHistoryEndsAtTheTotalAndFollowsANewValuation() =
+        runTest {
+            val assets = InMemoryAssetRepository(DashboardSample.assets, DashboardSample.valuations)
+            val viewModel = viewModelOver(assets)
+
+            viewModel.uiState.test {
+                // F-010 W5: the last point is S0's total; the sample's valuations are all in December 2026.
+                val first = awaitContent { it.history.isNotEmpty() }
+                assertEquals(listOf(MonthlyPoint(YearMonth.of(2026, 12), BigDecimal("315000000"))), first.history)
+
+                assets.addValuation(DashboardSample.valuation("e1-2", "e1", DashboardSample.day(6), "20000000"))
+
+                val next =
+                    awaitContent {
+                        it.dashboard.total == BigDecimal("320000000") &&
+                            it.history.last().value == it.dashboard.total
+                    }
+                assertEquals(BigDecimal("320000000"), next.history.single().value)
+            }
+        }
+
+    private suspend fun app.cash.turbine.ReceiveTurbine<DashboardUiState>.awaitContent(
+        done: (DashboardUiState.Content) -> Boolean,
+    ): DashboardUiState.Content {
+        var item = awaitItem()
+        while (item !is DashboardUiState.Content || !done(item)) item = awaitItem()
+        return item
+    }
 
     private suspend fun app.cash.turbine.ReceiveTurbine<DashboardUiState>.awaitUntilLoaded(): DashboardUiState {
         var item = awaitItem()

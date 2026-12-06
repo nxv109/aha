@@ -2,6 +2,7 @@ package com.aha.wealth.data.asset
 
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetRepository
+import com.aha.wealth.domain.asset.AssetTimeline
 import com.aha.wealth.domain.asset.AssetValueOn
 import com.aha.wealth.domain.asset.AssetWithValue
 import com.aha.wealth.domain.asset.Valuation
@@ -21,6 +22,9 @@ class RoomAssetRepository @Inject constructor(
 
     override fun observeValuesOn(day: LocalDate): Flow<List<AssetValueOn>> =
         dao.observeValuesOn(day.toEpochDay()).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeValuationTimeline(): Flow<List<AssetTimeline>> =
+        dao.observeValuationTimeline().map { it.toTimelines() }
 
     override fun observeValuations(assetId: String): Flow<List<Valuation>> =
         dao.observeValuations(assetId).map { rows -> rows.map { it.toDomain() } }
