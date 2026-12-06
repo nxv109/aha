@@ -36,6 +36,7 @@ import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.presentation.asset.AssetFormat
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -252,6 +253,25 @@ class AssetDetailScreenTest {
     }
 
     @Test
+    fun aStaleAssetShowsTheStaleBannerAboveTheUpdateButton() {
+        show(AssetDetailUiState.Loaded(fptDetail.copy(staleDays = 38)))
+
+        val body = "Giá trị đang hiển thị có thể khác giá thị trường. Cập nhật để số liệu đáng tin hơn."
+        composeRule.onNode(hasText("Số liệu đã cũ 38 ngày") and hasText(body)).assertIsDisplayed()
+        assertTrue(
+            text("Số liệu đã cũ 38 ngày").fetchSemanticsNode().boundsInRoot.bottom <=
+                text("Cập nhật giá").fetchSemanticsNode().boundsInRoot.top,
+        )
+    }
+
+    @Test
+    fun anAssetThatIsNotStaleHasNoStaleBanner() {
+        show(AssetDetailUiState.Loaded(fptDetail))
+
+        assertEquals(0, composeRule.onAllNodesWithText("Số liệu đã cũ", substring = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
     fun theMenuOffersEditForTheAsset() {
         show(AssetDetailUiState.Loaded(fptDetail))
 
@@ -356,7 +376,13 @@ class AssetDetailScreenTest {
         val viewModel =
             AssetDetailViewModel(
                 handle,
-                ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository(), InMemoryAssetCategoryRepository()),
+                ObserveAssetDetailUseCase(
+                    assets,
+                    InMemoryPlatformRepository(),
+                    InMemoryAssetCategoryRepository(),
+                    fixedAssetClock,
+                    testZone,
+                ),
                 StopTrackingAssetUseCase(assets, fixedAssetClock),
                 ReopenAssetUseCase(
                     assets,
@@ -369,7 +395,13 @@ class AssetDetailScreenTest {
         val sheetViewModel =
             ValuationSheetViewModel(
                 handle,
-                ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository(), InMemoryAssetCategoryRepository()),
+                ObserveAssetDetailUseCase(
+                    assets,
+                    InMemoryPlatformRepository(),
+                    InMemoryAssetCategoryRepository(),
+                    fixedAssetClock,
+                    testZone,
+                ),
                 AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
                 UpdateValuationUseCase(assets, fixedAssetClock, testZone),
                 DeleteValuationUseCase(assets),

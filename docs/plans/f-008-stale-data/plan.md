@@ -213,8 +213,8 @@ Kết quả: `QuickUpdateRow.staleDays`; `ObserveQuickUpdateRowsUseCase` lấy n
 **Description:** `ObserveAssetDetailUseCase` nhận `Clock`, `ZoneId` và điền `AssetDetail.staleDays`. `StaleBanner` (thẻ viền `warning`, bo `AhaRadius.card`, icon, tiêu đề "Số liệu đã cũ {N} ngày", câu nội dung) nằm giữa `AssetHeader` và nút cập nhật của F-006.
 
 **Acceptance criteria:**
-- [ ] Use case: tài sản cũ có `staleDays`; tài sản `STOPPED` thì `null` dù mốc đã cũ.
-- [ ] UI: S7 của tài sản cũ có "Số liệu đã cũ 38 ngày" và câu "Giá trị đang hiển thị có thể khác giá thị trường. Cập nhật để số liệu đáng tin hơn."; dải nằm trên nút "Cập nhật giá trị". S7 của tài sản không cũ, và của tài sản đã ngừng theo dõi, không có dải.
+- [x] Use case: tài sản cũ có `staleDays`; tài sản `STOPPED` thì `null` dù mốc đã cũ.
+- [x] UI: S7 của tài sản cũ có "Số liệu đã cũ 38 ngày" và câu "Giá trị đang hiển thị có thể khác giá thị trường. Cập nhật để số liệu đáng tin hơn."; dải nằm trên nút "Cập nhật giá trị". S7 của tài sản không cũ, và của tài sản đã ngừng theo dõi, không có dải.
 
 **Verification:** cổng đầy đủ.
 
@@ -223,6 +223,8 @@ Kết quả: `QuickUpdateRow.staleDays`; `ObserveQuickUpdateRowsUseCase` lấy n
 **Files likely touched:** `domain/asset/ObserveAssetDetailUseCase.kt`, `presentation/stale/StaleBanner.kt` (mới), `presentation/asset/detail/AssetDetailScreen.kt`, `strings.xml`. Test: `ObserveAssetDetailUseCaseTest`, `AssetDetailScreenTest`, và các test dựng use case.
 
 **Estimated scope:** S
+
+Kết quả: `AssetDetail.staleDays`; `StaleBanner` (thẻ viền `warning` lấy độ dày viền từ `CardDefaults.outlinedCardBorder()`, gộp tiêu đề và nội dung cho trình đọc màn hình) nằm giữa `AssetHeader` và nút cập nhật. 4 test mới, cổng xanh (671 test, dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như cũ).
 
 #### Task 6: Dải ở S0 → màn cập nhật nhanh
 

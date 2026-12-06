@@ -62,7 +62,7 @@ class ValuationSheetViewModelTest {
     private fun viewModel(assets: InMemoryAssetRepository) =
         ValuationSheetViewModel(
             SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
-            ObserveAssetDetailUseCase(assets, platforms, InMemoryAssetCategoryRepository()),
+            ObserveAssetDetailUseCase(assets, platforms, InMemoryAssetCategoryRepository(), fixedAssetClock, testZone),
             AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
             UpdateValuationUseCase(assets, fixedAssetClock, testZone),
             DeleteValuationUseCase(assets),

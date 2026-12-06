@@ -20,6 +20,7 @@ import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.testing.MainDispatcherRule
@@ -42,7 +43,7 @@ class AssetDetailViewModelTest {
         categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
     ) = AssetDetailViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
-        ObserveAssetDetailUseCase(assets, platforms, categories),
+        ObserveAssetDetailUseCase(assets, platforms, categories, fixedAssetClock, testZone),
         StopTrackingAssetUseCase(assets, fixedAssetClock),
         ReopenAssetUseCase(assets, platforms, categories, fixedAssetClock),
         DeleteAssetUseCase(assets),
