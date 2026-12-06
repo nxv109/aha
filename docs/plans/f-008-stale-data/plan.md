@@ -1,6 +1,6 @@
 # Implementation Plan: F-008 — Cảnh báo số liệu cũ
 
-**Trạng thái:** Đã duyệt 2026-12-06 (kèm phạm vi thêm: vỏ S-S1, và hai lựa chọn kỹ thuật ở Open Questions). Đang làm theo `/nxv:build auto`.
+**Trạng thái:** Đã duyệt 2026-12-06 (kèm phạm vi thêm: vỏ S-S1, và hai lựa chọn kỹ thuật ở Open Questions). Đã làm xong 10 task theo `/nxv:build auto`, chờ duyệt để push và mở PR.
 
 Spec: [`docs/specs/f-008-stale-data/spec.md`](../../specs/f-008-stale-data/spec.md) (rev 1, đã duyệt 2026-12-06) · Spec liên quan: [`f-019`](../../specs/f-019-settings/spec.md) (vỏ S-S1) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) (rev 2) · Plan trước: [`f-007`](../f-007-dashboard/plan.md)
 
@@ -345,11 +345,11 @@ Kết quả: bánh răng nằm cuối hàng chữ "aha." nên có ở mọi tr�
 - Kiểm trên máy.
 
 **Acceptance criteria:**
-- [ ] Ở S-T1 đổi Trái phiếu thành 35 ngày → S4 có "Số liệu cũ 46 ngày" ở "Trái phiếu E", dải S0 thành "2 tài sản … 32,1%". "Đặt lại mặc định" → về như cũ.
-- [ ] Thêm mốc hôm nay cho "Quỹ trái phiếu D" ở S7 → mọi dấu và dải biến mất.
-- [ ] Lưu cập nhật nhanh với "Không đổi" ở "Quỹ trái phiếu D" → dấu biến mất.
-- [ ] Ngừng theo dõi "Quỹ trái phiếu D" → không còn dấu, dải biến mất.
-- [ ] Mọi mục Success Criteria được đánh dấu kèm test che nó, trừ mục kiểm trên máy.
+- [x] Ở S-T1 đổi Trái phiếu thành 35 ngày → S4 có "Số liệu cũ 46 ngày" ở "Trái phiếu E", dải S0 thành "2 tài sản … 32,1%". "Đặt lại mặc định" → về như cũ.
+- [x] Thêm mốc hôm nay cho "Quỹ trái phiếu D" ở S7 → mọi dấu và dải biến mất.
+- [x] Lưu cập nhật nhanh với "Không đổi" ở "Quỹ trái phiếu D" → dấu biến mất.
+- [x] Ngừng theo dõi "Quỹ trái phiếu D" → không còn dấu, dải biến mất.
+- [x] Mọi mục Success Criteria được đánh dấu kèm test che nó, trừ mục kiểm trên máy.
 
 **Verification:** cổng đầy đủ, rồi kiểm trên máy:
 - Bật `stayon usb` trước khi kiểm. Sao lưu APK và DB (cả `-wal`, `-shm`) trước; xong thì khôi phục và so hash.
@@ -363,8 +363,18 @@ Kết quả: bánh răng nằm cuối hàng chữ "aha." nên có ở mọi tr�
 
 **Estimated scope:** S
 
+Kết quả:
+- `StaleDataFlowTest` (4 luồng Hilt) dựng dữ liệu mẫu theo ngày tương đối với hôm nay thay cho đồng hồ cố định 05/12/2026. Tuổi và phần trăm vẫn như spec, và không phải gỡ `CoreModule` khỏi Hilt.
+- 11/12 mục Success Criteria đã đánh dấu kèm test che nó.
+- Kiểm trên máy (2026-12-06):
+  - Máy đang ở DB version 2, không phải 4 như plan ghi. Bản mới mở được trên DB thật, chạy migration 2→5, không sập.
+  - Dùng DB mẫu F-008, kiểm ở chế độ sáng, chế độ tối và cỡ chữ 2.0: dấu ở S4 và màn cập nhật nhanh, dải S7, dải S0, S-S1, S-T1, hai hộp thoại và snackbar. Đổi Trái phiếu sang 35 ngày thì dải S0 thành "2 tài sản … 32,1%".
+  - Ở cỡ chữ lớn, dấu trên dòng S4 xuống hai dòng vì số tiền vẫn nằm bên phải (bố cục dòng của F-002); vẫn đọc được.
+  - Khi cài lại APK cũ, Play Protect hỏi có gửi ứng dụng cho Google không; đã chọn "Không gửi".
+  - Đã khôi phục APK và DB (hash khớp), cỡ chữ 0.85, chế độ tối; đã tắt `stayon`.
+
 ### Checkpoint: Hoàn tất
-- [ ] Mọi Success Criteria đạt; cổng xanh; độ phủ đạt.
+- [x] Mọi Success Criteria đạt; cổng xanh (701 test, dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như cũ).
 - [ ] Tóm tắt bằng tiếng Việt, chờ duyệt rồi mới push và mở PR vào `upstream/main`.
 
 ## Đối chiếu Success Criteria → Task
