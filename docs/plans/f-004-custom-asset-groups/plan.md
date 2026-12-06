@@ -371,12 +371,12 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `CategoryPickerViewModel` bỏ nhóm lưu trữ (đã lọc nhóm đang hoạt động ở Task 6, thêm test). `AssetEditRules.categoriesFor` / `AssetEditViewModel` giữ nhóm hiện tại của tài sản dù đã lưu trữ, bỏ các nhóm lưu trữ khác. `CreateAssetUseCase` / `UpdateAssetUseCase` trả `CategoryUnavailable` khi nhóm đích đã lưu trữ (trừ nhóm hiện tại khi sửa). `ReopenAssetUseCase` thêm `AssetActionResult.CategoryArchived(name)` theo thứ tự nền tảng → nhóm → tên trùng; S7 hiện hộp thoại "Đã hiểu".
 
 **Acceptance criteria:**
-- [ ] Mở lại Bitcoin khi "Crypto" lưu trữ → "Nhóm «Crypto» đang được lưu trữ. Hãy khôi phục nhóm trước."; nền tảng cũng lưu trữ thì báo nền tảng trước.
-- [ ] Sửa tài sản đang ở nhóm lưu trữ: danh sách đổi nhóm có nhóm hiện tại, lưu tên mới được; không có nhóm lưu trữ khác.
-- [ ] Tạo tài sản vào nhóm vừa bị lưu trữ (S6 còn mở) → bị chặn, không ghi gì.
+- [x] Mở lại Bitcoin khi "Crypto" lưu trữ → "Nhóm «Crypto» đang được lưu trữ. Hãy khôi phục nhóm trước."; nền tảng cũng lưu trữ thì báo nền tảng trước.
+- [x] Sửa tài sản đang ở nhóm lưu trữ: danh sách đổi nhóm có nhóm hiện tại, lưu tên mới được; không có nhóm lưu trữ khác.
+- [x] Tạo tài sản vào nhóm vừa bị lưu trữ (S6 còn mở) → bị chặn, không ghi gì.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 11
 
@@ -386,6 +386,8 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `AssetLifecycleUseCaseTest`, `CreateAssetUseCaseTest`, `UpdateAssetUseCaseTest`, `AssetDetailViewModelTest`, `ArchivedCategoryFlowTest` (mới)
 
 **Estimated scope:** L (domain 5 file nhưng mỗi file thêm một nhánh; nếu dài, tách G9 ra task riêng)
+
+**Kết quả (Task 12):** G9: `ReopenAssetUseCase` nhận thêm `AssetCategoryRepository`, kiểm theo thứ tự nền tảng → nhóm → tên trùng, trả `AssetActionResult.CategoryArchived(name)`; S7 hiện "Nhóm «X» đang được lưu trữ. Hãy khôi phục nhóm trước." với nút "Đã hiểu". G8: `AssetEditRules.categoriesFor` giữ nhóm hiện tại dù đã lưu trữ và bỏ các nhóm lưu trữ khác; `AssetValidation` (tạo) và `AssetEditRules.validate` (sửa, trừ nhóm hiện tại) trả `AssetError.CategoryUnavailable`. S5 đã bỏ nhóm lưu trữ từ Task 6 (`CategoryPickerViewModelTest` có nhóm lưu trữ). Lệch plan: plan không nói S6 hiện gì khi bị chặn; để khỏi bấm Lưu mà không thấy gì, S6 hiện "Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác." dưới dòng nhóm (`AssetField.CATEGORY`, câu chữ mới). Test mới: `ArchivedCategoryFlowTest` (3), thêm 2 test mở lại, 1 test tạo, 3 test sửa / danh sách đổi nhóm, 1 test view model, 2 test màn hình. Kèm commit riêng làm chắc hai test luồng S9 (chờ form nạp xong). Gate xanh: 580 test, line 99,0 %, branch 93,6 %; lint vẫn 6 cảnh báo cũ.
 
 ### Checkpoint: Hoàn tất F-004
 - [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.

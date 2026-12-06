@@ -36,7 +36,13 @@ class AssetLifecycleUseCaseTest {
 
     private fun stop(assets: AssetRepository) = StopTrackingAssetUseCase(assets, fixedAssetClock)
 
-    private fun reopen(assets: AssetRepository) = ReopenAssetUseCase(assets, platforms, fixedAssetClock)
+    private val crypto = customCategory("c1", "Crypto", ValuationMethod.QUANTITY_PRICE)
+    private val archivedCrypto = crypto.copy(status = AssetCategoryStatus.ARCHIVED, archivedAt = 1L)
+
+    private fun reopen(
+        assets: AssetRepository,
+        categories: AssetCategoryRepository = InMemoryAssetCategoryRepository(),
+    ) = ReopenAssetUseCase(assets, platforms, categories, fixedAssetClock)
 
     @Test
     fun stoppingMarksTheAssetStoppedTodayAndKeepsItsValuations() =
@@ -141,4 +147,35 @@ class AssetLifecycleUseCaseTest {
         assertEquals(true, detail(1).canDelete)
         assertEquals(false, detail(2).canDelete)
     }
+
+    @Test
+    fun reopeningIsRefusedWhileTheGroupIsArchived() =
+        runTest {
+            val btc = storedAsset("btc", "Bitcoin", status = AssetStatus.STOPPED).copy(categoryId = "c1")
+            val assets = repository(btc)
+
+            val result = reopen(assets, InMemoryAssetCategoryRepository(listOf(archivedCrypto)))("btc")
+
+            assertEquals(AssetActionResult.CategoryArchived("Crypto"), result)
+            assertEquals(AssetStatus.STOPPED, assets.assets.single().status)
+        }
+
+    @Test
+    fun anArchivedPlatformIsReportedBeforeAnArchivedGroupAndTheGroupBeforeATakenName() =
+        runTest {
+            val categories = InMemoryAssetCategoryRepository(listOf(archivedCrypto))
+            val onOld =
+                storedAsset("btc", "Bitcoin", platformId = "old", status = AssetStatus.STOPPED).copy(categoryId = "c1")
+            val stopped = storedAsset("btc2", "Bitcoin", status = AssetStatus.STOPPED).copy(categoryId = "c1")
+            val tracked = storedAsset("btc3", "Bitcoin").copy(categoryId = "c1")
+
+            assertEquals(
+                AssetActionResult.PlatformArchived("Ngân hàng cũ"),
+                reopen(repository(onOld), categories)("btc"),
+            )
+            assertEquals(
+                AssetActionResult.CategoryArchived("Crypto"),
+                reopen(repository(stopped, tracked), categories)("btc2"),
+            )
+        }
 }

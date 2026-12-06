@@ -22,6 +22,9 @@ sealed interface AssetError {
 
     data object CategoryUnknown : AssetError
 
+    /** G8: the group was archived while the form was open. */
+    data object CategoryUnavailable : AssetError
+
     data object MethodNotAllowed : AssetError
 
     data object UnitInvalid : AssetError

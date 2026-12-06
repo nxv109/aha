@@ -277,4 +277,11 @@ class AssetFormScreenTest {
         composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performClick()
         text("Ví dụ: tên khoản").assertIsDisplayed()
     }
+
+    @Test
+    fun aGroupArchivedWhileTheFormWasOpenIsSaidUnderTheGroup() {
+        show(state(errors = setOf(AssetError.CategoryUnavailable)))
+
+        text("Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác.").assertIsDisplayed()
+    }
 }

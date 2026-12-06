@@ -97,6 +97,8 @@
     <string name="asset_stop_confirm_holding">Bạn vẫn đang có %1$s %2$s.</string>
     <string name="asset_delete_confirm_title">Xoá vĩnh viễn «%1$s»?</string>
     <string name="asset_reopen_platform_archived">Nền tảng «%1$s» đang được lưu trữ. Hãy khôi phục nền tảng trước.</string>
+    <string name="asset_reopen_category_archived">Nhóm «%1$s» đang được lưu trữ. Hãy khôi phục nhóm trước.</string>
+    <string name="asset_error_category_unavailable">Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác.</string>
     <string name="asset_reopen_name_taken">Nền tảng này đã có tài sản đang theo dõi tên này</string>
     <string name="asset_detail_subtitle">%1$s · %2$s</string>
     <string name="asset_detail_valuation_unit">Định giá %1$s / %2$s · %3$s · %4$s</string>

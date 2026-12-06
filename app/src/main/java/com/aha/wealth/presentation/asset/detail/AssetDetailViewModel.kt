@@ -40,6 +40,11 @@ sealed interface AssetDetailDialog {
         val platformName: String,
     ) : AssetDetailDialog
 
+    /** G9: reopening waits until the group is restored. */
+    data class CategoryArchived(
+        val categoryName: String,
+    ) : AssetDetailDialog
+
     /** A6: a tracked asset on the same platform already has this name. */
     data object NameTaken : AssetDetailDialog
 }
@@ -76,6 +81,7 @@ class AssetDetailViewModel @Inject constructor(
             _dialog.value =
                 when (val result = reopenAsset(assetId)) {
                     is AssetActionResult.PlatformArchived -> AssetDetailDialog.PlatformArchived(result.platformName)
+                    is AssetActionResult.CategoryArchived -> AssetDetailDialog.CategoryArchived(result.categoryName)
                     AssetActionResult.NameTaken -> AssetDetailDialog.NameTaken
                     else -> null
                 }

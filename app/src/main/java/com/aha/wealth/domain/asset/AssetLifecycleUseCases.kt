@@ -15,6 +15,11 @@ sealed interface AssetActionResult {
         val platformName: String,
     ) : AssetActionResult
 
+    /** G9: reopening waits until the asset's group is restored. */
+    data class CategoryArchived(
+        val categoryName: String,
+    ) : AssetActionResult
+
     data object NameTaken : AssetActionResult
 
     data object HasHistory : AssetActionResult
@@ -35,19 +40,25 @@ class StopTrackingAssetUseCase @Inject constructor(
     }
 }
 
-/** A6: tracks a stopped asset again, unless its platform is archived or the name is taken there (A2). */
+/** A6: tracks a stopped asset again, unless its platform or its group (G9) is archived or the name is taken (A2). */
 class ReopenAssetUseCase @Inject constructor(
     private val assets: AssetRepository,
     private val platforms: PlatformRepository,
+    private val categories: AssetCategoryRepository,
     private val clock: Clock,
 ) {
     suspend operator fun invoke(assetId: String): AssetActionResult {
         val asset = assets.get(assetId) ?: return AssetActionResult.NotFound
         if (asset.status == AssetStatus.TRACKED) return AssetActionResult.Done
         val platform = platforms.getById(asset.platformId)
+        val archivedGroup = categories.get(asset.categoryId)?.takeIf { it.status == AssetCategoryStatus.ARCHIVED }
         return when {
             platform?.status != PlatformStatus.ACTIVE -> {
                 AssetActionResult.PlatformArchived(platform?.name.orEmpty())
+            }
+
+            archivedGroup != null -> {
+                AssetActionResult.CategoryArchived(archivedGroup.name.orEmpty())
             }
 
             assets.findTrackedByName(asset.platformId, NameNormalizer.key(asset.name)) != null -> {

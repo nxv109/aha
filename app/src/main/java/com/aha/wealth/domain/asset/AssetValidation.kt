@@ -52,6 +52,7 @@ object AssetValidation {
         if (category == null) return AssetError.CategoryUnknown
         val needsUnit = input.valuationMethod == ValuationMethod.QUANTITY_PRICE
         return when {
+            category.status == AssetCategoryStatus.ARCHIVED -> AssetError.CategoryUnavailable
             !category.allows(input.valuationMethod) -> AssetError.MethodNotAllowed
             needsUnit && input.unit !in category.units -> AssetError.UnitInvalid
             else -> null

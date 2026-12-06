@@ -299,4 +299,53 @@ class UpdateAssetUseCaseTest {
         assertEquals(listOf("stock"), ids(fpt, 2))
         assertEquals(all.map { it.id }, ids(deposit, 2))
     }
+
+    private val archivedCar = customCategory("car", "Xe", status = AssetCategoryStatus.ARCHIVED, sortOrder = 101)
+
+    @Test
+    fun anAssetInAnArchivedGroupStaysThereAndCanBeRenamed() =
+        runTest {
+            val btc =
+                storedAsset(
+                    "btc",
+                    "Bitcoin",
+                    status = AssetStatus.STOPPED,
+                ).copy(categoryId = "car", unit = AssetUnit.UNIT)
+            val assets = repository(btc)
+            val categories = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + archivedCar)
+
+            val result =
+                useCase(assets, categories)("btc", edit(name = "BTC", categoryId = "car", unit = AssetUnit.UNIT))
+
+            assertEquals(AssetResult.Saved("btc"), result)
+            assertEquals("BTC", assets.assets.single().name)
+        }
+
+    @Test
+    fun anAssetCannotMoveIntoAnotherArchivedGroup() =
+        runTest {
+            val assets = repository(fpt)
+            val categories = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + archivedCar)
+
+            val result = useCase(assets, categories)("fpt", edit(categoryId = "car", unit = AssetUnit.UNIT))
+
+            assertEquals(AssetResult.Invalid(setOf(AssetError.CategoryUnavailable)), result)
+            assertEquals(fpt, assets.assets.single())
+        }
+
+    @Test
+    fun theGroupsOfferedKeepTheCurrentArchivedGroupAndDropTheOtherArchivedOnes() {
+        val archivedCrypto = crypto.copy(status = AssetCategoryStatus.ARCHIVED, archivedAt = 1L)
+        val all = DefaultAssetCategories.all + archivedCrypto + archivedCar
+        val deposit = fpt.copy(valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null)
+
+        assertEquals(
+            DefaultAssetCategories.all.map { it.id },
+            AssetEditRules.categoriesFor(deposit, 1, all).map { it.id },
+        )
+        assertEquals(
+            DefaultAssetCategories.all.map { it.id } + "car",
+            AssetEditRules.categoriesFor(deposit.copy(categoryId = "car"), 1, all).map { it.id },
+        )
+    }
 }

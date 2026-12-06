@@ -27,7 +27,8 @@ object AssetEditRules {
     ): List<AssetCategory> {
         val unitFree = asset.valuationMethod == ValuationMethod.TOTAL_VALUE || canChangeUnit(asset, valuationCount)
         return categories.filter {
-            it.allows(asset.valuationMethod) && (unitFree || asset.unit in it.units)
+            val offered = it.status == AssetCategoryStatus.ACTIVE || it.id == asset.categoryId
+            offered && it.allows(asset.valuationMethod) && (unitFree || asset.unit in it.units)
         }
     }
 
@@ -62,11 +63,29 @@ object AssetEditRules {
         if (category == null) return AssetError.CategoryUnknown
         val byQuantity = asset.valuationMethod == ValuationMethod.QUANTITY_PRICE
         return when {
-            !category.allows(asset.valuationMethod) -> AssetError.MethodNotAllowed
-            !byQuantity -> null
-            edit.unit !in category.units -> AssetError.UnitInvalid
-            edit.unit != asset.unit && !canChangeUnit(asset, valuationCount) -> AssetError.UnitLocked
-            else -> null
+            category.status == AssetCategoryStatus.ARCHIVED && category.id != asset.categoryId -> {
+                AssetError.CategoryUnavailable
+            }
+
+            !category.allows(asset.valuationMethod) -> {
+                AssetError.MethodNotAllowed
+            }
+
+            !byQuantity -> {
+                null
+            }
+
+            edit.unit !in category.units -> {
+                AssetError.UnitInvalid
+            }
+
+            edit.unit != asset.unit && !canChangeUnit(asset, valuationCount) -> {
+                AssetError.UnitLocked
+            }
+
+            else -> {
+                null
+            }
         }
     }
 }

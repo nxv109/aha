@@ -32,11 +32,13 @@ internal fun amountLabelRes(categoryId: String): Int =
         else -> R.string.asset_form_amount_default
     }
 
-internal enum class AssetField { NAME, PLATFORM, QUANTITY, PRICE, AMOUNT, COST_BASIS, DATE, NOTE }
+internal enum class AssetField { CATEGORY, NAME, PLATFORM, QUANTITY, PRICE, AMOUNT, COST_BASIS, DATE, NOTE }
 
 internal val AssetError.field: AssetField?
     get() =
         when (this) {
+            AssetError.CategoryUnavailable -> AssetField.CATEGORY
+
             AssetError.NameEmpty, AssetError.NameTooLong, AssetError.NameTaken -> AssetField.NAME
 
             AssetError.PlatformMissing, AssetError.PlatformUnavailable -> AssetField.PLATFORM
@@ -112,6 +114,10 @@ private fun AssetError.message(): String =
 
         AssetError.NoteTooLong -> {
             stringResource(R.string.asset_error_note_too_long, AssetValidation.NOTE_MAX_LENGTH)
+        }
+
+        AssetError.CategoryUnavailable -> {
+            stringResource(R.string.asset_error_category_unavailable)
         }
 
         AssetError.CategoryUnknown,

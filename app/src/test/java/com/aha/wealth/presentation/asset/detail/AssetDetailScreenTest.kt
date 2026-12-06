@@ -358,7 +358,12 @@ class AssetDetailScreenTest {
                 handle,
                 ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository(), InMemoryAssetCategoryRepository()),
                 StopTrackingAssetUseCase(assets, fixedAssetClock),
-                ReopenAssetUseCase(assets, InMemoryPlatformRepository(), fixedAssetClock),
+                ReopenAssetUseCase(
+                    assets,
+                    InMemoryPlatformRepository(),
+                    InMemoryAssetCategoryRepository(),
+                    fixedAssetClock,
+                ),
                 DeleteAssetUseCase(assets),
             )
         val sheetViewModel =
@@ -400,5 +405,15 @@ class AssetDetailScreenTest {
 
         text("Bảo hiểm · Vietcombank").assertIsDisplayed()
         composeRule.onNodeWithText("Bảo hiểm").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aReopenBlockedByAnArchivedGroupIsExplained() {
+        show(AssetDetailUiState.Loaded(fptDetail), AssetDetailDialog.CategoryArchived("Crypto"))
+
+        composeRule.onNodeWithText("Nhóm «Crypto» đang được lưu trữ. Hãy khôi phục nhóm trước.").assertIsDisplayed()
+        composeRule.onNodeWithText("Đã hiểu").performClick()
+
+        assertEquals(listOf("dismiss"), calls)
     }
 }
