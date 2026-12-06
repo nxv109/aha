@@ -209,4 +209,12 @@
     <string name="quick_update_locked">Đã có mốc ngày %1$s, sau ngày cập nhật</string>
     <string name="quick_update_empty_title">Chưa có tài sản nào đang theo dõi</string>
     <string name="quick_update_empty_body">Thêm tài sản để cập nhật giá trị mỗi tháng tại đây.</string>
+    <string name="quick_update_progress">Đã xong %1$d/%2$d</string>
+    <string name="quick_update_card_progress">%1$d/%2$d xong</string>
+    <string name="quick_update_unchanged">Không đổi</string>
+    <string name="quick_update_unchanged_row">Không đổi · %1$s</string>
+    <string name="quick_update_new_value">= %1$s</string>
+    <string name="quick_update_quantity">Số lượng (%1$s)</string>
+    <string name="quick_update_rest_unchanged">Các khoản còn lại không đổi</string>
+    <string name="quick_update_save">Lưu (%1$d)</string>
 </resources>

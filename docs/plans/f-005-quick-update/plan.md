@@ -244,14 +244,22 @@ Còn lại trong task:
 - Phím "Tiếp" sang ô kế tiếp, qua cả thẻ; ô cuối là "Xong". `AssetTextField` nhận thêm `imeAction` / `onImeAction`.
 
 **Acceptance criteria:**
-- [ ] Sổ tiết kiệm 200.000.000 ₫ gõ 201.000.000 → "▲ +1.000.000 ₫ · +0,5%". FPT 1.000 × 85.000 ₫ chỉ gõ giá 90.000 → "= 90.000.000 ₫".
-- [ ] Chênh > 20% → dòng thay đổi màu cảnh báo; đúng 20% thì không.
-- [ ] "Không đổi" và "Các khoản còn lại không đổi" như U7, U8; bộ đếm thành N/N; nút "Các khoản còn lại không đổi" ẩn khi không còn dòng chưa động tới. Nút "Lưu (n)" tắt khi n = 0.
-- [ ] Phím "Tiếp" đi qua mọi ô theo thứ tự trên màn, bỏ qua dòng khoá và dòng không đổi.
+- [x] Sổ tiết kiệm 200.000.000 ₫ gõ 201.000.000 → "▲ +1.000.000 ₫ · +0,5%". FPT 1.000 × 85.000 ₫ chỉ gõ giá 90.000 → "= 90.000.000 ₫".
+- [x] Chênh > 20% → dòng thay đổi màu cảnh báo; đúng 20% thì không.
+- [x] "Không đổi" và "Các khoản còn lại không đổi" như U7, U8; bộ đếm thành N/N; nút "Các khoản còn lại không đổi" ẩn khi không còn dòng chưa động tới. Nút "Lưu (n)" tắt khi n = 0.
+- [x] Phím "Tiếp" đi qua mọi ô theo thứ tự trên màn, bỏ qua dòng khoá và dòng không đổi.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*QuickUpdate*'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*QuickUpdate*'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 451 test (thêm 10); độ phủ `domain` + `data` 920/928 dòng (99,1%), 422/458 nhánh (92,1%); lint 0 lỗi, 5 cảnh báo (thêm 1: `PluralsCandidate` cho "%1$d/%2$d xong". Tiếng Việt không có số nhiều; cùng loại với cảnh báo đã có ở `platform_archive_blocked`, giữ câu của spec).
+- Danh sách S8 đổi từ `LazyColumn` sang `Column` cuộn được. Lý do: phím "Tiếp" phải tới được ô ở thẻ chưa hiện trên màn, mà `LazyColumn` không dựng thẻ đó nên không gắn được `FocusRequester`. Với vài chục tài sản thì dựng hết không đáng kể; checkpoint cuối sẽ xem độ mượt trên máy.
+- Thứ tự ô (`fieldOrder`) tính từ trạng thái: duyệt thẻ rồi dòng, bỏ dòng khoá và dòng không đổi; dòng số lượng × giá có hai ô. Ô cuối dùng `ImeAction.Done`, bấm thì ẩn bàn phím và bỏ focus. `AssetTextField` nhận thêm `imeAction` / `onImeAction`, mặc định giữ hành vi cũ.
+- Dòng thay đổi dựng bằng hàm thuần (`RowChange.text()`, `tone()`), có unit test riêng: mũi tên, dấu "+" / "−" (U+2212), % một chữ số. Màu cảnh báo thắng màu tăng / giảm. Biên 20% do `isBigJump` (Task 3) quyết định.
+- ViewModel lọc chữ gõ như S6 (`digits()` cho tiền và giá, `decimal()` cho số lượng: dấu "." của bàn phím thành ","). Gõ vào một ô của dòng số lượng × giá giữ nguyên ô kia.
+- Chữ mờ trong ô là số lần trước (tiền và giá có dấu chấm nghìn). Chip "Không đổi" là `FilterChip`.
+- "Lưu (n)" chưa làm gì (Task 7 nối vào).
 
 **Blocked by:** Task 5
 

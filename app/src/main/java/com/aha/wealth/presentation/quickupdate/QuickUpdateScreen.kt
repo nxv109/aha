@@ -2,33 +2,46 @@ package com.aha.wealth.presentation.quickupdate
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.presentation.asset.AssetFormat
-import java.time.LocalDate
 
 class QuickUpdateActions(
     val onClose: () -> Unit,
     val onAddAsset: () -> Unit,
+    val onAmountChange: (assetId: String, text: String) -> Unit = { _, _ -> },
+    val onQuantityChange: (assetId: String, text: String) -> Unit = { _, _ -> },
+    val onPriceChange: (assetId: String, text: String) -> Unit = { _, _ -> },
+    val onToggleUnchanged: (assetId: String) -> Unit = {},
+    val onMarkRestUnchanged: () -> Unit = {},
+    val onSave: () -> Unit = {},
 )
 
 @Composable
@@ -38,7 +51,18 @@ fun QuickUpdateRoute(
     viewModel: QuickUpdateViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    QuickUpdateScreen(state, QuickUpdateActions(onClose = onClose, onAddAsset = onAddAsset))
+    QuickUpdateScreen(
+        state,
+        QuickUpdateActions(
+            onClose = onClose,
+            onAddAsset = onAddAsset,
+            onAmountChange = viewModel::onAmountChange,
+            onQuantityChange = viewModel::onQuantityChange,
+            onPriceChange = viewModel::onPriceChange,
+            onToggleUnchanged = viewModel::onToggleUnchanged,
+            onMarkRestUnchanged = viewModel::onMarkRestUnchanged,
+        ),
+    )
 }
 
 @Composable
@@ -57,35 +81,83 @@ fun QuickUpdateScreen(
         when (state) {
             QuickUpdateUiState.Loading -> Unit
             QuickUpdateUiState.Empty -> EmptyQuickUpdate(actions.onAddAsset)
-            is QuickUpdateUiState.Editing -> QuickUpdateList(state)
+            is QuickUpdateUiState.Editing -> QuickUpdateList(state, actions)
         }
     }
 }
 
 @Composable
-private fun QuickUpdateList(state: QuickUpdateUiState.Editing) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding =
-            PaddingValues(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.xxl),
-        verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
-    ) {
-        item(key = HEADER_KEY) { UpdateDateHeader(state.date) }
-        items(state.cards, key = { it.platformId }) { PlatformCard(it) }
+private fun QuickUpdateList(
+    state: QuickUpdateUiState.Editing,
+    actions: QuickUpdateActions,
+) {
+    val requesters = remember { mutableMapOf<FieldKey, FocusRequester>() }
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus =
+        FieldFocus(state.fieldOrder(), requesters) {
+            keyboard?.hide()
+            focusManager.clearFocus()
+        }
+    Column(modifier = Modifier.fillMaxSize()) {
+        // A plain scrolling column keeps every field composed, so "Tiếp" can reach a card off screen.
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
+            verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
+        ) {
+            UpdateDateHeader(state)
+            state.cards.forEach { PlatformCard(it, focus, actions) }
+            if (state.canMarkRest) {
+                OutlinedButton(onClick = actions.onMarkRestUnchanged, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.quick_update_rest_unchanged))
+                }
+            }
+        }
+        SaveBar(state.progress.done, actions.onSave)
+    }
+}
+
+/** U9: "Lưu (n)" stays at the bottom and is off while nothing is edited or unchanged. */
+@Composable
+private fun SaveBar(
+    count: Int,
+    onSave: () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = onSave,
+            enabled = count > 0,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.md)
+                    .height(AhaSize.buttonHeight),
+        ) {
+            Text(stringResource(R.string.quick_update_save, count))
+        }
     }
 }
 
 @Composable
-private fun UpdateDateHeader(date: LocalDate) {
+private fun UpdateDateHeader(state: QuickUpdateUiState.Editing) {
     Column(modifier = Modifier.padding(vertical = AhaSpace.sm)) {
         Text(
-            text = stringResource(R.string.quick_update_date, AssetFormat.date(date)),
+            text = stringResource(R.string.quick_update_date, AssetFormat.date(state.date)),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
             text = stringResource(R.string.quick_update_source),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = stringResource(R.string.quick_update_progress, state.progress.done, state.progress.total),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(top = AhaSpace.sm),
         )
     }
 }
@@ -111,5 +183,3 @@ private fun EmptyQuickUpdate(onAddAsset: () -> Unit) {
         Button(onClick = onAddAsset) { Text(stringResource(R.string.asset_add)) }
     }
 }
-
-private const val HEADER_KEY = "header"

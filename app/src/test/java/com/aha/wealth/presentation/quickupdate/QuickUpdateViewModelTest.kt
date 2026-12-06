@@ -8,7 +8,9 @@ import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.quickupdate.ObserveQuickUpdateRowsUseCase
+import com.aha.wealth.domain.quickupdate.Progress
 import com.aha.wealth.domain.quickupdate.QuickUpdateRow
+import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.domain.quickupdate.depositRow
 import com.aha.wealth.domain.quickupdate.stockRow
@@ -18,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.math.BigDecimal
 
 /** F-005 S8: what the quick update screen shows. */
 class QuickUpdateViewModelTest {
@@ -62,5 +65,56 @@ class QuickUpdateViewModelTest {
                 ),
                 state.cards[0].rows,
             )
+        }
+
+    private suspend fun QuickUpdateViewModel.editing() = loaded() as QuickUpdateUiState.Editing
+
+    private fun QuickUpdateUiState.Editing.row(assetId: String) =
+        cards.flatMap { it.rows }.single { it.row.asset.id == assetId }
+
+    @Test
+    fun typedNumbersKeepOnlyDigitsAndShowTheChangeAndTheNewValue() =
+        runTest {
+            val viewModel = viewModel(depositRow("sav", platformId = "vcb"), stockRow("fpt", platformId = "tcbs"))
+            viewModel.loaded()
+
+            viewModel.onAmountChange("sav", "201.000.000")
+            viewModel.onPriceChange("fpt", "90.000")
+            viewModel.onQuantityChange("fpt", "1.5")
+
+            val state = viewModel.editing()
+            val sav = state.row("sav")
+            assertEquals(RowEntry.Edited("201000000"), sav.entry)
+            assertEquals(RowChange(BigDecimal("1000000"), BigDecimal("0.5"), false), sav.change)
+            val fpt = state.row("fpt")
+            assertEquals(RowEntry.Edited("1,5", "90000"), fpt.entry)
+            assertEquals(BigDecimal("135000"), fpt.newValue)
+            assertEquals(Progress(2, 2), state.progress)
+            assertEquals(Progress(1, 1), state.cards.single { it.platformId == "vcb" }.progress)
+        }
+
+    @Test
+    fun unchangedAndTheRestUnchangedFillTheCounterAndHideTheRestButton() =
+        runTest {
+            val viewModel =
+                viewModel(
+                    depositRow("a", platformId = "vcb"),
+                    depositRow("b", platformId = "vcb"),
+                    depositRow("locked", platformId = "vcb", date = testToday.plusDays(1)),
+                )
+            assertEquals(true, viewModel.editing().canMarkRest)
+
+            viewModel.onToggleUnchanged("a")
+            assertEquals(RowEntry.Unchanged, viewModel.editing().row("a").entry)
+            assertEquals(Progress(1, 2), viewModel.editing().progress)
+
+            viewModel.onMarkRestUnchanged()
+            val state = viewModel.editing()
+            assertEquals(Progress(2, 2), state.progress)
+            assertEquals(false, state.canMarkRest)
+            assertEquals(RowEntry.Untouched, state.row("locked").entry)
+
+            viewModel.onToggleUnchanged("a")
+            assertEquals(RowEntry.Untouched, viewModel.editing().row("a").entry)
         }
 }

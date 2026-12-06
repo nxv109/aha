@@ -1,12 +1,25 @@
 package com.aha.wealth.presentation.quickupdate
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasImeAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.input.ImeAction
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.quickupdate.Progress
 import com.aha.wealth.domain.quickupdate.QuickUpdateRow
+import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.domain.quickupdate.depositRow
 import com.aha.wealth.domain.quickupdate.stockRow
@@ -17,6 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
 
 /** F-005 S8: the cards, rows, locked rows and the empty state. */
 @RunWith(RobolectricTestRunner::class)
@@ -27,11 +41,24 @@ class QuickUpdateScreenTest {
 
     private var closeClicks = 0
     private var addClicks = 0
+    private val calls = mutableListOf<String>()
 
     private fun show(state: QuickUpdateUiState) {
         composeRule.setContent {
             AhaTheme {
-                QuickUpdateScreen(state, QuickUpdateActions(onClose = { closeClicks++ }, onAddAsset = { addClicks++ }))
+                QuickUpdateScreen(
+                    state,
+                    QuickUpdateActions(
+                        onClose = { closeClicks++ },
+                        onAddAsset = { addClicks++ },
+                        onAmountChange = { id, text -> calls += "amount $id $text" },
+                        onQuantityChange = { id, text -> calls += "quantity $id $text" },
+                        onPriceChange = { id, text -> calls += "price $id $text" },
+                        onToggleUnchanged = { calls += "unchanged $it" },
+                        onMarkRestUnchanged = { calls += "rest" },
+                        onSave = { calls += "save" },
+                    ),
+                )
             }
         }
     }
@@ -107,5 +134,125 @@ class QuickUpdateScreenTest {
         composeRule.onNodeWithText("Cập nhật nhanh").assertExists()
         composeRule.onNodeWithContentDescription("Đóng").performClick()
         assertEquals(1, closeClicks)
+    }
+
+    private fun cash(id: String) = depositRow(id).let { it.copy(asset = it.asset.copy(categoryId = "cash")) }
+
+    private fun field(label: String) = composeRule.onNode(hasSetTextAction() and hasText(label))
+
+    @Test
+    fun anEditedRowShowsItsChangeAndAQuantityRowItsNewValue() {
+        val sav = depositRow("sav")
+        val fpt = stockRow("fpt")
+        show(
+            QuickUpdateUiState.Editing(
+                testToday,
+                listOf(
+                    QuickUpdateCardState(
+                        "vcb",
+                        "Vietcombank",
+                        listOf(
+                            QuickUpdateRowState(
+                                sav,
+                                RowEntry.Edited("201000000"),
+                                false,
+                                RowChange(BigDecimal("1000000"), BigDecimal("0.5"), false),
+                                BigDecimal("201000000"),
+                            ),
+                            QuickUpdateRowState(
+                                fpt,
+                                RowEntry.Edited("", "90000"),
+                                false,
+                                RowChange(BigDecimal("5000000"), BigDecimal("5.9"), false),
+                                BigDecimal("90000000"),
+                            ),
+                        ),
+                    ),
+                ),
+                Progress(2, 2),
+            ),
+        )
+
+        composeRule.onNodeWithText("▲ +1.000.000\u00A0₫ · +0,5%").assertExists()
+        composeRule.onNodeWithText("= 90.000.000\u00A0₫").assertExists()
+        field("Số dư gốc").performTextReplacement("202000000")
+        field("Số lượng (cổ phiếu)").performTextReplacement("2")
+        field("Giá 1 cổ phiếu").performTextReplacement("91000")
+        assertTrue(calls.containsAll(listOf("amount sav 202000000", "quantity fpt 2", "price fpt 91000")))
+    }
+
+    @Test
+    fun anUnchangedRowHidesItsFieldsAndTheChipTogglesIt() {
+        show(
+            QuickUpdateUiState.Editing(
+                testToday,
+                listOf(card("vcb", "Vietcombank")).map {
+                    it.copy(rows = listOf(QuickUpdateRowState(depositRow("sav"), RowEntry.Unchanged, false)))
+                },
+                Progress(1, 1),
+            ),
+        )
+
+        composeRule.onNodeWithText("Không đổi · 200.000.000\u00A0₫").assertExists()
+        composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        composeRule.onNodeWithText("Không đổi").performClick()
+        assertEquals(listOf("unchanged sav"), calls)
+    }
+
+    @Test
+    fun theCountersTheRestButtonAndSaveFollowTheProgress() {
+        val rows = listOf(depositRow("a") to false, depositRow("b") to false)
+        show(
+            QuickUpdateUiState.Editing(
+                testToday,
+                listOf(card("vcb", "Vietcombank", *rows.toTypedArray()).copy(progress = Progress(1, 2))),
+                Progress(1, 2),
+                canMarkRest = true,
+            ),
+        )
+
+        composeRule.onNodeWithText("Đã xong 1/2").assertExists()
+        composeRule.onNodeWithText("1/2 xong").assertExists()
+        composeRule.onNodeWithText("Các khoản còn lại không đổi").performScrollTo().performClick()
+        composeRule.onNodeWithText("Lưu (1)").assertIsEnabled().performClick()
+        assertEquals(listOf("rest", "save"), calls)
+    }
+
+    @Test
+    fun nothingDoneDisablesSaveAndHidesTheRestButtonWhenNoRowIsUntouched() {
+        show(QuickUpdateUiState.Editing(testToday, listOf(card("vcb", "Vietcombank")), Progress(0, 0)))
+
+        composeRule.onNodeWithText("Lưu (0)").assertIsNotEnabled()
+        composeRule.onNodeWithText("Các khoản còn lại không đổi").assertDoesNotExist()
+    }
+
+    @Test
+    fun nextGoesThroughEveryFieldAcrossCardsSkippingLockedAndUnchangedRows() {
+        val unchanged = depositRow("same")
+        show(
+            QuickUpdateUiState.Editing(
+                testToday,
+                listOf(
+                    card(
+                        "vcb",
+                        "Vietcombank",
+                        cash("a") to false,
+                        depositRow("locked", date = testToday.plusDays(1)) to true,
+                    ),
+                    card("tcbs", "TCBS", stockRow("fpt") to false).let {
+                        it.copy(rows = it.rows + QuickUpdateRowState(unchanged, RowEntry.Unchanged, false))
+                    },
+                    card("acb", "ACB", depositRow("d") to false),
+                ),
+                Progress(1, 4),
+            ),
+        )
+
+        field("Số dư").performImeAction()
+        field("Số lượng (cổ phiếu)").assertIsFocused().performImeAction()
+        field("Giá 1 cổ phiếu").assertIsFocused().performImeAction()
+        field("Số dư gốc").assertIsFocused()
+        composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc") and hasImeAction(ImeAction.Done)).assertExists()
+        composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(4)
     }
 }
