@@ -252,36 +252,36 @@ object ValuationMath {
 ## Success Criteria
 
 **Dữ liệu**
-- [ ] DB version 2 có đủ 9 nhóm mặc định đúng thứ tự; `app/schemas/.../2.json` được commit.
-- [ ] Test migration 1 → 2 xanh: nền tảng có sẵn còn nguyên sau khi nâng cấp.
+- [x] DB version 2 có đủ 9 nhóm mặc định đúng thứ tự; `app/schemas/.../2.json` được commit.
+- [x] Test migration 1 → 2 xanh: nền tảng có sẵn còn nguyên sau khi nâng cấp.
 
 **Thêm tài sản**
-- [ ] Từ S4 trống, chạm "Thêm tài sản đầu tiên" → chọn Tiền gửi → nhập "Sổ tiết kiệm 12 tháng", chọn Vietcombank, số dư gốc 200.000.000 → Lưu → mở S7 với giá trị "200.000.000 ₫" và một mốc trong "Lịch sử định giá".
-- [ ] Thêm "FPT" nhóm Cổ phiếu: 1.000 × 85.000 → Giá trị hiện tại hiện "85.000.000 ₫" trước khi lưu; S7 hiện "Định giá 85.000 ₫ / cổ phiếu · ...".
-- [ ] Số lượng 1,5 × giá 3 lưu giá trị 5 ₫ (làm tròn half-up). Số lượng 7 chữ số thập phân bị chặn.
-- [ ] Quỹ mở mặc định "Tổng giá trị", đổi được sang "Số lượng × giá" (đơn vị CCQ); Tiền gửi không có lựa chọn đổi.
-- [ ] Thêm "fpt" cùng nền tảng với "FPT" đang theo dõi → "Nền tảng này đã có tài sản tên này"; khác nền tảng thì lưu được.
-- [ ] Ngày định giá ngày mai bị chặn; ngày hôm qua lưu được và hiện đúng ở S7.
-- [ ] "+ Nền tảng mới" → tạo "TCBS" → quay về form, "TCBS" được chọn, tên và số đã nhập còn nguyên.
-- [ ] Lưu xong, bấm quay lại từ S7 về S4 (không qua S5, S6).
+- [x] Từ S4 trống, chạm "Thêm tài sản đầu tiên" → chọn Tiền gửi → nhập "Sổ tiết kiệm 12 tháng", chọn Vietcombank, số dư gốc 200.000.000 → Lưu → mở S7 với giá trị "200.000.000 ₫" và một mốc trong "Lịch sử định giá".
+- [x] Thêm "FPT" nhóm Cổ phiếu: 1.000 × 85.000 → Giá trị hiện tại hiện "85.000.000 ₫" trước khi lưu; S7 hiện "Định giá 85.000 ₫ / cổ phiếu · ...".
+- [x] Số lượng 1,5 × giá 3 lưu giá trị 5 ₫ (làm tròn half-up). Số lượng 7 chữ số thập phân bị chặn.
+- [x] Quỹ mở mặc định "Tổng giá trị", đổi được sang "Số lượng × giá" (đơn vị CCQ); Tiền gửi không có lựa chọn đổi.
+- [x] Thêm "fpt" cùng nền tảng với "FPT" đang theo dõi → "Nền tảng này đã có tài sản tên này"; khác nền tảng thì lưu được.
+- [x] Ngày định giá ngày mai bị chặn; ngày hôm qua lưu được và hiện đúng ở S7.
+- [x] "+ Nền tảng mới" → tạo "TCBS" → quay về form, "TCBS" được chọn, tên và số đã nhập còn nguyên.
+- [x] Lưu xong, bấm quay lại từ S7 về S4 (không qua S5, S6).
 
 **Danh sách và nền tảng**
-- [ ] S4 gom theo nhóm, đầu thẻ đúng số tài sản, tổng và %; thẻ xếp theo tổng giảm dần.
-- [ ] S1 hiện "Vietcombank · 200.000.000 ₫ · 1 tài sản · Tiền gửi" và % trên tổng tài sản.
-- [ ] S3 của Vietcombank liệt kê "Sổ tiết kiệm 12 tháng"; chạm mở S7.
-- [ ] Lưu trữ Vietcombank khi còn tài sản đang theo dõi → bị chặn với "Còn 1 tài sản đang theo dõi..."; nền tảng từng có tài sản không còn lựa chọn Xoá.
+- [x] S4 gom theo nhóm, đầu thẻ đúng số tài sản, tổng và %; thẻ xếp theo tổng giảm dần.
+- [x] S1 hiện "Vietcombank · 200.000.000 ₫ · 1 tài sản · Tiền gửi" và % trên tổng tài sản.
+- [x] S3 của Vietcombank liệt kê "Sổ tiết kiệm 12 tháng"; chạm mở S7.
+- [x] Lưu trữ Vietcombank khi còn tài sản đang theo dõi → bị chặn với "Còn 1 tài sản đang theo dõi..."; nền tảng từng có tài sản không còn lựa chọn Xoá.
 
 **Sửa, ngừng, mở lại, xoá**
-- [ ] Sửa tên, nền tảng, giá vốn, ghi chú → S7 hiện giá trị mới; số tiền không đổi.
-- [ ] Ngừng theo dõi → dải "Đã ngừng theo dõi" ở S7; tài sản chuyển xuống "Đã ngừng theo dõi (1)" ở S4; tổng ở S4 và S1 giảm đúng giá trị của nó.
-- [ ] Mở lại → trở lại nhóm của nó, tổng tăng lại. Mở lại khi nền tảng đang lưu trữ → bị chặn với thông báo đúng.
-- [ ] Tài sản một mốc có "Xoá"; xoá xong biến mất khỏi S4 và S1. Tài sản hai mốc (dựng trong test) không có "Xoá".
-- [ ] Bấm quay lại ở S6 khi có thay đổi chưa lưu → hỏi "Bỏ thay đổi?".
+- [x] Sửa tên, nền tảng, giá vốn, ghi chú → S7 hiện giá trị mới; số tiền không đổi.
+- [x] Ngừng theo dõi → dải "Đã ngừng theo dõi" ở S7; tài sản chuyển xuống "Đã ngừng theo dõi (1)" ở S4; tổng ở S4 và S1 giảm đúng giá trị của nó.
+- [x] Mở lại → trở lại nhóm của nó, tổng tăng lại. Mở lại khi nền tảng đang lưu trữ → bị chặn với thông báo đúng.
+- [x] Tài sản một mốc có "Xoá"; xoá xong biến mất khỏi S4 và S1. Tài sản hai mốc (dựng trong test) không có "Xoá".
+- [x] Bấm quay lại ở S6 khi có thay đổi chưa lưu → hỏi "Bỏ thay đổi?".
 
 **Chung**
-- [ ] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Không log tên, ghi chú, số tiền; manifest vẫn không có `INTERNET`.
-- [ ] Đã kiểm trên máy thật ở chế độ sáng và tối (bản mẫu là HTML, không phải ảnh).
+- [x] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Không log tên, ghi chú, số tiền; manifest vẫn không có `INTERNET`.
+- [x] Đã kiểm trên máy thật ở chế độ sáng và tối (bản mẫu là HTML, không phải ảnh).
 
 ## Open Questions
 

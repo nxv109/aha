@@ -382,7 +382,7 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 
 **Verification:**
 - [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
-- [ ] Manual: điện thoại, R4 chặn lưu trữ với dữ liệu thật (mục F-001 còn chưa kiểm được trên máy).
+- [x] Manual: điện thoại, R4 chặn lưu trữ với dữ liệu thật (mục F-001 còn chưa kiểm được trên máy).
 
 **Blocked by:** Task 5 (cần S7 để chạm vào); dùng Task 3
 
@@ -404,10 +404,22 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 - Manual R4 trên máy: làm cùng checkpoint Hoàn tất (ghi ở đó).
 
 ### Checkpoint: Hoàn tất F-002
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
-- [ ] Manual trên điện thoại (sáng và tối): toàn bộ vòng đời một tài sản; dữ liệu test được dọn; chế độ tối được bật lại.
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
+- [x] Manual trên điện thoại (sáng và tối): toàn bộ vòng đời một tài sản; dữ liệu test được dọn; chế độ tối được bật lại.
 - [ ] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo.
+
+**Kết quả (2026-12-06):** Điện thoại Android 15, bản build sau Task 11 (cài đè, không gỡ app).
+- Cổng: 337 test, 0 lỗi; độ phủ 99,8% dòng / 92,3% nhánh; lint 0 lỗi, 4 cảnh báo cũ. Không có lệnh log trong `app/src/main`, manifest không có `INTERNET`, `2.json` đã commit. Đã đánh dấu toàn bộ mục Success Criteria trong spec.
+- Sao lưu DB trước khi kiểm: version 2, 1 nền tảng thật đang hoạt động, 0 tài sản.
+- Vòng đời (chế độ tối): thêm "Vang nhan" (Vàng, 2 chỉ × 8.500.000) → S7 17.000.000 ₫. Menu S7: Sửa · Ngừng theo dõi · Xoá. Sửa: danh sách nhóm chỉ có Vàng, Cổ phiếu, ETF, Quỹ mở, Trái phiếu, Tài sản khác (không có Tiền gửi); đổi sang Cổ phiếu thì đơn vị thành "cổ phiếu", đổi lại Vàng thì về chip chỉ / lượng / gram; sửa tên "Vang nhan SJC", giá vốn 16.000.000, ghi chú → S7 hiện giá trị mới, giá vốn trung bình 8.000.000 ₫, giá trị và mốc giữ nguyên.
+- S1: "1 tài sản · Vàng", 17.000.000 ₫, 100,0%. S3 liệt kê tài sản; "Lưu trữ" bị chặn với "Còn 1 tài sản đang theo dõi. Hãy ngừng theo dõi chúng trước." (R4); menu không có "Xoá" (R6).
+- Ngừng theo dõi từ S7: hộp thoại có "Bạn vẫn đang có 2 chỉ."; S7 có dải và nút "Mở lại"; S3 tổng 0 ₫, nhóm "Đã ngừng theo dõi (1)"; S1 "0 tài sản", không hiện %; S4 tổng 0 ₫. Mở lại từ nhóm đã ngừng ở S4 → S4 về "Vàng · 1", 17.000.000 ₫, 100,0%.
+- Chế độ sáng: chụp S4, menu S7, form sửa, hộp thoại ngừng theo dõi, S1, S3.
+- Xoá (một mốc): hộp thoại "Xoá vĩnh viễn «Vang nhan SJC»?" → về đúng một màn (S3), "Chưa có tài sản"; menu nền tảng có lại "Xoá" vì không còn tài sản nào.
+- Dọn dữ liệu: dừng app, khôi phục bản sao lưu; ba file DB giống hệt bản sao lưu (so mã băm); app mở lại thấy "Chưa có tài sản nào". Bật lại chế độ tối, tắt giữ màn hình sáng.
+- Để người dùng xem: ở S3 các dòng tài sản nằm thẳng trên nền, không có thẻ bao như S4 và S1. Spec chỉ ghi "dòng như S4" nên em giữ nguyên.
+
 
 ## Đối chiếu tiêu chí của spec → task
 
