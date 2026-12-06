@@ -468,7 +468,7 @@ Cổng xanh, 644 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh b�
 
 ### Checkpoint: Hoàn tất
 - [x] Mọi Success Criteria đạt; cổng xanh; độ phủ đạt (644 test, dòng 99,1 %, nhánh 94,1 %).
-- [ ] Tóm tắt bằng tiếng Việt, chờ duyệt rồi mới push và mở PR vào `upstream/main`.
+- [x] Tóm tắt bằng tiếng Việt, chờ duyệt rồi mới push và mở PR vào `upstream/main` (PR #9, 2026-12-06).
 
 ## Đối chiếu Success Criteria → Task
 
