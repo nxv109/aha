@@ -2,6 +2,7 @@ package com.aha.wealth.data.quickupdate
 
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import app.cash.turbine.test
 import com.aha.wealth.core.database.AhaDatabase
 import com.aha.wealth.core.database.withAhaSetup
 import com.aha.wealth.data.asset.RoomAssetRepository
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -164,5 +166,26 @@ class RoomQuickUpdateRepositoryTest {
 
             assertTrue("took $millis ms", millis < 1_000)
             assertEquals(2, ids("n50").size)
+        }
+
+    @Test
+    fun theLatestQuickUpdateIsTheNewestDayThenTheLastSavedAndFollowsEachSave() =
+        runTest {
+            repository.observeLatest().test {
+                assertNull(awaitItem())
+
+                repository.save(QuickUpdate("dec6-early", dec6, 10L, 1, 0), emptyList(), emptyList())
+                assertEquals("dec6-early", awaitItem()?.id)
+
+                repository.save(QuickUpdate("dec1-late", dec1, 50L, 1, 0), emptyList(), emptyList())
+                repository.save(QuickUpdate("dec6-late", dec6, 20L, 1, 0), emptyList(), emptyList())
+                var latest = awaitItem()
+                while (latest?.id != "dec6-late") {
+                    assertEquals("dec6-early", latest?.id)
+                    latest = awaitItem()
+                }
+                cancelAndIgnoreRemainingEvents()
+            }
+            assertEquals(dec6, repository.observeLatest().first()?.valuationDate)
         }
 }

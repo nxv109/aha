@@ -192,7 +192,7 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 - `QuickUpdateRepository.observeLatest(): Flow<QuickUpdate?>`, cài ở `RoomQuickUpdateRepository` và ở fake `InMemoryQuickUpdateRepository`.
 
 **Acceptance criteria:**
-- [ ] Repository test: chưa có lượt nào thì `null`. Lượt có ngày lớn hơn thắng; cùng ngày thì `saved_at` lớn hơn thắng. Lưu thêm một lượt thì `Flow` phát lại.
+- [x] Repository test: chưa có lượt nào thì `null`. Lượt có ngày lớn hơn thắng; cùng ngày thì `saved_at` lớn hơn thắng. Lưu thêm một lượt thì `Flow` phát lại.
 
 **Verification:** cổng đầy đủ.
 
@@ -201,6 +201,8 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 **Files likely touched:** `data/quickupdate/QuickUpdateDao.kt`, `RoomQuickUpdateRepository.kt`, `domain/quickupdate/QuickUpdateRepository.kt`, test `RoomQuickUpdateRepositoryTest.kt`, `InMemoryQuickUpdateRepository.kt`.
 
 **Estimated scope:** S
+
+**Kết quả (2026-12-06):** `QuickUpdateDao.observeLatest()` (`ORDER BY valuation_date DESC, saved_at DESC LIMIT 1`), `QuickUpdateRepository.observeLatest()` ở bản Room và bản giả (bản giả giờ giữ các lượt trong `MutableStateFlow`). Test repository: chưa có lượt thì `null`, ngày lớn hơn thắng, cùng ngày thì `saved_at` lớn hơn thắng, lưu lượt mới thì phát lại. Trong lúc chạy cổng, `EditAssetFlowTest` chập chờn (gõ trước khi form nạp xong tên); đã sửa cho test chờ ô tên có dữ liệu, commit riêng. Cổng xanh, 603 test, độ phủ dòng 99,1 %, nhánh 94,2 %.
 
 #### Task 6: Đọc giá trị tại ngày `t`, kèm query plan
 

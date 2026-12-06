@@ -5,6 +5,7 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
 import com.aha.wealth.data.asset.ValuationEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface QuickUpdateDao {
@@ -19,6 +20,10 @@ interface QuickUpdateDao {
 
     @Query("SELECT * FROM quick_update WHERE id = :id")
     suspend fun get(id: String): QuickUpdateEntity?
+
+    /** D7 of F-007: the quick update of the newest day, the last saved one when two share it. */
+    @Query("SELECT * FROM quick_update ORDER BY valuation_date DESC, saved_at DESC LIMIT 1")
+    fun observeLatest(): Flow<QuickUpdateEntity?>
 
     /** U10 and V2: the quick update, the removal of the replaced valuations and the new ones, all or nothing. */
     @Transaction
