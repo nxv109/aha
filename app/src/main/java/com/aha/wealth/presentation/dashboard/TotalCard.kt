@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -27,16 +26,23 @@ import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.TotalChange
 import com.aha.wealth.presentation.asset.AssetFormat
 
-/** D1, D7 and D2: "Tổng tài sản", the total, its change since the latest quick update and the date of the newest current valuation. */
+/**
+ * D1, D7 and D2: "Tổng tài sản", the total, its change since the latest quick update and the date of the newest current
+ * valuation. The whole card is one button that opens the assets (Q5); it reads as one node.
+ */
 @Composable
-internal fun TotalCard(dashboard: Dashboard) {
+internal fun TotalCard(
+    dashboard: Dashboard,
+    onClick: () -> Unit,
+) {
     Surface(
+        onClick = onClick,
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(AhaRadius.card),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(AhaSpace.cardPadding).semantics(mergeDescendants = true) {},
+            modifier = Modifier.padding(AhaSpace.cardPadding),
             verticalArrangement = Arrangement.spacedBy(AhaSpace.xs),
         ) {
             Text(

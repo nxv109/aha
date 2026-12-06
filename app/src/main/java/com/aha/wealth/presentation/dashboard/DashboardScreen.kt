@@ -38,6 +38,7 @@ fun DashboardRoute(
     modifier: Modifier = Modifier,
     onOpenCategory: (String) -> Unit = {},
     onOpenPlatform: (String) -> Unit = {},
+    onOpenAssets: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -47,6 +48,7 @@ fun DashboardRoute(
         modifier = modifier,
         onOpenCategory = onOpenCategory,
         onOpenPlatform = onOpenPlatform,
+        onOpenAssets = onOpenAssets,
         onSelectTab = viewModel::selectTab,
     )
 }
@@ -60,14 +62,23 @@ fun DashboardScreen(
     onOpenCategory: (String) -> Unit = {},
     onSelectTab: (AllocationTab) -> Unit = {},
     onOpenPlatform: (String) -> Unit = {},
+    onOpenAssets: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             Wordmark()
             when (state) {
-                DashboardUiState.Loading -> Unit
-                is DashboardUiState.Empty -> DashboardEmpty(state.stoppedOnly, onAddAsset)
-                is DashboardUiState.Content -> DashboardContent(state, onSelectTab, onOpenCategory, onOpenPlatform)
+                DashboardUiState.Loading -> {
+                    Unit
+                }
+
+                is DashboardUiState.Empty -> {
+                    DashboardEmpty(state.stoppedOnly, onAddAsset)
+                }
+
+                is DashboardUiState.Content -> {
+                    DashboardContent(state, onSelectTab, onOpenCategory, onOpenPlatform, onOpenAssets)
+                }
             }
         }
         if (state is DashboardUiState.Content) {
@@ -109,6 +120,7 @@ private fun DashboardContent(
     onSelectTab: (AllocationTab) -> Unit,
     onOpenCategory: (String) -> Unit,
     onOpenPlatform: (String) -> Unit,
+    onOpenAssets: () -> Unit,
 ) {
     Column(
         modifier =
@@ -118,7 +130,7 @@ private fun DashboardContent(
                 .padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.sm),
         verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
     ) {
-        TotalCard(state.dashboard)
+        TotalCard(state.dashboard, onClick = onOpenAssets)
         AllocationCard(state.dashboard, state.tab, onSelectTab, onOpenCategory, onOpenPlatform)
         Spacer(Modifier.heightIn(min = AhaSize.fab + AhaSpace.xl))
     }

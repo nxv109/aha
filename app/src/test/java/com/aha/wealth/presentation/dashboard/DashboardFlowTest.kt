@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.dashboard
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -195,5 +196,59 @@ class DashboardFlowTest {
         pressBack()
         waitFor(hasText("Phân bổ tài sản"))
         composeRule.onNode(hasText("Nền tảng") and isSelectable()).assertIsSelected()
+    }
+
+    private fun addASaving() =
+        runBlocking {
+            assets.create(
+                storedAsset("sav", "Sổ tiết kiệm 12 tháng", platformId = "vcb")
+                    .copy(categoryId = "deposit", valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null),
+                Valuation(
+                    "sav-v",
+                    "sav",
+                    today,
+                    null,
+                    null,
+                    BigDecimal("200000000"),
+                    "VND",
+                    ValuationSource.MANUAL,
+                    1L,
+                ),
+            )
+        }
+
+    private fun section(label: String) = composeRule.onNode(hasText(label) and isSelectable() and !tabRole)
+
+    @Test
+    fun theTotalOpensTheAssetsSectionEvenWhenPlatformsWasLeftOpen() {
+        addASaving()
+        waitFor(hasText("Tổng tài sản"))
+        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
+        section("Nền tảng").performClick()
+        waitFor(hasText("1 tài sản · Tiền gửi"))
+        composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).performClick()
+        waitFor(hasText("Tổng tài sản"))
+
+        composeRule.onNode(hasClickAction() and hasText("Tổng tài sản")).performClick()
+
+        waitFor(hasText("Sổ tiết kiệm 12 tháng"))
+        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).assertIsSelected()
+        section("Tài sản").assertIsSelected()
+        section("Nền tảng").assertIsNotSelected()
+    }
+
+    @Test
+    fun theBottomBarKeepsTheSectionLastChosenOnTheAssetsTab() {
+        addASaving()
+        waitFor(hasText("Tổng tài sản"))
+        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
+        section("Nền tảng").performClick()
+        composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).performClick()
+        waitFor(hasText("Tổng tài sản"))
+
+        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
+
+        waitFor(hasText("1 tài sản · Tiền gửi"))
+        section("Nền tảng").assertIsSelected()
     }
 }

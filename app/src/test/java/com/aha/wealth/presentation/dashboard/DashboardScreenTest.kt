@@ -1,6 +1,7 @@
 package com.aha.wealth.presentation.dashboard
 
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -59,6 +60,7 @@ class DashboardScreenTest {
     private val openedCategories = mutableListOf<String>()
     private val pickedTabs = mutableListOf<AllocationTab>()
     private val openedPlatforms = mutableListOf<String>()
+    private var totalClicks = 0
 
     private fun show(state: DashboardUiState) {
         composeRule.setContent {
@@ -69,6 +71,7 @@ class DashboardScreenTest {
                     onOpenCategory = { openedCategories += it },
                     onSelectTab = { pickedTabs += it },
                     onOpenPlatform = { openedPlatforms += it },
+                    onOpenAssets = { totalClicks++ },
                 )
             }
         }
@@ -84,6 +87,19 @@ class DashboardScreenTest {
         composeRule.onNodeWithText("Cập nhật 05/12/2026").assertIsDisplayed()
         composeRule.onNodeWithText("Tài sản ròng").assertDoesNotExist()
         composeRule.onNodeWithText("Tổng nợ").assertDoesNotExist()
+    }
+
+    @Test
+    fun theWholeTotalCardOpensTheAssets() {
+        show(
+            DashboardUiState.Content(
+                dashboard.copy(change = TotalChange(BigDecimal("5000000"), BigDecimal("1.6"), day5)),
+            ),
+        )
+
+        composeRule.onNode(hasClickAction() and hasText("Tổng tài sản")).assertHasClickAction().performClick()
+
+        assertEquals(1, totalClicks)
     }
 
     @Test
@@ -144,7 +160,7 @@ class DashboardScreenTest {
         assertEquals(2, composeRule.onAllNodes(isSelectable()).fetchSemanticsNodes().size)
         val rows =
             composeRule
-                .onAllNodes(hasClickAction() and hasText("tài sản", substring = true))
+                .onAllNodes(hasClickAction() and hasText("tài sản", substring = true) and !hasText("Tổng tài sản"))
                 .fetchSemanticsNodes()
                 .map { node -> node.config[SemanticsProperties.Text].joinToString(" | ") }
         assertEquals(
@@ -185,7 +201,7 @@ class DashboardScreenTest {
         composeRule.onNodeWithTag("allocation_bar").assertDoesNotExist()
         val rows =
             composeRule
-                .onAllNodes(hasClickAction() and hasText("tài sản", substring = true))
+                .onAllNodes(hasClickAction() and hasText("tài sản", substring = true) and !hasText("Tổng tài sản"))
                 .fetchSemanticsNodes()
                 .map { node -> node.config[SemanticsProperties.Text].joinToString(" | ") }
         assertEquals(

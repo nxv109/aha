@@ -381,9 +381,9 @@ Cổng xanh, 636 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh b�
 - Chạm thẻ tổng thì đặt `ASSETS` rồi chuyển tab.
 
 **Acceptance criteria:**
-- [ ] Luồng Hilt: tab Tài sản → "Nền tảng" → tab Tổng quan → chạm thẻ tổng → tab Tài sản ở mục "Tài sản".
-- [ ] Bấm tab Tài sản ở thanh dưới vẫn giữ mục đã chọn trước đó.
-- [ ] Các test luồng hiện có xanh.
+- [x] Luồng Hilt: tab Tài sản → "Nền tảng" → tab Tổng quan → chạm thẻ tổng → tab Tài sản ở mục "Tài sản".
+- [x] Bấm tab Tài sản ở thanh dưới vẫn giữ mục đã chọn trước đó.
+- [x] Các test luồng hiện có xanh.
 
 **Verification:** cổng đầy đủ.
 
@@ -392,6 +392,17 @@ Cổng xanh, 636 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh b�
 **Files likely touched:** `presentation/assets/AssetsTabScreen.kt`, `AhaNavHost.kt`, `presentation/AhaApp.kt`, `core/navigation/TopLevelNavigation.kt` (mới). Test: `DashboardFlowTest`, test của `AssetsTabScreen`.
 
 **Estimated scope:** M
+
+**Kết quả (2026-12-06):**
+- Mục đang chọn của tab Tài sản (`AssetsSection`) nay nằm ở `AhaNavHost` (`rememberSaveable`). `AssetsTabScreen` nhận `section` / `onSectionChange`.
+- `navigateToTopLevel` chuyển sang `core/navigation/TopLevelNavigation.kt`, dùng chung cho thanh dưới và thẻ tổng.
+- Cả thẻ "Tổng tài sản" là một nút (`Surface(onClick)`, đọc thành một node). Chạm thẻ thì đặt mục `ASSETS` rồi chuyển tab như thanh dưới.
+- Hai test màn hình đếm dòng nhóm/nền tảng theo "có click và chứa 'tài sản'" nay loại thẻ tổng ra (`!hasText("Tổng tài sản")`).
+- Test luồng mới:
+  - Tab Tài sản → "Nền tảng" → Tổng quan → chạm thẻ tổng → tab Tài sản, mục "Tài sản".
+  - Thanh dưới vẫn giữ mục "Nền tảng" đã chọn trước đó.
+
+Cổng xanh, 639 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như trước.
 
 ### Checkpoint: Phân bổ và điều hướng (sau Task 8–11)
 - [ ] Cổng xanh, độ phủ đạt.
