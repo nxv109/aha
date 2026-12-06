@@ -91,4 +91,21 @@ class ObserveAssetDetailUseCaseTest {
             val orphan = detailOf(fpt.copy(categoryId = "gone"), valuation("a", 0, "1000", "85000000"))
             assertEquals(Int.MAX_VALUE, orphan?.category?.sortOrder)
         }
+
+    @Test
+    fun anAssetOfAnArchivedGroupStillNamesItsGroup() =
+        runTest {
+            val stoppedBtc = fpt.copy(id = "fpt", categoryId = "c2", status = AssetStatus.STOPPED)
+            val detail =
+                ObserveAssetDetailUseCase(
+                    InMemoryAssetRepository(listOf(stoppedBtc), listOf(valuation("a", 0, "1000", "85000000"))),
+                    platforms,
+                    InMemoryAssetCategoryRepository(
+                        DefaultAssetCategories.all +
+                            customCategory("c2", "Crypto", status = AssetCategoryStatus.ARCHIVED),
+                    ),
+                )("fpt").first()
+
+            assertEquals("Crypto" to AssetCategoryStatus.ARCHIVED, detail?.category?.name to detail?.category?.status)
+        }
 }
