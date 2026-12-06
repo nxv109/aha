@@ -14,11 +14,15 @@ import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.DeleteAssetUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
+import com.aha.wealth.domain.asset.ReopenAssetUseCase
+import com.aha.wealth.domain.asset.StopTrackingAssetUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.presentation.asset.AssetFormat
 import org.junit.Assert.assertEquals
@@ -38,6 +42,20 @@ class AssetDetailScreenTest {
 
     private val openedPlatforms = mutableListOf<String>()
     private val edited = mutableListOf<String>()
+    private val calls = mutableListOf<String>()
+
+    private val actions =
+        AssetDetailActions(
+            onBack = {},
+            onOpenPlatform = { openedPlatforms += it },
+            onEdit = { edited += it },
+            onStop = { calls += "stop" },
+            onConfirmStop = { calls += "confirmStop" },
+            onReopen = { calls += "reopen" },
+            onDelete = { calls += "delete" },
+            onConfirmDelete = { calls += "confirmDelete" },
+            onDismissDialog = { calls += "dismiss" },
+        )
     private val createdAt = 1_764_979_200_000L
 
     private val fpt =
@@ -109,18 +127,20 @@ class AssetDetailScreenTest {
             averageCost = null,
         )
 
-    private fun show(state: AssetDetailUiState) {
+    private fun show(
+        state: AssetDetailUiState,
+        dialog: AssetDetailDialog? = null,
+    ) {
         composeRule.setContent {
-            AhaTheme {
-                AssetDetailScreen(
-                    state = state,
-                    onBack = {},
-                    onOpenPlatform = { openedPlatforms += it },
-                    onEdit = { edited += it },
-                )
-            }
+            AhaTheme { AssetDetailScreen(state = state, actions = actions, dialog = dialog) }
         }
     }
+
+    private fun openMenu() = composeRule.onNodeWithContentDescription("Thêm lựa chọn").performClick()
+
+    private fun count(value: String) = composeRule.onAllNodesWithText(value).fetchSemanticsNodes().size
+
+    private val singleValuation = deposit.copy(valuations = listOf(deposit.current))
 
     private fun text(value: String) = composeRule.onNodeWithText(value, useUnmergedTree = true)
 
@@ -221,23 +241,115 @@ class AssetDetailScreenTest {
     fun theMenuOffersEditForTheAsset() {
         show(AssetDetailUiState.Loaded(fptDetail))
 
-        composeRule.onNodeWithContentDescription("Thêm lựa chọn").performClick()
+        openMenu()
         composeRule.onNodeWithText("Sửa").performClick()
 
         assertEquals(listOf("fpt"), edited)
     }
 
     @Test
+    fun aTrackedAssetWithHistoryCanBeStoppedButNotDeleted() {
+        show(AssetDetailUiState.Loaded(fptDetail))
+
+        openMenu()
+        assertEquals(0, count("Xoá"))
+        assertEquals(0, count("Mở lại theo dõi"))
+        composeRule.onNodeWithText("Ngừng theo dõi").performClick()
+
+        assertEquals(listOf("stop"), calls)
+    }
+
+    @Test
+    fun anAssetWithItsFirstValuationAloneCanBeDeleted() {
+        show(AssetDetailUiState.Loaded(singleValuation))
+
+        openMenu()
+        composeRule.onNodeWithText("Xoá").performClick()
+
+        assertEquals(listOf("delete"), calls)
+    }
+
+    @Test
+    fun aStoppedAssetReopensFromTheMenuOrTheBanner() {
+        show(AssetDetailUiState.Loaded(fptDetail.copy(asset = fpt.copy(status = AssetStatus.STOPPED, stoppedAt = 9L))))
+
+        composeRule.onNodeWithText("Mở lại").performClick()
+        openMenu()
+        assertEquals(0, count("Ngừng theo dõi"))
+        composeRule.onNodeWithText("Mở lại theo dõi").performClick()
+
+        assertEquals(listOf("reopen", "reopen"), calls)
+    }
+
+    @Test
+    fun stoppingAQuantityAssetAsksAndMentionsWhatIsStillHeld() {
+        show(AssetDetailUiState.Loaded(fptDetail), AssetDetailDialog.ConfirmStop)
+
+        composeRule.onNodeWithText("Ngừng theo dõi «FPT»?").assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Tài sản sẽ không còn tính vào tổng tài sản. Lịch sử định giá vẫn được giữ, có thể mở lại bất cứ lúc nào.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithText("Bạn vẫn đang có 1.000 cổ phiếu.").assertIsDisplayed()
+        composeRule.onNodeWithText("Huỷ").performClick()
+        composeRule.onNodeWithText("Ngừng theo dõi").performClick()
+
+        assertEquals(listOf("dismiss", "confirmStop"), calls)
+    }
+
+    @Test
+    fun stoppingATotalValueAssetHasNoQuantityLine() {
+        show(AssetDetailUiState.Loaded(singleValuation), AssetDetailDialog.ConfirmStop)
+
+        composeRule.onNodeWithText("Ngừng theo dõi «Sổ tiết kiệm 12 tháng»?").assertIsDisplayed()
+        assertEquals(0, composeRule.onAllNodesWithText("Bạn vẫn đang có", substring = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun deletingAsksFirst() {
+        show(AssetDetailUiState.Loaded(singleValuation), AssetDetailDialog.ConfirmDelete)
+
+        composeRule.onNodeWithText("Xoá vĩnh viễn «Sổ tiết kiệm 12 tháng»?").assertIsDisplayed()
+        composeRule.onNodeWithText("Xoá").performClick()
+
+        assertEquals(listOf("confirmDelete"), calls)
+    }
+
+    @Test
+    fun aReopenBlockedByAnArchivedPlatformIsExplained() {
+        show(AssetDetailUiState.Loaded(fptDetail), AssetDetailDialog.PlatformArchived("TCBS"))
+
+        composeRule
+            .onNodeWithText("Nền tảng «TCBS» đang được lưu trữ. Hãy khôi phục nền tảng trước.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Đã hiểu").performClick()
+
+        assertEquals(listOf("dismiss"), calls)
+    }
+
+    @Test
+    fun aReopenBlockedByATakenNameIsExplained() {
+        show(AssetDetailUiState.Loaded(fptDetail), AssetDetailDialog.NameTaken)
+
+        composeRule.onNodeWithText("Nền tảng này đã có tài sản đang theo dõi tên này").assertIsDisplayed()
+    }
+
+    @Test
     fun anUnknownAssetGoesBack() {
         var backs = 0
         val viewModel =
-            AssetDetailViewModel(
-                SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "gone")),
-                ObserveAssetDetailUseCase(InMemoryAssetRepository(), InMemoryPlatformRepository()),
-            )
+            InMemoryAssetRepository().let { assets ->
+                AssetDetailViewModel(
+                    SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "gone")),
+                    ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository()),
+                    StopTrackingAssetUseCase(assets, fixedAssetClock),
+                    ReopenAssetUseCase(assets, InMemoryPlatformRepository(), fixedAssetClock),
+                    DeleteAssetUseCase(assets),
+                )
+            }
 
         composeRule.setContent {
-            AhaTheme { AssetDetailRoute(onBack = { backs++ }, onOpenPlatform = {}, viewModel = viewModel) }
+            AhaTheme { AssetDetailRoute(onBack = { backs++ }, onOpenPlatform = {}, onEdit = {}, viewModel = viewModel) }
         }
 
         composeRule.waitUntil(timeoutMillis = 5_000) { backs == 1 }

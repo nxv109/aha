@@ -16,11 +16,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.aha.wealth.R
 import com.aha.wealth.domain.asset.AssetDetail
+import com.aha.wealth.domain.asset.AssetStatus
 
 @Composable
 internal fun AssetDetailMenu(
     detail: AssetDetail,
-    onEdit: (assetId: String) -> Unit,
+    actions: AssetDetailActions,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -41,7 +42,12 @@ internal fun AssetDetailMenu(
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            Item(R.string.asset_edit) { onEdit(detail.asset.id) }
+            Item(R.string.asset_edit) { actions.onEdit(detail.asset.id) }
+            when (detail.asset.status) {
+                AssetStatus.TRACKED -> Item(R.string.asset_stop, actions.onStop)
+                AssetStatus.STOPPED -> Item(R.string.asset_reopen_menu, actions.onReopen)
+            }
+            if (detail.canDelete) Item(R.string.asset_delete, actions.onDelete)
         }
     }
 }

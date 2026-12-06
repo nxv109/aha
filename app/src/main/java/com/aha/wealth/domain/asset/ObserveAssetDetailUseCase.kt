@@ -13,7 +13,10 @@ data class AssetDetail(
     val platformName: String,
     val valuations: List<Valuation>,
     val averageCost: BigDecimal?,
-)
+) {
+    /** A7: only an asset that still has its first valuation alone may be deleted. */
+    val canDelete: Boolean get() = valuations.size == 1
+}
 
 class ObserveAssetDetailUseCase @Inject constructor(
     private val assets: AssetRepository,

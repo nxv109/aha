@@ -99,7 +99,7 @@ class EditAssetFlowTest {
         composeRule.onNodeWithText("FPT Telecom", useUnmergedTree = true).assertExists()
         assertEquals(
             2,
-            composeRule.onAllNodesWithText("85.000.000 ₫", useUnmergedTree = true).fetchSemanticsNodes().size,
+            composeRule.onAllNodesWithText("85.000.000\u00A0₫", useUnmergedTree = true).fetchSemanticsNodes().size,
         )
         runBlocking { assertEquals(1, assets.observeValuations("fpt").first().size) }
     }

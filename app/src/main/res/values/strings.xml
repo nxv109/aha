@@ -87,6 +87,16 @@
     <string name="asset_source_api">Cập nhật tự động</string>
     <string name="asset_stopped_banner_title">Đã ngừng theo dõi.</string>
     <string name="asset_stopped_banner_body">Không tính vào tổng tài sản, lịch sử vẫn được giữ.</string>
+    <string name="asset_stop">Ngừng theo dõi</string>
+    <string name="asset_reopen_menu">Mở lại theo dõi</string>
+    <string name="asset_reopen">Mở lại</string>
+    <string name="asset_delete">Xoá</string>
+    <string name="asset_stop_confirm_title">Ngừng theo dõi «%1$s»?</string>
+    <string name="asset_stop_confirm_text">Tài sản sẽ không còn tính vào tổng tài sản. Lịch sử định giá vẫn được giữ, có thể mở lại bất cứ lúc nào.</string>
+    <string name="asset_stop_confirm_holding">Bạn vẫn đang có %1$s %2$s.</string>
+    <string name="asset_delete_confirm_title">Xoá vĩnh viễn «%1$s»?</string>
+    <string name="asset_reopen_platform_archived">Nền tảng «%1$s» đang được lưu trữ. Hãy khôi phục nền tảng trước.</string>
+    <string name="asset_reopen_name_taken">Nền tảng này đã có tài sản đang theo dõi tên này</string>
     <string name="asset_detail_subtitle">%1$s · %2$s</string>
     <string name="asset_detail_valuation_unit">Định giá %1$s / %2$s · %3$s · %4$s</string>
     <string name="asset_detail_valuation_total">Định giá %1$s · %2$s</string>

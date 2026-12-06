@@ -35,4 +35,6 @@ class RoomAssetRepository @Inject constructor(
     ) = dao.insertAssetWithValuation(asset.toEntity(), firstValuation.toEntity())
 
     override suspend fun update(asset: Asset) = dao.updateAsset(asset.toEntity())
+
+    override suspend fun delete(id: String) = dao.deleteAsset(id)
 }

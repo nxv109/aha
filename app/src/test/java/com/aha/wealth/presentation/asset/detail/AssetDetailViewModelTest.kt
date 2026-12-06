@@ -4,17 +4,25 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.asset.Asset
+import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.DeleteAssetUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
+import com.aha.wealth.domain.asset.ReopenAssetUseCase
+import com.aha.wealth.domain.asset.StopTrackingAssetUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
@@ -23,13 +31,104 @@ class AssetDetailViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
+    private val platforms =
+        InMemoryPlatformRepository(listOf(testPlatform(), testPlatform("old", "Ngân hàng cũ", PlatformStatus.ARCHIVED)))
 
     private fun viewModel(assets: InMemoryAssetRepository) =
         AssetDetailViewModel(
             SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
             ObserveAssetDetailUseCase(assets, platforms),
+            StopTrackingAssetUseCase(assets, fixedAssetClock),
+            ReopenAssetUseCase(assets, platforms, fixedAssetClock),
+            DeleteAssetUseCase(assets),
         )
+
+    private fun valuation(id: String) =
+        Valuation(id, "fpt", testToday, null, null, BigDecimal("5"), "VND", ValuationSource.MANUAL, 1L)
+
+    private fun repository(
+        vararg assets: Asset,
+        valuations: List<Valuation> = listOf(valuation("v")),
+    ) = InMemoryAssetRepository(assets.toList(), valuations)
+
+    @Test
+    fun stoppingAsksFirstThenStopsTheAsset() {
+        val assets = repository(storedAsset("fpt", "FPT"))
+        val viewModel = viewModel(assets)
+
+        viewModel.requestStop()
+        assertEquals(AssetDetailDialog.ConfirmStop, viewModel.dialog.value)
+
+        viewModel.confirmStop()
+        assertNull(viewModel.dialog.value)
+        assertEquals(AssetStatus.STOPPED, assets.assets.single().status)
+    }
+
+    @Test
+    fun dismissingTheQuestionKeepsTheAssetTracked() {
+        val assets = repository(storedAsset("fpt", "FPT"))
+        val viewModel = viewModel(assets)
+
+        viewModel.requestStop()
+        viewModel.dismissDialog()
+
+        assertNull(viewModel.dialog.value)
+        assertEquals(AssetStatus.TRACKED, assets.assets.single().status)
+    }
+
+    @Test
+    fun reopeningTracksAStoppedAssetWithoutAsking() {
+        val assets = repository(storedAsset("fpt", "FPT", status = AssetStatus.STOPPED))
+        val viewModel = viewModel(assets)
+
+        viewModel.reopen()
+
+        assertNull(viewModel.dialog.value)
+        assertEquals(AssetStatus.TRACKED, assets.assets.single().status)
+    }
+
+    @Test
+    fun aRefusedReopenIsExplained() {
+        val archived =
+            viewModel(repository(storedAsset("fpt", "FPT", platformId = "old", status = AssetStatus.STOPPED)))
+        archived.reopen()
+        assertEquals(AssetDetailDialog.PlatformArchived("Ngân hàng cũ"), archived.dialog.value)
+
+        val taken =
+            viewModel(
+                repository(
+                    storedAsset("fpt", "FPT", status = AssetStatus.STOPPED),
+                    storedAsset("fpt-2", "fpt"),
+                    valuations = listOf(valuation("v"), valuation("w").copy(assetId = "fpt-2")),
+                ),
+            )
+        taken.reopen()
+        assertEquals(AssetDetailDialog.NameTaken, taken.dialog.value)
+    }
+
+    @Test
+    fun deletingAsksFirstThenRemovesTheAsset() {
+        val assets = repository(storedAsset("fpt", "FPT"))
+        val viewModel = viewModel(assets)
+
+        viewModel.requestDelete()
+        assertEquals(AssetDetailDialog.ConfirmDelete, viewModel.dialog.value)
+
+        viewModel.confirmDelete()
+        assertNull(viewModel.dialog.value)
+        assertEquals(emptyList<Asset>(), assets.assets)
+    }
+
+    @Test
+    fun anAssetWithTwoValuationsIsNotDeleted() {
+        val assets = repository(storedAsset("fpt", "FPT"), valuations = listOf(valuation("a"), valuation("b")))
+        val viewModel = viewModel(assets)
+
+        viewModel.requestDelete()
+        viewModel.confirmDelete()
+
+        assertEquals(1, assets.assets.size)
+    }
 
     @Test
     fun startsLoadingThenShowsTheAssetAndItsPlatform() =

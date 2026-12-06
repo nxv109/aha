@@ -64,4 +64,9 @@ class InMemoryAssetRepository(
     override suspend fun update(asset: Asset) {
         assetFlow.update { list -> list.map { if (it.id == asset.id) asset else it } }
     }
+
+    override suspend fun delete(id: String) {
+        assetFlow.update { list -> list.filterNot { it.id == id } }
+        valuationFlow.update { list -> list.filterNot { it.assetId == id } }
+    }
 }

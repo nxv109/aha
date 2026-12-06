@@ -347,12 +347,12 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** `StopTrackingAssetUseCase` (A5), `ReopenAssetUseCase` (A6), `DeleteAssetUseCase` (A7), menu S7 theo trạng thái, hộp thoại xác nhận (kèm dòng "Bạn vẫn đang có {số lượng} {đơn vị}."), hộp thoại báo chặn "Đã hiểu", nút "Mở lại" trên dải. Xoá xong quay về màn trước.
 
 **Acceptance criteria:**
-- [ ] Ngừng theo dõi → dải "Đã ngừng theo dõi" ở S7; tài sản xuống "Đã ngừng theo dõi (1)" ở S4, tổng giảm đúng. Mở lại → về thẻ nhóm, tổng tăng lại.
-- [ ] Mở lại khi nền tảng đang lưu trữ → "Nền tảng «X» đang được lưu trữ. Hãy khôi phục nền tảng trước."; khi trùng tên tài sản đang theo dõi → thông báo trùng (test domain + một test màn).
-- [ ] Tài sản một mốc có "Xoá"; xác nhận → biến mất khỏi S4. Tài sản hai mốc không có "Xoá".
+- [x] Ngừng theo dõi → dải "Đã ngừng theo dõi" ở S7; tài sản xuống "Đã ngừng theo dõi (1)" ở S4, tổng giảm đúng. Mở lại → về thẻ nhóm, tổng tăng lại.
+- [x] Mở lại khi nền tảng đang lưu trữ → "Nền tảng «X» đang được lưu trữ. Hãy khôi phục nền tảng trước."; khi trùng tên tài sản đang theo dõi → thông báo trùng (test domain + một test màn).
+- [x] Tài sản một mốc có "Xoá"; xác nhận → biến mất khỏi S4. Tài sản hai mốc không có "Xoá".
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 4, Task 5
 
@@ -362,6 +362,14 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 - Test: ba use case test, `AssetDetailViewModelTest`, `AssetLifecycleFlowTest` (mới)
 
 **Estimated scope:** M (nếu Task 9 chưa tạo `AssetDetailMenu.kt` thì task này tạo)
+
+**Kết quả (2026-12-06):**
+- Domain: `StopTrackingAssetUseCase`, `ReopenAssetUseCase`, `DeleteAssetUseCase` gom trong `AssetLifecycleUseCases.kt`, cùng trả `AssetActionResult` (Done / NotFound / PlatformArchived / NameTaken / HasHistory), giống `PlatformActionResult` của F-001. `AssetDetail.canDelete` = đúng một mốc. Thêm `AssetRepository.delete` (Room: `deleteAsset`, mốc đi theo nhờ `ON DELETE CASCADE`).
+- S7: menu Sửa · Ngừng theo dõi / Mở lại theo dõi · Xoá (chỉ khi một mốc); dải "Đã ngừng theo dõi." có nút "Mở lại"; hộp thoại xác nhận ngừng (tài sản số lượng × giá thêm dòng "Bạn vẫn đang có 1.000 cổ phiếu."), xác nhận xoá, và hộp thoại "Đã hiểu" khi A6 chặn. Câu chữ theo spec.
+- Xoá xong không cần lệnh quay lại riêng: luồng chi tiết phát `Missing` và màn tự quay về như với id không tồn tại. Thêm một lệnh quay lại nữa sẽ bật hai màn.
+- Test: `AssetLifecycleUseCaseTest` (9, gộp ba use case trong một file thay vì ba file), `AssetDetailViewModelTest` (+6), `AssetDetailScreenTest` (+8), `RoomAssetRepositoryTest` (+1), `AssetLifecycleFlowTest` (2: ngừng → S4 "Đã ngừng theo dõi (1)" và tổng giảm từ 285.000.000 còn 85.000.000, mở lại → tổng về lại; xoá → về S4, tài sản biến mất). 297 → 323 test, 99,7% dòng / 93,8% nhánh.
+- Ghi chú: test màn được viết trước code, nhưng chỉ chạy được lần đầu sau khi có code vì màn cũ chưa có `AssetDetailActions` (lỗi biên dịch thay vì đỏ ở assertion). Lint crash ở `NoPermissionsManifestTest.kt` lặp lại lần nữa, chạy lại thì qua.
+
 
 #### Task 11: Nối số liệu thật vào màn nền tảng
 

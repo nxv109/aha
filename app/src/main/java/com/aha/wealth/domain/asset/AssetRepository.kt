@@ -24,6 +24,9 @@ interface AssetRepository {
     )
 
     suspend fun update(asset: Asset)
+
+    /** Removes the asset and, by cascade, its valuations. */
+    suspend fun delete(id: String)
 }
 
 data class AssetWithValue(

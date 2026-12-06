@@ -192,6 +192,19 @@ class RoomAssetRepositoryTest {
         }
 
     @Test
+    fun deletingAnAssetRemovesItsValuationsAndLeavesTheOthers() =
+        runTest {
+            repository.create(gold(), valuation("v1"))
+            repository.create(gold(id = "gold-2", name = "Vàng miếng"), valuation("v2", assetId = "gold-2"))
+
+            repository.delete("gold-1")
+
+            assertNull(repository.get("gold-1"))
+            assertEquals(0, repository.valuationCount("gold-1"))
+            assertEquals(listOf("gold-2"), repository.observeAll().first().map { it.asset.id })
+        }
+
+    @Test
     fun theStoredGroupsMatchTheDefaultGroupsInCode() =
         runTest {
             assertEquals(

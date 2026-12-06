@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,35 +49,63 @@ import com.aha.wealth.presentation.asset.categoryLabelRes
 import com.aha.wealth.presentation.asset.labelRes
 import java.util.Locale
 
+class AssetDetailActions(
+    val onBack: () -> Unit,
+    val onOpenPlatform: (platformId: String) -> Unit,
+    val onEdit: (assetId: String) -> Unit,
+    val onStop: () -> Unit,
+    val onConfirmStop: () -> Unit,
+    val onReopen: () -> Unit,
+    val onDelete: () -> Unit,
+    val onConfirmDelete: () -> Unit,
+    val onDismissDialog: () -> Unit,
+)
+
 @Composable
 fun AssetDetailRoute(
     onBack: () -> Unit,
     onOpenPlatform: (platformId: String) -> Unit,
-    onEdit: (assetId: String) -> Unit = {},
+    onEdit: (assetId: String) -> Unit,
     viewModel: AssetDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val dialog by viewModel.dialog.collectAsStateWithLifecycle()
     val missing = state == AssetDetailUiState.Missing
     LaunchedEffect(missing) { if (missing) onBack() }
-    AssetDetailScreen(state = state, onBack = onBack, onOpenPlatform = onOpenPlatform, onEdit = onEdit)
+    AssetDetailScreen(
+        state = state,
+        dialog = dialog,
+        actions =
+            AssetDetailActions(
+                onBack = onBack,
+                onOpenPlatform = onOpenPlatform,
+                onEdit = onEdit,
+                onStop = viewModel::requestStop,
+                onConfirmStop = viewModel::confirmStop,
+                onReopen = viewModel::reopen,
+                onDelete = viewModel::requestDelete,
+                onConfirmDelete = viewModel::confirmDelete,
+                onDismissDialog = viewModel::dismissDialog,
+            ),
+    )
 }
 
 @Composable
 fun AssetDetailScreen(
     state: AssetDetailUiState,
-    onBack: () -> Unit,
-    onOpenPlatform: (platformId: String) -> Unit,
+    actions: AssetDetailActions,
     modifier: Modifier = Modifier,
-    onEdit: (assetId: String) -> Unit = {},
+    dialog: AssetDetailDialog? = null,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         AhaTopAppBar(
             title = "",
-            onBack = onBack,
-            actions = { if (state is AssetDetailUiState.Loaded) AssetDetailMenu(state.detail, onEdit) },
+            onBack = actions.onBack,
+            actions = { if (state is AssetDetailUiState.Loaded) AssetDetailMenu(state.detail, actions) },
         )
         if (state is AssetDetailUiState.Loaded) {
-            AssetDetailContent(state.detail, onOpenPlatform)
+            AssetDetailContent(state.detail, actions)
+            AssetDetailDialogHost(dialog, state.detail, actions)
         }
     }
 }
@@ -84,7 +113,7 @@ fun AssetDetailScreen(
 @Composable
 private fun AssetDetailContent(
     detail: AssetDetail,
-    onOpenPlatform: (platformId: String) -> Unit,
+    actions: AssetDetailActions,
 ) {
     Column(
         modifier =
@@ -94,16 +123,16 @@ private fun AssetDetailContent(
                 .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.xxl),
         verticalArrangement = Arrangement.spacedBy(AhaSpace.md),
     ) {
-        if (detail.asset.status == AssetStatus.STOPPED) StoppedBanner()
+        if (detail.asset.status == AssetStatus.STOPPED) StoppedBanner(actions.onReopen)
         AssetHeader(detail)
         AssetStats(detail)
         ValuationHistory(detail)
-        AssetInfo(detail, onOpenPlatform)
+        AssetInfo(detail, actions.onOpenPlatform)
     }
 }
 
 @Composable
-private fun StoppedBanner() {
+private fun StoppedBanner(onReopen: () -> Unit) {
     val title = stringResource(R.string.asset_stopped_banner_title)
     val body = stringResource(R.string.asset_stopped_banner_body)
     Surface(
@@ -111,16 +140,28 @@ private fun StoppedBanner() {
         shape = RoundedCornerShape(AhaRadius.card),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(
-            text =
-                buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
-                    append(" ")
-                    append(body)
-                },
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(horizontal = AhaSpace.lg, vertical = AhaSpace.md),
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier.padding(
+                    start = AhaSpace.lg,
+                    end = AhaSpace.xs,
+                    top = AhaSpace.xs,
+                    bottom = AhaSpace.xs,
+                ),
+        ) {
+            Text(
+                text =
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title) }
+                        append(" ")
+                        append(body)
+                    },
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).padding(vertical = AhaSpace.sm),
+            )
+            TextButton(onClick = onReopen) { Text(stringResource(R.string.asset_reopen)) }
+        }
     }
 }
 
