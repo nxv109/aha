@@ -22,10 +22,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -42,8 +38,11 @@ enum class AssetsSection(
     PLATFORMS(R.string.assets_section_platforms),
 }
 
+/** [section] lives with the caller, so the overview can ask for the assets section (F-007). */
 @Composable
 fun AssetsTabScreen(
+    section: AssetsSection,
+    onSectionChange: (AssetsSection) -> Unit,
     onAddPlatform: () -> Unit,
     onOpenPlatform: (String) -> Unit,
     onAddAsset: () -> Unit,
@@ -51,8 +50,6 @@ fun AssetsTabScreen(
     modifier: Modifier = Modifier,
     onQuickUpdate: () -> Unit = {},
 ) {
-    var section by rememberSaveable { mutableStateOf(AssetsSection.ASSETS) }
-
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             AssetsTabTopBar(onQuickUpdate)
@@ -60,7 +57,7 @@ fun AssetsTabScreen(
                 AssetsSection.entries.forEachIndexed { index, item ->
                     SegmentedButton(
                         selected = section == item,
-                        onClick = { section = item },
+                        onClick = { onSectionChange(item) },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = AssetsSection.entries.size),
                         label = { Text(stringResource(item.labelRes)) },
                     )

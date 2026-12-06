@@ -1,6 +1,7 @@
 package com.aha.wealth.domain.quickupdate
 
 import com.aha.wealth.domain.asset.Valuation
+import kotlinx.coroutines.flow.Flow
 
 interface QuickUpdateRepository {
     /**
@@ -14,4 +15,7 @@ interface QuickUpdateRepository {
     )
 
     suspend fun get(id: String): QuickUpdate?
+
+    /** D7 of F-007: the quick update of the newest day (the last saved on a tie), or null before the first. */
+    fun observeLatest(): Flow<QuickUpdate?>
 }

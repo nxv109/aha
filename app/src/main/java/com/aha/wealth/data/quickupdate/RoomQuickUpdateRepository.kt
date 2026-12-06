@@ -4,6 +4,8 @@ import com.aha.wealth.data.asset.toEntity
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.quickupdate.QuickUpdate
 import com.aha.wealth.domain.quickupdate.QuickUpdateRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -17,6 +19,8 @@ class RoomQuickUpdateRepository @Inject constructor(
     ) = dao.save(quickUpdate.toEntity(), valuations.map { it.toEntity() }, replacedIds)
 
     override suspend fun get(id: String): QuickUpdate? = dao.get(id)?.toDomain()
+
+    override fun observeLatest(): Flow<QuickUpdate?> = dao.observeLatest().map { it?.toDomain() }
 }
 
 private fun QuickUpdate.toEntity() =

@@ -48,7 +48,8 @@ class AhaNavigationTest {
         tab("Tài sản").assertIsDisplayed().assertIsNotSelected()
         tab("Mục tiêu").assertIsDisplayed().assertIsNotSelected()
         tab("Lịch sử").assertIsDisplayed().assertIsNotSelected()
-        composeRule.onNodeWithText("Sắp có").assertIsDisplayed()
+        waitFor("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn.")
+        composeRule.onNodeWithText("Sắp có").assertDoesNotExist()
     }
 
     @Test

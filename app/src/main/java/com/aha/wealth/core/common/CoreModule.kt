@@ -5,6 +5,8 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import java.time.ZoneId
 
 @Module
@@ -19,5 +21,9 @@ abstract class CoreModule {
     companion object {
         @Provides
         fun provideZoneId(): ZoneId = ZoneId.systemDefault()
+
+        @Provides
+        @DefaultDispatcher
+        fun provideDefaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
     }
 }

@@ -1,0 +1,53 @@
+package com.aha.wealth.presentation.dashboard
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.aha.wealth.domain.dashboard.Dashboard
+import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
+
+sealed interface DashboardUiState {
+    /** The first numbers have not come yet: S0 shows nothing, so the empty state never flashes. */
+    data object Loading : DashboardUiState
+
+    data class Empty(
+        val stoppedOnly: Boolean,
+    ) : DashboardUiState
+
+    data class Content(
+        val dashboard: Dashboard,
+        val tab: AllocationTab = AllocationTab.CATEGORY,
+    ) : DashboardUiState
+}
+
+/** The two tabs of the allocation card; the picked one survives leaving S0, not reopening the app. */
+enum class AllocationTab { CATEGORY, PLATFORM }
+
+@HiltViewModel
+class DashboardViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
+    observeDashboard: ObserveDashboardUseCase,
+) : ViewModel() {
+    val uiState: StateFlow<DashboardUiState> =
+        combine(observeDashboard(), savedStateHandle.getStateFlow(TAB_KEY, AllocationTab.CATEGORY)) { dashboard, tab ->
+            if (dashboard.isEmpty) {
+                DashboardUiState.Empty(dashboard.hasStoppedOnly)
+            } else {
+                DashboardUiState.Content(dashboard, tab)
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState.Loading)
+
+    fun selectTab(tab: AllocationTab) {
+        savedStateHandle[TAB_KEY] = tab
+    }
+
+    private companion object {
+        const val TAB_KEY = "allocationTab"
+    }
+}

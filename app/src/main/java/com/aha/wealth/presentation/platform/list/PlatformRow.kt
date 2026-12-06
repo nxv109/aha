@@ -1,7 +1,6 @@
 package com.aha.wealth.presentation.platform.list
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -11,13 +10,11 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
-import com.aha.wealth.core.designsystem.MoneyText
+import com.aha.wealth.core.designsystem.ShareListItem
 import com.aha.wealth.domain.platform.PlatformHoldings
 import com.aha.wealth.domain.platform.PlatformListItem
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -32,28 +29,17 @@ private val transparentRow
 internal fun PlatformRow(
     item: PlatformListItem,
     onClick: () -> Unit,
+    showChevron: Boolean = false,
 ) {
     val platform = item.platform
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick).semantics(mergeDescendants = true) {},
-        colors = transparentRow,
-        leadingContent = {
-            Icon(platform.type.icon, contentDescription = stringResource(platform.type.labelRes))
-        },
-        headlineContent = { Text(platform.name) },
-        supportingContent = { Text(holdingsSummary(item.holdings)) },
-        trailingContent = {
-            Column(horizontalAlignment = Alignment.End) {
-                MoneyText(amount = item.holdings.totalValue, style = MaterialTheme.typography.bodyLarge)
-                item.sharePercent?.let {
-                    Text(
-                        text = stringResource(R.string.asset_share_percent, AssetFormat.percent(it)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        },
+    ShareListItem(
+        headline = platform.name,
+        summary = holdingsSummary(item.holdings),
+        amount = item.holdings.totalValue,
+        share = item.sharePercent?.let { stringResource(R.string.asset_share_percent, AssetFormat.percent(it)) },
+        onClick = onClick,
+        leading = { Icon(platform.type.icon, contentDescription = stringResource(platform.type.labelRes)) },
+        showChevron = showChevron,
     )
 }
 

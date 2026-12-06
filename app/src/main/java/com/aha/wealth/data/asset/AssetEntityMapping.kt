@@ -4,6 +4,7 @@ import com.aha.wealth.core.common.NameNormalizer
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.AssetValueOn
 import com.aha.wealth.domain.asset.AssetWithValue
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
@@ -75,3 +76,6 @@ internal fun Valuation.toEntity() =
     )
 
 internal fun AssetWithCurrentValuation.toDomain() = AssetWithValue(asset.toDomain(), current.toDomain())
+
+internal fun AssetValueOnRow.toDomain() =
+    AssetValueOn(assetId, AssetStatus.valueOf(status), stoppedAt, BigDecimal(value))

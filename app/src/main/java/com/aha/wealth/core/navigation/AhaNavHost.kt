@@ -3,19 +3,25 @@ package com.aha.wealth.core.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.aha.wealth.presentation.ComingSoonScreen
+import com.aha.wealth.presentation.asset.category.CategoryAssetsRoute
 import com.aha.wealth.presentation.asset.category.CategoryPickerRoute
 import com.aha.wealth.presentation.asset.category.form.CategoryFormRoute
 import com.aha.wealth.presentation.asset.category.manage.CategoryListRoute
 import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
 import com.aha.wealth.presentation.asset.form.AssetEditRoute
 import com.aha.wealth.presentation.asset.form.AssetFormRoute
+import com.aha.wealth.presentation.assets.AssetsSection
 import com.aha.wealth.presentation.assets.AssetsTabScreen
+import com.aha.wealth.presentation.dashboard.DashboardRoute
 import com.aha.wealth.presentation.platform.detail.PlatformDetailRoute
 import com.aha.wealth.presentation.platform.form.PlatformFormRoute
 import com.aha.wealth.presentation.quickupdate.QuickUpdateRoute
@@ -25,14 +31,27 @@ fun AhaNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
 ) {
+    var assetsSection by rememberSaveable { mutableStateOf(AssetsSection.ASSETS) }
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.OVERVIEW.route,
         modifier = modifier,
     ) {
-        composable(TopLevelDestination.OVERVIEW.route) { ComingSoonScreen() }
+        composable(TopLevelDestination.OVERVIEW.route) {
+            DashboardRoute(
+                onAddAsset = { navController.navigate(AssetRoutes.ADD) },
+                onOpenCategory = { navController.navigate(AssetRoutes.category(it)) },
+                onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
+                onOpenAssets = {
+                    assetsSection = AssetsSection.ASSETS
+                    navController.navigateToTopLevel(TopLevelDestination.ASSETS)
+                },
+            )
+        }
         composable(TopLevelDestination.ASSETS.route) {
             AssetsTabScreen(
+                section = assetsSection,
+                onSectionChange = { assetsSection = it },
                 onAddPlatform = { navController.navigate(PlatformRoutes.ADD) },
                 onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
                 onAddAsset = { navController.navigate(AssetRoutes.ADD) },
@@ -95,6 +114,12 @@ fun AhaNavHost(
                 onAddPlatform = { navController.navigate(PlatformRoutes.ADD_TO_PICK) },
                 pickedPlatformId = picked,
                 onPickedPlatformHandled = { entry.savedStateHandle.remove<String>(PlatformRoutes.PICKED_ID) },
+            )
+        }
+        composable(AssetRoutes.CATEGORY) {
+            CategoryAssetsRoute(
+                onBack = { navController.popBackStack() },
+                onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
             )
         }
         composable(AssetRoutes.DETAIL) {

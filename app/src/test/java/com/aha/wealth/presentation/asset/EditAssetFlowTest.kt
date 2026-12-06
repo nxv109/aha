@@ -89,6 +89,10 @@ class EditAssetFlowTest {
         composeRule.onNodeWithContentDescription("Thêm lựa chọn").performClick()
         composeRule.onNodeWithText("Sửa").performClick()
         waitFor(hasText("Sửa tài sản"))
+        // The title shows before the stored asset fills the form; type only once the name is there.
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasSetTextAction() and hasText("FPT")).fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeRule.onNode(hasSetTextAction() and hasText("FPT")).performTextReplacement("FPT Telecom")
         composeRule.onNodeWithText("Vietcombank").performClick()

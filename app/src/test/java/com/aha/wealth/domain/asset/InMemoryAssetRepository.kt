@@ -31,6 +31,16 @@ class InMemoryAssetRepository(
             }
         }
 
+    override fun observeValuesOn(day: LocalDate): Flow<List<AssetValueOn>> =
+        combine(assetFlow, valuationFlow) { assets, valuations ->
+            assets.mapNotNull { asset ->
+                valuations
+                    .filter { it.assetId == asset.id && it.valuationDate <= day }
+                    .minWithOrNull(newestFirst)
+                    ?.let { AssetValueOn(asset.id, asset.status, asset.stoppedAt, it.value) }
+            }
+        }
+
     override fun observeById(id: String): Flow<AssetWithValue?> =
         observeAll().map { all ->
             all.firstOrNull {

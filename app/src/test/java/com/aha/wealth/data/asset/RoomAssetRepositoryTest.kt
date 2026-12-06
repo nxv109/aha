@@ -10,6 +10,7 @@ import com.aha.wealth.data.platform.PlatformEntity
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.AssetValueOn
 import com.aha.wealth.domain.asset.AssetWithValue
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.Valuation
@@ -211,5 +212,47 @@ class RoomAssetRepositoryTest {
                 DefaultAssetCategories.all.map { it.id to it.defaultMethod.name },
                 dao.categories().map { it.id to it.defaultMethod },
             )
+        }
+
+    @Test
+    fun theValueOnADayIsEachAssetsLatestValuationUpToThatDay() =
+        runTest {
+            val dec3 = LocalDate.of(2026, 12, 3)
+            repository.create(gold(), valuation("nov", date = LocalDate.of(2026, 11, 1), value = "1"))
+            dao.insertValuation(valuation("dec3-first", date = dec3, createdAt = 10L, value = "2").toEntity())
+            dao.insertValuation(valuation("dec3-last", date = dec3, createdAt = 20L, value = "3").toEntity())
+            dao.insertValuation(valuation("dec5", date = LocalDate.of(2026, 12, 5), value = "4").toEntity())
+            repository.create(
+                gold("later", status = AssetStatus.STOPPED),
+                valuation("later-1", assetId = "later", date = LocalDate.of(2026, 12, 4), value = "9"),
+            )
+
+            assertEquals(
+                listOf(AssetValueOn("gold-1", AssetStatus.TRACKED, null, BigDecimal("3"))),
+                repository.observeValuesOn(dec3).first(),
+            )
+            assertEquals(
+                listOf(
+                    AssetValueOn("gold-1", AssetStatus.TRACKED, null, BigDecimal("3")),
+                    AssetValueOn("later", AssetStatus.STOPPED, 9L, BigDecimal("9")),
+                ),
+                repository.observeValuesOn(LocalDate.of(2026, 12, 4)).first().sortedBy { it.assetId },
+            )
+            assertEquals(emptyList<AssetValueOn>(), repository.observeValuesOn(LocalDate.of(2026, 10, 31)).first())
+        }
+
+    @Test
+    fun theValueOnADayEmitsAgainWhenAValuationIsAdded() =
+        runTest {
+            val dec3 = LocalDate.of(2026, 12, 3)
+            repository.create(gold(), valuation("v1", date = LocalDate.of(2026, 12, 1), value = "1"))
+
+            repository.observeValuesOn(dec3).test {
+                assertEquals(listOf("1"), awaitItem().map { it.value.toPlainString() })
+
+                dao.insertValuation(valuation("v2", date = dec3, value = "2").toEntity())
+                assertEquals(listOf("2"), awaitItem().map { it.value.toPlainString() })
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 }
