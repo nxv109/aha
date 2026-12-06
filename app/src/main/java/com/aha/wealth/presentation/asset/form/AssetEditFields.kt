@@ -29,15 +29,16 @@ import androidx.compose.ui.semantics.Role
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.presentation.asset.categoryColor
-import com.aha.wealth.presentation.asset.categoryLabelRes
+import com.aha.wealth.presentation.asset.label
 import com.aha.wealth.presentation.asset.labelRes
 
 /** The "Loại: {nhóm}" line of the edit form, opening the list of groups A4 allows. */
 @Composable
 internal fun CategoryChooser(
-    categoryId: String,
-    categories: List<String>,
+    category: AssetCategory?,
+    categories: List<AssetCategory>,
     onChoose: (String) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -53,17 +54,19 @@ internal fun CategoryChooser(
                         onClick = { expanded = true },
                     ),
         ) {
-            CategoryLine(categoryId)
+            CategoryLine(category)
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            categories.forEach { id ->
+            categories.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(categoryLabelRes(id))) },
-                    leadingIcon = { Box(Modifier.size(AhaSize.iconSm / 2).background(categoryColor(id), CircleShape)) },
+                    text = { Text(option.label()) },
+                    leadingIcon = {
+                        Box(Modifier.size(AhaSize.iconSm / 2).background(categoryColor(option.id), CircleShape))
+                    },
                     onClick = {
                         expanded = false
-                        onChoose(id)
+                        onChoose(option.id)
                     },
                 )
             }

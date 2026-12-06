@@ -7,6 +7,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.AssetCategory
+import com.aha.wealth.domain.asset.DefaultAssetCategories
+import com.aha.wealth.domain.asset.customCategory
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -23,9 +26,9 @@ class CategoryPickerScreenTest {
     private val picked = mutableListOf<String>()
     private var closes = 0
 
-    private fun show() =
+    private fun show(categories: List<AssetCategory> = DefaultAssetCategories.all) =
         composeRule.setContent {
-            AhaTheme { CategoryPickerScreen(onPick = { picked += it }, onClose = { closes++ }) }
+            AhaTheme { CategoryPickerScreen(categories, onPick = { picked += it }, onClose = { closes++ }) }
         }
 
     @Test
@@ -59,5 +62,16 @@ class CategoryPickerScreenTest {
 
         assertEquals(listOf("deposit"), picked)
         assertEquals(1, closes)
+    }
+
+    @Test
+    fun theOwnersGroupsFollowTheDefaultOnesAndArePickedById() {
+        show(DefaultAssetCategories.all + customCategory("c1", "Bảo hiểm"))
+
+        composeRule.onNodeWithText("Bảo hiểm", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Nhóm của bạn", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Bảo hiểm", useUnmergedTree = true).performClick()
+
+        assertEquals(listOf("c1"), picked)
     }
 }

@@ -384,4 +384,13 @@ class QuickUpdateScreenTest {
         assertEquals(listOf("keep", "discard"), calls)
         assertEquals(1, closeClicks)
     }
+
+    // F-004: a custom group id falls to the generic amount label, so the row needs no change.
+    @Test
+    fun aTotalValueRowInACustomGroupAsksForTheCurrentValue() {
+        val row = depositRow("ins").let { it.copy(asset = it.asset.copy(categoryId = "c1")) }
+        show(editing(QuickUpdateRowState(row, RowEntry.Untouched, false)))
+
+        field("Giá trị hiện tại").assertExists()
+    }
 }

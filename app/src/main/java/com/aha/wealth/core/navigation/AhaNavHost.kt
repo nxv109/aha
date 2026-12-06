@@ -9,7 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.aha.wealth.presentation.ComingSoonScreen
-import com.aha.wealth.presentation.asset.category.CategoryPickerScreen
+import com.aha.wealth.presentation.asset.category.CategoryPickerRoute
 import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
 import com.aha.wealth.presentation.asset.form.AssetEditRoute
 import com.aha.wealth.presentation.asset.form.AssetFormRoute
@@ -45,7 +45,7 @@ fun AhaNavHost(
             )
         }
         composable(AssetRoutes.ADD) {
-            CategoryPickerScreen(
+            CategoryPickerRoute(
                 onPick = { navController.navigate(AssetRoutes.form(it)) },
                 onClose = { navController.popBackStack() },
             )

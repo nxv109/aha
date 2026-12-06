@@ -31,17 +31,19 @@ import androidx.compose.ui.text.withStyle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetValidation
 import com.aha.wealth.presentation.asset.categoryColor
-import com.aha.wealth.presentation.asset.categoryLabelRes
+import com.aha.wealth.presentation.asset.label
 
 @Composable
 internal fun CategoryLine(
-    categoryId: String,
+    category: AssetCategory?,
     modifier: Modifier = Modifier,
 ) {
+    val categoryId = category?.id.orEmpty()
     val prefix = stringResource(R.string.asset_form_category)
-    val name = stringResource(categoryLabelRes(categoryId))
+    val name = category?.label().orEmpty()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm),

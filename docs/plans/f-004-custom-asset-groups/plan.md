@@ -199,13 +199,13 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** Thêm `CategoryPickerViewModel` (nhóm đang hoạt động từ repository); `CategoryPickerScreen` vẽ từ danh sách đó, gợi ý nhóm tự tạo "Nhóm của bạn". `AssetFormUiState` mang `AssetCategory` thay cho id ở dòng "Loại" và danh sách đổi nhóm; `AssetFormSections`, `AssetEditFields` dùng `label()`; gợi ý tên của nhóm tự tạo "Ví dụ: tên khoản". Thu hẹp: xoá `PlatformHoldings.categoryIds` và các trường id tạm của Task 4–5; `categoryLabelRes` thành `private` trong `CategoryLabel.kt`.
 
 **Acceptance criteria:**
-- [ ] Test S5, S6 và các test luồng F-002 (`AddAssetFlowTest`, `EditAssetFlowTest`) vẫn xanh.
-- [ ] `grep -rn "categoryLabelRes\|DefaultAssetCategories" app/src/main` chỉ còn trong `CategoryLabel.kt`, `CategoryPickerScreen` (gợi ý nhóm mặc định), `domain/asset/AssetCategory.kt` và data.
-- [ ] Nhóm tự tạo dựng bằng DAO hiện ở S5 sau "Tài sản khác"; mở S6 với nhóm đó: "Loại: {tên}", cách định giá theo `defaultMethod`, đơn vị "đơn vị".
-- [ ] Tài sản `TOTAL_VALUE` ở nhóm tự tạo: ô số tiền ở sheet định giá (F-006) và ở dòng cập nhật nhanh (F-005) có nhãn "Giá trị hiện tại" (thêm test, không sửa code).
+- [x] Test S5, S6 và các test luồng F-002 (`AddAssetFlowTest`, `EditAssetFlowTest`) vẫn xanh.
+- [x] `grep -rn "categoryLabelRes\|DefaultAssetCategories" app/src/main` chỉ còn trong `CategoryLabel.kt`, `CategoryPickerScreen` (gợi ý nhóm mặc định), `domain/asset/AssetCategory.kt` và data.
+- [x] Nhóm tự tạo dựng bằng DAO hiện ở S5 sau "Tài sản khác"; mở S6 với nhóm đó: "Loại: {tên}", cách định giá theo `defaultMethod`, đơn vị "đơn vị".
+- [x] Tài sản `TOTAL_VALUE` ở nhóm tự tạo: ô số tiền ở sheet định giá (F-006) và ở dòng cập nhật nhanh (F-005) có nhãn "Giá trị hiện tại" (thêm test, không sửa code).
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 3, Task 4, Task 5
 
@@ -216,6 +216,14 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `CategoryPickerViewModelTest` (mới), `AssetFormScreenTest`, `AssetEditScreenTest`, `ValuationSheetContentTest`, `QuickUpdateScreenTest`
 
 **Estimated scope:** L (vượt 5 file vì thu hẹp; nếu dài, tách phần thu hẹp thành task riêng)
+
+**Kết quả:**
+- `CategoryPickerViewModel` lấy các nhóm đang hoạt động từ repository. `CategoryPickerRoute` (dùng trong `AhaNavHost`) truyền danh sách vào `CategoryPickerScreen`; thẻ nhóm tự tạo có dòng gợi ý "Nhóm của bạn".
+- `AssetFormUiState` mang `category: AssetCategory?` (`categoryId` thành thuộc tính tính ra) và `categories: List<AssetCategory>`. `CategoryLine`, `CategoryChooser` và màn chọn dùng `label()`. Nhóm tự tạo có gợi ý tên "Ví dụ: tên khoản"; nhãn ô số tiền vẫn rơi vào "Giá trị hiện tại".
+- Thu hẹp: `categoryLabelRes` chuyển vào `CategoryLabel.kt`, để `internal` vì `Migration3To4Test` cần so khoá tên. Kết quả grep chỉ còn ở `CategoryLabel.kt`, `AssetCategory.kt` và `RoomAssetCategoryRepository`. `PlatformHoldings.categoryIds` đã bỏ từ Task 4.
+- F-005/F-006 không sửa code. Đã thêm test: sheet định giá và dòng cập nhật nhanh của tài sản tổng giá trị trong nhóm tự tạo đều có ô "Giá trị hiện tại".
+- Test mới: màn chọn với nhóm tự tạo; `CategoryPickerViewModelTest` (bỏ nhóm lưu trữ, xếp theo `sortOrder`); form thêm và form sửa với nhóm tự tạo; ViewModel form với nhóm "Số lượng × giá" tự tạo. 3 test giao diện đỏ vì assertion trước khi đổi sang `label()`. Hai test viết sai giả định đã được sửa: dòng "Loại: …" là một chuỗi gộp, và placeholder chỉ hiện khi ô có focus.
+- Cổng: 498 test, 98,9% dòng, 94,2% nhánh, lint 0 lỗi.
 
 ### Checkpoint: Phase 1
 - [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.

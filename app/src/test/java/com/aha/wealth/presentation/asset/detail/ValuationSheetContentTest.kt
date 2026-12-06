@@ -1,5 +1,7 @@
 package com.aha.wealth.presentation.asset.detail
 
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -193,5 +195,13 @@ class ValuationSheetContentTest {
         composeRule.onNodeWithText("Huỷ").performClick()
         composeRule.onNodeWithText("Xoá").performClick()
         assertEquals(listOf("keepValuation", "confirmDelete"), calls)
+    }
+
+    // F-004: a custom group id falls to the generic amount label, so the sheet needs no change.
+    @Test
+    fun aTotalValueAssetInACustomGroupAsksForTheCurrentValue() {
+        show(deposit().copy(categoryId = "c1"))
+
+        composeRule.onNode(hasSetTextAction() and hasText("Giá trị hiện tại")).assertExists()
     }
 }

@@ -152,15 +152,15 @@ fun AssetFormScreen(
             verticalArrangement = Arrangement.spacedBy(AhaSpace.xs),
         ) {
             if (state.categories.size > 1) {
-                CategoryChooser(state.categoryId, state.categories, actions.onCategoryChange)
+                CategoryChooser(state.category, state.categories, actions.onCategoryChange)
             } else {
-                CategoryLine(state.categoryId, Modifier.padding(bottom = AhaSpace.sm))
+                CategoryLine(state.category, Modifier.padding(bottom = AhaSpace.sm))
             }
             AssetTextField(
                 value = draft.name,
                 onValueChange = actions.onNameChange,
                 label = stringResource(R.string.asset_form_name),
-                placeholder = stringResource(namePlaceholderRes(state.categoryId)),
+                placeholder = stringResource(namePlaceholderRes(state.category)),
                 error = state.errors.messageFor(AssetField.NAME),
                 maxCount = AssetValidation.NAME_MAX_LENGTH,
             )

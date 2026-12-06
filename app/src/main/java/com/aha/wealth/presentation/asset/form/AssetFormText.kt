@@ -4,12 +4,14 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.aha.wealth.R
+import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetValidation
 
 @StringRes
-internal fun namePlaceholderRes(categoryId: String): Int =
-    when (categoryId) {
+internal fun namePlaceholderRes(category: AssetCategory?): Int =
+    when (category?.takeIf { it.isDefault }?.id) {
+        null -> R.string.asset_name_hint_custom
         "cash" -> R.string.asset_name_hint_cash
         "deposit" -> R.string.asset_name_hint_deposit
         "gold" -> R.string.asset_name_hint_gold

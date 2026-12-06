@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.asset.form
 
+import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetEdit
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetUnit
@@ -43,7 +44,8 @@ data class AssetDraft(
 }
 
 data class AssetFormUiState(
-    val categoryId: String = "",
+    /** The asset's group; null only while loading. */
+    val category: AssetCategory? = null,
     val today: LocalDate = LocalDate.MIN,
     val draft: AssetDraft = AssetDraft(),
     val initialDraft: AssetDraft = AssetDraft(),
@@ -60,8 +62,10 @@ data class AssetFormUiState(
     val canChangeMethod: Boolean = false,
     val isEdit: Boolean = false,
     /** The groups the edit form offers (A4); empty when adding. */
-    val categories: List<String> = emptyList(),
+    val categories: List<AssetCategory> = emptyList(),
 ) {
+    val categoryId: String get() = category?.id.orEmpty()
+
     val hasChanges: Boolean get() = draft != initialDraft
 
     /** Quantity × price worked out while typing, or null until both are positive numbers. */

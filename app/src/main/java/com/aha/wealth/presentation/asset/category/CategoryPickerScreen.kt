@@ -23,19 +23,33 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
-import com.aha.wealth.domain.asset.DefaultAssetCategories
+import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.presentation.asset.categoryColor
-import com.aha.wealth.presentation.asset.categoryLabelRes
+import com.aha.wealth.presentation.asset.label
+
+@Composable
+fun CategoryPickerRoute(
+    onPick: (categoryId: String) -> Unit,
+    onClose: () -> Unit,
+    viewModel: CategoryPickerViewModel = hiltViewModel(),
+) {
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    CategoryPickerScreen(categories = categories, onPick = onPick, onClose = onClose)
+}
 
 @Composable
 fun CategoryPickerScreen(
+    categories: List<AssetCategory>,
     onPick: (categoryId: String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -60,13 +74,17 @@ fun CategoryPickerScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = AhaSpace.sm),
             )
-            DefaultAssetCategories.all.map { it.id }.chunked(2).forEach { row ->
+            categories.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier.height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm),
                 ) {
-                    row.forEach { id ->
-                        CategoryCard(id, onClick = { onPick(id) }, modifier = Modifier.weight(1f).fillMaxHeight())
+                    row.forEach { category ->
+                        CategoryCard(
+                            category,
+                            onClick = { onPick(category.id) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
@@ -77,10 +95,11 @@ fun CategoryPickerScreen(
 
 @Composable
 private fun CategoryCard(
-    categoryId: String,
+    category: AssetCategory,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val categoryId = category.id
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(AhaRadius.card),
@@ -92,9 +111,12 @@ private fun CategoryCard(
             verticalArrangement = Arrangement.spacedBy(AhaSpace.xs),
         ) {
             Box(Modifier.size(AhaSize.iconSm / 2).background(categoryColor(categoryId), CircleShape))
-            Text(text = stringResource(categoryLabelRes(categoryId)), style = MaterialTheme.typography.titleSmall)
+            Text(text = category.label(), style = MaterialTheme.typography.titleSmall)
             Text(
-                text = stringResource(categoryHintRes(categoryId)),
+                text =
+                    stringResource(
+                        if (category.isDefault) categoryHintRes(categoryId) else R.string.asset_category_hint_custom,
+                    ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -108,7 +108,11 @@ class AssetEditViewModelTest {
     @Test
     fun withOneValuationTheGroupCanMoveAndTheUnitFollowsTheNewGroup() {
         val viewModel = viewModel()
-        assertEquals(listOf("gold", "stock", "etf", "fund", "bond", "other"), viewModel.uiState.value.categories)
+        assertEquals(
+            listOf("gold", "stock", "etf", "fund", "bond", "other"),
+            viewModel.uiState.value.categories
+                .map { it.id },
+        )
 
         viewModel.onCategoryChange("gold")
 
@@ -127,7 +131,7 @@ class AssetEditViewModelTest {
         val viewModel = viewModel(repository(fpt, valuations = listOf(valuation("a"), valuation("b"))))
 
         val state = viewModel.uiState.value
-        assertEquals(listOf("stock"), state.categories)
+        assertEquals(listOf("stock"), state.categories.map { it.id })
         assertEquals(emptyList<AssetUnit>(), state.units)
         viewModel.onCategoryChange("gold")
         assertEquals("stock", viewModel.uiState.value.categoryId)

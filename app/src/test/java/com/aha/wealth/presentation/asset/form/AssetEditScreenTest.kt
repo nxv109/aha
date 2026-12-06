@@ -7,8 +7,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.testPlatform
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -49,6 +52,7 @@ class AssetEditScreenTest {
     private fun show(
         categoryId: String = "stock",
         categories: List<String> = listOf("gold", "stock", "etf", "fund", "bond", "other"),
+        extra: List<AssetCategory> = emptyList(),
         units: List<AssetUnit> = listOf(AssetUnit.SHARE),
         unit: AssetUnit? = AssetUnit.SHARE,
         method: ValuationMethod = ValuationMethod.QUANTITY_PRICE,
@@ -63,9 +67,10 @@ class AssetEditScreenTest {
                 note = "Mua đợt 1",
                 categoryId = categoryId,
             )
+        val categoryList = categories.map(::defaultCategory) + extra
         val state =
             AssetFormUiState(
-                categoryId = categoryId,
+                category = categoryList.firstOrNull { it.id == categoryId } ?: defaultCategory(categoryId),
                 draft = draft,
                 initialDraft = draft,
                 platforms = listOf(testPlatform("vcb", "Vietcombank"), testPlatform("tcb", "Techcombank")),
@@ -73,7 +78,7 @@ class AssetEditScreenTest {
                 isLoading = false,
                 units = units,
                 isEdit = true,
-                categories = categories,
+                categories = categoryList,
             )
         composeRule.setContent { AhaTheme { AssetFormScreen(state = state, actions = actions) } }
     }
@@ -140,5 +145,21 @@ class AssetEditScreenTest {
 
         text("Tổng giá trị").assertIsDisplayed()
         assertEquals(0, count("Số dư gốc"))
+    }
+
+    @Test
+    fun aCustomGroupIsOfferedByItsNameAndShownByItWhenChosen() {
+        show(
+            categoryId = "c1",
+            categories = listOf("cash", "deposit"),
+            extra = listOf(customCategory("c1", "Bảo hiểm")),
+            units = emptyList(),
+            unit = null,
+            method = ValuationMethod.TOTAL_VALUE,
+        )
+
+        text("Loại: Bảo hiểm").performClick()
+        text("Tiền mặt").assertIsDisplayed()
+        text("Bảo hiểm").assertIsDisplayed()
     }
 }

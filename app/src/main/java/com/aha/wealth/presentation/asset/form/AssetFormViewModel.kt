@@ -57,7 +57,7 @@ class AssetFormViewModel @Inject constructor(
                 )
             state.value =
                 AssetFormUiState(
-                    categoryId = categoryId,
+                    category = category,
                     today = today,
                     draft = draft,
                     initialDraft = draft,

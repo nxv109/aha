@@ -59,13 +59,13 @@ class AssetEditViewModel @Inject constructor(
             )
         state.value =
             AssetFormUiState(
-                categoryId = stored.categoryId,
+                category = categoryOf(stored.categoryId) ?: AssetCategory.unknown(stored.categoryId),
                 draft = draft,
                 initialDraft = draft,
                 moreExpanded = true,
                 units = unitsOf(stored.categoryId),
                 isEdit = true,
-                categories = AssetEditRules.categoriesFor(stored, valuationCount, allCategories).map { it.id },
+                categories = AssetEditRules.categoriesFor(stored, valuationCount, allCategories),
             )
         platforms.observeAll().collect { all ->
             val offered = all.filter { it.status == PlatformStatus.ACTIVE || it.id == stored.platformId }
@@ -74,9 +74,9 @@ class AssetEditViewModel @Inject constructor(
     }
 
     fun onCategoryChange(categoryId: String) {
-        if (categoryId !in state.value.categories) return
+        val category = state.value.categories.firstOrNull { it.id == categoryId } ?: return
         val units = unitsOf(categoryId)
-        edit(change = { copy(categoryId = categoryId, units = units) }) {
+        edit(change = { copy(category = category, units = units) }) {
             val byQuantity = valuationMethod == ValuationMethod.QUANTITY_PRICE
             val categoryUnits = categoryOf(categoryId)?.units.orEmpty()
             copy(
