@@ -30,10 +30,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.aha.wealth.R
 import com.aha.wealth.core.database.AHA_DATABASE_VERSION
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
+import com.aha.wealth.core.designsystem.AmountVisibility
+import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.presentation.platform.list.GroupedRow
 
 @Composable
@@ -41,6 +44,7 @@ fun SettingsRoute(
     onBack: () -> Unit,
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val versionName =
@@ -56,12 +60,13 @@ fun SettingsRoute(
         onBack = onBack,
         onOpenStaleThresholds = onOpenStaleThresholds,
         onOpenCategories = onOpenCategories,
+        onHideAmounts = viewModel::setHideAmounts,
     )
 }
 
 /**
- * S-S1 of F-019, as far as F-008 needs it: only the rows of features already built. Every later feature adds its own
- * group or row.
+ * S-S1 of F-019: only the rows of features already built (F-009 display, F-008 and F-004 data, about). Every later
+ * feature adds its own group or row. The "Ẩn số tiền" switch shows the one hide setting the app provides (F-009 H1).
  */
 @Composable
 fun SettingsScreen(
@@ -70,6 +75,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
+    onHideAmounts: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -91,6 +97,16 @@ fun SettingsScreen(
                     ),
             verticalArrangement = Arrangement.spacedBy(AhaSpace.sectionGap),
         ) {
+            Section(stringResource(R.string.settings_section_display)) {
+                GroupedRow(0, 1) {
+                    SwitchRow(
+                        label = stringResource(R.string.settings_hide_amounts),
+                        supporting = stringResource(R.string.settings_hide_amounts_supporting),
+                        checked = LocalAmountVisibility.current == AmountVisibility.HIDDEN,
+                        onCheckedChange = onHideAmounts,
+                    )
+                }
+            }
             Section(stringResource(R.string.settings_section_data)) {
                 GroupedRow(0, 2) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
                 GroupedRow(1, 2) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
@@ -107,61 +123,6 @@ fun SettingsScreen(
             Footer()
         }
     }
-}
-
-/** A small title over one card whose rows are split by dividers. */
-@Composable
-private fun Section(
-    title: String,
-    rows: @Composable () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = AhaSpace.lg).semantics { heading() },
-        )
-        Column { rows() }
-    }
-}
-
-@Composable
-private fun NavRow(
-    label: String,
-    onClick: () -> Unit,
-) {
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = { Text(label) },
-        trailingContent = {
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-    )
-}
-
-@Composable
-private fun InfoRow(
-    label: String,
-    value: String,
-) {
-    ListItem(
-        modifier = Modifier.semantics(mergeDescendants = true) {},
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = { Text(label) },
-        trailingContent = {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-    )
 }
 
 @Composable

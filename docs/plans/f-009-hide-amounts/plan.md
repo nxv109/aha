@@ -228,9 +228,9 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Description:** Thêm nhóm **Hiển thị** lên đầu S-S1 (thứ tự nhóm theo F-019: Hiển thị, …, Dữ liệu, Giới thiệu), gồm một dòng công tắc "Ẩn số tiền" với dòng phụ "Che mọi số tiền bằng ••••••. Đổi nhanh bằng nút con mắt ở Tổng quan." Thêm `SettingsViewModel` (`setHideAmounts`). Tách các dòng ra `SettingsRows.kt` để mỗi file dưới 200 dòng.
 
 **Acceptance criteria:**
-- [ ] Nhóm Hiển thị nằm trên nhóm Dữ liệu; công tắc bật đúng khi `LocalAmountVisibility` là `HIDDEN`.
-- [ ] Gạt công tắc → repository nhận `setHideAmounts` đúng giá trị; dòng có vai trò `Switch` cho trình đọc màn hình.
-- [ ] Test S-S1 cũ (thứ tự nhóm, phiên bản, chân trang) vẫn xanh sau khi tách file.
+- [x] Nhóm Hiển thị nằm trên nhóm Dữ liệu; công tắc bật đúng khi `LocalAmountVisibility` là `HIDDEN`.
+- [x] Gạt công tắc → repository nhận `setHideAmounts` đúng giá trị; dòng có vai trò `Switch` cho trình đọc màn hình.
+- [x] Test S-S1 cũ (thứ tự nhóm, phiên bản, chân trang) vẫn xanh sau khi tách file.
 
 **Verification:** cổng đầy đủ.
 
@@ -239,6 +239,11 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Files likely touched:** `presentation/settings/SettingsScreen.kt`, `presentation/settings/SettingsRows.kt` (mới), `presentation/settings/SettingsViewModel.kt` (mới), `res/values/strings.xml`. Test: `SettingsScreenTest`, `SettingsViewModelTest` (mới).
 
 **Estimated scope:** M.
+
+**Kết quả (2026-12-06):** Xong, cổng xanh; lint không thêm cảnh báo. `SettingsScreen.kt` 144 dòng, `SettingsRows.kt` 94 dòng.
+- Công tắc đọc `LocalAmountVisibility`, giống nút mắt; `SettingsRoute` lấy `SettingsViewModel` qua `hiltViewModel()`.
+- `SwitchRow` dùng `Modifier.toggleable(role = Role.Switch)` cho cả dòng; `Switch` bên trong không nhận chạm riêng.
+- `SettingsScreenTest`: thêm nhóm Hiển thị vào thứ tự; bỏ "Hiển thị" và "Ẩn số tiền" khỏi danh sách "chưa có".
 
 ### Checkpoint: Che số tiền
 - [ ] Cổng xanh. Người dùng xem S0, S7, cập nhật nhanh và Cài đặt khi ẩn trước khi sang T7.

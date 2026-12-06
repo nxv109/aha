@@ -88,6 +88,9 @@
     <string name="stale_summary_rest">\u0020số liệu cũ · %1$s%% tổng tài sản</string>
     <string name="stale_summary_label" tools:ignore="PluralsCandidate">%1$d tài sản số liệu cũ, %2$s phần trăm tổng tài sản. Mở cập nhật nhanh</string>
     <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_display">Hiển thị</string>
+    <string name="settings_hide_amounts">Ẩn số tiền</string>
+    <string name="settings_hide_amounts_supporting">Che mọi số tiền bằng ••••••. Đổi nhanh bằng nút con mắt ở Tổng quan.</string>
     <string name="settings_section_data">Dữ liệu</string>
     <string name="settings_section_about">Giới thiệu</string>
     <string name="settings_version">Phiên bản</string>

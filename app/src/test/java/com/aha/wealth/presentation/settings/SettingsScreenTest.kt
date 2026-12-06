@@ -1,13 +1,19 @@
 package com.aha.wealth.presentation.settings
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.core.designsystem.AmountVisibility
+import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -23,16 +29,19 @@ class SettingsScreenTest {
 
     private val calls = mutableListOf<String>()
 
-    private fun show() {
+    private fun show(visibility: AmountVisibility = AmountVisibility.VISIBLE) {
         composeRule.setContent {
             AhaTheme {
-                SettingsScreen(
-                    versionName = "0.1.0",
-                    databaseVersion = 5,
-                    onBack = { calls += "back" },
-                    onOpenStaleThresholds = { calls += "thresholds" },
-                    onOpenCategories = { calls += "categories" },
-                )
+                CompositionLocalProvider(LocalAmountVisibility provides visibility) {
+                    SettingsScreen(
+                        versionName = "0.1.0",
+                        databaseVersion = 5,
+                        onBack = { calls += "back" },
+                        onOpenStaleThresholds = { calls += "thresholds" },
+                        onOpenCategories = { calls += "categories" },
+                        onHideAmounts = { calls += "hide:$it" },
+                    )
+                }
             }
         }
     }
@@ -44,12 +53,21 @@ class SettingsScreenTest {
             .boundsInRoot.top
 
     @Test
-    fun theDataAndAboutGroupsComeInOrderWithTheirRowsAndValues() {
+    fun theDisplayDataAndAboutGroupsComeInOrderWithTheirRowsAndValues() {
         show()
 
         composeRule.onNodeWithText("Cài đặt").assertIsDisplayed()
         val order =
-            listOf("Dữ liệu", "Ngưỡng số liệu cũ", "Nhóm tài sản", "Giới thiệu", "Phiên bản", "Cấu trúc dữ liệu")
+            listOf(
+                "Hiển thị",
+                "Ẩn số tiền",
+                "Dữ liệu",
+                "Ngưỡng số liệu cũ",
+                "Nhóm tài sản",
+                "Giới thiệu",
+                "Phiên bản",
+                "Cấu trúc dữ liệu",
+            )
         assertEquals(order, order.sortedBy { top(it) })
         composeRule.onNode(hasText("Phiên bản") and hasText("0.1.0")).assertIsDisplayed()
         composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v5")).assertIsDisplayed()
@@ -63,7 +81,7 @@ class SettingsScreenTest {
     fun noRowOfAFeatureThatIsNotThereYet() {
         show()
 
-        listOf("Hiển thị", "Bảo mật", "Nhắc nhở", "Sao lưu", "Ẩn số tiền", "Mã PIN").forEach {
+        listOf("Bảo mật", "Nhắc nhở", "Sao lưu", "Mã PIN").forEach {
             composeRule.onNodeWithText(it, substring = true).assertDoesNotExist()
         }
     }
@@ -77,5 +95,26 @@ class SettingsScreenTest {
         composeRule.onNodeWithContentDescription("Quay lại").performClick()
 
         assertEquals(listOf("thresholds", "categories", "back"), calls)
+    }
+
+    @Test
+    fun theHideAmountsSwitchFollowsTheOneSettingAndChangesIt() {
+        show(AmountVisibility.VISIBLE)
+
+        composeRule
+            .onNodeWithText("Che mọi số tiền bằng ••••••. Đổi nhanh bằng nút con mắt ở Tổng quan.", substring = true)
+            .assertIsDisplayed()
+        composeRule.onNode(isToggleable() and hasText("Ẩn số tiền")).assertIsOff().performClick()
+
+        assertEquals(listOf("hide:true"), calls)
+    }
+
+    @Test
+    fun whileAmountsAreHiddenTheSwitchIsOnAndTurnsItOff() {
+        show(AmountVisibility.HIDDEN)
+
+        composeRule.onNode(isToggleable() and hasText("Ẩn số tiền")).assertIsOn().performClick()
+
+        assertEquals(listOf("hide:false"), calls)
     }
 }
