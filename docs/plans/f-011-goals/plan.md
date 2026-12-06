@@ -457,9 +457,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - Kiểm trên máy thật ở chế độ sáng và tối: G-S1–G-S6, hộp thoại chọn tháng, thẻ S7, tab S0, TalkBack ở thanh tiến độ và biểu đồ.
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh; không log số tiền (`grep -rn "Log\." app/src/main` không thêm chỗ nào).
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Trên máy: đúng màu theme ở hai chế độ; G-S5, G-S6 và hộp thoại chọn tháng (không có bản mẫu) dùng được.
+- [x] Luồng trên xanh; không log số tiền (`grep -rn "Log\." app/src/main` không thêm chỗ nào).
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
+- [x] Trên máy: đúng màu theme ở hai chế độ; G-S5, G-S6 và hộp thoại chọn tháng (không có bản mẫu) dùng được.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy (bật `stay awake` khi test, tắt khi xong; sao lưu DB trước khi nhập mẫu, khôi phục sau).
 
@@ -469,8 +469,21 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 
 **Estimated scope:** S.
 
+**Kết quả:** `GoalAcceptanceFlowTest` (Hilt, DB thật, đồng hồ thật) chạy trên `GoalFlowSample` (bộ mẫu của spec, hạn = tháng này + 6). Tách khỏi `GoalFlowTest` vì file đó đã 182 dòng. Năm luồng:
+  1. Phân bổ 60% A và 100% B từ G-S2: 85%, "Còn thiếu 30.000.000 ₫", gợi ý 4.286.000 ₫. Thêm định giá 210.000.000 ₫ thì lên 88%.
+  2. Ngừng theo dõi B: G-S2 hiện "100% · Đã ngừng theo dõi", còn 60%. Tổng ở S0 từ 335tr xuống 285tr theo F-002, phân bổ không đổi tổng.
+  3. Tab "Mục tiêu" ở S0: 50,7% / 49,3%, chạm mở G-S2.
+  4. Tạm dừng → tiếp tục → hoàn thành: phân bổ giữ, vẫn 85%. Ẩn số tiền thì không còn số tiền nào trên G-S2.
+  5. Xoá mục tiêu: phân bổ bị xoá, S7 về "Chưa phân bổ vào mục tiêu nào."
+
+Bước cập nhật giá và ngừng theo dõi ghi qua repository; giao diện của hai bước này do F-006 và F-002 đã test. Không thêm `Log.` nào trong `app/src/main`.
+
+Kiểm trên Z2461 ở chế độ sáng và tối, dùng dữ liệu mẫu nhập bằng SQL; DB được sao lưu trước và khôi phục sau, khớp từng byte. Đã xem S0 (tab Mục tiêu, ẩn số tiền), G-S1 (nhóm thu gọn và mở), G-S2 (biểu đồ, menu, ẩn số tiền), G-S3, hộp thoại chọn tháng, G-S4 (điền sẵn 36%), G-S5, thẻ S7 và G-S6 (vượt 100%: lỗi màu `error`, "Lưu" mờ). TalkBack đọc "85% hoàn thành" và "Lịch sử tiến độ 3 tháng, từ 57% đến 85%".
+
+Sửa một lỗi: dòng "Chưa phân bổ" ở S0 không có mũi tên nên số tiền lệch so với các dòng mục tiêu; nay chừa chỗ bằng `AhaSize.icon + AhaSpace.sm` (commit riêng `fix(goal)`). Cổng xanh: 946 test, line 98,9%, branch 93,1%, lint 8.
+
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (backup chuyển sang F-017 theo OQ3).
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
