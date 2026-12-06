@@ -37,6 +37,7 @@ class AssetDetailActions(
     val onConfirmDelete: () -> Unit,
     val onDismissDialog: () -> Unit,
     val onUpdateValue: () -> Unit = {},
+    val onOpenValuation: (valuationId: String) -> Unit = {},
 )
 
 @Composable
@@ -68,6 +69,7 @@ fun AssetDetailRoute(
                 onConfirmDelete = viewModel::confirmDelete,
                 onDismissDialog = viewModel::dismissDialog,
                 onUpdateValue = sheetViewModel::openAdd,
+                onOpenValuation = sheetViewModel::openEdit,
             ),
         message = message,
         onMessageShown = sheetViewModel::onMessageShown,
@@ -82,6 +84,9 @@ fun AssetDetailRoute(
                 onRequestClose = sheetViewModel::requestClose,
                 onConfirmDiscard = sheetViewModel::confirmDiscard,
                 onDismissDiscard = sheetViewModel::dismissDiscard,
+                onDelete = sheetViewModel::requestDelete,
+                onConfirmDelete = sheetViewModel::confirmDelete,
+                onDismissDelete = sheetViewModel::dismissDelete,
             ),
     )
 }
@@ -133,8 +138,12 @@ private fun messageText(message: ValuationMessage): String =
             )
         }
 
-        is ValuationMessage.Edited, is ValuationMessage.Deleted -> {
-            ""
+        is ValuationMessage.Edited -> {
+            stringResource(R.string.valuation_edited, AssetFormat.date(message.date))
+        }
+
+        is ValuationMessage.Deleted -> {
+            stringResource(R.string.valuation_deleted, AssetFormat.date(message.date))
         }
     }
 
@@ -159,7 +168,7 @@ private fun AssetDetailContent(
             UpdateValueButton(detail.asset.valuationMethod, actions.onUpdateValue)
         }
         AssetStats(detail)
-        ValuationHistory(detail)
+        ValuationHistory(detail, actions.onOpenValuation)
         AssetInfo(detail, actions.onOpenPlatform)
     }
 }

@@ -90,7 +90,7 @@ private fun BlockedDialog(
 }
 
 @Composable
-private fun ConfirmDialog(
+internal fun ConfirmDialog(
     title: String,
     text: (@Composable () -> Unit)?,
     confirmLabel: String,

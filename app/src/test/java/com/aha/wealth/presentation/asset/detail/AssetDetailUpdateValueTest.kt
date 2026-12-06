@@ -1,5 +1,8 @@
 package com.aha.wealth.presentation.asset.detail
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -24,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 
-/** S7 entry points of F-006: the main button, the menu item and the snackbar. */
+/** S7 entry points of F-006: the main button, the menu item, the history rows and the snackbar. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class AssetDetailUpdateValueTest {
@@ -45,6 +48,7 @@ class AssetDetailUpdateValueTest {
             onConfirmDelete = {},
             onDismissDialog = {},
             onUpdateValue = { calls += "update" },
+            onOpenValuation = { calls += "open:$it" },
         )
 
     private fun loaded(asset: Asset): AssetDetailUiState {
@@ -120,4 +124,30 @@ class AssetDetailUpdateValueTest {
                 .isNotEmpty()
         }
     }
+
+    @Test
+    fun aHistoryRowOpensThatValuationAlsoOnAStoppedAsset() {
+        show(storedAsset("fpt", "FPT", status = AssetStatus.STOPPED))
+
+        composeRule.onNode(hasText("06/12/2026") and hasClickAction()).performClick()
+
+        assertEquals(listOf("open:v1"), calls)
+    }
+
+    @Test
+    fun anEditedAndADeletedValuationAreAnnounced() {
+        var message: ValuationMessage? by mutableStateOf(ValuationMessage.Edited(testToday))
+        composeRule.setContent {
+            AhaTheme {
+                AssetDetailScreen(loaded(storedAsset("fpt", "FPT")), actions, message = message, onMessageShown = {})
+            }
+        }
+        waitForText("Đã lưu mốc ngày 06/12/2026")
+
+        message = ValuationMessage.Deleted(testToday.minusDays(5))
+        waitForText("Đã xoá mốc ngày 01/12/2026")
+    }
+
+    private fun waitForText(text: String) =
+        composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 }

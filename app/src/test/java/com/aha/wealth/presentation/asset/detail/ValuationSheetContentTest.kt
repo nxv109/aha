@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 
-/** S8 states, drawn without the bottom sheet around them. */
+/** S8 and S9 states, drawn without the bottom sheet around them. */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class ValuationSheetContentTest {
@@ -36,6 +36,9 @@ class ValuationSheetContentTest {
             onRequestClose = { calls += "close" },
             onConfirmDiscard = { calls += "discard" },
             onDismissDiscard = { calls += "keep" },
+            onDelete = { calls += "delete" },
+            onConfirmDelete = { calls += "confirmDelete" },
+            onDismissDelete = { calls += "keepValuation" },
         )
 
     private val stockInput = ValuationInput(quantity = "1000", unitPrice = "90000", amount = "", date = testToday)
@@ -65,6 +68,15 @@ class ValuationSheetContentTest {
             compared = BigDecimal("200000000"),
             today = testToday,
         )
+
+    private fun edit(
+        draft: ValuationInput = stockInput,
+        canDelete: Boolean = true,
+    ) = stock(draft).copy(
+        mode = ValuationSheetMode.Edit("v1"),
+        initial = stockInput.copy(unitPrice = "85000", date = testToday.minusDays(5)),
+        canDelete = canDelete,
+    )
 
     private fun show(state: ValuationSheetState) =
         composeRule.setContent {
@@ -135,5 +147,51 @@ class ValuationSheetContentTest {
         composeRule.onNodeWithText("Bỏ thay đổi?").assertExists()
         composeRule.onNodeWithText("Bỏ").performClick()
         assertEquals(listOf("discard"), calls)
+    }
+
+    @Test
+    fun anEditShowsItsTitleItsChangeSinceBeforeAndDelete() {
+        show(edit())
+
+        composeRule.onNodeWithText("Sửa mốc định giá").assertExists()
+        composeRule.onNodeWithText("Cập nhật giá").assertDoesNotExist()
+        composeRule.onNodeWithText("+5.000.000\u00A0₫ so với trước khi sửa").assertExists()
+
+        composeRule.onNodeWithText("Lưu").performClick()
+        composeRule.onNodeWithText("Xoá mốc").performClick()
+        assertEquals(listOf("save", "delete"), calls)
+    }
+
+    @Test
+    fun theOnlyValuationOffersNoDeleteAndAnotherValuationsDayIsAnError() {
+        show(
+            edit(
+                stockInput.copy(date = testToday.minusDays(9)),
+                canDelete = false,
+            ).copy(errors = setOf(AssetError.DateTaken)),
+        )
+
+        composeRule.onNodeWithText("Xoá mốc").assertDoesNotExist()
+        composeRule.onNodeWithText("Ngày này đã có mốc định giá").assertExists()
+    }
+
+    @Test
+    fun anEditWarnsAgainstTheValuationsOldValue() {
+        show(edit(stockInput.copy(unitPrice = "850000")))
+
+        composeRule
+            .onNodeWithText("Giá trị mới chênh +900% so với giá trị cũ của mốc. Kiểm tra lại số 0 trước khi lưu.")
+            .assertExists()
+    }
+
+    @Test
+    fun deletingAsksWithTheValuationsDate() {
+        show(edit(stockInput.copy(date = testToday)).copy(confirmDelete = true))
+
+        composeRule.onNodeWithText("Xoá mốc ngày 01/12/2026?").assertExists()
+        composeRule.onNodeWithText("Giá trị hiện tại sẽ tính lại từ các mốc còn lại.").assertExists()
+        composeRule.onNodeWithText("Huỷ").performClick()
+        composeRule.onNodeWithText("Xoá").performClick()
+        assertEquals(listOf("keepValuation", "confirmDelete"), calls)
     }
 }

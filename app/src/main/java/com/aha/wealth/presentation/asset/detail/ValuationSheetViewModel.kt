@@ -14,7 +14,6 @@ import com.aha.wealth.domain.asset.UpdateValuationUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationInput
 import com.aha.wealth.domain.asset.ValuationResult
-import com.aha.wealth.domain.asset.ValuationRules
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +22,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -70,6 +68,41 @@ class ValuationSheetViewModel @Inject constructor(
             )
     }
 
+    /** V3/V4: any valuation can be edited, also on a stopped asset; deleting needs another valuation left. */
+    fun openEdit(valuationId: String) {
+        val detail = detail.value ?: return
+        val valuation = detail.valuations.firstOrNull { it.id == valuationId } ?: return
+        val draft = valuation.toInput(valuation.valuationDate)
+        _sheet.value =
+            ValuationSheetState(
+                mode = ValuationSheetMode.Edit(valuationId),
+                method = detail.asset.valuationMethod,
+                categoryId = detail.asset.categoryId,
+                unit = detail.asset.unit,
+                draft = draft,
+                initial = draft,
+                compared = valuation.value,
+                today = today(),
+                canDelete = detail.valuations.size >= 2,
+            )
+    }
+
+    fun requestDelete() = _sheet.update { if (it != null && it.canDelete) it.copy(confirmDelete = true) else it }
+
+    fun dismissDelete() = _sheet.update { it?.copy(confirmDelete = false) }
+
+    fun confirmDelete() {
+        val mode = _sheet.value?.mode as? ValuationSheetMode.Edit ?: return
+        viewModelScope.launch {
+            val result = deleteValuation(mode.valuationId)
+            _sheet.value = null
+            if (result is ValuationResult.Deleted) {
+                _message.value =
+                    ValuationMessage.Deleted(result.valuation.valuationDate)
+            }
+        }
+    }
+
     fun onQuantityChange(text: String) = edit { copy(quantity = text.decimal()) }
 
     fun onUnitPriceChange(text: String) = edit { copy(unitPrice = text.digits()) }
@@ -80,11 +113,22 @@ class ValuationSheetViewModel @Inject constructor(
 
     fun save() {
         val state = _sheet.value ?: return
+        val mode = state.mode
         viewModelScope.launch {
-            when (val result = addValuation(assetId, state.draft)) {
+            val result =
+                when (mode) {
+                    ValuationSheetMode.Add -> addValuation(assetId, state.draft)
+                    is ValuationSheetMode.Edit -> updateValuation(mode.valuationId, state.draft)
+                }
+            when (result) {
                 is ValuationResult.Saved -> {
                     _sheet.value = null
-                    _message.value = ValuationMessage.Saved(result.valuation.value, result.valuation.valuationDate)
+                    val saved = result.valuation
+                    _message.value =
+                        when (mode) {
+                            ValuationSheetMode.Add -> ValuationMessage.Saved(saved.value, saved.valuationDate)
+                            is ValuationSheetMode.Edit -> ValuationMessage.Edited(saved.valuationDate)
+                        }
                 }
 
                 is ValuationResult.Invalid -> {
@@ -120,11 +164,7 @@ class ValuationSheetViewModel @Inject constructor(
         _sheet.update { state ->
             state?.let {
                 val draft = it.draft.change()
-                it.copy(
-                    draft = draft,
-                    replacedValue = detail.value?.valuationOn(draft.date)?.value,
-                    errors = if (it.attempted) ValuationRules.validate(it.method, draft, it.today) else it.errors,
-                )
+                it.withDraft(draft, detail.value?.valuationOn(draft.date))
             }
         }
     }
@@ -133,26 +173,4 @@ class ValuationSheetViewModel @Inject constructor(
 
     private fun AssetDetail.valuationOn(date: LocalDate): Valuation? =
         valuations.firstOrNull { it.valuationDate == date }
-
-    private fun Valuation.toInput(date: LocalDate) =
-        ValuationInput(
-            quantity =
-                quantity
-                    ?.stripTrailingZeros()
-                    ?.toPlainString()
-                    ?.replace('.', ',')
-                    .orEmpty(),
-            unitPrice = unitPrice?.toPlainString().orEmpty(),
-            amount = value.setScale(0, RoundingMode.HALF_UP).toPlainString(),
-            date = date,
-        )
-
-    private fun String.digits() = filter(Char::isDigit)
-
-    /** Digits with at most one decimal comma; a dot from the keypad's decimal key counts as the comma. */
-    private fun String.decimal(): String {
-        val kept = replace('.', ',').filter { it.isDigit() || it == ',' }
-        val comma = kept.indexOf(',')
-        return if (comma < 0) kept else kept.substring(0, comma + 1) + kept.substring(comma + 1).replace(",", "")
-    }
 }

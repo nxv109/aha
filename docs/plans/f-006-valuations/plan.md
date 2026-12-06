@@ -194,13 +194,20 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Description:** Dòng lịch sử chạm được, mở sheet ở chế độ sửa: tiêu đề "Sửa mốc định giá", điền sẵn số và ngày của mốc, không có dòng "thay mốc". Mức chênh và V5 so với giá trị cũ của mốc. Nút "Lưu" và nút chữ "Xoá mốc" (chỉ khi có từ 2 mốc), hộp thoại "Xoá mốc ngày dd/MM/yyyy?", snackbar "Đã lưu mốc ngày …" / "Đã xoá mốc ngày …". Dùng được cả khi tài sản `STOPPED`.
 
 **Acceptance criteria:**
-- [ ] Chạm một dòng → sheet điền sẵn đúng mốc. Sửa và lưu → dòng đổi, nguồn "nhập tay". Đổi sang ngày của mốc khác → "Ngày này đã có mốc định giá" dưới ô ngày, không lưu.
-- [ ] Tài sản chỉ có 1 mốc: không có "Xoá mốc". Có 2 mốc: xoá mốc gần nhất (sau khi xác nhận) → giá trị về mốc trước đó ở S7, S4 và S1 (luồng Hilt).
-- [ ] Tài sản đã ngừng vẫn mở được sheet sửa và xoá được mốc.
+- [x] Chạm một dòng → sheet điền sẵn đúng mốc. Sửa và lưu → dòng đổi, nguồn "nhập tay". Đổi sang ngày của mốc khác → "Ngày này đã có mốc định giá" dưới ô ngày, không lưu.
+- [x] Tài sản chỉ có 1 mốc: không có "Xoá mốc". Có 2 mốc: xoá mốc gần nhất (sau khi xác nhận) → giá trị về mốc trước đó ở S7, S4 và S1 (luồng Hilt).
+- [x] Tài sản đã ngừng vẫn mở được sheet sửa và xoá được mốc.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*ValuationSheet*' --tests '*EditValuationFlowTest'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*ValuationSheet*' --tests '*EditValuationFlowTest'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 395 test (thêm 14); độ phủ `domain` + `data` không đổi (744/746 dòng, 358/388 nhánh); lint 0 lỗi, 4 cảnh báo (như trước).
+- Sheet dùng chung cho S8 và S9; chế độ `Edit(valuationId)` đổi tiêu đề, nút "Lưu", dòng chênh "… so với trước khi sửa", câu cảnh báo V5 và thêm nút chữ "Xoá mốc" (màu `error`, chỉ khi từ 2 mốc). Hộp thoại xoá dùng lại `ConfirmDialog` của S7 (đổi thành `internal`); ngày trong câu hỏi là ngày đã lưu của mốc, không phải ngày đang sửa.
+- Lỗi "Ngày này đã có mốc định giá" hiện ngay khi chọn ngày của mốc khác, không đợi bấm "Lưu"; các lỗi khác vẫn chỉ hiện sau lần bấm đầu. Luật cập nhật bản nháp chuyển vào `ValuationSheetState.withDraft`, phần chuyển số ↔ chữ của ô nhập sang `ValuationSheetInput.kt`, để `ValuationSheetViewModel.kt` còn 176 dòng.
+- Không sửa `AssetDetailDialogs.kt` ngoài việc mở `ConfirmDialog`. Dòng lịch sử đổi `semantics(mergeDescendants)` thành `clickable`, nên vẫn gộp nội dung cho trình đọc màn hình.
+- Test mới: 6 test ViewModel, 4 test nội dung sheet, 2 test S7 (chạm dòng lịch sử cả khi đã ngừng; snackbar sửa / xoá), `EditValuationFlowTest` (2: sửa rồi xoá mốc gần nhất qua S7, S4, S1; tài sản đã ngừng xoá được mốc nhưng không xoá được mốc cuối).
+- Lưu ý: có một lần chạy cổng `EditAssetFlowTest.editingTheNameAndPlatformReturnsToTheDetailWithTheSameValue` (test của F-002, không bị task này đụng tới) đỏ, vì không tìm thấy ô tên "FPT" trên cây đã gộp. Chạy riêng 5 lần đều xanh, chạy lại cả bộ cũng xanh. Có vẻ là chạy đua thời gian khi cả bộ chạy nặng; chưa sửa.
 
 **Blocked by:** Task 3, Task 5
 

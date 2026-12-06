@@ -116,13 +116,17 @@ internal fun NewValueBox(state: ValuationSheetState) {
                 )
             } else {
                 NewValueLine(state, value)
-                ChangeLine(checkNotNull(state.change))
+                ChangeLine(checkNotNull(state.change), sinceEdit = state.isEdit)
             }
         }
     }
     state.bigJump?.let {
         Text(
-            text = stringResource(R.string.valuation_big_jump, signed(it)),
+            text =
+                stringResource(
+                    if (state.isEdit) R.string.valuation_big_jump_edit else R.string.valuation_big_jump,
+                    signed(it),
+                ),
             style = MaterialTheme.typography.bodySmall,
             color = AhaTheme.extendedColors.warning,
         )
@@ -150,14 +154,24 @@ private fun NewValueLine(
     }
 }
 
+/** The signed change from the compared value; an edit says it is "so với trước khi sửa" (S9). */
 @Composable
-private fun ChangeLine(change: BigDecimal) {
+private fun ChangeLine(
+    change: BigDecimal,
+    sinceEdit: Boolean,
+) {
     val colors = AhaTheme.extendedColors
-    val (text, color) =
+    val (amount, color) =
         when (change.signum()) {
             1 -> "+" + MoneyFormatter.formatVnd(change) to colors.gain
             -1 -> MoneyFormatter.formatVnd(change) to colors.loss
-            else -> stringResource(R.string.valuation_unchanged) to MaterialTheme.colorScheme.onSurfaceVariant
+            else -> null to MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    val text =
+        when {
+            amount == null -> stringResource(R.string.valuation_unchanged)
+            sinceEdit -> stringResource(R.string.valuation_change_since_edit, amount)
+            else -> amount
         }
     Text(text = text, style = MaterialTheme.typography.bodyMedium, color = color)
 }

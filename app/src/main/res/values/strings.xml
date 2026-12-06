@@ -185,4 +185,14 @@
     <string name="valuation_big_jump">Giá trị mới chênh %1$s%% so với hiện tại. Kiểm tra lại số 0 trước khi lưu.</string>
     <string name="valuation_replaces">Ngày này đã có mốc %1$s, lưu sẽ thay mốc đó.</string>
     <string name="valuation_saved">Đã lưu giá trị %1$s ngày %2$s</string>
+    <string name="valuation_edit_title">Sửa mốc định giá</string>
+    <string name="valuation_save_edit">Lưu</string>
+    <string name="valuation_change_since_edit">%1$s so với trước khi sửa</string>
+    <string name="valuation_big_jump_edit">Giá trị mới chênh %1$s%% so với giá trị cũ của mốc. Kiểm tra lại số 0 trước khi lưu.</string>
+    <string name="valuation_delete">Xoá mốc</string>
+    <string name="valuation_delete_confirm_title">Xoá mốc ngày %1$s?</string>
+    <string name="valuation_delete_confirm_text">Giá trị hiện tại sẽ tính lại từ các mốc còn lại.</string>
+    <string name="valuation_delete_confirm">Xoá</string>
+    <string name="valuation_edited">Đã lưu mốc ngày %1$s</string>
+    <string name="valuation_deleted">Đã xoá mốc ngày %1$s</string>
 </resources>

@@ -38,12 +38,15 @@ import com.aha.wealth.presentation.asset.categoryLabelRes
 import com.aha.wealth.presentation.asset.labelRes
 
 @Composable
-internal fun ValuationHistory(detail: AssetDetail) {
+internal fun ValuationHistory(
+    detail: AssetDetail,
+    onOpenValuation: (valuationId: String) -> Unit,
+) {
     val showQuantity = detail.asset.valuationMethod == ValuationMethod.QUANTITY_PRICE
     SectionCard(title = stringResource(R.string.asset_detail_history)) {
         detail.valuations.forEach { valuation ->
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ValuationRow(valuation, showQuantity)
+            ValuationRow(valuation, showQuantity) { onOpenValuation(valuation.id) }
         }
     }
 }
@@ -52,14 +55,15 @@ internal fun ValuationHistory(detail: AssetDetail) {
 private fun ValuationRow(
     valuation: Valuation,
     showQuantity: Boolean,
+    onClick: () -> Unit,
 ) {
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = AhaSize.touchTarget)
-                .padding(vertical = AhaSpace.sm)
-                .semantics(mergeDescendants = true) {},
+                .clickable(onClick = onClick)
+                .padding(vertical = AhaSpace.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AhaSpace.md),
     ) {

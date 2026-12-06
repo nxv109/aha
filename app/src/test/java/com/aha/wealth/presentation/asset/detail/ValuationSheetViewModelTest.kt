@@ -33,7 +33,7 @@ import org.junit.Test
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-/** S8: the add-a-valuation sheet. */
+/** S8 and S9: the sheet that adds, edits and deletes a valuation. */
 class ValuationSheetViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -213,5 +213,103 @@ class ValuationSheetViewModelTest {
         viewModel.openAdd()
 
         assertNull(viewModel.sheet.value)
+    }
+
+    @Test
+    fun editingOpensTheValuationWithItsOwnNumbersAndComparesWithItsOldValue() {
+        val viewModel = viewModel(repository(fpt, stock("v1", 5), stock("v0", 9, price = "70000")))
+
+        viewModel.openEdit("v0")
+
+        val sheet = viewModel.sheet.value!!
+        assertEquals(ValuationSheetMode.Edit("v0"), sheet.mode)
+        assertEquals(
+            ValuationInput(quantity = "1000", unitPrice = "70000", amount = "70000000", date = testToday.minusDays(9)),
+            sheet.draft,
+        )
+        assertEquals(BigDecimal("70000000"), sheet.compared)
+        assertTrue(sheet.canDelete)
+        assertNull(sheet.replacedValue)
+
+        viewModel.onUnitPriceChange("90000")
+        assertEquals(BigDecimal("20000000"), viewModel.sheet.value!!.change)
+        assertEquals(29, viewModel.sheet.value!!.bigJump)
+    }
+
+    @Test
+    fun theOnlyValuationCannotBeDeleted() {
+        val viewModel = viewModel(repository(fpt, stock("v1", 5)))
+        viewModel.openEdit("v1")
+
+        assertEquals(false, viewModel.sheet.value!!.canDelete)
+        viewModel.requestDelete()
+        assertEquals(false, viewModel.sheet.value!!.confirmDelete)
+    }
+
+    @Test
+    fun movingToTheDayOfAnotherValuationIsAnErrorAtOnce() {
+        val assets = repository(fpt, stock("v1", 5), stock("v0", 9, price = "70000"))
+        val viewModel = viewModel(assets)
+        viewModel.openEdit("v1")
+
+        viewModel.onDateChange(testToday.minusDays(9))
+        assertEquals(setOf(AssetError.DateTaken), viewModel.sheet.value!!.errors)
+        assertNull(viewModel.sheet.value!!.replacedValue)
+
+        viewModel.save()
+        assertEquals(setOf(AssetError.DateTaken), viewModel.sheet.value!!.errors)
+        assertEquals(testToday.minusDays(5), assets.valuations.single { it.id == "v1" }.valuationDate)
+
+        viewModel.onDateChange(testToday.minusDays(3))
+        assertEquals(emptySet<AssetError>(), viewModel.sheet.value!!.errors)
+    }
+
+    @Test
+    fun savingAnEditKeepsTheValuationMarksItManualAndLeavesAMessage() {
+        val assets = repository(fpt, stock("v1", 5).copy(source = ValuationSource.CSV_IMPORT))
+        val viewModel = viewModel(assets)
+        viewModel.openEdit("v1")
+        viewModel.onUnitPriceChange("90000")
+
+        viewModel.save()
+
+        assertNull(viewModel.sheet.value)
+        assertEquals(ValuationMessage.Edited(testToday.minusDays(5)), viewModel.message.value)
+        val stored = assets.valuations.single()
+        assertEquals("v1", stored.id)
+        assertEquals(BigDecimal("90000"), stored.unitPrice)
+        assertEquals(ValuationSource.MANUAL, stored.source)
+    }
+
+    @Test
+    fun deletingAsksFirstThenRemovesTheValuationAndLeavesAMessage() {
+        val assets = repository(fpt, stock("v1", 5), stock("v0", 9, price = "70000"))
+        val viewModel = viewModel(assets)
+        viewModel.openEdit("v1")
+
+        viewModel.requestDelete()
+        assertTrue(viewModel.sheet.value!!.confirmDelete)
+        viewModel.dismissDelete()
+        assertEquals(false, viewModel.sheet.value!!.confirmDelete)
+        assertEquals(2, assets.valuations.size)
+
+        viewModel.requestDelete()
+        viewModel.confirmDelete()
+
+        assertNull(viewModel.sheet.value)
+        assertEquals(ValuationMessage.Deleted(testToday.minusDays(5)), viewModel.message.value)
+        assertEquals(listOf("v0"), assets.valuations.map { it.id })
+    }
+
+    @Test
+    fun aStoppedAssetCanStillEditAndDeleteButAnUnknownValuationOpensNothing() {
+        val stopped = storedAsset("fpt", "FPT", status = AssetStatus.STOPPED)
+        val viewModel = viewModel(repository(stopped, stock("v1", 5), stock("v0", 9)))
+
+        viewModel.openEdit("missing")
+        assertNull(viewModel.sheet.value)
+
+        viewModel.openEdit("v1")
+        assertTrue(viewModel.sheet.value!!.canDelete)
     }
 }
