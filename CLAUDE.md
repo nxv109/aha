@@ -20,3 +20,23 @@ Then:
 
 - Changes reach `upstream` (`nxv109/aha`) through a pull request: push a branch to the fork `origin` (`vinhnx-2182/aha`), then open the PR into `upstream` `main`.
 - Never push to `main` on `origin`, and never push to `upstream` directly.
+- Commits follow Conventional Commits: `feat(asset): …`, `docs(plan): …`.
+
+## Project
+
+- Android app (Kotlin, Compose, Room), offline-first. Module `app/`; specs in `docs/specs/`, plans in `docs/plans/`, PRD in `aha_wealth_tracker_prd.md`.
+- Gate before a PR: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- Format: `./gradlew spotlessApply` (ktlint, per `.editorconfig`).
+
+## Language
+
+- Reply to the user in Vietnamese. Docs (`docs/`, specs, plans, PR bodies) are written in Vietnamese.
+- Code, comments and commit messages are in English.
+
+## Working rules
+
+- If something is unclear, ask; do not guess. State assumptions when you must continue.
+- Simplicity first: no features, abstractions or configuration beyond the request.
+- Surgical changes: no refactoring or reformatting of unrelated code; clean up only what your own change left unused.
+- Define a verifiable done-criterion (a passing test) before reporting a task complete.
+- No AI trace in commits, PRs or code.
