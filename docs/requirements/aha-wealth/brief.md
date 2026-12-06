@@ -3,6 +3,7 @@
 | Revision | Date | Change |
 |----------|------|--------|
 | 1 | 2026-12-05 | Bản nháp đầu từ `aha_wealth_tracker_prd.md` v0.2, `README.md` và buổi discovery với chủ sản phẩm; bổ sung sau builder check (xác nhận "Không đổi", ngưỡng số liệu cũ theo nhóm, phạm vi nạp/rút) |
+| 2 | 2026-12-06 | Cập nhật khi viết spec F-008 → F-023: trả lời Q-001, Q-002, Q-004; Q-003 hoãn tới lần nhập CSV đầu; xác nhận các giả định §10, mục tiêu 20 khoản ≤ 3 phút và F-022; F-024 bỏ khỏi Phase 1 |
 
 > Chủ sản phẩm đồng thời là người dùng duy nhất và người phát triển. "Confirmed" trong brief này nghĩa là chủ sản phẩm đã nói hoặc đã chấp nhận đề xuất.
 
@@ -15,7 +16,7 @@
   - Nhìn tổng thể trực quan: tổng tài sản, phân bổ theo nhóm / nền tảng / mục tiêu.
   - Giữ lịch sử thay đổi giá trị theo thời gian.
   - Có một app của riêng mình, phát triển tiếp tuỳ ý — kể cả nối API các nền tảng để tự lấy số về ở giai đoạn sau.
-- **Success looks like:** Chủ sản phẩm bỏ Excel và dùng app làm nơi duy nhất theo dõi tài sản; mỗi lần cập nhật nhanh hơn rõ rệt so với Excel (mục tiêu: 20 khoản trong ≤ 3 phút — Assumed: chưa có số đo cách làm Excel hiện tại).
+- **Success looks like:** Chủ sản phẩm bỏ Excel và dùng app làm nơi duy nhất theo dõi tài sản; mỗi lần cập nhật nhanh hơn rõ rệt so với Excel (mục tiêu: 20 khoản trong ≤ 3 phút — Confirmed 2026-12-06; vẫn cần bấm giờ để so với Excel).
 
 ## 2. Anti-goals
 
@@ -51,7 +52,7 @@
 | F-002 | Quản lý tài sản | Chủ sở hữu | Must | Tạo tài sản (tên, nhóm, nền tảng, cách định giá: *tổng giá trị* hoặc *số lượng × giá*, đơn vị, giá trị ban đầu, giá vốn tuỳ chọn, ghi chú) trong ≤ 1 phút. Sửa, xem chi tiết. Ngừng theo dõi: không còn tính vào tổng từ ngày ngừng, lịch sử giữ nguyên | Confirmed |
 | F-003 | Nhóm tài sản mặc định | Chủ sở hữu | Must | Có sẵn: tiền mặt, tiền gửi, vàng/kim loại quý, cổ phiếu, ETF, quỹ mở, trái phiếu, bất động sản, khác | Confirmed |
 | F-004 | Nhóm tài sản tự tạo | Chủ sở hữu | Should | Thêm, đổi tên, lưu trữ nhóm riêng | Confirmed |
-| F-005 | Cập nhật nhanh | Chủ sở hữu | Must | Một màn liệt kê mọi tài sản đang theo dõi, nhóm theo nền tảng, kèm số lần trước. Mỗi dòng có nút "Không đổi" một chạm; cuối màn có nút "Các khoản còn lại không đổi" (chủ sở hữu chủ động bấm). Lưu một lần → mỗi khoản đã sửa hoặc đã xác nhận không đổi có một mốc định giá ghi ngày và nguồn (khoản không đổi: mốc mới cùng giá trị cũ); dòng không động tới thì không ghi gì. 20 khoản xong trong ≤ 3 phút (Assumed) | Confirmed |
+| F-005 | Cập nhật nhanh | Chủ sở hữu | Must | Một màn liệt kê mọi tài sản đang theo dõi, nhóm theo nền tảng, kèm số lần trước. Mỗi dòng có nút "Không đổi" một chạm; cuối màn có nút "Các khoản còn lại không đổi" (chủ sở hữu chủ động bấm). Lưu một lần → mỗi khoản đã sửa hoặc đã xác nhận không đổi có một mốc định giá ghi ngày và nguồn (khoản không đổi: mốc mới cùng giá trị cũ); dòng không động tới thì không ghi gì. 20 khoản xong trong ≤ 3 phút (Confirmed) | Confirmed |
 | F-006 | Định giá từng tài sản và lịch sử định giá | Chủ sở hữu | Must | Thêm mốc định giá cho một tài sản (ngày tuỳ chọn, mặc định hôm nay). Xem danh sách mốc theo thời gian. Sửa / xoá mốc nhập sai | Confirmed |
 | F-007 | Dashboard | Chủ sở hữu | Must | Hiện tổng tài sản, thay đổi so với lần cập nhật nhanh trước, ngày cập nhật gần nhất, phân bổ theo nhóm / nền tảng / mục tiêu. Chạm một con số → danh sách tài sản liên quan. Gọi là "Tổng tài sản", không gọi "tài sản ròng" khi chưa có nợ | Confirmed |
 | F-008 | Cảnh báo số liệu cũ | Chủ sở hữu | Must | Ngưỡng đặt theo từng nhóm tài sản (mặc định 35 ngày; bất động sản và trái phiếu 365 ngày; chỉnh được trong Cài đặt). Tài sản quá ngưỡng của nhóm mình chưa có mốc mới thì có dấu. Dashboard hiện % tổng giá trị đang là số liệu cũ | Confirmed |
@@ -68,11 +69,11 @@
 | F-019 | Cài đặt | Chủ sở hữu | Must | Chỉnh ngưỡng số liệu cũ theo nhóm tài sản, khoá app (đổi PIN, bật/tắt vân tay, thời gian tự khoá), ẩn số tiền, nhắc cập nhật, backup / restore, xem phiên bản | Confirmed |
 | F-020 | Xuất dữ liệu ra CSV | Chủ sở hữu | Could | Xuất tài sản, mốc định giá, giao dịch ra CSV mở được bằng Excel | Confirmed |
 | F-021 | Nhắc cập nhật | Chủ sở hữu | Should | Thông báo trên máy khi quá N ngày (mặc định 30) chưa cập nhật nhanh; chạm mở thẳng màn cập nhật nhanh. Chỉnh được ngày, tắt được | Confirmed |
-| F-022 | Hỏi nạp/rút khi biến động lớn | Chủ sở hữu | Could | Trong cập nhật nhanh, tài sản đầu tư (không áp dụng cho tiền mặt, tài khoản thanh toán, ví) tăng/giảm vượt ngưỡng thì app hỏi "Có phải bạn nạp/rút tiền?" và cho ghi nhanh giao dịch nạp/rút | Assumed: biện pháp giảm rủi ro trong D-1 |
+| F-022 | Hỏi nạp/rút khi biến động lớn | Chủ sở hữu | Could | Trong cập nhật nhanh, tài sản đầu tư (không áp dụng cho tiền mặt, tài khoản thanh toán, ví) tăng/giảm vượt ngưỡng thì app hỏi "Có phải bạn nạp/rút tiền?" và cho ghi nhanh giao dịch nạp/rút | Confirmed (2026-12-06, spec F-013) |
 | F-023 | Tự động backup định kỳ | Chủ sở hữu | Could | Tự ghi file backup vào thư mục đã chọn theo chu kỳ | Confirmed |
-| F-024 | Mã hoá database trên máy | — | Could | Database mã hoá bằng khoá trong Android Keystore | Confirmed |
-| F-025 | Nợ phải trả và tài sản ròng | Chủ sở hữu | Won't | — | Open: Q-001 |
-| F-026 | Đa tiền tệ | Chủ sở hữu | Won't | — | Open: Q-002 |
+| F-024 | Mã hoá database trên máy | — | Won't | Database mã hoá bằng khoá trong Android Keystore. Không làm ở Phase 1: trái NFR Security (dựa vào mã hoá thiết bị) | Confirmed (2026-12-06) |
+| F-025 | Nợ phải trả và tài sản ròng | Chủ sở hữu | Won't | — | Confirmed: Q-001 = B |
+| F-026 | Đa tiền tệ | Chủ sở hữu | Won't | — | Confirmed: Q-002 = A |
 
 ## 6. Non-functional Requirements
 
@@ -128,11 +129,11 @@
 
 | Assumption | Why we assume it | How to validate | Status |
 |------------|------------------|-----------------|--------|
-| Khoảng 30 tài sản trên 10 nền tảng | Chủ sản phẩm bỏ qua câu hỏi quy mô | Đếm khi nhập CSV lần đầu (Q-004) | Assumed |
-| Cập nhật 20 khoản trong ≤ 3 phút là "nhanh hơn rõ rệt" so với Excel | Chưa đo cách làm hiện tại | Bấm giờ một lần cập nhật Excel và một lần trên bản thử | Assumed |
-| Tiền gửi / quỹ chép tổng giá trị; cổ phiếu / vàng chép số lượng × giá | Đề xuất được chấp nhận, chưa xem Excel | Xem cấu trúc Excel (Q-003) | Assumed |
-| Ngưỡng số liệu cũ 35 ngày (bất động sản, trái phiếu 365 ngày), nhắc sau 30 ngày | Khớp nhịp cập nhật hằng tháng; tài sản định giá thưa không bị đánh dấu cũ thường trực | Dùng thử 2–3 tháng | Assumed |
-| Giá vốn: lệnh mua cộng (tiền mua + phí); lệnh bán giảm giá vốn theo giá vốn bình quân | Cách phổ biến, đơn giản; không ảnh hưởng giá trị hiện tại | Chủ sản phẩm xác nhận khi viết spec F-013 | Assumed |
+| Khoảng 30 tài sản trên 10 nền tảng | Chủ sản phẩm bỏ qua câu hỏi quy mô | Đếm khi nhập CSV lần đầu (Q-004) | Confirmed tạm (2026-12-06); đếm thật khi nhập CSV lần đầu |
+| Cập nhật 20 khoản trong ≤ 3 phút là "nhanh hơn rõ rệt" so với Excel | Chưa đo cách làm hiện tại | Bấm giờ một lần cập nhật Excel và một lần trên bản thử | Confirmed (2026-12-06) |
+| Tiền gửi / quỹ chép tổng giá trị; cổ phiếu / vàng chép số lượng × giá | Đề xuất được chấp nhận, chưa xem Excel | Xem cấu trúc Excel (Q-003) | Confirmed tạm (2026-12-06); kiểm khi nhập CSV lần đầu |
+| Ngưỡng số liệu cũ 35 ngày (bất động sản, trái phiếu 365 ngày), nhắc sau 30 ngày | Khớp nhịp cập nhật hằng tháng; tài sản định giá thưa không bị đánh dấu cũ thường trực | Dùng thử 2–3 tháng | Confirmed (2026-12-06) |
+| Giá vốn: lệnh mua cộng (tiền mua + phí); lệnh bán giảm giá vốn theo giá vốn bình quân | Cách phổ biến, đơn giản; không ảnh hưởng giá trị hiện tại | Chủ sản phẩm xác nhận khi viết spec F-013 | Confirmed (2026-12-06, spec F-013) |
 
 ## 11. Glossary
 
@@ -155,7 +156,7 @@
 
 | ID | Section | Question | Options (recommended first) | Blocks | Ask | Status | Answer |
 |----|---------|----------|-----------------------------|--------|-----|--------|--------|
-| Q-001 | 5 / F-025 | Bạn có khoản nợ nào muốn theo dõi trong app không (vay mua nhà, vay mua xe, thẻ tín dụng)? | A) Có — thêm chức năng nợ (Should): mỗi khoản nợ có các mốc dư nợ, cập nhật cùng màn cập nhật nhanh; dashboard hiện "Tài sản ròng". Tốn thêm ít công vì nợ dùng chung cách lưu với tài sản · B) Không — để Won't; dashboard luôn là "Tổng tài sản" | F-025, F-007 (nhãn tổng), F-005 | Chủ sản phẩm | Open | |
-| Q-002 | 5 / F-026 | Bạn có giữ tài sản bằng USD hay ngoại tệ khác không? | A) Không — chỉ VND, khoản ngoại tệ tự quy đổi trước khi nhập · B) Có — mỗi tài sản ghi được bằng USD; ở cập nhật nhanh nhập tỷ giá USD/VND một lần, mọi tổng quy về VND (Should). Mọi phép tổng phức tạp hơn | F-026, F-005, F-007, F-010 | Chủ sản phẩm | Open | |
-| Q-003 | 5 / F-016 | File Excel hiện tại có những cột nào, mỗi dòng là gì, có giữ lịch sử theo tháng không? (che số thật) | Câu hỏi mở — câu trả lời quyết định file CSV mẫu và cách định giá mặc định của từng nhóm | F-016, F-002 | Chủ sản phẩm | Open | |
-| Q-004 | 6 | Hiện bạn có khoảng bao nhiêu tài sản, trên bao nhiêu nền tảng? | Câu hỏi mở — đang giả định ~30 tài sản / ~10 nền tảng | Mục tiêu tốc độ F-005, NFR Capacity | Chủ sản phẩm | Open | |
+| Q-001 | 5 / F-025 | Bạn có khoản nợ nào muốn theo dõi trong app không (vay mua nhà, vay mua xe, thẻ tín dụng)? | A) Có — thêm chức năng nợ (Should): mỗi khoản nợ có các mốc dư nợ, cập nhật cùng màn cập nhật nhanh; dashboard hiện "Tài sản ròng". Tốn thêm ít công vì nợ dùng chung cách lưu với tài sản · B) Không — để Won't; dashboard luôn là "Tổng tài sản" | F-025, F-007 (nhãn tổng), F-005 | Chủ sản phẩm | Answered | B — Không theo dõi nợ; F-025 giữ Won't, dashboard ghi "Tổng tài sản" (2026-12-06) |
+| Q-002 | 5 / F-026 | Bạn có giữ tài sản bằng USD hay ngoại tệ khác không? | A) Không — chỉ VND, khoản ngoại tệ tự quy đổi trước khi nhập · B) Có — mỗi tài sản ghi được bằng USD; ở cập nhật nhanh nhập tỷ giá USD/VND một lần, mọi tổng quy về VND (Should). Mọi phép tổng phức tạp hơn | F-026, F-005, F-007, F-010 | Chủ sản phẩm | Answered | A — Chỉ VND; khoản ngoại tệ tự quy đổi trước khi nhập; bỏ sheet tỷ giá USD (2026-12-06) |
+| Q-003 | 5 / F-016 | File Excel hiện tại có những cột nào, mỗi dòng là gì, có giữ lịch sử theo tháng không? (che số thật) | Câu hỏi mở — câu trả lời quyết định file CSV mẫu và cách định giá mặc định của từng nhóm | F-016, F-002 | Chủ sản phẩm | Deferred | Chưa xem file. CSV mẫu theo trường của F-002 (spec F-016); kiểm lại khi nhập lần đầu (2026-12-06) |
+| Q-004 | 6 | Hiện bạn có khoảng bao nhiêu tài sản, trên bao nhiêu nền tảng? | Câu hỏi mở — đang giả định ~30 tài sản / ~10 nền tảng | Mục tiêu tốc độ F-005, NFR Capacity | Chủ sản phẩm | Answered | Giữ giả định ~30 tài sản / ~10 nền tảng; đếm thật khi nhập CSV lần đầu (2026-12-06) |
