@@ -127,11 +127,13 @@ private fun Chart(
             Text(model.last.month.label(), style = MaterialTheme.typography.labelSmall, color = muted)
         }
     }
-    // F-009: the lowest and highest follow the hide setting through the shared formatter.
+    // F-009: masked through the shared formatter, and read as "Số tiền đã ẩn" while hidden (H3).
+    val hiddenRange = stringResource(R.string.amount_hidden).let { stringResource(R.string.history_range, it, it) }
     Text(
         text = stringResource(R.string.history_range, money(model.min), money(model.max)),
         style = MaterialTheme.typography.bodySmall,
         color = muted,
+        modifier = if (hidden) Modifier.semantics { contentDescription = hiddenRange } else Modifier,
     )
 }
 

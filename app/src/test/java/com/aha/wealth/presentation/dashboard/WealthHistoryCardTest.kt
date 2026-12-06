@@ -138,6 +138,10 @@ class WealthHistoryCardTest {
 
         composeRule.onNodeWithText("12 tháng qua · ▲ +36,7%").assertExists()
         composeRule.onNodeWithText("Thấp nhất •••••• ₫ · Cao nhất •••••• ₫").assertExists()
+        // F-009 H3: a screen reader says "Số tiền đã ẩn", not the dots.
+        composeRule
+            .onNodeWithContentDescription("Thấp nhất Số tiền đã ẩn · Cao nhất Số tiền đã ẩn")
+            .assertExists()
         composeRule.onNodeWithContentDescription("Biểu đồ tổng tài sản 12 tháng qua").assertExists()
         composeRule.assertNoAmountShown()
     }
