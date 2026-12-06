@@ -1,0 +1,262 @@
+package com.aha.wealth.presentation.asset.form
+
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
+import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.asset.AssetError
+import com.aha.wealth.domain.asset.CreateAssetUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.fixedAssetClock
+import com.aha.wealth.domain.asset.sequentialIds
+import com.aha.wealth.domain.asset.testPlatform
+import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.asset.testZone
+import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class AssetFormScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val calls = mutableListOf<String>()
+
+    private val actions =
+        AssetFormActions(
+            onNameChange = { calls += "name:$it" },
+            onCategoryChange = {},
+            onPlatformChange = { calls += "platform:$it" },
+            onAddPlatform = { calls += "addPlatform" },
+            onMethodChange = { calls += "method:$it" },
+            onUnitChange = { calls += "unit:$it" },
+            onQuantityChange = { calls += "quantity:$it" },
+            onUnitPriceChange = { calls += "price:$it" },
+            onTotalValueChange = { calls += "amount:$it" },
+            onDateChange = { calls += "date:$it" },
+            onCostBasisChange = { calls += "cost:$it" },
+            onNoteChange = { calls += "note:$it" },
+            onToggleMore = { calls += "more" },
+            onSave = { calls += "save" },
+            onBack = { calls += "back" },
+            onConfirmDiscard = { calls += "discard" },
+            onDismissDiscard = { calls += "keep" },
+        )
+
+    private fun state(
+        categoryId: String = "deposit",
+        errors: Set<AssetError> = emptySet(),
+        moreExpanded: Boolean = false,
+        showDiscardDialog: Boolean = false,
+    ): AssetFormUiState {
+        val draft = AssetDraft(valuationMethod = ValuationMethod.TOTAL_VALUE, valuationDate = testToday)
+        return AssetFormUiState(
+            categoryId = categoryId,
+            today = testToday,
+            draft = draft,
+            initialDraft = draft,
+            platforms = listOf(testPlatform("vcb", "Vietcombank"), testPlatform("tcb", "Techcombank")),
+            moreExpanded = moreExpanded,
+            errors = errors,
+            isLoading = false,
+            showDiscardDialog = showDiscardDialog,
+        )
+    }
+
+    private fun show(state: AssetFormUiState) =
+        composeRule.setContent { AhaTheme { AssetFormScreen(state = state, actions = actions) } }
+
+    private fun text(value: String) = composeRule.onNodeWithText(value, useUnmergedTree = true)
+
+    @Test
+    fun aDepositFormShowsItsGroupFieldsAndTodayWithTheOptionalPartFolded() {
+        show(state())
+
+        text("Loại: Tiền gửi").assertIsDisplayed()
+        text("Tên tài sản").assertIsDisplayed()
+        text("Vietcombank").assertIsDisplayed()
+        text("Techcombank").assertIsDisplayed()
+        text("Số dư gốc").assertIsDisplayed()
+        text("06/12/2026").assertIsDisplayed()
+        text("Nguồn định giá: nhập tay").assertIsDisplayed()
+        text("Thông tin thêm (tuỳ chọn)").performScrollTo().assertIsDisplayed()
+        text("Ghi chú").assertDoesNotExist()
+    }
+
+    @Test
+    fun theAmountLabelFollowsTheGroup() {
+        val labels = mutableListOf<String>()
+        composeRule.setContent {
+            AhaTheme {
+                listOf("cash", "real_estate", "other", "fund").forEach {
+                    labels +=
+                        androidx.compose.ui.res
+                            .stringResource(amountLabelRes(it))
+                }
+            }
+        }
+
+        assertEquals(listOf("Số dư", "Giá trị ước tính", "Giá trị hiện tại", "Giá trị hiện tại"), labels)
+    }
+
+    @Test
+    fun eachErrorShowsUnderItsField() {
+        show(
+            state(
+                errors =
+                    setOf(
+                        AssetError.NameTaken,
+                        AssetError.PlatformMissing,
+                        AssetError.AmountInvalid,
+                        AssetError.DateInFuture,
+                        AssetError.NoteTooLong,
+                    ),
+                moreExpanded = true,
+            ),
+        )
+
+        listOf(
+            "Nền tảng này đã có tài sản tên này",
+            "Chọn nơi đang giữ tài sản này.",
+            "Số tiền phải lớn hơn 0.",
+            "Ngày định giá không được sau hôm nay",
+            "Ghi chú tối đa 500 ký tự",
+        ).forEach { text(it).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test
+    fun anEmptyOrTooLongNameHasItsOwnMessage() {
+        show(state(errors = setOf(AssetError.NameTooLong)))
+
+        text("Tên tối đa 50 ký tự").assertIsDisplayed()
+    }
+
+    @Test
+    fun anEmptyNameAsksForOne() {
+        show(state(errors = setOf(AssetError.NameEmpty)))
+
+        text("Nhập tên để dễ nhận ra tài sản này.").assertIsDisplayed()
+    }
+
+    @Test
+    fun choosingAPlatformSavingAndOpeningTheOptionalPartReachTheActions() {
+        show(state())
+
+        text("Techcombank").performClick()
+        text("Nền tảng mới").performClick()
+        text("Thông tin thêm (tuỳ chọn)").performScrollTo().performClick()
+        text("Lưu").performScrollTo().performClick()
+
+        assertEquals(listOf("platform:tcb", "addPlatform", "more", "save"), calls)
+    }
+
+    @Test
+    fun leavingWithChangesAsksToDiscard() {
+        show(state(showDiscardDialog = true))
+
+        text("Bỏ thay đổi?").assertIsDisplayed()
+        text("Tiếp tục sửa").performClick()
+        text("Bỏ").performClick()
+
+        assertEquals(listOf("keep", "discard"), calls)
+    }
+
+    private fun showWithViewModel(categoryId: String): AssetFormViewModel {
+        val assets = InMemoryAssetRepository()
+        val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
+        val viewModel =
+            AssetFormViewModel(
+                SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
+                CreateAssetUseCase(assets, platforms, sequentialIds(), fixedAssetClock, testZone),
+                assets,
+                platforms,
+                fixedAssetClock,
+                testZone,
+            )
+        composeRule.setContent { AhaTheme { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) } }
+        return viewModel
+    }
+
+    private fun field(label: String) = composeRule.onNode(hasSetTextAction() and hasText(label))
+
+    @Test
+    fun typedDigitsShowWithThousandSeparators() {
+        val viewModel = showWithViewModel("deposit")
+
+        field("Số dư gốc").performTextInput("200000000")
+
+        field("Số dư gốc").assert(hasText("200.000.000"))
+        assertEquals("200000000", viewModel.uiState.value.draft.totalValue)
+    }
+
+    @Test
+    fun aStockWorksOutItsValueBeforeSaving() {
+        showWithViewModel("stock")
+        text("Nhập số lượng và giá để tính").performScrollTo().assertIsDisplayed()
+
+        field("Số lượng").performTextInput("1000")
+        field("Giá 1 cổ phiếu").performTextInput("85000")
+
+        field("Số lượng").assert(hasText("1.000"))
+        text("1.000 cổ phiếu × 85.000\u00A0₫").performScrollTo().assertIsDisplayed()
+        text("85.000.000\u00A0₫").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aFundCanSwitchToQuantityTimesPriceWithNavPerCertificate() {
+        showWithViewModel("fund")
+        text("Cách định giá").assertIsDisplayed()
+        text("Giá trị hiện tại").assertIsDisplayed()
+
+        text("Số lượng × giá").performClick()
+
+        field("NAV / CCQ").performScrollTo().assertIsDisplayed()
+        field("Số lượng").performTextInput("10")
+        field("Số lượng").assert(hasText("CCQ"))
+    }
+
+    @Test
+    fun aDepositCannotChangeHowItIsValued() {
+        showWithViewModel("deposit")
+
+        text("Cách định giá").assertDoesNotExist()
+        text("Số lượng × giá").assertDoesNotExist()
+    }
+
+    @Test
+    fun goldOffersThreeUnitsAndPricesPerChiFirst() {
+        showWithViewModel("gold")
+
+        listOf("chỉ", "lượng", "gram").forEach { text(it).performScrollTo().assertIsDisplayed() }
+        field("Giá 1 chỉ").performScrollTo().assertIsDisplayed()
+
+        text("gram").performClick()
+
+        field("Giá 1 gram").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun quantityAndPriceErrorsShowUnderTheirFields() {
+        val viewModel = showWithViewModel("stock")
+        field("Số lượng").performTextInput("1,1234567")
+        composeRule.runOnIdle { viewModel.save() }
+
+        text("Số lượng tối đa 6 chữ số thập phân").performScrollTo().assertIsDisplayed()
+        text("Nhập giá để tính giá trị hiện tại.").performScrollTo().assertIsDisplayed()
+    }
+}

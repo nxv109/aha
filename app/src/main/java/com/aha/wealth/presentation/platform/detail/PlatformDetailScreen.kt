@@ -29,8 +29,11 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.core.designsystem.AmountLarge
 import com.aha.wealth.core.designsystem.MoneyText
+import com.aha.wealth.domain.asset.AssetOverview
 import com.aha.wealth.domain.platform.PlatformListItem
 import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.presentation.asset.list.AssetRow
+import com.aha.wealth.presentation.asset.list.StoppedHeader
 import com.aha.wealth.presentation.platform.icon
 import com.aha.wealth.presentation.platform.labelRes
 
@@ -38,15 +41,18 @@ import com.aha.wealth.presentation.platform.labelRes
 fun PlatformDetailRoute(
     onBack: () -> Unit,
     onEdit: (platformId: String) -> Unit,
+    onOpenAsset: (assetId: String) -> Unit,
     viewModel: PlatformDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dialog by viewModel.dialog.collectAsStateWithLifecycle()
     val exitRequested by viewModel.exitRequested.collectAsStateWithLifecycle()
+    val stoppedExpanded by viewModel.stoppedExpanded.collectAsStateWithLifecycle()
     LaunchedEffect(exitRequested) { if (exitRequested) onBack() }
     PlatformDetailScreen(
         state = state,
         dialog = dialog,
+        stoppedExpanded = stoppedExpanded,
         actions =
             PlatformDetailActions(
                 onBack = onBack,
@@ -57,6 +63,8 @@ fun PlatformDetailRoute(
                 onConfirmArchive = viewModel::confirmArchive,
                 onConfirmDelete = viewModel::confirmDelete,
                 onDismissDialog = viewModel::dismissDialog,
+                onOpenAsset = onOpenAsset,
+                onToggleStopped = viewModel::toggleStopped,
             ),
     )
 }
@@ -70,6 +78,8 @@ class PlatformDetailActions(
     val onConfirmArchive: () -> Unit,
     val onConfirmDelete: () -> Unit,
     val onDismissDialog: () -> Unit,
+    val onOpenAsset: (assetId: String) -> Unit,
+    val onToggleStopped: () -> Unit,
 )
 
 @Composable
@@ -78,6 +88,7 @@ fun PlatformDetailScreen(
     dialog: PlatformDetailDialog?,
     actions: PlatformDetailActions,
     modifier: Modifier = Modifier,
+    stoppedExpanded: Boolean = false,
 ) {
     val onBack = actions.onBack
     Column(modifier = modifier.fillMaxSize()) {
@@ -104,7 +115,7 @@ fun PlatformDetailScreen(
                     actions = { PlatformDetailMenu(state.detail, actions) },
                 )
                 if (platform.status == PlatformStatus.ARCHIVED) ArchivedBanner()
-                PlatformDetailContent(state.detail.item)
+                PlatformDetailContent(state.detail.item, state.assets, stoppedExpanded, actions)
                 PlatformDetailDialogHost(dialog = dialog, platformName = platform.name, actions = actions)
             }
         }
@@ -112,7 +123,12 @@ fun PlatformDetailScreen(
 }
 
 @Composable
-private fun PlatformDetailContent(item: PlatformListItem) {
+private fun PlatformDetailContent(
+    item: PlatformListItem,
+    assets: AssetOverview?,
+    stoppedExpanded: Boolean,
+    actions: PlatformDetailActions,
+) {
     val platform = item.platform
     Column(
         modifier =
@@ -142,13 +158,31 @@ private fun PlatformDetailContent(item: PlatformListItem) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
             SectionLabel(stringResource(R.string.platform_detail_assets))
-            if (item.holdings.assetCount == 0) {
+            if (assets == null || assets.isEmpty) {
                 Text(
                     text = stringResource(R.string.platform_detail_no_assets),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            } else {
+                PlatformAssets(assets, stoppedExpanded, actions)
             }
+        }
+    }
+}
+
+/** The tracked assets as rows like S4, then the stopped ones in a folded group. */
+@Composable
+private fun PlatformAssets(
+    assets: AssetOverview,
+    stoppedExpanded: Boolean,
+    actions: PlatformDetailActions,
+) {
+    Column {
+        assets.tracked.forEach { AssetRow(it, onClick = { actions.onOpenAsset(it.asset.id) }) }
+        if (assets.stopped.isNotEmpty()) {
+            StoppedHeader(assets.stopped.size, stoppedExpanded, actions.onToggleStopped)
+            if (stoppedExpanded) assets.stopped.forEach { AssetRow(it, onClick = { actions.onOpenAsset(it.asset.id) }) }
         }
     }
 }

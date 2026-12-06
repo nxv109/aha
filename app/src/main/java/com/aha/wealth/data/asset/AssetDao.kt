@@ -1,0 +1,73 @@
+package com.aha.wealth.data.asset
+
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.Transaction
+import androidx.room3.Update
+import kotlinx.coroutines.flow.Flow
+
+private const val WITH_CURRENT_VALUATION =
+    "SELECT a.*, v.id AS current_id, v.asset_id AS current_asset_id, " +
+        "v.valuation_date AS current_valuation_date, v.quantity AS current_quantity, " +
+        "v.unit_price AS current_unit_price, v.value AS current_value, v.currency AS current_currency, " +
+        "v.source AS current_source, v.created_at AS current_created_at " +
+        "FROM asset a JOIN valuation v ON v.id = (SELECT id FROM valuation WHERE asset_id = a.id " +
+        "ORDER BY valuation_date DESC, created_at DESC LIMIT 1)"
+
+@Dao
+interface AssetDao {
+    @Query("SELECT * FROM asset_category ORDER BY sort_order")
+    suspend fun categories(): List<AssetCategoryEntity>
+
+    @Insert
+    suspend fun insertAsset(entity: AssetEntity)
+
+    @Insert
+    suspend fun insertValuation(entity: ValuationEntity)
+
+    @Transaction
+    suspend fun insertAssetWithValuation(
+        asset: AssetEntity,
+        valuation: ValuationEntity,
+    ) {
+        insertAsset(asset)
+        insertValuation(valuation)
+    }
+
+    @Update
+    suspend fun updateAsset(entity: AssetEntity)
+
+    @Query("SELECT * FROM asset WHERE id = :id")
+    suspend fun getAsset(id: String): AssetEntity?
+
+    @Query("SELECT * FROM asset WHERE platform_id = :platformId AND name_key = :nameKey AND status = 'TRACKED' LIMIT 1")
+    suspend fun findTrackedByName(
+        platformId: String,
+        nameKey: String,
+    ): AssetEntity?
+
+    @Query(WITH_CURRENT_VALUATION)
+    fun observeAllWithCurrentValuation(): Flow<List<AssetWithCurrentValuation>>
+
+    @Query("$WITH_CURRENT_VALUATION WHERE a.id = :id")
+    fun observeWithCurrentValuation(id: String): Flow<AssetWithCurrentValuation?>
+
+    @Query("SELECT * FROM valuation WHERE asset_id = :assetId ORDER BY valuation_date DESC, created_at DESC")
+    suspend fun valuations(assetId: String): List<ValuationEntity>
+
+    @Query("SELECT * FROM valuation WHERE asset_id = :assetId ORDER BY valuation_date DESC, created_at DESC")
+    fun observeValuations(assetId: String): Flow<List<ValuationEntity>>
+
+    @Query("SELECT COUNT(*) FROM valuation WHERE asset_id = :assetId")
+    suspend fun valuationCount(assetId: String): Int
+
+    @Query("SELECT COUNT(*) FROM asset WHERE platform_id = :platformId AND status = 'TRACKED'")
+    suspend fun trackedCount(platformId: String): Int
+
+    @Query("SELECT EXISTS(SELECT 1 FROM asset WHERE platform_id = :platformId)")
+    suspend fun hasAnyAsset(platformId: String): Boolean
+
+    @Query("DELETE FROM asset WHERE id = :id")
+    suspend fun deleteAsset(id: String)
+}

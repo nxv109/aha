@@ -1,0 +1,176 @@
+package com.aha.wealth.presentation.asset.list
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.Asset
+import com.aha.wealth.domain.asset.AssetGroup
+import com.aha.wealth.domain.asset.AssetListItem
+import com.aha.wealth.domain.asset.AssetOverview
+import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.ValuationSource
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.math.BigDecimal
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class AssetListScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var addClicks = 0
+    private var toggleClicks = 0
+    private val opened = mutableListOf<String>()
+
+    private fun item(
+        id: String,
+        name: String,
+        categoryId: String,
+        value: String,
+        platformName: String = "Vietcombank",
+        quantity: String? = null,
+        unit: AssetUnit? = null,
+        stoppedAt: Long? = null,
+    ) = AssetListItem(
+        asset =
+            Asset(
+                id = id,
+                name = name,
+                categoryId = categoryId,
+                platformId = "p",
+                valuationMethod = if (quantity == null) ValuationMethod.TOTAL_VALUE else ValuationMethod.QUANTITY_PRICE,
+                unit = unit,
+                currency = "VND",
+                costBasis = null,
+                note = null,
+                status = if (stoppedAt == null) AssetStatus.TRACKED else AssetStatus.STOPPED,
+                stoppedAt = stoppedAt,
+                createdAt = 1L,
+                updatedAt = 1L,
+            ),
+        current =
+            Valuation(
+                "$id-v",
+                id,
+                LocalDate.of(2026, 12, 6),
+                quantity?.let(::BigDecimal),
+                null,
+                BigDecimal(value),
+                "VND",
+                ValuationSource.MANUAL,
+                1L,
+            ),
+        platformName = platformName,
+    )
+
+    private fun show(state: AssetListUiState) {
+        composeRule.setContent {
+            AhaTheme {
+                AssetListScreen(
+                    state = state,
+                    onAddAsset = { addClicks++ },
+                    onToggleStopped = { toggleClicks++ },
+                    onOpenAsset = { opened += it },
+                )
+            }
+        }
+    }
+
+    private val savings = item("sav", "Sổ tiết kiệm 12 tháng", "deposit", "200000000")
+    private val fpt = item("fpt", "FPT", "stock", "85000000", "TCBS", quantity = "1000", unit = AssetUnit.SHARE)
+    private val gold = item("gold", "Vàng nhẫn", "gold", "17000000", "Nhà", quantity = "1.5", unit = AssetUnit.CHI)
+    private val closedOn =
+        Instant
+            .parse(
+                "2026-12-01T03:00:00Z",
+            ).atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
+    private val closed = item("old", "Sổ cũ", "deposit", "50000000", stoppedAt = closedOn)
+
+    private val overview =
+        AssetOverview(
+            trackedCount = 3,
+            total = BigDecimal("302000000"),
+            groups =
+                listOf(
+                    AssetGroup("deposit", listOf(savings), BigDecimal("200000000"), BigDecimal("66.2")),
+                    AssetGroup("stock", listOf(fpt), BigDecimal("85000000"), BigDecimal("28.1")),
+                    AssetGroup("gold", listOf(gold), BigDecimal("17000000"), BigDecimal("5.6")),
+                ),
+            stopped = listOf(closed),
+        )
+
+    @Test
+    fun withNoAssetsTheEmptyStateInvitesTheFirstOne() {
+        show(AssetListUiState(AssetOverview(0, BigDecimal.ZERO, emptyList(), emptyList())))
+
+        composeRule.onNodeWithText("Chưa có tài sản nào").assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Thêm tài sản đầu tiên, như sổ tiết kiệm, vàng hay cổ phiếu, để thấy bức tranh tài chính của bạn.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithText("Thêm tài sản đầu tiên").performClick()
+        assertEquals(1, addClicks)
+    }
+
+    @Test
+    fun theSummaryCountsTrackedAssetsAndShowsTheirTotal() {
+        show(AssetListUiState(overview))
+
+        composeRule.onNodeWithText("3 tài sản").assertIsDisplayed()
+        composeRule.onNodeWithText("302.000.000 ₫").assertIsDisplayed()
+    }
+
+    @Test
+    fun eachGroupHeaderShowsItsNameCountTotalAndShare() {
+        show(AssetListUiState(overview))
+
+        composeRule.onNodeWithText("Tiền gửi · 1").assertIsDisplayed()
+        composeRule.onNodeWithText("66,2%").assertIsDisplayed()
+        composeRule.onNodeWithText("Cổ phiếu · 1").assertIsDisplayed()
+        composeRule.onNodeWithText("28,1%").assertIsDisplayed()
+        composeRule.onNodeWithText("Vàng · 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun rowsShowThePlatformAndQuantityAndOpenTheAssetWhenTapped() {
+        show(AssetListUiState(overview))
+
+        composeRule.onNodeWithText("Vietcombank").assertIsDisplayed()
+        composeRule.onNodeWithText("TCBS · 1.000 cổ phiếu").assertIsDisplayed()
+        composeRule.onNodeWithText("Nhà · 1,5 chỉ").assertIsDisplayed()
+        composeRule.onNodeWithText("FPT").performClick()
+        assertEquals(listOf("fpt"), opened)
+    }
+
+    @Test
+    fun stoppedAssetsStayFoldedUntilTheHeaderIsTapped() {
+        show(AssetListUiState(overview, stoppedExpanded = false))
+
+        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performClick()
+        composeRule.onNodeWithText("Sổ cũ").assertDoesNotExist()
+        assertEquals(1, toggleClicks)
+    }
+
+    @Test
+    fun anExpandedStoppedGroupShowsWhenEachAssetWasStopped() {
+        show(AssetListUiState(overview, stoppedExpanded = true))
+
+        composeRule.onNodeWithText("Sổ cũ").assertIsDisplayed()
+        composeRule.onNodeWithText("Đã ngừng 01/12/2026").assertIsDisplayed()
+    }
+}

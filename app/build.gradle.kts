@@ -41,6 +41,12 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+
+    sourceSets {
+        getByName("debug") {
+            assets.directories.add("$projectDir/schemas")
+        }
+    }
 }
 
 room3 {
@@ -90,6 +96,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.room3.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.robolectric)

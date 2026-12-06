@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.navigation.PlatformRoutes
+import com.aha.wealth.domain.asset.AssetOverview
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.platform.ArchivePlatformUseCase
 import com.aha.wealth.domain.platform.DeletePlatformUseCase
 import com.aha.wealth.domain.platform.ObservePlatformDetailUseCase
@@ -15,7 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -27,6 +29,8 @@ sealed interface PlatformDetailUiState {
 
     data class Loaded(
         val detail: PlatformDetail,
+        /** The assets on this platform; null until they are read. */
+        val assets: AssetOverview? = null,
     ) : PlatformDetailUiState
 }
 
@@ -44,6 +48,7 @@ sealed interface PlatformDetailDialog {
 class PlatformDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observePlatformDetail: ObservePlatformDetailUseCase,
+    observeAssets: ObserveAssetsUseCase,
     private val archivePlatform: ArchivePlatformUseCase,
     private val restorePlatform: RestorePlatformUseCase,
     private val deletePlatform: DeletePlatformUseCase,
@@ -51,12 +56,15 @@ class PlatformDetailViewModel @Inject constructor(
     private val platformId: String = checkNotNull(savedStateHandle[PlatformRoutes.ARG_ID])
 
     val uiState: StateFlow<PlatformDetailUiState> =
-        observePlatformDetail(platformId)
-            .map { detail -> detail?.let(PlatformDetailUiState::Loaded) ?: PlatformDetailUiState.Missing }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlatformDetailUiState.Loading)
+        combine(observePlatformDetail(platformId), observeAssets(platformId)) { detail, assets ->
+            detail?.let { PlatformDetailUiState.Loaded(it, assets) } ?: PlatformDetailUiState.Missing
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlatformDetailUiState.Loading)
 
     private val _dialog = MutableStateFlow<PlatformDetailDialog?>(null)
     val dialog: StateFlow<PlatformDetailDialog?> = _dialog.asStateFlow()
+
+    private val _stoppedExpanded = MutableStateFlow(false)
+    val stoppedExpanded: StateFlow<Boolean> = _stoppedExpanded.asStateFlow()
 
     private val _exitRequested = MutableStateFlow(false)
     val exitRequested: StateFlow<Boolean> = _exitRequested.asStateFlow()
@@ -90,6 +98,10 @@ class PlatformDetailViewModel @Inject constructor(
             val result = deletePlatform(platformId)
             if (result == PlatformActionResult.Done) _exitRequested.value = true else onResult(result)
         }
+    }
+
+    fun toggleStopped() {
+        _stoppedExpanded.value = !_stoppedExpanded.value
     }
 
     fun dismissDialog() {

@@ -8,29 +8,38 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.aha.wealth.core.designsystem.AhaTheme
-import org.junit.Before
+import com.aha.wealth.MainActivity
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
+@Config(application = HiltTestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
 class AhaNavigationTest {
-    @get:Rule
-    val composeRule = createComposeRule()
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
+    val composeRule = createAndroidComposeRule<MainActivity>()
 
     private fun tab(label: String) = composeRule.onNode(hasText(label) and isSelectable() and hasTabRole())
 
     private fun hasTabRole() = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
-    @Before
-    fun showApp() {
-        composeRule.setContent { AhaTheme { AhaApp() } }
-    }
+    private fun waitFor(text: String) =
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+        }
 
     @Test
     fun showsFourTabsWithOverviewSelectedFirst() {
@@ -42,12 +51,21 @@ class AhaNavigationTest {
     }
 
     @Test
-    fun assetsTab_showsTheSwitchWithAssetsComingSoon() {
+    fun assetsTab_opensOnTheEmptyAssetListWithTheAddButton() {
         tab("Tài sản").performClick()
 
         tab("Tài sản").assertIsSelected()
         composeRule.onNodeWithText("Nền tảng").assertIsDisplayed()
-        composeRule.onNodeWithText("Sắp có").assertIsDisplayed()
+        waitFor("Chưa có tài sản nào")
+        composeRule.onNodeWithContentDescription("Thêm tài sản").assertIsDisplayed()
+    }
+
+    @Test
+    fun theAddAssetButtonBelongsToTheAssetsSectionOnly() {
+        tab("Tài sản").performClick()
+        composeRule.onNodeWithText("Nền tảng").performClick()
+
+        composeRule.onNodeWithContentDescription("Thêm tài sản").assertDoesNotExist()
     }
 
     @Test

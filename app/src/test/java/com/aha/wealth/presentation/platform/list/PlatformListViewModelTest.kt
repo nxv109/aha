@@ -1,7 +1,7 @@
 package com.aha.wealth.presentation.platform.list
 
 import app.cash.turbine.test
-import com.aha.wealth.data.platform.NoAssetsPlatformUsageReader
+import com.aha.wealth.domain.platform.FakePlatformUsageReader
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.ObservePlatformsUseCase
 import com.aha.wealth.domain.platform.Platform
@@ -26,7 +26,7 @@ class PlatformListViewModelTest {
     ) = Platform(id, name, PlatformType.BANK, null, status, null, 1L, 1L)
 
     private fun viewModel(repository: InMemoryPlatformRepository) =
-        PlatformListViewModel(ObservePlatformsUseCase(repository, NoAssetsPlatformUsageReader()))
+        PlatformListViewModel(ObservePlatformsUseCase(repository, FakePlatformUsageReader()))
 
     @Test
     fun startsLoadingThenShowsEmptyThenShowsAddedPlatform() =

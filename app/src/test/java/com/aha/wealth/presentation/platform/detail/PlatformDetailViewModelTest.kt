@@ -4,6 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.navigation.PlatformRoutes
+import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
+import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.storedAsset
+import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.platform.ArchivePlatformUseCase
 import com.aha.wealth.domain.platform.DeletePlatformUseCase
 import com.aha.wealth.domain.platform.FakePlatformUsageReader
@@ -18,6 +24,8 @@ import com.aha.wealth.domain.platform.PlatformType
 import com.aha.wealth.domain.platform.PlatformUsageReader
 import com.aha.wealth.domain.platform.RestorePlatformUseCase
 import com.aha.wealth.testing.MainDispatcherRule
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -27,6 +35,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.math.BigDecimal
 
 class PlatformDetailViewModelTest {
     @get:Rule
@@ -42,13 +51,38 @@ class PlatformDetailViewModelTest {
     private fun viewModel(
         repository: InMemoryPlatformRepository,
         reader: PlatformUsageReader = FakePlatformUsageReader(),
+        assets: InMemoryAssetRepository = InMemoryAssetRepository(),
     ) = PlatformDetailViewModel(
         SavedStateHandle(mapOf(PlatformRoutes.ARG_ID to "m")),
         ObservePlatformDetailUseCase(repository, reader),
+        ObserveAssetsUseCase(assets, repository),
         ArchivePlatformUseCase(repository, reader, clock),
         RestorePlatformUseCase(repository, clock),
         DeletePlatformUseCase(repository, reader),
     )
+
+    @Test
+    fun theAssetsOnThePlatformComeWithItAndTheStoppedGroupStartsFolded() =
+        runTest {
+            val valuation = { id: String ->
+                Valuation("v-$id", id, testToday, null, null, BigDecimal("5"), "VND", ValuationSource.MANUAL, 1L)
+            }
+            val assets =
+                InMemoryAssetRepository(
+                    listOf(
+                        storedAsset("a", "Ví chính", platformId = "m"),
+                        storedAsset("b", "FPT", platformId = "other"),
+                    ),
+                    listOf(valuation("a"), valuation("b")),
+                )
+            val viewModel = watching(viewModel(InMemoryPlatformRepository(listOf(momo)), assets = assets))
+
+            val loaded = viewModel.uiState.value as PlatformDetailUiState.Loaded
+            assertEquals(listOf("a"), loaded.assets?.tracked?.map { it.asset.id })
+            assertEquals(false, viewModel.stoppedExpanded.value)
+            viewModel.toggleStopped()
+            assertEquals(true, viewModel.stoppedExpanded.value)
+        }
 
     private fun TestScope.watching(viewModel: PlatformDetailViewModel) =
         viewModel.also { backgroundScope.launch(mainDispatcherRule.dispatcher) { it.uiState.collect {} } }
@@ -58,22 +92,17 @@ class PlatformDetailViewModelTest {
         runTest {
             val repository = InMemoryPlatformRepository(listOf(momo))
 
-            viewModel(repository).uiState.test {
-                assertEquals(
-                    PlatformDetailUiState.Loaded(
-                        PlatformDetail(PlatformListItem(momo, PlatformHoldings.NONE), 0, true),
-                    ),
-                    awaitItem(),
-                )
+            val details =
+                viewModel(repository)
+                    .uiState
+                    .map { (it as? PlatformDetailUiState.Loaded)?.detail ?: it }
+                    .distinctUntilChanged()
+            details.test {
+                assertEquals(PlatformDetail(PlatformListItem(momo, PlatformHoldings.NONE), 0, true), awaitItem())
 
                 val renamed = momo.copy(name = "VÍ MOMO")
                 repository.update(renamed)
-                assertEquals(
-                    PlatformDetailUiState.Loaded(
-                        PlatformDetail(PlatformListItem(renamed, PlatformHoldings.NONE), 0, true),
-                    ),
-                    awaitItem(),
-                )
+                assertEquals(PlatformDetail(PlatformListItem(renamed, PlatformHoldings.NONE), 0, true), awaitItem())
 
                 repository.delete("m")
                 assertEquals(PlatformDetailUiState.Missing, awaitItem())

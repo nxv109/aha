@@ -1,0 +1,75 @@
+package com.aha.wealth.domain.asset
+
+import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.math.BigDecimal
+
+class ObserveAssetDetailUseCaseTest {
+    private val platforms = InMemoryPlatformRepository(listOf(testPlatform("tcbs", "TCBS")))
+
+    private fun valuation(
+        id: String,
+        daysAgo: Long,
+        quantity: String?,
+        value: String,
+        createdAt: Long = 1L,
+    ) = Valuation(
+        id = id,
+        assetId = "fpt",
+        valuationDate = testToday.minusDays(daysAgo),
+        quantity = quantity?.let(::BigDecimal),
+        unitPrice = null,
+        value = BigDecimal(value),
+        currency = "VND",
+        source = ValuationSource.MANUAL,
+        createdAt = createdAt,
+    )
+
+    private val fpt = storedAsset("fpt", "FPT", platformId = "tcbs").copy(costBasis = BigDecimal("72000000"))
+
+    private suspend fun detailOf(
+        asset: Asset,
+        vararg valuations: Valuation,
+    ) = ObserveAssetDetailUseCase(InMemoryAssetRepository(listOf(asset), valuations.toList()), platforms)("fpt").first()
+
+    @Test
+    fun theDetailCarriesThePlatformNameAndEveryValuationNewestFirst() =
+        runTest {
+            val detail =
+                detailOf(
+                    fpt,
+                    valuation("old", 30, "1000", "80000000"),
+                    valuation("today-first", 0, "1000", "84000000", createdAt = 1L),
+                    valuation("today-last", 0, "1000", "85000000", createdAt = 2L),
+                )!!
+
+            assertEquals("TCBS", detail.platformName)
+            assertEquals("today-last", detail.current.id)
+            assertEquals(listOf("today-last", "today-first", "old"), detail.valuations.map { it.id })
+        }
+
+    @Test
+    fun theAverageCostIsTheCostBasisOverTheCurrentQuantityRoundedToWholeDong() =
+        runTest {
+            val detail = detailOf(fpt, valuation("v", 0, "3", "255000"))!!
+
+            assertEquals(BigDecimal("24000000"), detail.averageCost)
+        }
+
+    @Test
+    fun thereIsNoAverageCostWithoutACostBasisOrAQuantity() =
+        runTest {
+            assertNull(detailOf(fpt.copy(costBasis = null), valuation("v", 0, "3", "255000"))!!.averageCost)
+            assertNull(detailOf(fpt, valuation("v", 0, null, "255000"))!!.averageCost)
+        }
+
+    @Test
+    fun anUnknownAssetGivesNoDetail() =
+        runTest {
+            assertNull(ObserveAssetDetailUseCase(InMemoryAssetRepository(), platforms)("fpt").first())
+        }
+}
