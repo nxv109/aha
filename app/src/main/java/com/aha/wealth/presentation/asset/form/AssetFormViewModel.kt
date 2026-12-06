@@ -4,13 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.asset.AssetCategory
+import com.aha.wealth.domain.asset.AssetCategoryRepository
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.asset.AssetResult
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.AssetValidation
 import com.aha.wealth.domain.asset.CreateAssetUseCase
-import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
@@ -29,13 +30,20 @@ class AssetFormViewModel @Inject constructor(
     private val createAsset: CreateAssetUseCase,
     private val assets: AssetRepository,
     private val platforms: PlatformRepository,
-    clock: Clock,
-    zoneId: ZoneId,
+    private val categories: AssetCategoryRepository,
+    private val clock: Clock,
+    private val zoneId: ZoneId,
 ) : AssetDraftViewModel() {
     private val categoryId: String = checkNotNull(savedStateHandle[AssetRoutes.ARG_CATEGORY])
+    private var category: AssetCategory? = null
 
     init {
-        val category = DefaultAssetCategories.byId(categoryId)
+        viewModelScope.launch { load() }
+    }
+
+    private suspend fun load() {
+        val category = categories.get(categoryId)
+        this.category = category
         if (category == null) {
             state.value = AssetFormUiState(isLoading = false, exitRequested = true)
         } else {
@@ -56,7 +64,7 @@ class AssetFormViewModel @Inject constructor(
                     units = category.units,
                     canChangeMethod = ValuationMethod.entries.all(category::allows),
                 )
-            viewModelScope.launch { followPlatforms() }
+            followPlatforms()
         }
     }
 
@@ -106,7 +114,7 @@ class AssetFormViewModel @Inject constructor(
     override fun validate(
         current: AssetFormUiState,
         draft: AssetDraft,
-    ): Set<AssetError> = AssetValidation.validate(draft.toInput(categoryId), current.today)
+    ): Set<AssetError> = AssetValidation.validate(draft.toInput(categoryId), category, current.today)
 
     override suspend fun submit(draft: AssetDraft): AssetResult = createAsset(draft.toInput(categoryId))
 

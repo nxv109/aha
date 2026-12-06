@@ -14,6 +14,7 @@ import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.CreateAssetUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.fixedAssetClock
@@ -179,12 +180,14 @@ class AssetFormScreenTest {
     private fun showWithViewModel(categoryId: String): AssetFormViewModel {
         val assets = InMemoryAssetRepository()
         val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
+        val categories = InMemoryAssetCategoryRepository()
         val viewModel =
             AssetFormViewModel(
                 SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
-                CreateAssetUseCase(assets, platforms, sequentialIds(), fixedAssetClock, testZone),
+                CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone),
                 assets,
                 platforms,
+                categories,
                 fixedAssetClock,
                 testZone,
             )

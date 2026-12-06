@@ -118,12 +118,12 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `AssetValidation.validate` và `AssetEditRules.validate` / `categoriesFor` nhận nhóm (hoặc danh sách nhóm) làm tham số thay vì tra `DefaultAssetCategories`. `CreateAssetUseCase` và `UpdateAssetUseCase` lấy nhóm qua `AssetCategoryRepository`; id không có → `CategoryUnknown` như cũ. Hai ViewModel form chỉ sửa chỗ gọi (lấy nhóm từ repository khi khởi tạo). Thêm test G10 bằng nhóm tự tạo dựng trong repository giả.
 
 **Acceptance criteria:**
-- [ ] Mọi test F-002 của `AssetValidation`, `CreateAssetUseCase`, `UpdateAssetUseCase`, form ViewModel vẫn xanh (chỉ sửa cách dựng dữ liệu).
-- [ ] G10: tài sản vàng (chỉ) có 1 mốc chuyển được sang nhóm tự tạo với đơn vị `UNIT`; có 2 mốc thì nhóm tự tạo không có trong `categoriesFor` và `validate` trả `UnitLocked`. Tài sản `TOTAL_VALUE` luôn chuyển được.
-- [ ] Trong `domain` không còn chỗ nào gọi `DefaultAssetCategories.byId` ngoài `AssetCategory` / repository.
+- [x] Mọi test F-002 của `AssetValidation`, `CreateAssetUseCase`, `UpdateAssetUseCase`, form ViewModel vẫn xanh (chỉ sửa cách dựng dữ liệu).
+- [x] G10: tài sản vàng (chỉ) có 1 mốc chuyển được sang nhóm tự tạo với đơn vị `UNIT`; có 2 mốc thì nhóm tự tạo không có trong `categoriesFor` và `validate` trả `UnitLocked`. Tài sản `TOTAL_VALUE` luôn chuyển được.
+- [x] Trong `domain` không còn chỗ nào gọi `DefaultAssetCategories.byId` ngoài `AssetCategory` / repository.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 2
 
@@ -133,6 +133,13 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `AssetValidationTest`, `CreateAssetUseCaseTest`, `UpdateAssetUseCaseTest`
 
 **Estimated scope:** L, nhưng sửa máy móc (6 file `main`, đếm bằng `grep -rln "AssetValidation.validate\|AssetEditRules\." app/src/main`). Đầy 200 dòng thì tách file.
+
+**Kết quả:**
+- `AssetValidation.validate(input, category, today)` và `AssetEditRules.validate(edit, asset, count, category)` / `categoriesFor(asset, count, categories)` nhận nhóm làm tham số. Nhóm `null` cho ra `CategoryUnknown` như cũ.
+- `CreateAssetUseCase`, `UpdateAssetUseCase` lấy nhóm qua `AssetCategoryRepository.get`. `AssetFormViewModel` tải nhóm trong coroutine khi khởi tạo; `AssetEditViewModel` đọc mọi nhóm một lần rồi tra trong danh sách đó.
+- Test: thêm 5 test, đỏ vì assertion trước khi đổi thân hàm. Gồm: vàng 1 mốc chuyển sang nhóm tự tạo với "đơn vị"; vàng 2 mốc bị `UnitLocked`; tài sản tổng giá trị luôn chuyển được; `categoriesFor` có nhóm tự tạo chỉ khi đơn vị còn đổi được; tạo tài sản trong nhóm tự tạo.
+- Trong `domain` không còn `DefaultAssetCategories.byId` nào ngoài `AssetCategory.kt`. Phần sắp xếp của `ObserveAssetsUseCase` thuộc Task 4.
+- Cổng: 484 test, 98,9% dòng, 92,1% nhánh. Một lần lint lỗi nội bộ ở `NoPermissionsManifestTest.kt` (lỗi của lint, như ở F-005); chạy lại thì xanh.
 
 #### Task 4: S4 và S1 hiện tên nhóm qua `label()`
 

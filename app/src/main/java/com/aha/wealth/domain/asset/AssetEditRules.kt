@@ -19,22 +19,27 @@ object AssetEditRules {
         valuationCount: Int,
     ): Boolean = asset.valuationMethod == ValuationMethod.QUANTITY_PRICE && valuationCount == 1
 
-    /** The groups an asset may move to: same valuation method, and its own unit when the unit is locked. */
+    /** The groups of [categories] an asset may move to: same method, and its own unit when the unit is locked. */
     fun categoriesFor(
         asset: Asset,
         valuationCount: Int,
+        categories: List<AssetCategory>,
     ): List<AssetCategory> {
         val unitFree = asset.valuationMethod == ValuationMethod.TOTAL_VALUE || canChangeUnit(asset, valuationCount)
-        return DefaultAssetCategories.all.filter {
+        return categories.filter {
             it.allows(asset.valuationMethod) && (unitFree || asset.unit in it.units)
         }
     }
 
-    /** The checks that need no lookup; the platform and duplicate name are checked by [UpdateAssetUseCase]. */
+    /**
+     * The checks that need no lookup; the platform and duplicate name are checked by [UpdateAssetUseCase].
+     * [category] is the group [AssetEdit.categoryId] names, or null when there is no such group.
+     */
     fun validate(
         edit: AssetEdit,
         asset: Asset,
         valuationCount: Int,
+        category: AssetCategory?,
     ): Set<AssetError> =
         buildSet {
             AssetValidation.nameError(edit.name)?.let(::add)
@@ -45,15 +50,16 @@ object AssetEditRules {
             if (edit.costBasis.isNotBlank() && DecimalInput.parse(edit.costBasis)?.isWhole() != true) {
                 add(AssetError.CostBasisInvalid)
             }
-            categoryError(edit, asset, valuationCount)?.let(::add)
+            categoryError(edit, asset, valuationCount, category)?.let(::add)
         }
 
     private fun categoryError(
         edit: AssetEdit,
         asset: Asset,
         valuationCount: Int,
+        category: AssetCategory?,
     ): AssetError? {
-        val category = DefaultAssetCategories.byId(edit.categoryId) ?: return AssetError.CategoryUnknown
+        if (category == null) return AssetError.CategoryUnknown
         val byQuantity = asset.valuationMethod == ValuationMethod.QUANTITY_PRICE
         return when {
             !category.allows(asset.valuationMethod) -> AssetError.MethodNotAllowed

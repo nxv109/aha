@@ -5,6 +5,7 @@ import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.CreateAssetUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
@@ -47,11 +48,13 @@ class AssetFormViewModelTest {
     private fun viewModel(
         categoryId: String = "deposit",
         assets: InMemoryAssetRepository = InMemoryAssetRepository(),
+        categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
     ) = AssetFormViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
-        CreateAssetUseCase(assets, platforms, sequentialIds(), fixedAssetClock, testZone),
+        CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone),
         assets,
         platforms,
+        categories,
         fixedAssetClock,
         testZone,
     )

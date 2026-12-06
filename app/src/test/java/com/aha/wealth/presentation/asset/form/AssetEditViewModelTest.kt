@@ -5,6 +5,7 @@ import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.UpdateAssetUseCase
 import com.aha.wealth.domain.asset.Valuation
@@ -63,11 +64,13 @@ class AssetEditViewModelTest {
     private fun viewModel(
         assets: InMemoryAssetRepository = repository(fpt),
         assetId: String = "fpt",
+        categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
     ) = AssetEditViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_ID to assetId)),
-        UpdateAssetUseCase(assets, platforms, fixedAssetClock),
+        UpdateAssetUseCase(assets, categories, platforms, fixedAssetClock),
         assets,
         platforms,
+        categories,
     )
 
     @Test

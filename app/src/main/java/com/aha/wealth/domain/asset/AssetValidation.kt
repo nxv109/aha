@@ -9,15 +9,17 @@ object AssetValidation {
     const val NOTE_MAX_LENGTH = 500
     const val QUANTITY_MAX_DECIMALS = 6
 
+    /** [category] is the group [NewAssetInput.categoryId] names, or null when there is no such group. */
     fun validate(
         input: NewAssetInput,
+        category: AssetCategory?,
         today: LocalDate,
     ): Set<AssetError> =
         buildSet {
             nameError(input.name)?.let(::add)
             if (PlatformValidation.charCount(input.note.trim()) > NOTE_MAX_LENGTH) add(AssetError.NoteTooLong)
             if (input.platformId == null) add(AssetError.PlatformMissing)
-            methodError(input)?.let(::add)
+            methodError(input, category)?.let(::add)
             when (input.valuationMethod) {
                 ValuationMethod.TOTAL_VALUE -> {
                     if (!isPositiveWhole(input.totalValue)) add(AssetError.AmountInvalid)
@@ -43,8 +45,11 @@ object AssetValidation {
         }
     }
 
-    private fun methodError(input: NewAssetInput): AssetError? {
-        val category = DefaultAssetCategories.byId(input.categoryId) ?: return AssetError.CategoryUnknown
+    private fun methodError(
+        input: NewAssetInput,
+        category: AssetCategory?,
+    ): AssetError? {
+        if (category == null) return AssetError.CategoryUnknown
         val needsUnit = input.valuationMethod == ValuationMethod.QUANTITY_PRICE
         return when {
             !category.allows(input.valuationMethod) -> AssetError.MethodNotAllowed

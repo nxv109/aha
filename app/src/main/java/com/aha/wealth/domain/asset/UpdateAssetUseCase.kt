@@ -9,6 +9,7 @@ import javax.inject.Inject
 /** A4: changes an asset's details; its valuations are left as they are. */
 class UpdateAssetUseCase @Inject constructor(
     private val assets: AssetRepository,
+    private val categories: AssetCategoryRepository,
     private val platforms: PlatformRepository,
     private val clock: Clock,
 ) {
@@ -18,7 +19,8 @@ class UpdateAssetUseCase @Inject constructor(
     ): AssetResult {
         val asset = assets.get(assetId) ?: return AssetResult.Missing
         val name = NameNormalizer.displayName(edit.name)
-        val errors = AssetEditRules.validate(edit, asset, assets.valuationCount(assetId)).toMutableSet()
+        val category = categories.get(edit.categoryId)
+        val errors = AssetEditRules.validate(edit, asset, assets.valuationCount(assetId), category).toMutableSet()
         edit.platformId?.let { platformId ->
             if (platformId != asset.platformId && platforms.getById(platformId)?.status != PlatformStatus.ACTIVE) {
                 errors += AssetError.PlatformUnavailable
