@@ -1,0 +1,11 @@
+package com.aha.wealth.domain.settings
+
+import kotlinx.coroutines.flow.Flow
+
+/** The settings that travel with a backup (F-019 `app_setting`). */
+interface AppSettingsRepository {
+    /** F-009 H1: whether every read-only amount is masked; false until the owner turns it on. */
+    fun observeHideAmounts(): Flow<Boolean>
+
+    suspend fun setHideAmounts(hide: Boolean)
+}

@@ -9,7 +9,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaTheme
-import com.aha.wealth.core.designsystem.MoneyFormatter
+import com.aha.wealth.core.designsystem.AmountVisibility
+import com.aha.wealth.core.designsystem.LocalAmountVisibility
+import com.aha.wealth.core.designsystem.rememberEnteredMoneyFormatter
+import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.domain.quickupdate.RowEntry
@@ -104,17 +107,26 @@ internal fun RowResult(state: QuickUpdateRowState) {
     val newValue = state.newValue
     if (state.row.asset.valuationMethod == ValuationMethod.QUANTITY_PRICE && newValue != null) {
         Text(
-            text = stringResource(R.string.quick_update_new_value, MoneyFormatter.formatVnd(newValue)),
+            text = stringResource(R.string.quick_update_new_value, rememberEnteredMoneyFormatter()(newValue)),
             style = MaterialTheme.typography.titleSmall,
         )
     }
     state.change?.let { ChangeLine(it) }
 }
 
+/**
+ * A row's change, worked out from what is typed, so its amount always shows (F-009 H6). The result screen passes
+ * [entered] false: there the amount follows the hide setting and only the percent stays while hidden (H5).
+ */
 @Composable
-internal fun ChangeLine(change: RowChange) {
+internal fun ChangeLine(
+    change: RowChange,
+    entered: Boolean = true,
+) {
+    val enteredMoney = rememberEnteredMoneyFormatter()
+    val shownMoney = rememberMoneyFormatter().takeIf { LocalAmountVisibility.current == AmountVisibility.VISIBLE }
     Text(
-        text = change.text() ?: stringResource(R.string.valuation_unchanged),
+        text = change.text(if (entered) enteredMoney else shownMoney) ?: stringResource(R.string.valuation_unchanged),
         style = MaterialTheme.typography.bodyMedium,
         color = toneColor(change.tone()),
     )

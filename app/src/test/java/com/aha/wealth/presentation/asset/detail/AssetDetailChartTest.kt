@@ -4,7 +4,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.Valuation
@@ -13,6 +12,7 @@ import com.aha.wealth.domain.asset.ValuationSource
 import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -83,7 +83,7 @@ class AssetDetailChartTest {
         asset: Asset,
         vararg valuations: Valuation,
     ) = composeRule.setContent {
-        AhaTheme {
+        AmountsVisible {
             AssetDetailScreen(
                 AssetDetailUiState.Loaded(
                     AssetDetail(

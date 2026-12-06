@@ -8,12 +8,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.asset.AssetListItem
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.dashboard.DashboardSample
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -41,7 +41,7 @@ class CategoryAssetsScreenTest {
 
     private fun show(state: CategoryAssetsUiState) {
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 CategoryAssetsScreen(state = state, onBack = { backs++ }, onOpenAsset = { opened += it })
             }
         }

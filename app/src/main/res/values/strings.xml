@@ -12,6 +12,9 @@
     <string name="dashboard_updated">Cập nhật %1$s</string>
     <string name="dashboard_change_since">so với trước lần cập nhật nhanh %1$s</string>
     <string name="dashboard_change_none">Không đổi so với trước lần cập nhật nhanh %1$s</string>
+    <string name="dashboard_hide_amounts">Ẩn số tiền</string>
+    <string name="dashboard_show_amounts">Hiện số tiền</string>
+    <string name="amount_hidden">Số tiền đã ẩn</string>
     <string name="dashboard_empty_stopped_title">Chưa có tài sản đang theo dõi</string>
     <string name="dashboard_empty_body">Thêm tài sản đầu tiên để thấy tổng tài sản của bạn.</string>
     <string name="dashboard_allocation">Phân bổ tài sản</string>
@@ -85,6 +88,9 @@
     <string name="stale_summary_rest">\u0020số liệu cũ · %1$s%% tổng tài sản</string>
     <string name="stale_summary_label" tools:ignore="PluralsCandidate">%1$d tài sản số liệu cũ, %2$s phần trăm tổng tài sản. Mở cập nhật nhanh</string>
     <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_display">Hiển thị</string>
+    <string name="settings_hide_amounts">Ẩn số tiền</string>
+    <string name="settings_hide_amounts_supporting">Che mọi số tiền bằng ••••••. Đổi nhanh bằng nút con mắt ở Tổng quan.</string>
     <string name="settings_section_data">Dữ liệu</string>
     <string name="settings_section_about">Giới thiệu</string>
     <string name="settings_version">Phiên bản</string>
@@ -269,6 +275,8 @@
     <string name="valuation_chart_label_value">Giá trị</string>
     <string name="valuation_chart_description_unit">Biểu đồ giá 1 %1$s từ %2$s đến %3$s, từ %4$s đến %5$s</string>
     <string name="valuation_chart_description_value">Biểu đồ giá trị từ %1$s đến %2$s, từ %3$s đến %4$s</string>
+    <string name="valuation_chart_description_unit_hidden">Biểu đồ giá 1 %1$s từ %2$s đến %3$s</string>
+    <string name="valuation_chart_description_value_hidden">Biểu đồ giá trị từ %1$s đến %2$s</string>
     <string name="assets_tab_title">Tài sản</string>
     <string name="quick_update_open">Cập nhật nhanh</string>
     <string name="quick_update_title">Cập nhật nhanh</string>

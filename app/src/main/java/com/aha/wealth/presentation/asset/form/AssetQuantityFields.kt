@@ -22,8 +22,8 @@ import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.MoneyFormatter
 import com.aha.wealth.core.designsystem.MoneyText
+import com.aha.wealth.core.designsystem.rememberEnteredMoneyFormatter
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.DecimalInput
 import com.aha.wealth.domain.asset.ValuationMethod
@@ -130,12 +130,12 @@ private fun CurrentValueBox(
                             R.string.asset_form_value_formula,
                             AssetFormat.quantity(checkNotNull(DecimalInput.parse(state.draft.quantity))),
                             unitLabel,
-                            MoneyFormatter.formatVnd(checkNotNull(DecimalInput.parse(state.draft.unitPrice))),
+                            rememberEnteredMoneyFormatter()(checkNotNull(DecimalInput.parse(state.draft.unitPrice))),
                         ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                MoneyText(amount = value, style = MaterialTheme.typography.titleLarge)
+                MoneyText(amount = value, style = MaterialTheme.typography.titleLarge, entered = true)
             }
         }
     }

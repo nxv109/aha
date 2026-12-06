@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
+import com.aha.wealth.domain.settings.AppSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 sealed interface DashboardUiState {
@@ -33,6 +35,7 @@ enum class AllocationTab { CATEGORY, PLATFORM }
 class DashboardViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     observeDashboard: ObserveDashboardUseCase,
+    private val settings: AppSettingsRepository,
 ) : ViewModel() {
     val uiState: StateFlow<DashboardUiState> =
         combine(observeDashboard(), savedStateHandle.getStateFlow(TAB_KEY, AllocationTab.CATEGORY)) { dashboard, tab ->
@@ -42,6 +45,11 @@ class DashboardViewModel @Inject constructor(
                 DashboardUiState.Content(dashboard, tab)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState.Loading)
+
+    /** F-009: the eye button; every screen follows through the one setting (H1). */
+    fun setHideAmounts(hide: Boolean) {
+        viewModelScope.launch { settings.setHideAmounts(hide) }
+    }
 
     fun selectTab(tab: AllocationTab) {
         savedStateHandle[TAB_KEY] = tab

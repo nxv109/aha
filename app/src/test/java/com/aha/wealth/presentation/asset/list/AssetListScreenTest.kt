@@ -20,6 +20,8 @@ import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
+import com.aha.wealth.testing.AmountsVisible
+import com.aha.wealth.testing.assertNoAmountShown
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -84,7 +86,7 @@ class AssetListScreenTest {
 
     private fun show(state: AssetListUiState) {
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 AssetListScreen(
                     state = state,
                     onAddAsset = { addClicks++ },
@@ -193,6 +195,25 @@ class AssetListScreenTest {
         composeRule.onNodeWithText("Nhà · 1,5 chỉ").assertIsDisplayed()
         composeRule.onNodeWithText("FPT").performClick()
         assertEquals(listOf("fpt"), opened)
+    }
+
+    @Test
+    fun hiddenAmountsLeaveThePlatformAndQuantity() {
+        // F-009: nothing provides the setting, so amounts are hidden as before the setting is read.
+        composeRule.setContent {
+            AhaTheme {
+                AssetListScreen(
+                    state = AssetListUiState(overview),
+                    onAddAsset = {},
+                    onToggleStopped = {},
+                    onOpenAsset = {},
+                )
+            }
+        }
+
+        composeRule.assertNoAmountShown()
+        composeRule.onNodeWithText("TCBS · 1.000 cổ phiếu").assertIsDisplayed()
+        composeRule.onNodeWithText("66,2%", substring = true).assertIsDisplayed()
     }
 
     @Test

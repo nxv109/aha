@@ -18,8 +18,9 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
-import com.aha.wealth.core.designsystem.MoneyFormatter
 import com.aha.wealth.core.designsystem.MoneyText
+import com.aha.wealth.core.designsystem.rememberEnteredMoneyFormatter
+import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.asset.DecimalInput
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -81,7 +82,7 @@ internal fun ValuationDateLine(
     DateField(state.draft.date, state.errors.messageFor(AssetField.DATE), onPickDate)
     state.replacedValue?.let {
         Text(
-            text = stringResource(R.string.valuation_replaces, MoneyFormatter.formatVnd(it)),
+            text = stringResource(R.string.valuation_replaces, rememberMoneyFormatter()(it)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -139,18 +140,20 @@ private fun NewValueLine(
     value: BigDecimal,
 ) {
     if (state.method == ValuationMethod.QUANTITY_PRICE) {
+        // H6: worked out from what is typed in this sheet, so never hidden.
+        val money = rememberEnteredMoneyFormatter()
         Text(
             text =
                 stringResource(
                     R.string.valuation_formula,
                     AssetFormat.quantity(checkNotNull(DecimalInput.parse(state.draft.quantity))),
-                    MoneyFormatter.formatVnd(checkNotNull(DecimalInput.parse(state.draft.unitPrice))),
-                    MoneyFormatter.formatVnd(value),
+                    money(checkNotNull(DecimalInput.parse(state.draft.unitPrice))),
+                    money(value),
                 ),
             style = MaterialTheme.typography.titleMedium,
         )
     } else {
-        MoneyText(amount = value, style = MaterialTheme.typography.titleLarge)
+        MoneyText(amount = value, style = MaterialTheme.typography.titleLarge, entered = true)
     }
 }
 
@@ -161,10 +164,11 @@ private fun ChangeLine(
     sinceEdit: Boolean,
 ) {
     val colors = AhaTheme.extendedColors
+    val money = rememberEnteredMoneyFormatter()
     val (amount, color) =
         when (change.signum()) {
-            1 -> "+" + MoneyFormatter.formatVnd(change) to colors.gain
-            -1 -> MoneyFormatter.formatVnd(change) to colors.loss
+            1 -> "+" + money(change) to colors.gain
+            -1 -> money(change) to colors.loss
             else -> null to MaterialTheme.colorScheme.onSurfaceVariant
         }
     val text =

@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.asset.AssetListItem
 import com.aha.wealth.domain.asset.AssetOverview
@@ -27,6 +26,7 @@ import com.aha.wealth.domain.platform.PlatformHoldings
 import com.aha.wealth.domain.platform.PlatformListItem
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -97,7 +97,7 @@ class PlatformDetailScreenTest {
         stoppedExpanded: Boolean = false,
     ) {
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 PlatformDetailScreen(
                     state = state,
                     dialog = dialog,

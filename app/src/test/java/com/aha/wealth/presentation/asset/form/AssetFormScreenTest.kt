@@ -26,6 +26,7 @@ import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -84,7 +85,7 @@ class AssetFormScreenTest {
     }
 
     private fun show(state: AssetFormUiState) =
-        composeRule.setContent { AhaTheme { AssetFormScreen(state = state, actions = actions) } }
+        composeRule.setContent { AmountsVisible { AssetFormScreen(state = state, actions = actions) } }
 
     private fun text(value: String) = composeRule.onNodeWithText(value, useUnmergedTree = true)
 
@@ -107,7 +108,7 @@ class AssetFormScreenTest {
     fun theAmountLabelFollowsTheGroup() {
         val labels = mutableListOf<String>()
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 listOf("cash", "real_estate", "other", "fund").forEach {
                     labels +=
                         androidx.compose.ui.res
@@ -181,7 +182,10 @@ class AssetFormScreenTest {
         assertEquals(listOf("keep", "discard"), calls)
     }
 
-    private fun showWithViewModel(categoryId: String): AssetFormViewModel {
+    private fun showWithViewModel(
+        categoryId: String,
+        amountsHidden: Boolean = false,
+    ): AssetFormViewModel {
         val assets = InMemoryAssetRepository()
         val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
         val categories = InMemoryAssetCategoryRepository()
@@ -195,7 +199,14 @@ class AssetFormScreenTest {
                 fixedAssetClock,
                 testZone,
             )
-        composeRule.setContent { AhaTheme { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) } }
+        composeRule.setContent {
+            if (amountsHidden) {
+                // F-009: nothing provides the setting, so read-only amounts are hidden.
+                AhaTheme { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) }
+            } else {
+                AmountsVisible { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) }
+            }
+        }
         return viewModel
     }
 
@@ -220,6 +231,17 @@ class AssetFormScreenTest {
         field("Giá 1 cổ phiếu").performTextInput("85000")
 
         field("Số lượng").assert(hasText("1.000"))
+        text("1.000 cổ phiếu × 85.000\u00A0₫").performScrollTo().assertIsDisplayed()
+        text("85.000.000\u00A0₫").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun whileAmountsAreHiddenTheWorkedOutValueStillShowsItsNumber() {
+        showWithViewModel("stock", amountsHidden = true)
+
+        field("Số lượng").performTextInput("1000")
+        field("Giá 1 cổ phiếu").performTextInput("85000")
+
         text("1.000 cổ phiếu × 85.000\u00A0₫").performScrollTo().assertIsDisplayed()
         text("85.000.000\u00A0₫").performScrollTo().assertIsDisplayed()
     }

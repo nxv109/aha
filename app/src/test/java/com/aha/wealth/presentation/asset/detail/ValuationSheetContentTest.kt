@@ -6,11 +6,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.core.designsystem.MaskedAmount
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.ValuationInput
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -82,8 +84,23 @@ class ValuationSheetContentTest {
 
     private fun show(state: ValuationSheetState) =
         composeRule.setContent {
-            AhaTheme { ValuationSheetContent(state, actions) }
+            AmountsVisible { ValuationSheetContent(state, actions) }
         }
+
+    @Test
+    fun whileAmountsAreHiddenWhatIsTypedShowsButTheReplacedValuationIsHidden() {
+        // F-009 H6: nothing provides the setting, so read-only amounts are hidden; the sheet's own numbers are not.
+        composeRule.setContent {
+            AhaTheme { ValuationSheetContent(stock().copy(replacedValue = BigDecimal("70000000")), actions) }
+        }
+
+        composeRule.onNode(hasSetTextAction() and hasText("90.000")).assertExists()
+        composeRule.onNodeWithText("1.000 × 90.000\u00A0₫ = 90.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("+5.000.000\u00A0₫").assertExists()
+        composeRule
+            .onNodeWithText("Ngày này đã có mốc ${MaskedAmount.TEXT}, lưu sẽ thay mốc đó.")
+            .assertExists()
+    }
 
     @Test
     fun aQuantityAssetShowsQuantityPriceAndTheNewValueWithItsChange() {

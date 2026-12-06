@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.quickupdate
 
+import com.aha.wealth.core.designsystem.MoneyFormatter
 import com.aha.wealth.domain.quickupdate.RowChange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -8,6 +9,8 @@ import java.math.BigDecimal
 
 /** F-005 U11: the words and the color of a row's change line. */
 class QuickUpdateChangeTest {
+    private val money: (BigDecimal) -> String = MoneyFormatter::formatVnd
+
     private fun change(
         amount: String,
         percent: String?,
@@ -16,14 +19,23 @@ class QuickUpdateChangeTest {
 
     @Test
     fun aRiseAndAFallCarryAnArrowASignedAmountAndASignedPercent() {
-        assertEquals("▲ +1.000.000\u00A0₫ · +0,5%", change("1000000", "0.5").text())
-        assertEquals("▼ \u22121.000.000\u00A0₫ · \u22120,5%", change("-1000000", "-0.5").text())
+        assertEquals("▲ +1.000.000 ₫ · +0,5%", change("1000000", "0.5").text(money))
+        assertEquals("▼ −1.000.000 ₫ · −0,5%", change("-1000000", "-0.5").text(money))
     }
 
     @Test
     fun withoutAPercentOnlyTheAmountIsShownAndNoChangeHasNoLine() {
-        assertEquals("▲ +5.000.000\u00A0₫", change("5000000", null).text())
-        assertNull(change("0", "0.0").text())
+        assertEquals("▲ +5.000.000 ₫", change("5000000", null).text(money))
+        assertNull(change("0", "0.0").text(money))
+    }
+
+    @Test
+    fun whileAmountsAreHiddenOnlyTheArrowAndThePercentStay() {
+        // F-009 H5: no amount is given to format.
+        assertEquals("▲ +0,5%", change("1000000", "0.5").text(null))
+        assertEquals("▼ −0,5%", change("-1000000", "-0.5").text(null))
+        assertEquals("▲", change("5000000", null).text(null))
+        assertNull(change("0", "0.0").text(null))
     }
 
     @Test

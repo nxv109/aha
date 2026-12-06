@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
@@ -20,6 +19,7 @@ import com.aha.wealth.domain.asset.ValuationSource
 import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -76,7 +76,7 @@ class AssetDetailUpdateValueTest {
         message: ValuationMessage? = null,
         onMessageShown: () -> Unit = {},
     ) = composeRule.setContent {
-        AhaTheme {
+        AmountsVisible {
             AssetDetailScreen(loaded(asset), actions, message = message, onMessageShown = onMessageShown)
         }
     }
@@ -141,7 +141,7 @@ class AssetDetailUpdateValueTest {
     fun anEditedAndADeletedValuationAreAnnounced() {
         var message: ValuationMessage? by mutableStateOf(ValuationMessage.Edited(testToday))
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 AssetDetailScreen(loaded(storedAsset("fpt", "FPT")), actions, message = message, onMessageShown = {})
             }
         }

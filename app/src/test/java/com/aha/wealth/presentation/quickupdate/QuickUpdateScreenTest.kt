@@ -18,7 +18,6 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.input.ImeAction
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.quickupdate.Progress
@@ -28,6 +27,7 @@ import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.domain.quickupdate.depositRow
 import com.aha.wealth.domain.quickupdate.stockRow
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,7 +50,7 @@ class QuickUpdateScreenTest {
 
     private fun show(state: QuickUpdateUiState) {
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 QuickUpdateScreen(
                     state,
                     QuickUpdateActions(
@@ -372,7 +372,7 @@ class QuickUpdateScreenTest {
     fun closingWithChangesAsksFirstAndWithoutChangesLeaves() {
         var state by mutableStateOf(editing(QuickUpdateRowState(depositRow("sav"), RowEntry.Edited("1"), false)))
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 QuickUpdateScreen(
                     state,
                     QuickUpdateActions(

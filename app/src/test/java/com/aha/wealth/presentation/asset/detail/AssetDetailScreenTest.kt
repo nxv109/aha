@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.AddValuationUseCase
 import com.aha.wealth.domain.asset.Asset
@@ -35,6 +34,7 @@ import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.presentation.asset.AssetFormat
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -144,7 +144,7 @@ class AssetDetailScreenTest {
         dialog: AssetDetailDialog? = null,
     ) {
         composeRule.setContent {
-            AhaTheme { AssetDetailScreen(state = state, actions = actions, dialog = dialog) }
+            AmountsVisible { AssetDetailScreen(state = state, actions = actions, dialog = dialog) }
         }
     }
 
@@ -410,7 +410,7 @@ class AssetDetailScreenTest {
             )
 
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 AssetDetailRoute(
                     onBack = { backs++ },
                     onOpenPlatform = {},

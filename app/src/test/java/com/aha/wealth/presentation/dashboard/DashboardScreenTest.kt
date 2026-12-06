@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaSize
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.asset.AssetListItem
 import com.aha.wealth.domain.asset.defaultCategory
@@ -23,6 +22,7 @@ import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.DashboardSample
 import com.aha.wealth.domain.dashboard.TotalChange
 import com.aha.wealth.domain.stale.StaleSummary
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -69,7 +69,7 @@ class DashboardScreenTest {
 
     private fun show(state: DashboardUiState) {
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 DashboardScreen(
                     state = state,
                     onAddAsset = { addClicks++ },

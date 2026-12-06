@@ -19,8 +19,10 @@ import androidx.compose.ui.res.stringResource
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.MoneyFormatter
+import com.aha.wealth.core.designsystem.AmountVisibility
+import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.core.designsystem.MoneyText
+import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
@@ -82,6 +84,7 @@ private fun ValuationRow(
             )
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(AhaSpace.xxs)) {
+            val money = rememberMoneyFormatter()
             MoneyText(amount = valuation.value, style = MaterialTheme.typography.titleSmall)
             val quantity = valuation.quantity
             val unitPrice = valuation.unitPrice
@@ -91,7 +94,7 @@ private fun ValuationRow(
                         stringResource(
                             R.string.asset_detail_history_quantity_price,
                             AssetFormat.quantity(quantity),
-                            MoneyFormatter.formatVnd(unitPrice),
+                            money(unitPrice),
                         ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -101,7 +104,10 @@ private fun ValuationRow(
     }
 }
 
-/** "Biểu đồ giá 1 {đơn vị} từ … đến …, từ … đến …", or "Biểu đồ giá trị …" when [unit] is null. */
+/**
+ * "Biểu đồ giá 1 {đơn vị} từ … đến …, từ … đến …", or "Biểu đồ giá trị …" when [unit] is null. While amounts are hidden
+ * it names only the dates (F-009 H4).
+ */
 @Composable
 private fun chartDescription(
     chart: ValuationChartModel,
@@ -109,8 +115,16 @@ private fun chartDescription(
 ): String {
     val first = AssetFormat.date(chart.firstDate)
     val last = AssetFormat.date(chart.lastDate)
-    val from = MoneyFormatter.formatVnd(chart.firstValue)
-    val to = MoneyFormatter.formatVnd(chart.lastValue)
+    if (LocalAmountVisibility.current == AmountVisibility.HIDDEN) {
+        return if (unit != null) {
+            stringResource(R.string.valuation_chart_description_unit_hidden, unit, first, last)
+        } else {
+            stringResource(R.string.valuation_chart_description_value_hidden, first, last)
+        }
+    }
+    val money = rememberMoneyFormatter()
+    val from = money(chart.firstValue)
+    val to = money(chart.lastValue)
     return if (unit != null) {
         stringResource(R.string.valuation_chart_description_unit, unit, first, last, from, to)
     } else {

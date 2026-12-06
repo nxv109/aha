@@ -13,9 +13,12 @@ import com.aha.wealth.domain.dashboard.ObserveChangeBaselineUseCase
 import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
+import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
@@ -27,6 +30,7 @@ class DashboardViewModelTest {
     private fun viewModelOver(
         assets: InMemoryAssetRepository,
         handle: SavedStateHandle = SavedStateHandle(),
+        settings: InMemoryAppSettingsRepository = InMemoryAppSettingsRepository(),
     ): DashboardViewModel {
         val platforms = InMemoryPlatformRepository(DashboardSample.platforms)
         val observeAssets =
@@ -41,8 +45,22 @@ class DashboardViewModelTest {
         return DashboardViewModel(
             handle,
             ObserveDashboardUseCase(observeAssets, platforms, baseline, mainDispatcherRule.dispatcher),
+            settings,
         )
     }
+
+    @Test
+    fun theEyeButtonSavesTheHideSetting() =
+        runTest {
+            val settings = InMemoryAppSettingsRepository()
+            val viewModel = viewModelOver(InMemoryAssetRepository(), settings = settings)
+
+            viewModel.setHideAmounts(true)
+            assertTrue(settings.hideAmounts.value)
+
+            viewModel.setHideAmounts(false)
+            assertFalse(settings.hideAmounts.value)
+        }
 
     @Test
     fun loadsThenShowsTheTotalWithoutPassingThroughTheEmptyState() =
