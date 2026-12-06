@@ -255,9 +255,9 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
   - snackbar.
 
   Sau khi kiểm: bật lại chế độ tối, tắt giữ màn hình sáng.
-- [ ] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo.
+- [x] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo (2026-12-06, PR #5).
 
-**Kết quả (2026-12-06):** Chờ người dùng duyệt.
+**Kết quả (2026-12-06):** Người dùng đã duyệt.
 - Cổng xanh: 403 test, 0 lỗi; độ phủ `domain` + `data` 744/746 dòng (99,7%), 358/388 nhánh (92,3%); lint 0 lỗi, 4 cảnh báo (như trước). `app/schemas/…/AhaDatabase/` vẫn chỉ có `1.json`, `2.json`. Không có lệnh log nào trong `app/src/main`; manifest không có `INTERNET`.
 - Thêm `AddValuationFlowTest.aNewQuantityBecomesTheQuantityAndTheAverageCostOnTheDetail` và kiểm dòng định giá sau khi lưu, để phủ đầu-cuối hai tiêu chí trong spec trước đó chỉ phủ ở domain.
 - Mọi tiêu chí Success Criteria của spec đã đánh dấu.
