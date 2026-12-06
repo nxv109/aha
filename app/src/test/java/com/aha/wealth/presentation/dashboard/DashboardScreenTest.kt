@@ -1,11 +1,18 @@
 package com.aha.wealth.presentation.dashboard
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.asset.AssetListItem
@@ -49,9 +56,19 @@ class DashboardScreenTest {
             hasStoppedOnly = false,
         )
 
+    private val openedCategories = mutableListOf<String>()
+    private val pickedTabs = mutableListOf<AllocationTab>()
+
     private fun show(state: DashboardUiState) {
         composeRule.setContent {
-            AhaTheme { DashboardScreen(state = state, onAddAsset = { addClicks++ }) }
+            AhaTheme {
+                DashboardScreen(
+                    state = state,
+                    onAddAsset = { addClicks++ },
+                    onOpenCategory = { openedCategories += it },
+                    onSelectTab = { pickedTabs += it },
+                )
+            }
         }
     }
 
@@ -113,6 +130,49 @@ class DashboardScreenTest {
         show(DashboardUiState.Content(dashboard))
 
         composeRule.onNodeWithText("so với trước lần cập nhật nhanh", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun theGroupTabListsEachGroupLargestFirstWithItsCountAmountAndShare() {
+        show(DashboardUiState.Content(DashboardSample.dashboard()))
+
+        composeRule.onNodeWithText("Phân bổ tài sản").performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasText("Nhóm") and isSelectable()).assertIsSelected()
+        composeRule.onNode(hasText("Nền tảng") and isSelectable()).assertIsNotSelected()
+        assertEquals(2, composeRule.onAllNodes(isSelectable()).fetchSemanticsNodes().size)
+        val rows =
+            composeRule
+                .onAllNodes(hasClickAction() and hasText("tài sản", substring = true))
+                .fetchSemanticsNodes()
+                .map { node -> node.config[SemanticsProperties.Text].joinToString(" | ") }
+        assertEquals(
+            listOf(
+                "Tiền gửi | 1 tài sản | 200.000.000\u00A0₫ | 63,5%",
+                "Cổ phiếu | 1 tài sản | 85.000.000\u00A0₫ | 27,0%",
+                "Vàng | 1 tài sản | 15.000.000\u00A0₫ | 4,8%",
+                "ETF | 1 tài sản | 15.000.000\u00A0₫ | 4,8%",
+            ),
+            rows,
+        )
+    }
+
+    @Test
+    fun theBarIsDecorationOnlyAndARowOpensItsGroup() {
+        show(DashboardUiState.Content(DashboardSample.dashboard()))
+
+        composeRule.onNodeWithTag("allocation_bar").assertExists()
+        assertEquals(
+            0,
+            composeRule
+                .onNodeWithTag("allocation_bar")
+                .fetchSemanticsNode()
+                .children.size,
+        )
+        composeRule.onNode(hasClickAction() and hasText("Vàng")).performScrollTo().performClick()
+        composeRule.onNode(hasText("Nền tảng") and isSelectable()).performClick()
+
+        assertEquals(listOf("gold"), openedCategories)
+        assertEquals(listOf(AllocationTab.PLATFORM), pickedTabs)
     }
 
     @Test

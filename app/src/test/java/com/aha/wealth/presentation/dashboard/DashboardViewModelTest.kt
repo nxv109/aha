@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.dashboard
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
@@ -22,12 +23,16 @@ class DashboardViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private fun viewModelOver(assets: InMemoryAssetRepository): DashboardViewModel {
+    private fun viewModelOver(
+        assets: InMemoryAssetRepository,
+        handle: SavedStateHandle = SavedStateHandle(),
+    ): DashboardViewModel {
         val platforms = InMemoryPlatformRepository(DashboardSample.platforms)
         val observeAssets =
             ObserveAssetsUseCase(assets, platforms, InMemoryAssetCategoryRepository(DefaultAssetCategories.all))
         val baseline = ObserveChangeBaselineUseCase(InMemoryQuickUpdateRepository(assets), assets, testZone)
         return DashboardViewModel(
+            handle,
             ObserveDashboardUseCase(observeAssets, platforms, baseline, mainDispatcherRule.dispatcher),
         )
     }
@@ -70,6 +75,25 @@ class DashboardViewModelTest {
 
             viewModel.uiState.test {
                 assertEquals(DashboardUiState.Empty(stoppedOnly = true), awaitUntilLoaded())
+            }
+        }
+
+    @Test
+    fun theGroupTabComesFirstAndAPickedTabOutlivesTheViewModel() =
+        runTest {
+            val handle = SavedStateHandle()
+            val assets = InMemoryAssetRepository(DashboardSample.assets, DashboardSample.valuations)
+            val viewModel = viewModelOver(assets, handle)
+
+            viewModel.uiState.test {
+                assertEquals(AllocationTab.CATEGORY, (awaitUntilLoaded() as DashboardUiState.Content).tab)
+
+                viewModel.selectTab(AllocationTab.PLATFORM)
+
+                assertEquals(AllocationTab.PLATFORM, (awaitItem() as DashboardUiState.Content).tab)
+            }
+            viewModelOver(assets, handle).uiState.test {
+                assertEquals(AllocationTab.PLATFORM, (awaitUntilLoaded() as DashboardUiState.Content).tab)
             }
         }
 

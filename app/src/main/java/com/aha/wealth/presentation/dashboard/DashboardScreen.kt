@@ -31,16 +31,22 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
-import com.aha.wealth.domain.dashboard.Dashboard
 
 @Composable
 fun DashboardRoute(
     onAddAsset: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenCategory: (String) -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    DashboardScreen(state = state, onAddAsset = onAddAsset, modifier = modifier)
+    DashboardScreen(
+        state = state,
+        onAddAsset = onAddAsset,
+        modifier = modifier,
+        onOpenCategory = onOpenCategory,
+        onSelectTab = viewModel::selectTab,
+    )
 }
 
 /** S0 of F-007: the wordmark, then the total card, or the empty state when no asset is tracked. */
@@ -49,6 +55,8 @@ fun DashboardScreen(
     state: DashboardUiState,
     onAddAsset: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenCategory: (String) -> Unit = {},
+    onSelectTab: (AllocationTab) -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -56,7 +64,7 @@ fun DashboardScreen(
             when (state) {
                 DashboardUiState.Loading -> Unit
                 is DashboardUiState.Empty -> DashboardEmpty(state.stoppedOnly, onAddAsset)
-                is DashboardUiState.Content -> DashboardContent(state.dashboard)
+                is DashboardUiState.Content -> DashboardContent(state, onSelectTab, onOpenCategory)
             }
         }
         if (state is DashboardUiState.Content) {
@@ -93,7 +101,11 @@ private fun Wordmark() {
 }
 
 @Composable
-private fun DashboardContent(dashboard: Dashboard) {
+private fun DashboardContent(
+    state: DashboardUiState.Content,
+    onSelectTab: (AllocationTab) -> Unit,
+    onOpenCategory: (String) -> Unit,
+) {
     Column(
         modifier =
             Modifier
@@ -102,7 +114,8 @@ private fun DashboardContent(dashboard: Dashboard) {
                 .padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.sm),
         verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
     ) {
-        TotalCard(dashboard)
+        TotalCard(state.dashboard)
+        AllocationCard(state.dashboard, state.tab, onSelectTab, onOpenCategory)
         Spacer(Modifier.heightIn(min = AhaSize.fab + AhaSpace.xl))
     }
 }

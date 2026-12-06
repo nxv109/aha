@@ -14,6 +14,9 @@
     <string name="dashboard_change_none">Không đổi so với trước lần cập nhật nhanh %1$s</string>
     <string name="dashboard_empty_stopped_title">Chưa có tài sản đang theo dõi</string>
     <string name="dashboard_empty_body">Thêm tài sản đầu tiên để thấy tổng tài sản của bạn.</string>
+    <string name="dashboard_allocation">Phân bổ tài sản</string>
+    <string name="dashboard_tab_category">Nhóm</string>
+    <string name="dashboard_tab_platform">Nền tảng</string>
     <!-- F-007: S8 Tài sản theo nhóm -->
     <string name="category_assets_summary" tools:ignore="PluralsCandidate">%1$d tài sản · %2$s%% tổng tài sản</string>
     <string name="category_assets_none">Nhóm này không còn tài sản đang theo dõi.</string>

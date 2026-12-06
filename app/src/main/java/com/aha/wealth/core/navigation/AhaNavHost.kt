@@ -33,7 +33,10 @@ fun AhaNavHost(
         modifier = modifier,
     ) {
         composable(TopLevelDestination.OVERVIEW.route) {
-            DashboardRoute(onAddAsset = { navController.navigate(AssetRoutes.ADD) })
+            DashboardRoute(
+                onAddAsset = { navController.navigate(AssetRoutes.ADD) },
+                onOpenCategory = { navController.navigate(AssetRoutes.category(it)) },
+            )
         }
         composable(TopLevelDestination.ASSETS.route) {
             AssetsTabScreen(

@@ -91,7 +91,7 @@ class DashboardFlowTest {
         pressBack()
 
         waitFor(hasText("Tổng tài sản"))
-        composeRule.onNodeWithText("200.000.000\u00A0₫", useUnmergedTree = true).assertExists()
+        composeRule.onNode(hasText("Tổng tài sản") and hasText("200.000.000\u00A0₫")).assertExists()
         composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).assertIsSelected()
     }
 
@@ -129,6 +129,40 @@ class DashboardFlowTest {
         composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).performClick()
         val line = "▲ +10.000.000\u00A0₫ (+5,0%) so với trước lần cập nhật nhanh ${AssetFormat.date(today)}"
         waitFor(hasText(line))
-        composeRule.onNodeWithText("210.000.000\u00A0₫", useUnmergedTree = true).assertExists()
+        composeRule.onNode(hasText("Tổng tài sản") and hasText("210.000.000\u00A0₫")).assertExists()
+    }
+
+    @Test
+    fun aGroupRowOpensItsAssetsAndBackReturnsToTheGroupTab() {
+        runBlocking {
+            assets.create(
+                storedAsset("sav", "Sổ tiết kiệm 12 tháng", platformId = "vcb")
+                    .copy(categoryId = "deposit", valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null),
+                Valuation(
+                    "sav-v",
+                    "sav",
+                    today,
+                    null,
+                    null,
+                    BigDecimal("200000000"),
+                    "VND",
+                    ValuationSource.MANUAL,
+                    1L,
+                ),
+            )
+        }
+        waitFor(hasText("Phân bổ tài sản"))
+        composeRule.onNode(hasClickAction() and hasText("Tiền gửi")).performScrollTo().performClick()
+
+        waitFor(hasText("1 tài sản · 100,0% tổng tài sản"))
+        composeRule.onNodeWithText("Sổ tiết kiệm 12 tháng", useUnmergedTree = true).performClick()
+        waitFor(hasText("Lịch sử định giá"))
+
+        pressBack()
+        waitFor(hasText("1 tài sản · 100,0% tổng tài sản"))
+        pressBack()
+
+        waitFor(hasText("Phân bổ tài sản"))
+        composeRule.onNode(hasText("Nhóm") and isSelectable()).assertIsSelected()
     }
 }

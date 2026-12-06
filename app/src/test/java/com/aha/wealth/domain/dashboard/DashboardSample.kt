@@ -4,12 +4,23 @@ import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.Currencies
+import com.aha.wealth.domain.asset.DefaultAssetCategories
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
+import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.testZone
+import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
+import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
+import com.aha.wealth.domain.quickupdate.QuickUpdate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -88,4 +99,26 @@ object DashboardSample {
         date.toEpochDay(),
         quickUpdateId,
     )
+
+    /** S0's numbers for the sample, through the real use cases, with the quick update of 05/12/2026. */
+    fun dashboard(
+        assets: List<Asset> = this.assets,
+        valuations: List<Valuation> = this.valuations,
+    ): Dashboard =
+        runBlocking {
+            val assetRepository = InMemoryAssetRepository(assets, valuations)
+            val quickUpdates = InMemoryQuickUpdateRepository(assetRepository)
+            quickUpdates.save(QuickUpdate("q1", day(5), 1L, 1, 0), emptyList(), emptyList())
+            val platformRepository = InMemoryPlatformRepository(platforms)
+            ObserveDashboardUseCase(
+                ObserveAssetsUseCase(
+                    assetRepository,
+                    platformRepository,
+                    InMemoryAssetCategoryRepository(DefaultAssetCategories.all),
+                ),
+                platformRepository,
+                ObserveChangeBaselineUseCase(quickUpdates, assetRepository, testZone),
+                Dispatchers.Unconfined,
+            )().first()
+        }
 }

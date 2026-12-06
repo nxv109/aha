@@ -291,7 +291,7 @@ Test: 9 test domain, 5 test UI và 1 test luồng (cập nhật nhanh từ tab T
 **Acceptance criteria:**
 - [x] ViewModel: nhóm có tài sản thì hiện nội dung; nhóm mất tài sản cuối cùng thì sang trạng thái "không còn tài sản".
 - [x] UI: S8 "Tiền gửi" hiện 200.000.000 ₫, "1 tài sản · 63,5% tổng tài sản" và "Sổ tiết kiệm 12 tháng". Không có mục "Đã ngừng theo dõi", không có nút nổi. Nhóm tự tạo hiện đúng tên.
-- [ ] Luồng Hilt: route S8 → chạm tài sản → S7 → quay lại về S8.
+- [x] Luồng Hilt: route S8 → chạm tài sản → S7 → quay lại về S8 (che bởi test luồng của Task 9).
 
 **Verification:** cổng đầy đủ.
 
@@ -317,11 +317,11 @@ Kết quả kiểm tra: 3 test ViewModel và 3 test UI. Cổng xanh, 627 test, �
 - dòng nhóm: chấm màu `categoryColor`, tên, "{N} tài sản", tổng, "{x,x}%" và mũi tên. Chạm một dòng thì mở S8.
 
 **Acceptance criteria:**
-- [ ] UI:
+- [x] UI:
   - 4 dòng theo đúng thứ tự, kèm % như spec;
   - có thanh chia phần, và thanh này không có node nào trong cây semantics;
   - phần 1% vẫn rộng ít nhất `AhaSpace.xs`.
-- [ ] Luồng Hilt: S0 → "Tiền gửi" → S8 → quay lại, tab vẫn là Nhóm.
+- [x] Luồng Hilt: S0 → "Tiền gửi" → S8 → quay lại, tab vẫn là Nhóm.
 
 **Verification:** cổng đầy đủ.
 
@@ -330,6 +330,19 @@ Kết quả kiểm tra: 3 test ViewModel và 3 test UI. Cổng xanh, 627 test, �
 **Files likely touched:** `presentation/dashboard/AllocationCard.kt`, `AllocationBar.kt` (mới), `DashboardScreen.kt`, `DashboardViewModel.kt`, `AhaNavHost.kt`, `strings.xml`. Test: Screen, ViewModel, flow.
 
 **Estimated scope:** M
+
+**Kết quả (2026-12-06):**
+- `AllocationCard` gồm:
+  - tiêu đề "Phân bổ tài sản" (heading);
+  - nút chuyển hai tab "Nhóm" | "Nền tảng", tab lưu trong `SavedStateHandle` của `DashboardViewModel`;
+  - `AllocationBar`;
+  - dòng nhóm: chấm màu, tên, "{N} tài sản", tổng, "%" và mũi tên.
+- Thanh chia phần dùng `segmentWidths`, có unit test: phần nhỏ giữ tối thiểu `AhaSpace.xs`, các phần lớn nhường lại theo tỉ lệ. Thanh có `clearAndSetSemantics {}` nên không có node con, và có tag `allocation_bar` để test tìm.
+- Thanh cao `AhaSpace.md`, vì bộ token chưa có token chiều cao riêng cho thanh này.
+- Tab Nền tảng làm tiếp ở Task 10.
+- Test luồng: S0 → "Tiền gửi" → S8 → tài sản → S7 → quay lại S8 → quay lại S0, tab vẫn là Nhóm. Test này cũng che tiêu chí luồng của Task 8.
+
+Cổng xanh, 634 test.
 
 #### Task 10: Tab Nền tảng → S3
 
