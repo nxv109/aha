@@ -184,10 +184,10 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Description:** Chuyển các chỗ `formatVnd` của S7 sang `rememberMoneyFormatter()`: giá một đơn vị trong dòng định giá, giá một đơn vị của mốc, snackbar "Đã lưu giá trị … ngày …", "thay mốc {giá trị}". Mô tả biểu đồ khi ẩn dùng chuỗi không có số tiền. Công thức, "Giá trị mới" và mức chênh trong sheet, cùng công thức trong form, chuyển sang `rememberEnteredMoneyFormatter()` (H6).
 
 **Acceptance criteria:**
-- [ ] S7 khi ẩn: giá trị "•••••• ₫"; dòng "Định giá •••••• ₫ / cổ phiếu · 05/12/2026 · nhập tay"; giá vốn, giá vốn trung bình, giá trị từng mốc đều ẩn; số lượng và ngày còn.
-- [ ] Mô tả biểu đồ khi ẩn: "Biểu đồ giá 1 cổ phiếu từ 01/12/2026 đến 05/12/2026", không có số tiền.
-- [ ] Sheet khi ẩn: ô điền sẵn, công thức, "Giá trị mới", mức chênh là số thật; "thay mốc" thì ẩn.
-- [ ] Lưu khi đang ẩn: snackbar "Đã lưu giá trị •••••• ₫ ngày …".
+- [x] S7 khi ẩn: giá trị "•••••• ₫"; dòng "Định giá •••••• ₫ / cổ phiếu · 05/12/2026 · nhập tay"; giá vốn, giá vốn trung bình, giá trị từng mốc đều ẩn; số lượng và ngày còn.
+- [x] Mô tả biểu đồ khi ẩn: "Biểu đồ giá 1 cổ phiếu từ 01/12/2026 đến 05/12/2026", không có số tiền.
+- [x] Sheet khi ẩn: ô điền sẵn, công thức, "Giá trị mới", mức chênh là số thật; "thay mốc" thì ẩn.
+- [x] Lưu khi đang ẩn: snackbar "Đã lưu giá trị •••••• ₫ ngày …".
 
 **Verification:** cổng đầy đủ.
 
@@ -196,6 +196,11 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Files likely touched:** `presentation/asset/detail/AssetDetailHeader.kt`, `ValuationHistory.kt`, `AssetDetailScreen.kt`, `ValuationSheetFields.kt`, `presentation/asset/form/AssetQuantityFields.kt`, `res/values/strings.xml`. Test: `AssetDetailScreenTest`, `ValuationSheetContentTest` (thêm ca khi ẩn).
 
 **Estimated scope:** M.
+
+**Kết quả (2026-12-06):** Xong, cổng xanh; lint không thêm cảnh báo.
+- Test mới: `AssetDetailHideAmountsTest` (S7, mô tả biểu đồ, snackbar) và một ca trong `ValuationSheetContentTest` (sheet khi ẩn).
+- Thêm 2 chuỗi mô tả biểu đồ khi ẩn: `valuation_chart_description_unit_hidden`, `valuation_chart_description_value_hidden`.
+- Ngoài `core/designsystem` chỉ còn 4 file cập nhật nhanh gọi `formatVnd` (T5).
 
 #### Task 5: Màn cập nhật nhanh khi ẩn
 

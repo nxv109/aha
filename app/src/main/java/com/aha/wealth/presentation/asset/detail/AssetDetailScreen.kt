@@ -21,7 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
-import com.aha.wealth.core.designsystem.MoneyFormatter
+import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -134,7 +134,7 @@ private fun messageText(message: ValuationMessage): String =
         is ValuationMessage.Saved -> {
             stringResource(
                 R.string.valuation_saved,
-                MoneyFormatter.formatVnd(message.value),
+                rememberMoneyFormatter()(message.value),
                 AssetFormat.date(message.date),
             )
         }

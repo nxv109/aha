@@ -31,8 +31,8 @@ import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AmountLarge
-import com.aha.wealth.core.designsystem.MoneyFormatter
 import com.aha.wealth.core.designsystem.MoneyText
+import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -126,7 +126,7 @@ private fun valuationLine(detail: AssetDetail): String {
     return if (detail.asset.valuationMethod == ValuationMethod.QUANTITY_PRICE && unitPrice != null && unit != null) {
         stringResource(
             R.string.asset_detail_valuation_unit,
-            MoneyFormatter.formatVnd(unitPrice),
+            rememberMoneyFormatter()(unitPrice),
             stringResource(unit.labelRes),
             date,
             source,
