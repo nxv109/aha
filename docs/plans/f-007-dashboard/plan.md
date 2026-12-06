@@ -135,8 +135,8 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 - Chạy `EXPLAIN QUERY PLAN` trên `WITH_CURRENT_VALUATION` (qua `useReaderConnection` / `usePrepared`). Kiểm rằng `valuation` được tìm qua `index_valuation_asset_id_valuation_date` và không có `SCAN valuation`.
 
 **Acceptance criteria:**
-- [ ] Giá trị hiện tại của cả 100 tài sản và tổng đều đúng.
-- [ ] Query plan dùng index.
+- [x] Giá trị hiện tại của cả 100 tài sản và tổng đều đúng.
+- [x] Query plan dùng index.
 - [ ] Nếu query plan **không** đạt: dừng, báo kết quả và hỏi trước khi thêm index (Ask first). Không tự đổi schema.
 
 **Verification:** cổng đầy đủ.
@@ -146,6 +146,8 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 **Files likely touched:** `data/asset/AssetDao.kt` (`private const` → `internal const`), `test/.../data/asset/AssetDaoPerformanceTest.kt` (mới).
 
 **Estimated scope:** S
+
+**Kết quả (2026-12-06):** `AssetDaoPerformanceTest` dựng 20 nền tảng × 100 tài sản × 120 mốc (mỗi tài sản thứ mười có hai mốc cùng ngày cuối). Giá trị hiện tại của cả 100 tài sản và tổng 5.061.970 đúng. Query plan đạt: `SCAN a`, `SEARCH v USING INDEX sqlite_autoindex_valuation_1 (id=?)`, `SEARCH valuation USING INDEX index_valuation_asset_id_valuation_date (asset_id=?)`, `USE TEMP B-TREE FOR LAST TERM OF ORDER BY`. Không cần thêm index. Cổng xanh, 593 test, độ phủ dòng 99,1 %, nhánh 94,1 %.
 
 #### Task 4: S0 — thẻ Tổng tài sản, trạng thái trống, nút nổi
 
