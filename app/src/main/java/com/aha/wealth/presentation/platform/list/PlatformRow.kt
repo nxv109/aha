@@ -21,7 +21,7 @@ import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.platform.PlatformHoldings
 import com.aha.wealth.domain.platform.PlatformListItem
 import com.aha.wealth.presentation.asset.AssetFormat
-import com.aha.wealth.presentation.asset.categoryLabelRes
+import com.aha.wealth.presentation.asset.label
 import com.aha.wealth.presentation.platform.icon
 import com.aha.wealth.presentation.platform.labelRes
 
@@ -60,9 +60,9 @@ internal fun PlatformRow(
 /** "{N} tài sản · {nhóm}", naming at most two groups by value and eliding the rest. */
 @Composable
 private fun holdingsSummary(holdings: PlatformHoldings): String {
-    if (holdings.categoryIds.isEmpty()) return stringResource(R.string.platform_asset_count, holdings.assetCount)
-    val names = holdings.categoryIds.take(MAX_NAMED_GROUPS).map { stringResource(categoryLabelRes(it)) }
-    val groups = names.joinToString(", ") + if (holdings.categoryIds.size > MAX_NAMED_GROUPS) "…" else ""
+    if (holdings.categories.isEmpty()) return stringResource(R.string.platform_asset_count, holdings.assetCount)
+    val names = holdings.categories.take(MAX_NAMED_GROUPS).map { it.label() }
+    val groups = names.joinToString(", ") + if (holdings.categories.size > MAX_NAMED_GROUPS) "…" else ""
     return stringResource(R.string.platform_asset_summary, holdings.assetCount, groups)
 }
 

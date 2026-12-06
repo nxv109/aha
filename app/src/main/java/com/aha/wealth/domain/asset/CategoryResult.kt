@@ -1,0 +1,43 @@
+package com.aha.wealth.domain.asset
+
+data class CategoryInput(
+    val name: String,
+    val defaultMethod: ValuationMethod,
+)
+
+sealed interface CategoryResult {
+    data class Saved(
+        val id: String,
+    ) : CategoryResult
+
+    data class Invalid(
+        val error: CategoryError,
+    ) : CategoryResult
+}
+
+sealed interface CategoryError {
+    data object NameEmpty : CategoryError
+
+    data object NameTooLong : CategoryError
+
+    /** G2: a default group or an active custom group already has this name. */
+    data object NameTaken : CategoryError
+
+    /** G3: an archived group has this name; the screen offers to restore it. */
+    data class NameArchived(
+        val id: String,
+        val name: String,
+    ) : CategoryError
+
+    data object NotFound : CategoryError
+
+    /** G4: the nine default groups cannot be edited. */
+    data object NotEditable : CategoryError
+}
+
+internal fun AssetCategory.asNameConflict(): CategoryError =
+    if (!isDefault && status == AssetCategoryStatus.ARCHIVED) {
+        CategoryError.NameArchived(id, name.orEmpty())
+    } else {
+        CategoryError.NameTaken
+    }

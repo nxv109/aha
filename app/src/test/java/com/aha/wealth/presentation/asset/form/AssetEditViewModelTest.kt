@@ -5,6 +5,7 @@ import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.UpdateAssetUseCase
 import com.aha.wealth.domain.asset.Valuation
@@ -63,11 +64,13 @@ class AssetEditViewModelTest {
     private fun viewModel(
         assets: InMemoryAssetRepository = repository(fpt),
         assetId: String = "fpt",
+        categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
     ) = AssetEditViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_ID to assetId)),
-        UpdateAssetUseCase(assets, platforms, fixedAssetClock),
+        UpdateAssetUseCase(assets, categories, platforms, fixedAssetClock),
         assets,
         platforms,
+        categories,
     )
 
     @Test
@@ -105,7 +108,11 @@ class AssetEditViewModelTest {
     @Test
     fun withOneValuationTheGroupCanMoveAndTheUnitFollowsTheNewGroup() {
         val viewModel = viewModel()
-        assertEquals(listOf("gold", "stock", "etf", "fund", "bond", "other"), viewModel.uiState.value.categories)
+        assertEquals(
+            listOf("gold", "stock", "etf", "fund", "bond", "other"),
+            viewModel.uiState.value.categories
+                .map { it.id },
+        )
 
         viewModel.onCategoryChange("gold")
 
@@ -124,7 +131,7 @@ class AssetEditViewModelTest {
         val viewModel = viewModel(repository(fpt, valuations = listOf(valuation("a"), valuation("b"))))
 
         val state = viewModel.uiState.value
-        assertEquals(listOf("stock"), state.categories)
+        assertEquals(listOf("stock"), state.categories.map { it.id })
         assertEquals(emptyList<AssetUnit>(), state.units)
         viewModel.onCategoryChange("gold")
         assertEquals("stock", viewModel.uiState.value.categoryId)

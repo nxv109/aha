@@ -1,0 +1,30 @@
+package com.aha.wealth.domain.asset
+
+import com.aha.wealth.core.common.Clock
+import com.aha.wealth.core.common.NameNormalizer
+import javax.inject.Inject
+
+/** G4: a custom group's name and default method; the assets already in it keep theirs. */
+class UpdateCategoryUseCase @Inject constructor(
+    private val repository: AssetCategoryRepository,
+    private val clock: Clock,
+) {
+    suspend operator fun invoke(
+        categoryId: String,
+        input: CategoryInput,
+    ): CategoryResult {
+        val category = repository.get(categoryId) ?: return CategoryResult.Invalid(CategoryError.NotFound)
+        if (category.isDefault) return CategoryResult.Invalid(CategoryError.NotEditable)
+        val name = NameNormalizer.displayName(input.name)
+        CategoryValidation.nameError(name)?.let { return CategoryResult.Invalid(it) }
+        repository
+            .findByNameKey(NameNormalizer.key(name))
+            ?.takeIf { it.id != categoryId }
+            ?.let { return CategoryResult.Invalid(it.asNameConflict()) }
+
+        repository.update(
+            category.copy(name = name, defaultMethod = input.defaultMethod, updatedAt = clock.nowMillis()),
+        )
+        return CategoryResult.Saved(categoryId)
+    }
+}

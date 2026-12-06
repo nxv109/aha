@@ -13,8 +13,10 @@ class CreateAssetUseCaseTest {
             listOf(testPlatform(), testPlatform("tcbs", "TCBS"), testPlatform("old", "Cũ", PlatformStatus.ARCHIVED)),
         )
 
-    private fun useCase(assets: AssetRepository) =
-        CreateAssetUseCase(assets, platforms, sequentialIds(), fixedAssetClock, testZone)
+    private fun useCase(
+        assets: AssetRepository,
+        categories: AssetCategoryRepository = InMemoryAssetCategoryRepository(),
+    ) = CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone)
 
     @Test
     fun aDepositIsSavedWithItsFirstValuationAsTheTypedTotal() =
@@ -159,5 +161,47 @@ class CreateAssetUseCaseTest {
             useCase(assets)(depositInput().copy(categoryId = "fund", unit = AssetUnit.FUND_CERT))
 
             assertEquals(null, assets.assets.single().unit)
+        }
+
+    @Test
+    fun anAssetIsCreatedInACustomGroupWithTheUnitDonVi() =
+        runTest {
+            val assets = InMemoryAssetRepository()
+            val categories =
+                InMemoryAssetCategoryRepository(
+                    DefaultAssetCategories.all +
+                        customCategory("crypto-id", "Tiền điện tử", ValuationMethod.QUANTITY_PRICE),
+                )
+
+            val result =
+                useCase(assets, categories)(
+                    stockInput(
+                        name = "Bitcoin",
+                        quantity = "0,5",
+                        unitPrice = "2.000.000.000",
+                        unit = AssetUnit.UNIT,
+                        categoryId = "crypto-id",
+                    ),
+                )
+
+            assertEquals(AssetResult.Saved("id-1"), result)
+            assertEquals("crypto-id" to AssetUnit.UNIT, assets.assets.single().let { it.categoryId to it.unit })
+            assertEquals(
+                AssetResult.Invalid(setOf(AssetError.UnitInvalid)),
+                useCase(assets, categories)(stockInput(name = "ETH", unit = AssetUnit.SHARE, categoryId = "crypto-id")),
+            )
+        }
+
+    @Test
+    fun anAssetIsNotCreatedInAGroupArchivedWhileTheFormWasOpen() =
+        runTest {
+            val assets = InMemoryAssetRepository()
+            val archived = customCategory("c1", "Crypto", status = AssetCategoryStatus.ARCHIVED)
+            val categories = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + archived)
+
+            val result = useCase(assets, categories)(depositInput().copy(categoryId = "c1"))
+
+            assertEquals(AssetResult.Invalid(setOf(AssetError.CategoryUnavailable)), result)
+            assertEquals(emptyList<Asset>(), assets.assets)
         }
 }

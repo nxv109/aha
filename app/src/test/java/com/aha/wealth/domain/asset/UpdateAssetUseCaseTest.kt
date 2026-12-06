@@ -37,7 +37,12 @@ class UpdateAssetUseCaseTest {
         valuations: List<Valuation> = assets.map { valuation("v-${it.id}", it.id) },
     ) = InMemoryAssetRepository(assets.toList(), valuations)
 
-    private fun useCase(assets: AssetRepository) = UpdateAssetUseCase(assets, platforms, fixedAssetClock)
+    private val crypto = customCategory("crypto-id", "Tiền điện tử", ValuationMethod.QUANTITY_PRICE)
+
+    private fun useCase(
+        assets: AssetRepository,
+        categories: AssetCategoryRepository = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + crypto),
+    ) = UpdateAssetUseCase(assets, categories, platforms, fixedAssetClock)
 
     private fun edit(
         name: String = "FPT",
@@ -223,7 +228,9 @@ class UpdateAssetUseCaseTest {
 
     @Test
     fun theGroupsOfferedFollowTheMethodAndWhetherTheUnitCanChange() {
-        val ids = { asset: Asset, count: Int -> AssetEditRules.categoriesFor(asset, count).map { it.id } }
+        val ids = { asset: Asset, count: Int ->
+            AssetEditRules.categoriesFor(asset, count, DefaultAssetCategories.all).map { it.id }
+        }
         val deposit = fpt.copy(valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null)
 
         assertEquals(listOf("gold", "stock", "etf", "fund", "bond", "other"), ids(fpt, 1))
@@ -233,5 +240,112 @@ class UpdateAssetUseCaseTest {
         assertEquals(true, AssetEditRules.canChangeUnit(fpt, 1))
         assertEquals(false, AssetEditRules.canChangeUnit(fpt, 2))
         assertEquals(false, AssetEditRules.canChangeUnit(deposit, 1))
+    }
+
+    // G10: a custom group offers only the unit "đơn vị", so a quantity asset moves there only while A4 lets
+    // the unit change; a total-value asset always may.
+    @Test
+    fun goldWithOneValuationMovesToACustomGroupAndTakesTheUnitDonVi() =
+        runTest {
+            val gold = fpt.copy(id = "sjc", name = "Vàng SJC", categoryId = "gold", unit = AssetUnit.CHI)
+            val assets = repository(gold)
+
+            val result =
+                useCase(assets)("sjc", edit(name = "Vàng SJC", categoryId = "crypto-id", unit = AssetUnit.UNIT))
+
+            assertEquals(AssetResult.Saved("sjc"), result)
+            assertEquals("crypto-id" to AssetUnit.UNIT, assets.assets.single().let { it.categoryId to it.unit })
+        }
+
+    @Test
+    fun goldWithTwoValuationsCannotMoveToACustomGroup() =
+        runTest {
+            val gold = fpt.copy(id = "sjc", name = "Vàng SJC", categoryId = "gold", unit = AssetUnit.CHI)
+            val assets = repository(gold, valuations = listOf(valuation("v1", "sjc"), valuation("v2", "sjc")))
+
+            val result =
+                useCase(assets)("sjc", edit(name = "Vàng SJC", categoryId = "crypto-id", unit = AssetUnit.UNIT))
+
+            assertEquals(AssetResult.Invalid(setOf(AssetError.UnitLocked)), result)
+            assertEquals("gold", assets.assets.single().categoryId)
+        }
+
+    @Test
+    fun aTotalValueAssetAlwaysMovesToACustomGroup() =
+        runTest {
+            val deposit =
+                fpt.copy(
+                    id = "so",
+                    name = "Sổ",
+                    categoryId = "deposit",
+                    valuationMethod = ValuationMethod.TOTAL_VALUE,
+                    unit = null,
+                )
+            val assets = repository(deposit, valuations = listOf(valuation("v1", "so"), valuation("v2", "so")))
+
+            val result = useCase(assets)("so", edit(name = "Sổ", categoryId = "crypto-id", unit = null))
+
+            assertEquals(AssetResult.Saved("so"), result)
+            assertEquals("crypto-id", assets.assets.single().categoryId)
+        }
+
+    @Test
+    fun theGroupsOfferedIncludeACustomGroupOnlyWhileTheUnitMayChange() {
+        val all = DefaultAssetCategories.all + crypto
+        val ids = { asset: Asset, count: Int -> AssetEditRules.categoriesFor(asset, count, all).map { it.id } }
+        val deposit = fpt.copy(valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null)
+
+        assertEquals(listOf("gold", "stock", "etf", "fund", "bond", "other", "crypto-id"), ids(fpt, 1))
+        assertEquals(listOf("stock"), ids(fpt, 2))
+        assertEquals(all.map { it.id }, ids(deposit, 2))
+    }
+
+    private val archivedCar = customCategory("car", "Xe", status = AssetCategoryStatus.ARCHIVED, sortOrder = 101)
+
+    @Test
+    fun anAssetInAnArchivedGroupStaysThereAndCanBeRenamed() =
+        runTest {
+            val btc =
+                storedAsset(
+                    "btc",
+                    "Bitcoin",
+                    status = AssetStatus.STOPPED,
+                ).copy(categoryId = "car", unit = AssetUnit.UNIT)
+            val assets = repository(btc)
+            val categories = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + archivedCar)
+
+            val result =
+                useCase(assets, categories)("btc", edit(name = "BTC", categoryId = "car", unit = AssetUnit.UNIT))
+
+            assertEquals(AssetResult.Saved("btc"), result)
+            assertEquals("BTC", assets.assets.single().name)
+        }
+
+    @Test
+    fun anAssetCannotMoveIntoAnotherArchivedGroup() =
+        runTest {
+            val assets = repository(fpt)
+            val categories = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + archivedCar)
+
+            val result = useCase(assets, categories)("fpt", edit(categoryId = "car", unit = AssetUnit.UNIT))
+
+            assertEquals(AssetResult.Invalid(setOf(AssetError.CategoryUnavailable)), result)
+            assertEquals(fpt, assets.assets.single())
+        }
+
+    @Test
+    fun theGroupsOfferedKeepTheCurrentArchivedGroupAndDropTheOtherArchivedOnes() {
+        val archivedCrypto = crypto.copy(status = AssetCategoryStatus.ARCHIVED, archivedAt = 1L)
+        val all = DefaultAssetCategories.all + archivedCrypto + archivedCar
+        val deposit = fpt.copy(valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null)
+
+        assertEquals(
+            DefaultAssetCategories.all.map { it.id },
+            AssetEditRules.categoriesFor(deposit, 1, all).map { it.id },
+        )
+        assertEquals(
+            DefaultAssetCategories.all.map { it.id } + "car",
+            AssetEditRules.categoriesFor(deposit.copy(categoryId = "car"), 1, all).map { it.id },
+        )
     }
 }

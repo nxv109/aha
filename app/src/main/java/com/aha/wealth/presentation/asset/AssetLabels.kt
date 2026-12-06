@@ -9,20 +9,6 @@ import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
 
-@StringRes
-fun categoryLabelRes(categoryId: String): Int =
-    when (categoryId) {
-        "cash" -> R.string.asset_category_cash
-        "deposit" -> R.string.asset_category_deposit
-        "gold" -> R.string.asset_category_gold
-        "stock" -> R.string.asset_category_stock
-        "etf" -> R.string.asset_category_etf
-        "fund" -> R.string.asset_category_fund
-        "bond" -> R.string.asset_category_bond
-        "real_estate" -> R.string.asset_category_real_estate
-        else -> R.string.asset_category_other
-    }
-
 @Composable
 fun categoryColor(categoryId: String): Color {
     val chart = AhaTheme.extendedColors.chart

@@ -21,11 +21,13 @@ data class AssetListItem(
 )
 
 data class AssetGroup(
-    val categoryId: String,
+    val category: AssetCategory,
     val items: List<AssetListItem>,
     val total: BigDecimal,
     val sharePercent: BigDecimal?,
-)
+) {
+    val categoryId: String get() = category.id
+}
 
 data class AssetOverview(
     val trackedCount: Int,
@@ -42,10 +44,11 @@ data class AssetOverview(
 class ObserveAssetsUseCase @Inject constructor(
     private val assets: AssetRepository,
     private val platforms: PlatformRepository,
+    private val categories: AssetCategoryRepository,
 ) {
     /** Every asset, or only those on [platformId]. */
     operator fun invoke(platformId: String? = null): Flow<AssetOverview> =
-        combine(assets.observeAll(), platforms.observeAll()) { all, platformList ->
+        combine(assets.observeAll(), platforms.observeAll(), categories.observeAll()) { all, platformList, groups ->
             val names = platformList.associate { it.id to it.name }
             val rows = if (platformId == null) all else all.filter { it.asset.platformId == platformId }
             val items = rows.map { AssetListItem(it.asset, it.current, names[it.asset.platformId].orEmpty()) }
@@ -54,7 +57,7 @@ class ObserveAssetsUseCase @Inject constructor(
             AssetOverview(
                 trackedCount = tracked.size,
                 total = total,
-                groups = groupsOf(tracked, total),
+                groups = groupsOf(tracked, total, groups.associateBy { it.id }),
                 stopped = stopped.sortedWith(byValueThenName),
             )
         }
@@ -62,23 +65,19 @@ class ObserveAssetsUseCase @Inject constructor(
     private fun groupsOf(
         tracked: List<AssetListItem>,
         total: BigDecimal,
+        categories: Map<String, AssetCategory>,
     ): List<AssetGroup> =
         tracked
             .groupBy { it.asset.categoryId }
             .map { (categoryId, items) ->
                 val groupTotal = items.sumOf { it.current.value }
                 AssetGroup(
-                    categoryId,
+                    categories[categoryId] ?: AssetCategory.unknown(categoryId),
                     items.sortedWith(byValueThenName),
                     groupTotal,
                     SharePercent.of(groupTotal, total),
                 )
-            }.sortedWith(
-                compareByDescending<AssetGroup> { it.total }.thenBy { group ->
-                    DefaultAssetCategories.all.indexOfFirst { it.id == group.categoryId }.takeIf { it >= 0 }
-                        ?: Int.MAX_VALUE
-                },
-            )
+            }.sortedWith(compareByDescending<AssetGroup> { it.total }.thenBy { it.category.sortOrder })
 }
 
 object SharePercent {

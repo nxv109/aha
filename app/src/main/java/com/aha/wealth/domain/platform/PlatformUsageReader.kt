@@ -1,5 +1,6 @@
 package com.aha.wealth.domain.platform
 
+import com.aha.wealth.domain.asset.AssetCategory
 import kotlinx.coroutines.flow.Flow
 import java.math.BigDecimal
 
@@ -11,11 +12,11 @@ interface PlatformUsageReader {
     suspend fun hasAnyAsset(platformId: String): Boolean
 }
 
-/** What a platform holds in tracked assets; [categoryIds] are its groups, largest value first. */
+/** What a platform holds in tracked assets; [categories] are its groups, largest value first. */
 data class PlatformHoldings(
     val totalValue: BigDecimal,
     val assetCount: Int,
-    val categoryIds: List<String> = emptyList(),
+    val categories: List<AssetCategory> = emptyList(),
 ) {
     companion object {
         val NONE = PlatformHoldings(BigDecimal.ZERO, 0)

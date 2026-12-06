@@ -12,6 +12,7 @@ import javax.inject.Inject
 
 class CreateAssetUseCase @Inject constructor(
     private val assets: AssetRepository,
+    private val categories: AssetCategoryRepository,
     private val platforms: PlatformRepository,
     private val idGenerator: IdGenerator,
     private val clock: Clock,
@@ -24,6 +25,7 @@ class CreateAssetUseCase @Inject constructor(
             AssetValidation
                 .validate(
                     input,
+                    categories.get(input.categoryId),
                     Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate(),
                 ).toMutableSet()
         input.platformId?.let { platformId ->

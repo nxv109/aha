@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.domain.platform.PlatformError
 import com.aha.wealth.domain.platform.PlatformType
 import com.aha.wealth.presentation.platform.labelRes
 
@@ -35,15 +34,16 @@ internal fun CountedTextField(
     label: String,
     count: Int,
     maxCount: Int,
-    error: PlatformError?,
+    errorMessage: String?,
     singleLine: Boolean,
     modifier: Modifier = Modifier,
+    placeholder: String? = null,
 ) {
-    val errorMessage = error?.message()
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
         isError = errorMessage != null,
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,

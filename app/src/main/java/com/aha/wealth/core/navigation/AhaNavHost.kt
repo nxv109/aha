@@ -9,7 +9,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.aha.wealth.presentation.ComingSoonScreen
-import com.aha.wealth.presentation.asset.category.CategoryPickerScreen
+import com.aha.wealth.presentation.asset.category.CategoryPickerRoute
+import com.aha.wealth.presentation.asset.category.form.CategoryFormRoute
+import com.aha.wealth.presentation.asset.category.manage.CategoryListRoute
 import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
 import com.aha.wealth.presentation.asset.form.AssetEditRoute
 import com.aha.wealth.presentation.asset.form.AssetFormRoute
@@ -45,9 +47,42 @@ fun AhaNavHost(
             )
         }
         composable(AssetRoutes.ADD) {
-            CategoryPickerScreen(
+            CategoryPickerRoute(
                 onPick = { navController.navigate(AssetRoutes.form(it)) },
                 onClose = { navController.popBackStack() },
+                onAddCategory = { navController.navigate(CategoryRoutes.NEW_TO_PICK) },
+                onManageCategories = { navController.navigate(CategoryRoutes.MANAGE) },
+            )
+        }
+        composable(CategoryRoutes.MANAGE) {
+            CategoryListRoute(
+                onBack = { navController.popBackStack() },
+                onAddCategory = { navController.navigate(CategoryRoutes.NEW) },
+                onOpenCategory = { navController.navigate(CategoryRoutes.edit(it)) },
+            )
+        }
+        composable(CategoryRoutes.EDIT) {
+            CategoryFormRoute(
+                onSaved = { navController.popBackStack() },
+                onExit = { navController.popBackStack() },
+            )
+        }
+        composable(
+            CategoryRoutes.NEW_PATTERN,
+            arguments = listOf(navArgument(CategoryRoutes.ARG_PICK) { defaultValue = false }),
+        ) { entry ->
+            val pick = entry.arguments?.getBoolean(CategoryRoutes.ARG_PICK) == true
+            CategoryFormRoute(
+                onSaved = { id ->
+                    if (pick) {
+                        navController.navigate(AssetRoutes.form(id)) {
+                            popUpTo(CategoryRoutes.NEW_PATTERN) { inclusive = true }
+                        }
+                    } else {
+                        navController.popBackStack()
+                    }
+                },
+                onExit = { navController.popBackStack() },
             )
         }
         composable(AssetRoutes.FORM) { entry ->

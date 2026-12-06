@@ -74,7 +74,7 @@ fun PlatformFormScreen(
                 label = stringResource(R.string.platform_field_name),
                 count = state.nameCount,
                 maxCount = PlatformValidation.NAME_MAX_LENGTH,
-                error = state.nameError,
+                errorMessage = state.nameError?.message(),
                 singleLine = true,
             )
             if (state.nameError is PlatformError.NameTakenByArchived) {
@@ -88,7 +88,7 @@ fun PlatformFormScreen(
                 label = stringResource(R.string.platform_field_note),
                 count = state.noteCount,
                 maxCount = PlatformValidation.NOTE_MAX_LENGTH,
-                error = state.noteError,
+                errorMessage = state.noteError?.message(),
                 singleLine = false,
             )
             Spacer(Modifier.height(AhaSpace.lg))

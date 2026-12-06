@@ -37,7 +37,7 @@ import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.categoryColor
-import com.aha.wealth.presentation.asset.categoryLabelRes
+import com.aha.wealth.presentation.asset.label
 import com.aha.wealth.presentation.asset.labelRes
 import java.util.Locale
 
@@ -91,7 +91,7 @@ internal fun AssetHeader(detail: AssetDetail) {
                 text =
                     stringResource(
                         R.string.asset_detail_subtitle,
-                        stringResource(categoryLabelRes(asset.categoryId)),
+                        detail.category.label(),
                         detail.platformName,
                     ),
                 style = MaterialTheme.typography.bodyMedium,

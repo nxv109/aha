@@ -50,6 +50,10 @@ internal fun AssetDetailDialogHost(
             BlockedDialog(stringResource(R.string.asset_reopen_platform_archived, dialog.platformName), actions)
         }
 
+        is AssetDetailDialog.CategoryArchived -> {
+            BlockedDialog(stringResource(R.string.asset_reopen_category_archived, dialog.categoryName), actions)
+        }
+
         AssetDetailDialog.NameTaken -> {
             BlockedDialog(stringResource(R.string.asset_reopen_name_taken), actions)
         }

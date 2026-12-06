@@ -5,14 +5,17 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.Asset
+import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.DeleteAssetUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
 import com.aha.wealth.domain.asset.ReopenAssetUseCase
 import com.aha.wealth.domain.asset.StopTrackingAssetUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testPlatform
@@ -34,14 +37,16 @@ class AssetDetailViewModelTest {
     private val platforms =
         InMemoryPlatformRepository(listOf(testPlatform(), testPlatform("old", "Ngân hàng cũ", PlatformStatus.ARCHIVED)))
 
-    private fun viewModel(assets: InMemoryAssetRepository) =
-        AssetDetailViewModel(
-            SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
-            ObserveAssetDetailUseCase(assets, platforms),
-            StopTrackingAssetUseCase(assets, fixedAssetClock),
-            ReopenAssetUseCase(assets, platforms, fixedAssetClock),
-            DeleteAssetUseCase(assets),
-        )
+    private fun viewModel(
+        assets: InMemoryAssetRepository,
+        categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
+    ) = AssetDetailViewModel(
+        SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
+        ObserveAssetDetailUseCase(assets, platforms, categories),
+        StopTrackingAssetUseCase(assets, fixedAssetClock),
+        ReopenAssetUseCase(assets, platforms, categories, fixedAssetClock),
+        DeleteAssetUseCase(assets),
+    )
 
     private fun valuation(id: String) =
         Valuation(id, "fpt", testToday, null, null, BigDecimal("5"), "VND", ValuationSource.MANUAL, 1L)
@@ -175,5 +180,17 @@ class AssetDetailViewModelTest {
             val item = awaitItem()
             if (predicate(item)) return item
         }
+    }
+
+    @Test
+    fun aReopenRefusedByAnArchivedGroupNamesTheGroup() {
+        val crypto = customCategory("c1", "Crypto", status = AssetCategoryStatus.ARCHIVED)
+        val assets = repository(storedAsset("fpt", "FPT", status = AssetStatus.STOPPED).copy(categoryId = "c1"))
+        val viewModel = viewModel(assets, InMemoryAssetCategoryRepository(listOf(crypto)))
+
+        viewModel.reopen()
+
+        assertEquals(AssetDetailDialog.CategoryArchived("Crypto"), viewModel.dialog.value)
+        assertEquals(AssetStatus.STOPPED, assets.assets.single().status)
     }
 }

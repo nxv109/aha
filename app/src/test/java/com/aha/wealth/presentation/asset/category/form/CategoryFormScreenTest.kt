@@ -1,0 +1,236 @@
+package com.aha.wealth.presentation.asset.category.form
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.AssetCategoryStatus
+import com.aha.wealth.domain.asset.CategoryError
+import com.aha.wealth.domain.asset.ValuationMethod
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class CategoryFormScreenTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private val calls = mutableListOf<String>()
+
+    private fun show(state: CategoryFormUiState = CategoryFormUiState()) {
+        composeRule.setContent {
+            AhaTheme {
+                CategoryFormScreen(
+                    state = state,
+                    onNameChange = { calls += "name:$it" },
+                    onMethodChange = { calls += "method:$it" },
+                    onSave = { calls += "save" },
+                    onBack = { calls += "back" },
+                    onConfirmDiscard = { calls += "discard" },
+                    onDismissDiscard = { calls += "keep" },
+                )
+            }
+        }
+    }
+
+    private fun nameField() = composeRule.onNode(hasSetTextAction() and hasText("Tên nhóm"))
+
+    @Test
+    fun aNewGroupShowsItsFieldsHintAndCounter() {
+        show()
+
+        composeRule.onNodeWithText("Nhóm mới").assertIsDisplayed()
+        composeRule.onNodeWithText("0/30").assertIsDisplayed()
+        composeRule.onNodeWithText("Cách định giá mặc định").assertIsDisplayed()
+        composeRule.onNodeWithText("Tổng giá trị").assertIsSelected()
+        composeRule.onNodeWithText("Áp dụng khi thêm tài sản mới vào nhóm.").assertIsDisplayed()
+        composeRule.onNodeWithText("Lưu").assertIsDisplayed()
+
+        nameField().performClick()
+        composeRule.onNodeWithText("Ví dụ: Tiền điện tử").assertIsDisplayed()
+    }
+
+    @Test
+    fun typingChoosingAndSavingReachTheCallbacks() {
+        show()
+
+        nameField().performTextInput("Tiền điện tử")
+        composeRule.onNodeWithText("Số lượng × giá").performClick()
+        composeRule.onNodeWithText("Lưu").performClick()
+        composeRule.onNodeWithContentDescription("Đóng").performClick()
+
+        assertEquals(listOf("name:Tiền điện tử", "method:${ValuationMethod.QUANTITY_PRICE}", "save", "back"), calls)
+    }
+
+    @Test
+    fun theCounterFollowsTheName() {
+        show(CategoryFormUiState(name = "Tiền điện tử"))
+
+        composeRule.onNodeWithText("12/30").assertIsDisplayed()
+    }
+
+    @Test
+    fun eachNameErrorShowsItsMessage() {
+        var state by mutableStateOf(CategoryFormUiState())
+        composeRule.setContent {
+            AhaTheme {
+                CategoryFormScreen(state, {}, {}, {}, {}, {}, {})
+            }
+        }
+
+        listOf(
+            CategoryError.NameEmpty to "Nhập tên nhóm",
+            CategoryError.NameTooLong to "Tên tối đa 30 ký tự",
+            CategoryError.NameTaken to "Đã có nhóm tên này",
+            CategoryError.NameArchived("c1", "Bảo hiểm") to "Nhóm «Bảo hiểm» đang được lưu trữ",
+        ).forEach { (error, message) ->
+            composeRule.runOnIdle { state = CategoryFormUiState(name = "x", nameError = error) }
+            composeRule.onNodeWithText(message).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun leavingWithChangesAsksToDiscard() {
+        show(CategoryFormUiState(name = "x", showDiscardDialog = true))
+
+        composeRule.onNodeWithText("Bỏ thay đổi?").assertIsDisplayed()
+        composeRule.onNodeWithText("Tiếp tục sửa").performClick()
+        composeRule.onNodeWithText("Bỏ").performClick()
+
+        assertEquals(listOf("keep", "discard"), calls)
+    }
+
+    @Test
+    fun editingShowsItsOwnTitle() {
+        show(CategoryFormUiState(name = "Tiền điện tử", isEditing = true))
+
+        composeRule.onNodeWithText("Sửa nhóm").assertIsDisplayed()
+        composeRule.onNodeWithText("Nhóm mới").assertDoesNotExist()
+    }
+
+    private val lifecycle =
+        CategoryLifecycleActions(
+            onArchive = { calls += "archive" },
+            onRestore = { calls += "restore" },
+            onDelete = { calls += "delete" },
+            onConfirmArchive = { calls += "confirm-archive" },
+            onConfirmDelete = { calls += "confirm-delete" },
+            onDismissDialog = { calls += "dismiss" },
+            onRestoreArchived = { calls += "restore-archived" },
+        )
+
+    private fun showEditing(state: CategoryFormUiState) {
+        composeRule.setContent {
+            AhaTheme {
+                CategoryFormScreen(
+                    state = state,
+                    onNameChange = {},
+                    onMethodChange = {},
+                    onSave = {},
+                    onBack = {},
+                    onConfirmDiscard = {},
+                    onDismissDiscard = {},
+                    lifecycle = lifecycle,
+                )
+            }
+        }
+    }
+
+    private val editingCrypto =
+        CategoryFormUiState(name = "Crypto", initialName = "Crypto", isEditing = true, canDelete = true)
+
+    @Test
+    fun anActiveGroupOffersArchiveAndDeleteWhenAllowed() {
+        showEditing(editingCrypto)
+
+        composeRule.onNodeWithText("Đã lưu trữ.").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Thêm lựa chọn").performClick()
+        composeRule.onNodeWithText("Khôi phục").assertDoesNotExist()
+        composeRule.onNodeWithText("Xoá").assertIsDisplayed()
+        composeRule.onNodeWithText("Lưu trữ").performClick()
+
+        assertEquals(listOf("archive"), calls)
+    }
+
+    @Test
+    fun anArchivedGroupShowsTheBannerAndOffersRestoreButNoDeleteAfterAssets() {
+        showEditing(editingCrypto.copy(status = AssetCategoryStatus.ARCHIVED, canDelete = false))
+
+        composeRule.onNodeWithText("Đã lưu trữ.").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Thêm lựa chọn").performClick()
+        composeRule.onNodeWithText("Xoá").assertDoesNotExist()
+        composeRule.onNodeWithText("Lưu trữ").assertDoesNotExist()
+        composeRule.onNodeWithText("Khôi phục").performClick()
+
+        assertEquals(listOf("restore"), calls)
+    }
+
+    @Test
+    fun aNewGroupHasNoMenu() {
+        showEditing(CategoryFormUiState())
+
+        composeRule.onNodeWithContentDescription("Thêm lựa chọn").assertDoesNotExist()
+    }
+
+    @Test
+    fun archivingAsksFirstWithTheStoredName() {
+        showEditing(editingCrypto.copy(name = "Crypto mới", dialog = CategoryFormDialog.ConfirmArchive))
+
+        composeRule.onNodeWithText("Lưu trữ «Crypto»?").assertIsDisplayed()
+        composeRule
+            .onNodeWithText("Nhóm sẽ ẩn khỏi danh sách chọn, tài sản đã ngừng trong nhóm vẫn giữ tên nhóm.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Huỷ").performClick()
+        composeRule.onNodeWithText("Lưu trữ").performClick()
+
+        assertEquals(listOf("dismiss", "confirm-archive"), calls)
+    }
+
+    @Test
+    fun deletingAsksFirst() {
+        showEditing(editingCrypto.copy(dialog = CategoryFormDialog.ConfirmDelete))
+
+        composeRule.onNodeWithText("Xoá vĩnh viễn «Crypto»?").assertIsDisplayed()
+        composeRule.onNodeWithText("Xoá").performClick()
+
+        assertEquals(listOf("confirm-delete"), calls)
+    }
+
+    @Test
+    fun trackedAssetsBlockArchivingWithTheirCount() {
+        showEditing(editingCrypto.copy(dialog = CategoryFormDialog.ArchiveBlocked(1)))
+
+        composeRule
+            .onNodeWithText(
+                "Còn 1 tài sản đang theo dõi. Hãy chuyển chúng sang nhóm khác hoặc ngừng theo dõi trước.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithText("Đã hiểu").performClick()
+
+        assertEquals(listOf("dismiss"), calls)
+    }
+
+    @Test
+    fun theArchivedNamesakeErrorOffersToRestoreIt() {
+        showEditing(CategoryFormUiState(name = "crypto", nameError = CategoryError.NameArchived("c1", "Crypto")))
+
+        composeRule.onNodeWithText("Nhóm «Crypto» đang được lưu trữ").assertIsDisplayed()
+        composeRule.onNodeWithText("Khôi phục").performClick()
+
+        assertEquals(listOf("restore-archived"), calls)
+    }
+}

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetGroup
@@ -14,6 +15,8 @@ import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.defaultCategory
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -107,9 +110,14 @@ class AssetListScreenTest {
             total = BigDecimal("302000000"),
             groups =
                 listOf(
-                    AssetGroup("deposit", listOf(savings), BigDecimal("200000000"), BigDecimal("66.2")),
-                    AssetGroup("stock", listOf(fpt), BigDecimal("85000000"), BigDecimal("28.1")),
-                    AssetGroup("gold", listOf(gold), BigDecimal("17000000"), BigDecimal("5.6")),
+                    AssetGroup(
+                        defaultCategory("deposit"),
+                        listOf(savings),
+                        BigDecimal("200000000"),
+                        BigDecimal("66.2"),
+                    ),
+                    AssetGroup(defaultCategory("stock"), listOf(fpt), BigDecimal("85000000"), BigDecimal("28.1")),
+                    AssetGroup(defaultCategory("gold"), listOf(gold), BigDecimal("17000000"), BigDecimal("5.6")),
                 ),
             stopped = listOf(closed),
         )
@@ -172,5 +180,24 @@ class AssetListScreenTest {
 
         composeRule.onNodeWithText("Sổ cũ").assertIsDisplayed()
         composeRule.onNodeWithText("Đã ngừng 01/12/2026").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCustomGroupCardShowsTheNameTheOwnerGaveIt() {
+        val bitcoin = item("btc", "Bitcoin", "c1", "50000000")
+        val withCustom =
+            overview.copy(
+                groups =
+                    overview.groups +
+                        AssetGroup(
+                            customCategory("c1", "Tiền điện tử"),
+                            listOf(bitcoin),
+                            BigDecimal("50000000"),
+                            BigDecimal("14.2"),
+                        ),
+            )
+        show(AssetListUiState(withCustom))
+
+        composeRule.onNodeWithText("Tiền điện tử · 1").performScrollTo().assertIsDisplayed()
     }
 }

@@ -5,10 +5,13 @@ import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.CreateAssetUseCase
+import com.aha.wealth.domain.asset.DefaultAssetCategories
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.storedAsset
@@ -47,11 +50,13 @@ class AssetFormViewModelTest {
     private fun viewModel(
         categoryId: String = "deposit",
         assets: InMemoryAssetRepository = InMemoryAssetRepository(),
+        categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
     ) = AssetFormViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
-        CreateAssetUseCase(assets, platforms, sequentialIds(), fixedAssetClock, testZone),
+        CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone),
         assets,
         platforms,
+        categories,
         fixedAssetClock,
         testZone,
     )
@@ -322,5 +327,21 @@ class AssetFormViewModelTest {
         assertEquals("tcb", draft.platformId)
         assertEquals("Sổ tiết kiệm", draft.name)
         assertEquals("5", draft.totalValue)
+    }
+
+    @Test
+    fun aCustomGroupStartsFromItsDefaultMethodWithTheUnitDonVi() {
+        val categories =
+            InMemoryAssetCategoryRepository(
+                DefaultAssetCategories.all + customCategory("c1", "Tiền điện tử", ValuationMethod.QUANTITY_PRICE),
+            )
+
+        val state = viewModel("c1", categories = categories).uiState.value
+
+        assertEquals("Tiền điện tử", state.category?.name)
+        assertEquals(ValuationMethod.QUANTITY_PRICE, state.draft.valuationMethod)
+        assertEquals(listOf(AssetUnit.UNIT), state.units)
+        assertEquals(AssetUnit.UNIT, state.draft.unit)
+        assertTrue(state.canChangeMethod)
     }
 }

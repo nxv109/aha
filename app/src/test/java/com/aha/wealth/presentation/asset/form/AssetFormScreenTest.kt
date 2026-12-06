@@ -12,10 +12,14 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.CreateAssetUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.testPlatform
@@ -60,13 +64,14 @@ class AssetFormScreenTest {
 
     private fun state(
         categoryId: String = "deposit",
+        category: AssetCategory? = null,
         errors: Set<AssetError> = emptySet(),
         moreExpanded: Boolean = false,
         showDiscardDialog: Boolean = false,
     ): AssetFormUiState {
         val draft = AssetDraft(valuationMethod = ValuationMethod.TOTAL_VALUE, valuationDate = testToday)
         return AssetFormUiState(
-            categoryId = categoryId,
+            category = category ?: defaultCategory(categoryId),
             today = testToday,
             draft = draft,
             initialDraft = draft,
@@ -179,12 +184,14 @@ class AssetFormScreenTest {
     private fun showWithViewModel(categoryId: String): AssetFormViewModel {
         val assets = InMemoryAssetRepository()
         val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
+        val categories = InMemoryAssetCategoryRepository()
         val viewModel =
             AssetFormViewModel(
                 SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
-                CreateAssetUseCase(assets, platforms, sequentialIds(), fixedAssetClock, testZone),
+                CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone),
                 assets,
                 platforms,
+                categories,
                 fixedAssetClock,
                 testZone,
             )
@@ -258,5 +265,23 @@ class AssetFormScreenTest {
 
         text("Số lượng tối đa 6 chữ số thập phân").performScrollTo().assertIsDisplayed()
         text("Nhập giá để tính giá trị hiện tại.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun aCustomGroupFormShowsTheGroupNameAndTheGenericHints() {
+        show(state(category = customCategory("c1", "Bảo hiểm")))
+
+        text("Loại: Bảo hiểm").assertIsDisplayed()
+        text("Giá trị hiện tại").assertIsDisplayed()
+        // An M3 placeholder shows only while its field has focus.
+        composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performClick()
+        text("Ví dụ: tên khoản").assertIsDisplayed()
+    }
+
+    @Test
+    fun aGroupArchivedWhileTheFormWasOpenIsSaidUnderTheGroup() {
+        show(state(errors = setOf(AssetError.CategoryUnavailable)))
+
+        text("Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác.").assertIsDisplayed()
     }
 }

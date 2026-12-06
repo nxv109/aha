@@ -4,7 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AssetValidationTest {
-    private fun errorsOf(input: NewAssetInput) = AssetValidation.validate(input, testToday)
+    private fun errorsOf(input: NewAssetInput) =
+        AssetValidation.validate(input, DefaultAssetCategories.byId(input.categoryId), testToday)
 
     @Test
     fun aCompleteDepositAndACompleteStockHaveNoErrors() {

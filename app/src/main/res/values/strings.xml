@@ -97,6 +97,8 @@
     <string name="asset_stop_confirm_holding">Bạn vẫn đang có %1$s %2$s.</string>
     <string name="asset_delete_confirm_title">Xoá vĩnh viễn «%1$s»?</string>
     <string name="asset_reopen_platform_archived">Nền tảng «%1$s» đang được lưu trữ. Hãy khôi phục nền tảng trước.</string>
+    <string name="asset_reopen_category_archived">Nhóm «%1$s» đang được lưu trữ. Hãy khôi phục nhóm trước.</string>
+    <string name="asset_error_category_unavailable">Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác.</string>
     <string name="asset_reopen_name_taken">Nền tảng này đã có tài sản đang theo dõi tên này</string>
     <string name="asset_detail_subtitle">%1$s · %2$s</string>
     <string name="asset_detail_valuation_unit">Định giá %1$s / %2$s · %3$s · %4$s</string>
@@ -129,6 +131,35 @@
     <string name="asset_category_hint_bond">Số lượng và giá</string>
     <string name="asset_category_hint_real_estate">Giá trị ước tính</string>
     <string name="asset_category_hint_other">Giá trị do bạn cập nhật</string>
+    <string name="asset_category_hint_custom">Nhóm của bạn</string>
+    <string name="category_new">Nhóm mới</string>
+    <string name="category_manage">Quản lý nhóm</string>
+    <string name="category_list_title">Nhóm tài sản</string>
+    <string name="category_list_intro">9 nhóm mặc định luôn có sẵn và không đổi được. Nhóm bạn tạo nằm ở đây.</string>
+    <string name="category_list_summary" tools:ignore="PluralsCandidate">%1$d tài sản · %2$s</string>
+    <string name="category_list_empty_title">Chưa có nhóm nào của bạn</string>
+    <string name="category_list_empty_body">Tạo nhóm cho những tài sản không thuộc 9 nhóm có sẵn, như tiền điện tử hay bảo hiểm có tích luỹ.</string>
+    <string name="category_list_create">Tạo nhóm</string>
+    <string name="category_archive">Lưu trữ</string>
+    <string name="category_restore">Khôi phục</string>
+    <string name="category_delete">Xoá</string>
+    <string name="category_archived_banner">Đã lưu trữ.</string>
+    <string name="category_archive_confirm_title">Lưu trữ «%1$s»?</string>
+    <string name="category_archive_confirm_text">Nhóm sẽ ẩn khỏi danh sách chọn, tài sản đã ngừng trong nhóm vẫn giữ tên nhóm.</string>
+    <string name="category_delete_confirm_title">Xoá vĩnh viễn «%1$s»?</string>
+    <string name="category_archive_blocked" tools:ignore="PluralsCandidate">Còn %1$d tài sản đang theo dõi. Hãy chuyển chúng sang nhóm khác hoặc ngừng theo dõi trước.</string>
+    <string name="category_edit_title">Sửa nhóm</string>
+    <string name="category_field_name">Tên nhóm</string>
+    <string name="category_name_hint">Ví dụ: Tiền điện tử</string>
+    <string name="category_field_method">Cách định giá mặc định</string>
+    <string name="category_method_hint">Áp dụng khi thêm tài sản mới vào nhóm.</string>
+    <string name="category_save">Lưu</string>
+    <string name="category_error_name_empty">Nhập tên nhóm</string>
+    <string name="category_error_name_too_long">Tên tối đa %1$d ký tự</string>
+    <string name="category_error_name_taken">Đã có nhóm tên này</string>
+    <string name="category_error_name_archived">Nhóm «%1$s» đang được lưu trữ</string>
+    <string name="category_error_not_found">Không tìm thấy nhóm này</string>
+    <string name="category_error_not_editable">Nhóm mặc định không sửa được</string>
     <string name="asset_name_hint_cash">Ví dụ: Ví chi tiêu</string>
     <string name="asset_name_hint_deposit">Ví dụ: Sổ tiết kiệm 12 tháng</string>
     <string name="asset_name_hint_gold">Ví dụ: Vàng nhẫn 9999</string>
@@ -138,6 +169,7 @@
     <string name="asset_name_hint_bond">Mã trái phiếu</string>
     <string name="asset_name_hint_real_estate">Ví dụ: Căn hộ</string>
     <string name="asset_name_hint_other">Tên tài sản</string>
+    <string name="asset_name_hint_custom">Ví dụ: tên khoản</string>
     <string name="asset_form_category">Loại:</string>
     <string name="asset_form_name">Tên tài sản</string>
     <string name="asset_form_platform">Nền tảng</string>

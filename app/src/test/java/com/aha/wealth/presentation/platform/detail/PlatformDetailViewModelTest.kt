@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.navigation.PlatformRoutes
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
@@ -55,7 +56,7 @@ class PlatformDetailViewModelTest {
     ) = PlatformDetailViewModel(
         SavedStateHandle(mapOf(PlatformRoutes.ARG_ID to "m")),
         ObservePlatformDetailUseCase(repository, reader),
-        ObserveAssetsUseCase(assets, repository),
+        ObserveAssetsUseCase(assets, repository, InMemoryAssetCategoryRepository()),
         ArchivePlatformUseCase(repository, reader, clock),
         RestorePlatformUseCase(repository, clock),
         DeletePlatformUseCase(repository, reader),

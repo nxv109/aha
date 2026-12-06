@@ -2,6 +2,7 @@ package com.aha.wealth.presentation.asset.list
 
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
@@ -26,7 +27,13 @@ class AssetListViewModelTest {
 
     private val assets = InMemoryAssetRepository()
     private val viewModel =
-        AssetListViewModel(ObserveAssetsUseCase(assets, InMemoryPlatformRepository(listOf(testPlatform()))))
+        AssetListViewModel(
+            ObserveAssetsUseCase(
+                assets,
+                InMemoryPlatformRepository(listOf(testPlatform())),
+                InMemoryAssetCategoryRepository(),
+            ),
+        )
 
     @Test
     fun startsWithoutAnOverviewThenShowsEmptyThenTheAddedAsset() =

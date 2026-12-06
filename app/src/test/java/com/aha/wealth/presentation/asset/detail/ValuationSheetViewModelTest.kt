@@ -8,6 +8,7 @@ import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.Currencies
 import com.aha.wealth.domain.asset.DeleteValuationUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
 import com.aha.wealth.domain.asset.UpdateValuationUseCase
@@ -61,7 +62,7 @@ class ValuationSheetViewModelTest {
     private fun viewModel(assets: InMemoryAssetRepository) =
         ValuationSheetViewModel(
             SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
-            ObserveAssetDetailUseCase(assets, platforms),
+            ObserveAssetDetailUseCase(assets, platforms, InMemoryAssetCategoryRepository()),
             AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
             UpdateValuationUseCase(assets, fixedAssetClock, testZone),
             DeleteValuationUseCase(assets),
