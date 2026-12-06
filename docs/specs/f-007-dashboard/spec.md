@@ -3,7 +3,7 @@
 | Revision | Date | Change |
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1), bản mẫu `Main.dc.html` và vòng hỏi đáp F-007 (11 câu, chủ sản phẩm chấp nhận cả 11 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm năm điểm tự điền |
-| 2 | 2026-12-06 | Cập nhật theo code sau F-004, F-005, F-006 và brief rev 2: database version 4; nhóm tự tạo (F-004) có trong phân bổ; thêm dòng "thay đổi so với lần cập nhật nhanh trước" (D7), vì spec F-005 đã để phần này cho F-007; nhãn luôn là "Tổng tài sản" (Q-001 = B). **Chờ chủ sản phẩm duyệt** các điểm mới ở Open Questions |
+| 2 | 2026-12-06 | Cập nhật theo code sau F-004, F-005, F-006 và brief rev 2: database version 4; nhóm tự tạo (F-004) có trong phân bổ; thêm dòng "thay đổi so với lần cập nhật nhanh trước" (D7), vì spec F-005 đã để phần này cho F-007; nhãn luôn là "Tổng tài sản" (Q-001 = B). Chủ sản phẩm đã duyệt 2026-12-06, kèm ba điểm mới ở Open Questions |
 
 ## Objective
 
@@ -222,7 +222,7 @@ FPT còn một mốc cũ 80.000.000 ₫ (1.000 × 80.000) ngày 01/12/2026. Mố
 4. Tab Nhóm / Nền tảng được nhớ khi đi sang màn khác rồi quay lại; mở lại app thì về Nhóm.
 5. Phần nhỏ của thanh chia phần rộng tối thiểu `AhaSpace.xs`, không thêm token mới.
 
-**Rev 2, chờ chủ sản phẩm duyệt:**
+**Rev 2, tự điền, chủ sản phẩm đã duyệt 2026-12-06:**
 6. D7: tổng so sánh là tổng tài sản ngày ngay trước lượt cập nhật nhanh gần nhất (tính như W3, W4 của F-010), không phải "trong 30 ngày" như bản mẫu. Dùng được ngay sau lượt cập nhật nhanh đầu tiên.
 7. Câu chữ dòng thay đổi "… so với trước lần cập nhật nhanh dd/MM/yyyy"; không hiện dòng khi chưa có lượt nào.
 8. Dòng thay đổi không chạm riêng được: chạm cả thẻ vẫn mở tab Tài sản. F-007 không thêm nút Cập nhật nhanh trên S0 (spec F-005 ghi "F-007 sẽ mở cùng route"; lối vào từ S0 để dải số liệu cũ của F-008 làm).

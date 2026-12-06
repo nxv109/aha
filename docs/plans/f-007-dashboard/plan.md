@@ -1,6 +1,6 @@
 # Implementation Plan: F-007 — Dashboard (Tổng quan)
 
-**Trạng thái:** Chờ duyệt.
+**Trạng thái:** Đã duyệt 2026-12-06 (chủ sản phẩm duyệt cùng ba điểm mới của spec rev 2). Đang làm theo `/nxv:build auto`.
 
 Spec: [`docs/specs/f-007-dashboard/spec.md`](../../specs/f-007-dashboard/spec.md) (rev 2) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) (rev 2) · Plan trước: [`f-004`](../f-004-custom-asset-groups/plan.md)
 
@@ -414,4 +414,4 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 
 ## Open Questions
 
-Ba điểm mới của spec rev 2 (Open Questions 6–8) chờ chủ sản phẩm duyệt cùng plan này. Câu hỏi về index chỉ phát sinh nếu T3 hoặc T6 không đạt.
+Ba điểm mới của spec rev 2 (Open Questions 6–8) đã được duyệt cùng plan này (2026-12-06). Câu hỏi về index chỉ phát sinh nếu T3 hoặc T6 không đạt.
