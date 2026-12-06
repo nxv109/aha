@@ -15,3 +15,8 @@ Then:
 - Business rules come from the PRD and the feature spec. If the prototype disagrees with them, ask; do not pick one.
 - The prototype is HTML, not a picture. Say in the report that the screen still needs a visual check on a device.
 - Material 3 cards and outlined text fields do not use the token radius by default: pass `AhaRadius.card` / `AhaRadius.input`.
+
+## Git
+
+- Changes reach `upstream` (`nxv109/aha`) through a pull request: push a branch to the fork `origin` (`vinhnx-2182/aha`), then open the PR into `upstream` `main`.
+- Never push to `main` on `origin`, and never push to `upstream` directly.
