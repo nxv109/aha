@@ -111,12 +111,12 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 - Qualifier `@DefaultDispatcher` và provider trong `CoreModule`.
 
 **Acceptance criteria:**
-- [ ] Với dữ liệu mẫu của spec:
+- [x] Với dữ liệu mẫu của spec:
   - tổng 315.000.000, ngày 05/12/2026;
   - nhóm theo thứ tự Tiền gửi, Cổ phiếu, Vàng, ETF, với 63,5 / 27,0 / 4,8 / 4,8;
   - nền tảng theo thứ tự Vietcombank, TCBS (100.000.000, 31,7, nhóm `[stock, etf]`), Két nhà.
-- [ ] Tài sản `STOPPED` không được tính. Ngừng theo dõi FPT thì ngày còn 03/12/2026 và TCBS chỉ còn `[etf]`. Một nhóm tự tạo có tài sản thì có trong `byCategory`.
-- [ ] Không có tài sản nào thì `isEmpty` và ngày `null`. Chỉ có tài sản đã ngừng thì `hasStoppedOnly`. Hai nền tảng bằng giá trị thì xếp theo tên.
+- [x] Tài sản `STOPPED` không được tính. Ngừng theo dõi FPT thì ngày còn 03/12/2026 và TCBS chỉ còn `[etf]`. Một nhóm tự tạo có tài sản thì có trong `byCategory`.
+- [x] Không có tài sản nào thì `isEmpty` và ngày `null`. Chỉ có tài sản đã ngừng thì `hasStoppedOnly`. Hai nền tảng bằng giá trị thì xếp theo tên.
 
 **Verification:** cổng đầy đủ.
 
@@ -125,6 +125,8 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 **Files likely touched:** `core/common/DefaultDispatcher.kt` (mới), `core/common/CoreModule.kt`, `domain/dashboard/Dashboard.kt` (mới), `domain/dashboard/ObserveDashboardUseCase.kt` (mới), `test/.../domain/dashboard/ObserveDashboardUseCaseTest.kt` (mới).
 
 **Estimated scope:** M
+
+**Kết quả (2026-12-06):** `Dashboard`, `PlatformShare`, `ObserveDashboardUseCase` (ghép `ObserveAssetsUseCase` với danh sách nền tảng, `flowOn(@DefaultDispatcher)`), qualifier `@DefaultDispatcher` và provider `Dispatchers.Default`. Dữ liệu mẫu của spec nằm trong `DashboardSample` (test) để các task sau dùng lại. 7 test mới; cổng xanh, 591 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như trước.
 
 #### Task 3: Test hiệu năng DAO (100 tài sản × 120 mốc) và query plan của truy vấn giá trị hiện tại
 
