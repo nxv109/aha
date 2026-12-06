@@ -131,6 +131,13 @@
     <string name="asset_category_hint_other">Giá trị do bạn cập nhật</string>
     <string name="asset_category_hint_custom">Nhóm của bạn</string>
     <string name="category_new">Nhóm mới</string>
+    <string name="category_manage">Quản lý nhóm</string>
+    <string name="category_list_title">Nhóm tài sản</string>
+    <string name="category_list_intro">9 nhóm mặc định luôn có sẵn và không đổi được. Nhóm bạn tạo nằm ở đây.</string>
+    <string name="category_list_summary" tools:ignore="PluralsCandidate">%1$d tài sản · %2$s</string>
+    <string name="category_list_empty_title">Chưa có nhóm nào của bạn</string>
+    <string name="category_list_empty_body">Tạo nhóm cho những tài sản không thuộc 9 nhóm có sẵn, như tiền điện tử hay bảo hiểm có tích luỹ.</string>
+    <string name="category_list_create">Tạo nhóm</string>
     <string name="category_edit_title">Sửa nhóm</string>
     <string name="category_field_name">Tên nhóm</string>
     <string name="category_name_hint">Ví dụ: Tiền điện tử</string>

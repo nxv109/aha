@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -43,10 +44,17 @@ fun CategoryPickerRoute(
     onPick: (categoryId: String) -> Unit,
     onClose: () -> Unit,
     onAddCategory: () -> Unit,
+    onManageCategories: () -> Unit,
     viewModel: CategoryPickerViewModel = hiltViewModel(),
 ) {
     val categories by viewModel.categories.collectAsStateWithLifecycle()
-    CategoryPickerScreen(categories = categories, onPick = onPick, onClose = onClose, onAddCategory = onAddCategory)
+    CategoryPickerScreen(
+        categories = categories,
+        onPick = onPick,
+        onClose = onClose,
+        onAddCategory = onAddCategory,
+        onManageCategories = onManageCategories,
+    )
 }
 
 @Composable
@@ -55,6 +63,7 @@ fun CategoryPickerScreen(
     onPick: (categoryId: String) -> Unit,
     onClose: () -> Unit,
     onAddCategory: () -> Unit,
+    onManageCategories: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -63,6 +72,9 @@ fun CategoryPickerScreen(
             onBack = onClose,
             navigationIcon = Icons.Filled.Close,
             navigationLabel = stringResource(R.string.navigate_close),
+            actions = {
+                TextButton(onClick = onManageCategories) { Text(stringResource(R.string.category_manage)) }
+            },
         )
         Column(
             modifier =

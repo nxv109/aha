@@ -28,6 +28,7 @@ class CategoryPickerScreenTest {
     private val picked = mutableListOf<String>()
     private var closes = 0
     private var adds = 0
+    private var manages = 0
 
     private fun show(categories: List<AssetCategory> = DefaultAssetCategories.all) =
         composeRule.setContent {
@@ -37,6 +38,7 @@ class CategoryPickerScreenTest {
                     onPick = { picked += it },
                     onClose = { closes++ },
                     onAddCategory = { adds++ },
+                    onManageCategories = { manages++ },
                 )
             }
         }
@@ -97,5 +99,14 @@ class CategoryPickerScreenTest {
 
         assertEquals(1, adds)
         assertEquals(emptyList<String>(), picked)
+    }
+
+    @Test
+    fun manageGroupsInTheTopBarOpensTheGroupList() {
+        show()
+
+        composeRule.onNodeWithText("Quản lý nhóm").performClick()
+
+        assertEquals(1, manages)
     }
 }

@@ -11,6 +11,7 @@ import androidx.navigation.navArgument
 import com.aha.wealth.presentation.ComingSoonScreen
 import com.aha.wealth.presentation.asset.category.CategoryPickerRoute
 import com.aha.wealth.presentation.asset.category.form.CategoryFormRoute
+import com.aha.wealth.presentation.asset.category.manage.CategoryListRoute
 import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
 import com.aha.wealth.presentation.asset.form.AssetEditRoute
 import com.aha.wealth.presentation.asset.form.AssetFormRoute
@@ -50,6 +51,15 @@ fun AhaNavHost(
                 onPick = { navController.navigate(AssetRoutes.form(it)) },
                 onClose = { navController.popBackStack() },
                 onAddCategory = { navController.navigate(CategoryRoutes.NEW_TO_PICK) },
+                onManageCategories = { navController.navigate(CategoryRoutes.MANAGE) },
+            )
+        }
+        composable(CategoryRoutes.MANAGE) {
+            CategoryListRoute(
+                onBack = { navController.popBackStack() },
+                onAddCategory = { navController.navigate(CategoryRoutes.NEW) },
+                // S9 edit arrives with G4 (Task 10).
+                onOpenCategory = {},
             )
         }
         composable(

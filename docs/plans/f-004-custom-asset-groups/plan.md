@@ -292,12 +292,12 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `ObserveCategoriesUseCase` (nhóm tự tạo kèm số tài sản đang theo dõi, chia đang hoạt động / đã lưu trữ). `CategoryListScreen` + `CategoryListViewModel`: câu dẫn, dòng "{N} tài sản · {cách định giá}", nút nét đứt "+ Nhóm mới", "Đã lưu trữ (n)" thu gọn, trạng thái trống với nút "Tạo nhóm". S5 thêm nút "Quản lý nhóm" → S8. S9 mở từ S8 lưu xong quay lại S8.
 
 **Acceptance criteria:**
-- [ ] S8 trống hiện "Chưa có nhóm nào của bạn" và "Tạo nhóm"; tạo xong quay lại S8, nhóm có trong danh sách.
-- [ ] Nhóm có Bitcoin hiện "1 tài sản · Số lượng × giá"; tài sản đã ngừng không được đếm.
-- [ ] S5 → "Quản lý nhóm" → S8.
+- [x] S8 trống hiện "Chưa có nhóm nào của bạn" và "Tạo nhóm"; tạo xong quay lại S8, nhóm có trong danh sách.
+- [x] Nhóm có Bitcoin hiện "1 tài sản · Số lượng × giá"; tài sản đã ngừng không được đếm.
+- [x] S5 → "Quản lý nhóm" → S8.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 8
 
@@ -308,6 +308,8 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `ObserveCategoriesUseCaseTest`, `CategoryListScreenTest`, `CategoryListViewModelTest` (mới)
 
 **Estimated scope:** M
+
+**Kết quả (Task 9):** `ObserveCategoriesUseCase` đếm tài sản đang theo dõi từ `AssetRepository.observeAll()` (không thêm truy vấn mới), bỏ 9 nhóm mặc định, chia đang hoạt động / đã lưu trữ theo `sortOrder`. S8 (`CategoryListScreen`, `CategoryListViewModel`) dùng lại `GroupedRow`, `DashedAddButton`, `ArchivedHeader` của S1. S5 có nút chữ "Quản lý nhóm" trên thanh trên. S9 mở từ S8 lưu xong quay lại S8. Chạm một dòng ở S8 chưa làm gì: S9 sửa có ở Task 10. Test mới: `ObserveCategoriesUseCaseTest` (3), `CategoryListViewModelTest` (3), `CategoryListScreenTest` (5), `ManageCategoriesFlowTest` (1), thêm 1 test S5. Gate xanh: 533 test, line 98,8 %, branch 93,9 %.
 
 #### Task 10: Sửa nhóm (G4)
 
