@@ -40,20 +40,13 @@ fun AssetFormRoute(
     onPickedPlatformHandled: () -> Unit = {},
     viewModel: AssetFormViewModel = hiltViewModel(),
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(pickedPlatformId) {
-        pickedPlatformId?.let {
-            viewModel.onPlatformCreated(it)
-            onPickedPlatformHandled()
-        }
-    }
-    LaunchedEffect(state.savedAssetId) { state.savedAssetId?.let(onSaved) }
-    LaunchedEffect(state.exitRequested) { if (state.exitRequested) onExit() }
+    val state = viewModel.collectDraftState(onSaved, onExit, pickedPlatformId, onPickedPlatformHandled)
     AssetFormScreen(
         state = state,
         actions =
             AssetFormActions(
                 onNameChange = viewModel::onNameChange,
+                onCategoryChange = {},
                 onPlatformChange = viewModel::onPlatformChange,
                 onAddPlatform = onAddPlatform,
                 onMethodChange = viewModel::onMethodChange,
@@ -74,6 +67,61 @@ fun AssetFormRoute(
 }
 
 @Composable
+fun AssetEditRoute(
+    onSaved: (assetId: String) -> Unit,
+    onExit: () -> Unit,
+    onAddPlatform: () -> Unit = {},
+    pickedPlatformId: String? = null,
+    onPickedPlatformHandled: () -> Unit = {},
+    viewModel: AssetEditViewModel = hiltViewModel(),
+) {
+    val state = viewModel.collectDraftState(onSaved, onExit, pickedPlatformId, onPickedPlatformHandled)
+    AssetFormScreen(
+        state = state,
+        actions =
+            AssetFormActions(
+                onNameChange = viewModel::onNameChange,
+                onCategoryChange = viewModel::onCategoryChange,
+                onPlatformChange = viewModel::onPlatformChange,
+                onAddPlatform = onAddPlatform,
+                onMethodChange = {},
+                onUnitChange = viewModel::onUnitChange,
+                onQuantityChange = {},
+                onUnitPriceChange = {},
+                onTotalValueChange = {},
+                onDateChange = {},
+                onCostBasisChange = viewModel::onCostBasisChange,
+                onNoteChange = viewModel::onNoteChange,
+                onToggleMore = viewModel::toggleMore,
+                onSave = viewModel::save,
+                onBack = viewModel::requestExit,
+                onConfirmDiscard = viewModel::confirmDiscard,
+                onDismissDiscard = viewModel::dismissDiscard,
+            ),
+    )
+}
+
+/** The state of either form, with the effects both share: hand-back of a new platform, saved, leaving. */
+@Composable
+private fun AssetDraftViewModel.collectDraftState(
+    onSaved: (assetId: String) -> Unit,
+    onExit: () -> Unit,
+    pickedPlatformId: String?,
+    onPickedPlatformHandled: () -> Unit,
+): AssetFormUiState {
+    val state by uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(pickedPlatformId) {
+        pickedPlatformId?.let {
+            onPlatformCreated(it)
+            onPickedPlatformHandled()
+        }
+    }
+    LaunchedEffect(state.savedAssetId) { state.savedAssetId?.let(onSaved) }
+    LaunchedEffect(state.exitRequested) { if (state.exitRequested) onExit() }
+    return state
+}
+
+@Composable
 fun AssetFormScreen(
     state: AssetFormUiState,
     actions: AssetFormActions,
@@ -84,7 +132,12 @@ fun AssetFormScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
-        topBar = { AhaTopAppBar(title = stringResource(R.string.asset_add), onBack = actions.onBack) },
+        topBar = {
+            AhaTopAppBar(
+                title = stringResource(if (state.isEdit) R.string.asset_edit_title else R.string.asset_add),
+                onBack = actions.onBack,
+            )
+        },
     ) { padding ->
         if (state.isLoading) return@Scaffold
         val draft = state.draft
@@ -98,7 +151,11 @@ fun AssetFormScreen(
                     .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
             verticalArrangement = Arrangement.spacedBy(AhaSpace.xs),
         ) {
-            CategoryLine(state.categoryId)
+            if (state.categories.size > 1) {
+                CategoryChooser(state.categoryId, state.categories, actions.onCategoryChange)
+            } else {
+                CategoryLine(state.categoryId, Modifier.padding(bottom = AhaSpace.sm))
+            }
             AssetTextField(
                 value = draft.name,
                 onValueChange = actions.onNameChange,
@@ -114,20 +171,28 @@ fun AssetFormScreen(
                 onAddPlatform = actions.onAddPlatform,
                 error = state.errors.messageFor(AssetField.PLATFORM),
             )
-            if (state.canChangeMethod) MethodSelector(draft.valuationMethod, actions.onMethodChange)
-            if (draft.valuationMethod == ValuationMethod.QUANTITY_PRICE) {
-                QuantityPriceFields(state, actions)
+            if (state.isEdit) {
+                EditValuationFields(state, actions)
             } else {
-                AssetTextField(
-                    value = draft.totalValue,
-                    onValueChange = actions.onTotalValueChange,
-                    label = stringResource(amountLabelRes(state.categoryId)),
-                    error = state.errors.messageFor(AssetField.AMOUNT),
-                    numeric = NumericInput.AMOUNT,
-                    modifier = Modifier.padding(top = AhaSpace.sm),
+                if (state.canChangeMethod) MethodSelector(draft.valuationMethod, actions.onMethodChange)
+                if (draft.valuationMethod == ValuationMethod.QUANTITY_PRICE) {
+                    QuantityPriceFields(state, actions)
+                } else {
+                    AssetTextField(
+                        value = draft.totalValue,
+                        onValueChange = actions.onTotalValueChange,
+                        label = stringResource(amountLabelRes(state.categoryId)),
+                        error = state.errors.messageFor(AssetField.AMOUNT),
+                        numeric = NumericInput.AMOUNT,
+                        modifier = Modifier.padding(top = AhaSpace.sm),
+                    )
+                }
+                DateField(
+                    draft.valuationDate,
+                    state.errors.messageFor(AssetField.DATE),
+                    onClick = { pickingDate = true },
                 )
             }
-            DateField(draft.valuationDate, state.errors.messageFor(AssetField.DATE), onClick = { pickingDate = true })
             MoreSection(state, actions)
             Button(
                 onClick = actions.onSave,

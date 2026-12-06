@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.asset.form
 
+import com.aha.wealth.domain.asset.AssetEdit
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.DecimalInput
@@ -21,7 +22,10 @@ data class AssetDraft(
     val valuationDate: LocalDate = LocalDate.MIN,
     val costBasis: String = "",
     val note: String = "",
+    val categoryId: String = "",
 ) {
+    fun toEdit() = AssetEdit(name, categoryId, platformId, unit, costBasis, note)
+
     fun toInput(categoryId: String) =
         NewAssetInput(
             name = name,
@@ -54,6 +58,9 @@ data class AssetFormUiState(
     val exitRequested: Boolean = false,
     val units: List<AssetUnit> = emptyList(),
     val canChangeMethod: Boolean = false,
+    val isEdit: Boolean = false,
+    /** The groups the edit form offers (A4); empty when adding. */
+    val categories: List<String> = emptyList(),
 ) {
     val hasChanges: Boolean get() = draft != initialDraft
 
@@ -68,6 +75,7 @@ data class AssetFormUiState(
 
 class AssetFormActions(
     val onNameChange: (String) -> Unit,
+    val onCategoryChange: (String) -> Unit,
     val onPlatformChange: (String) -> Unit,
     val onAddPlatform: () -> Unit,
     val onMethodChange: (ValuationMethod) -> Unit,

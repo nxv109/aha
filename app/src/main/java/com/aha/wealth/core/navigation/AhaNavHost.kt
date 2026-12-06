@@ -11,6 +11,7 @@ import androidx.navigation.navArgument
 import com.aha.wealth.presentation.ComingSoonScreen
 import com.aha.wealth.presentation.asset.category.CategoryPickerScreen
 import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
+import com.aha.wealth.presentation.asset.form.AssetEditRoute
 import com.aha.wealth.presentation.asset.form.AssetFormRoute
 import com.aha.wealth.presentation.assets.AssetsTabScreen
 import com.aha.wealth.presentation.platform.detail.PlatformDetailRoute
@@ -57,6 +58,17 @@ fun AhaNavHost(
             AssetDetailRoute(
                 onBack = { navController.popBackStack() },
                 onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
+                onEdit = { navController.navigate(AssetRoutes.edit(it)) },
+            )
+        }
+        composable(AssetRoutes.EDIT) { entry ->
+            val picked by entry.savedStateHandle.getStateFlow<String?>(PlatformRoutes.PICKED_ID, null).collectAsState()
+            AssetEditRoute(
+                onSaved = { navController.popBackStack() },
+                onExit = { navController.popBackStack() },
+                onAddPlatform = { navController.navigate(PlatformRoutes.ADD_TO_PICK) },
+                pickedPlatformId = picked,
+                onPickedPlatformHandled = { entry.savedStateHandle.remove<String>(PlatformRoutes.PICKED_ID) },
             )
         }
         composable(TopLevelDestination.GOALS.route) { ComingSoonScreen() }

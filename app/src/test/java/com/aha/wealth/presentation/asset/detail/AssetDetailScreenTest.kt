@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.asset.detail
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -36,6 +37,7 @@ class AssetDetailScreenTest {
     val composeRule = createComposeRule()
 
     private val openedPlatforms = mutableListOf<String>()
+    private val edited = mutableListOf<String>()
     private val createdAt = 1_764_979_200_000L
 
     private val fpt =
@@ -110,7 +112,12 @@ class AssetDetailScreenTest {
     private fun show(state: AssetDetailUiState) {
         composeRule.setContent {
             AhaTheme {
-                AssetDetailScreen(state = state, onBack = {}, onOpenPlatform = { openedPlatforms += it })
+                AssetDetailScreen(
+                    state = state,
+                    onBack = {},
+                    onOpenPlatform = { openedPlatforms += it },
+                    onEdit = { edited += it },
+                )
             }
         }
     }
@@ -208,6 +215,16 @@ class AssetDetailScreenTest {
             0,
             composeRule.onAllNodesWithText("Đã ngừng theo dõi.", substring = true).fetchSemanticsNodes().size,
         )
+    }
+
+    @Test
+    fun theMenuOffersEditForTheAsset() {
+        show(AssetDetailUiState.Loaded(fptDetail))
+
+        composeRule.onNodeWithContentDescription("Thêm lựa chọn").performClick()
+        composeRule.onNodeWithText("Sửa").performClick()
+
+        assertEquals(listOf("fpt"), edited)
     }
 
     @Test

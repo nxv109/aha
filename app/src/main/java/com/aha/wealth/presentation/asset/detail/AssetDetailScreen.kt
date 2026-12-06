@@ -52,12 +52,13 @@ import java.util.Locale
 fun AssetDetailRoute(
     onBack: () -> Unit,
     onOpenPlatform: (platformId: String) -> Unit,
+    onEdit: (assetId: String) -> Unit = {},
     viewModel: AssetDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val missing = state == AssetDetailUiState.Missing
     LaunchedEffect(missing) { if (missing) onBack() }
-    AssetDetailScreen(state = state, onBack = onBack, onOpenPlatform = onOpenPlatform)
+    AssetDetailScreen(state = state, onBack = onBack, onOpenPlatform = onOpenPlatform, onEdit = onEdit)
 }
 
 @Composable
@@ -66,9 +67,14 @@ fun AssetDetailScreen(
     onBack: () -> Unit,
     onOpenPlatform: (platformId: String) -> Unit,
     modifier: Modifier = Modifier,
+    onEdit: (assetId: String) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        AhaTopAppBar(title = "", onBack = onBack)
+        AhaTopAppBar(
+            title = "",
+            onBack = onBack,
+            actions = { if (state is AssetDetailUiState.Loaded) AssetDetailMenu(state.detail, onEdit) },
+        )
         if (state is AssetDetailUiState.Loaded) {
             AssetDetailContent(state.detail, onOpenPlatform)
         }

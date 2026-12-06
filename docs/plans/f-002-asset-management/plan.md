@@ -298,7 +298,7 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 ### Checkpoint: Xem và thêm (sau Task 4–8)
 - [x] Cổng xanh, độ phủ đạt.
 - [x] Manual trên điện thoại (sáng và tối): thêm một tài sản mỗi cách định giá, một lần qua "+ Nền tảng mới"; S4 và S7 đúng số. Dọn dữ liệu test sau khi kiểm.
-- [ ] Người dùng xem trước khi sang Phase 3.
+- [x] Người dùng xem trước khi sang Phase 3 (chạy lại `/nxv:build auto` ngày 2026-12-06).
 
 **Kết quả (2026-12-06):** Điện thoại Android 15, bản build sau Task 8.
 - Sao lưu DB trước khi kiểm (app đã dừng, `run-as` + `tar`): version 2, 1 nền tảng thật (mã băm giống bản sao lưu version 1), 0 tài sản.
@@ -316,12 +316,12 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** `UpdateAssetUseCase` (A4) và form ở chế độ sửa (route `asset/{id}/edit`): sửa tên, nhóm (chỉ nhóm A4 cho phép), nền tảng, giá vốn, ghi chú; đơn vị chỉ khi tài sản có đúng một mốc. Không hiện số lượng, giá, số tiền, ngày. Menu S7 có "Sửa".
 
 **Acceptance criteria:**
-- [ ] Sửa tên, nền tảng, giá vốn, ghi chú → quay lại S7 hiện giá trị mới; số tiền và mốc không đổi.
-- [ ] Danh sách nhóm khi sửa chỉ gồm nhóm hợp lệ (ví dụ Cổ phiếu → ETF, Trái phiếu, Vàng... với đơn vị phải chọn lại; không có Tiền gửi). Sửa trùng chính mình (đổi hoa thường) lưu được; trùng tài sản khác cùng nền tảng bị chặn.
-- [ ] Tài sản có 2 mốc (dựng trong test) không đổi được đơn vị.
+- [x] Sửa tên, nền tảng, giá vốn, ghi chú → quay lại S7 hiện giá trị mới; số tiền và mốc không đổi.
+- [x] Danh sách nhóm khi sửa chỉ gồm nhóm hợp lệ (ví dụ Cổ phiếu → ETF, Trái phiếu, Vàng... với đơn vị phải chọn lại; không có Tiền gửi). Sửa trùng chính mình (đổi hoa thường) lưu được; trùng tài sản khác cùng nền tảng bị chặn.
+- [x] Tài sản có 2 mốc (dựng trong test) không đổi được đơn vị.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 7 (và Task 5 qua Task 6)
 
@@ -332,6 +332,15 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 - Test: `UpdateAssetUseCaseTest`, `AssetFormViewModelTest`, `EditAssetFlowTest` (mới)
 
 **Estimated scope:** M
+
+**Kết quả (2026-12-06):**
+- Domain: `AssetEdit` + `AssetEditRules` (nhóm được chuyển, đổi đơn vị được không, kiểm không cần tra DB) và `UpdateAssetUseCase` (nền tảng mới phải đang hoạt động, giữ được nền tảng đã lưu trữ mà tài sản đang ở; A2 trừ chính nó; tài sản không còn → `AssetResult.Missing`). Thêm `AssetError.UnitLocked`, `AssetRepository.get` / `update`, `AssetDao.updateAsset`.
+- Khác plan: form sửa có ViewModel riêng (`AssetEditViewModel`, route `asset/{id}/edit`), phần dùng chung với form thêm tách thành `AssetDraftViewModel`; `AssetFormScreen` dùng cho cả hai. Lý do: hai chế độ khác đầu vào, use case và cách kiểm; gộp vào một ViewModel thì nhánh nào cũng phải hỏi chế độ.
+- Danh sách nhóm khi sửa (A4): cùng cách định giá; khi đơn vị bị khoá (từ hai mốc) chỉ còn nhóm có đúng đơn vị đang dùng (Cổ phiếu có 2 mốc → chỉ Cổ phiếu, nên không hiện danh sách). Đổi sang nhóm không có đơn vị đang dùng thì đơn vị chuyển sang đơn vị đầu tiên của nhóm mới, người dùng chọn lại trong các chip (Vàng → chỉ / lượng / gram).
+- Màn sửa: tiêu đề "Sửa tài sản", dòng "Loại: …" mở danh sách nhóm, "Cách định giá" dạng chữ, "Đơn vị" khi đổi được, "Thông tin thêm" mở sẵn; không có số lượng, giá, số tiền, ngày. Menu S7 "Thêm lựa chọn" → "Sửa".
+- Test: `UpdateAssetUseCaseTest` (12), `AssetEditViewModelTest` (8), `AssetEditScreenTest` (5), `EditAssetFlowTest` (2), thêm 1 test `RoomAssetRepositoryTest`, 1 test `AssetDetailScreenTest`. 268 → 297 test, độ phủ 99,7% dòng / 94,3% nhánh. Lint lại crash một lần ở `NoPermissionsManifestTest.kt` (lỗi FIR như Task 1), chạy lại thì qua.
+- Cần xem trên máy: màn sửa chưa kiểm bằng mắt; sẽ kiểm ở checkpoint cuối cùng vòng đời.
+
 
 #### Task 10: Ngừng theo dõi, mở lại, xoá
 

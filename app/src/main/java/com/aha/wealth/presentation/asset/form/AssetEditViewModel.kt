@@ -1,0 +1,98 @@
+package com.aha.wealth.presentation.asset.form
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.asset.Asset
+import com.aha.wealth.domain.asset.AssetEditRules
+import com.aha.wealth.domain.asset.AssetError
+import com.aha.wealth.domain.asset.AssetRepository
+import com.aha.wealth.domain.asset.AssetResult
+import com.aha.wealth.domain.asset.DefaultAssetCategories
+import com.aha.wealth.domain.asset.UpdateAssetUseCase
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.platform.PlatformRepository
+import com.aha.wealth.domain.platform.PlatformStatus
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** The asset form in edit mode (A4): name, group, platform, cost basis, note, and the unit while it may change. */
+@HiltViewModel
+class AssetEditViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val updateAsset: UpdateAssetUseCase,
+    private val assets: AssetRepository,
+    private val platforms: PlatformRepository,
+) : AssetDraftViewModel() {
+    private val assetId: String = checkNotNull(savedStateHandle[AssetRoutes.ARG_ID])
+    private var asset: Asset? = null
+    private var valuationCount = 0
+
+    init {
+        viewModelScope.launch { load() }
+    }
+
+    private suspend fun load() {
+        val stored = assets.get(assetId)
+        if (stored == null) {
+            state.value = AssetFormUiState(isLoading = false, exitRequested = true)
+            return
+        }
+        asset = stored
+        valuationCount = assets.valuationCount(assetId)
+        val draft =
+            AssetDraft(
+                name = stored.name,
+                platformId = stored.platformId,
+                valuationMethod = stored.valuationMethod,
+                unit = stored.unit,
+                costBasis = stored.costBasis?.toPlainString().orEmpty(),
+                note = stored.note.orEmpty(),
+                categoryId = stored.categoryId,
+            )
+        state.value =
+            AssetFormUiState(
+                categoryId = stored.categoryId,
+                draft = draft,
+                initialDraft = draft,
+                moreExpanded = true,
+                units = unitsOf(stored.categoryId),
+                isEdit = true,
+                categories = AssetEditRules.categoriesFor(stored, valuationCount).map { it.id },
+            )
+        platforms.observeAll().collect { all ->
+            val offered = all.filter { it.status == PlatformStatus.ACTIVE || it.id == stored.platformId }
+            state.update { it.copy(platforms = offered, isLoading = false) }
+        }
+    }
+
+    fun onCategoryChange(categoryId: String) {
+        if (categoryId !in state.value.categories) return
+        val units = unitsOf(categoryId)
+        edit(change = { copy(categoryId = categoryId, units = units) }) {
+            val byQuantity = valuationMethod == ValuationMethod.QUANTITY_PRICE
+            val categoryUnits = DefaultAssetCategories.byId(categoryId)?.units.orEmpty()
+            copy(
+                categoryId = categoryId,
+                unit = if (!byQuantity || unit in categoryUnits) unit else categoryUnits.firstOrNull(),
+            )
+        }
+    }
+
+    /** The units the form offers: those of the group while A4 lets the unit change, otherwise none. */
+    private fun unitsOf(categoryId: String) =
+        if (AssetEditRules.canChangeUnit(checkNotNull(asset), valuationCount)) {
+            DefaultAssetCategories.byId(categoryId)?.units.orEmpty()
+        } else {
+            emptyList()
+        }
+
+    override fun validate(
+        current: AssetFormUiState,
+        draft: AssetDraft,
+    ): Set<AssetError> = AssetEditRules.validate(draft.toEdit(), checkNotNull(asset), valuationCount)
+
+    override suspend fun submit(draft: AssetDraft): AssetResult = updateAsset(assetId, draft.toEdit())
+}

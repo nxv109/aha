@@ -1,7 +1,6 @@
 package com.aha.wealth.presentation.asset.form
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.navigation.AssetRoutes
@@ -16,9 +15,6 @@ import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -35,10 +31,8 @@ class AssetFormViewModel @Inject constructor(
     private val platforms: PlatformRepository,
     clock: Clock,
     zoneId: ZoneId,
-) : ViewModel() {
+) : AssetDraftViewModel() {
     private val categoryId: String = checkNotNull(savedStateHandle[AssetRoutes.ARG_CATEGORY])
-    private val state = MutableStateFlow(AssetFormUiState())
-    val uiState: StateFlow<AssetFormUiState> = state.asStateFlow()
 
     init {
         val category = DefaultAssetCategories.byId(categoryId)
@@ -51,6 +45,7 @@ class AssetFormViewModel @Inject constructor(
                     valuationMethod = category.defaultMethod,
                     unit = category.units.firstOrNull(),
                     valuationDate = today,
+                    categoryId = categoryId,
                 )
             state.value =
                 AssetFormUiState(
@@ -96,19 +91,8 @@ class AssetFormViewModel @Inject constructor(
         }
     }
 
-    fun onNameChange(name: String) = edit(clears = setOf(AssetError.NameTaken)) { copy(name = name) }
-
-    fun onPlatformChange(platformId: String) = edit(clears = SERVER_ERRORS) { copy(platformId = platformId) }
-
-    /** A platform made through "+ Nền tảng mới" is picked; it joins [AssetFormUiState.platforms] from the DB. */
-    fun onPlatformCreated(platformId: String) = onPlatformChange(platformId)
-
     fun onMethodChange(method: ValuationMethod) {
         if (state.value.canChangeMethod) edit { copy(valuationMethod = method) }
-    }
-
-    fun onUnitChange(unit: AssetUnit) {
-        if (unit in state.value.units) edit { copy(unit = unit) }
     }
 
     fun onQuantityChange(text: String) = edit { copy(quantity = text.decimal()) }
@@ -119,59 +103,17 @@ class AssetFormViewModel @Inject constructor(
 
     fun onDateChange(date: LocalDate) = edit { copy(valuationDate = date) }
 
-    fun onCostBasisChange(text: String) = edit { copy(costBasis = text.digits()) }
+    override fun validate(
+        current: AssetFormUiState,
+        draft: AssetDraft,
+    ): Set<AssetError> = AssetValidation.validate(draft.toInput(categoryId), current.today)
 
-    fun onNoteChange(note: String) = edit { copy(note = note) }
-
-    fun toggleMore() = state.update { it.copy(moreExpanded = !it.moreExpanded) }
-
-    fun save() {
-        val current = state.value
-        if (current.isSaving || current.isLoading) return
-        state.update { it.copy(isSaving = true, submitted = true) }
-        viewModelScope.launch {
-            val result = createAsset(current.draft.toInput(categoryId))
-            state.update {
-                when (result) {
-                    is AssetResult.Saved -> it.copy(isSaving = false, savedAssetId = result.id)
-                    is AssetResult.Invalid -> it.copy(isSaving = false, errors = result.errors)
-                }
-            }
-        }
-    }
-
-    fun requestExit() =
-        state.update { if (it.hasChanges) it.copy(showDiscardDialog = true) else it.copy(exitRequested = true) }
-
-    fun confirmDiscard() = state.update { it.copy(showDiscardDialog = false, exitRequested = true) }
-
-    fun dismissDiscard() = state.update { it.copy(showDiscardDialog = false) }
-
-    private fun edit(
-        clears: Set<AssetError> = emptySet(),
-        change: AssetDraft.() -> AssetDraft,
-    ) = state.update { current ->
-        val draft = current.draft.change()
-        val errors =
-            if (current.submitted) {
-                AssetValidation.validate(draft.toInput(categoryId), current.today) +
-                    (current.errors intersect SERVER_ERRORS - clears)
-            } else {
-                current.errors
-            }
-        current.copy(draft = draft, errors = errors)
-    }
-
-    private fun String.digits() = filter(Char::isDigit)
+    override suspend fun submit(draft: AssetDraft): AssetResult = createAsset(draft.toInput(categoryId))
 
     /** Digits with at most one decimal comma; a dot from the keypad's decimal key counts as the comma. */
     private fun String.decimal(): String {
         val kept = replace('.', ',').filter { it.isDigit() || it == ',' }
         val comma = kept.indexOf(',')
         return if (comma < 0) kept else kept.substring(0, comma + 1) + kept.substring(comma + 1).replace(",", "")
-    }
-
-    private companion object {
-        val SERVER_ERRORS = setOf(AssetError.NameTaken, AssetError.PlatformUnavailable)
     }
 }

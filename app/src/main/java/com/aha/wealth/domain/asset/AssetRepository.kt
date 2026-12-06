@@ -9,6 +9,8 @@ interface AssetRepository {
 
     fun observeValuations(assetId: String): Flow<List<Valuation>>
 
+    suspend fun get(id: String): Asset?
+
     suspend fun valuationCount(assetId: String): Int
 
     suspend fun findTrackedByName(
@@ -20,6 +22,8 @@ interface AssetRepository {
         asset: Asset,
         firstValuation: Valuation,
     )
+
+    suspend fun update(asset: Asset)
 }
 
 data class AssetWithValue(

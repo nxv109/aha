@@ -52,6 +52,9 @@
     <string name="action_cancel">Huỷ</string>
     <string name="action_understood">Đã hiểu</string>
     <string name="asset_add">Thêm tài sản</string>
+    <string name="asset_edit">Sửa</string>
+    <string name="asset_edit_title">Sửa tài sản</string>
+    <string name="asset_edit_choose_category">Đổi loại tài sản</string>
     <string name="asset_add_first">Thêm tài sản đầu tiên</string>
     <string name="asset_list_empty_title">Chưa có tài sản nào</string>
     <string name="asset_list_empty_body">Thêm tài sản đầu tiên, như sổ tiết kiệm, vàng hay cổ phiếu, để thấy bức tranh tài chính của bạn.</string>

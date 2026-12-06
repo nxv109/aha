@@ -174,6 +174,24 @@ class RoomAssetRepositoryTest {
         }
 
     @Test
+    fun anUpdatedAssetReadsBackWithItsNewNameKeyAndTheSameValuations() =
+        runTest {
+            repository.create(gold(), valuation("v1"))
+            val changed =
+                gold(
+                    name = "Vàng SJC",
+                    platformId = "tcbs",
+                ).copy(note = null, costBasis = null, updatedAt = 9L)
+
+            repository.update(changed)
+
+            assertEquals(changed, repository.get("gold-1"))
+            assertEquals(listOf("v1"), repository.observeValuations("gold-1").first().map { it.id })
+            assertEquals("gold-1", repository.findTrackedByName("tcbs", NameNormalizer.key("vàng sjc"))?.id)
+            assertNull(repository.get("missing"))
+        }
+
+    @Test
     fun theStoredGroupsMatchTheDefaultGroupsInCode() =
         runTest {
             assertEquals(

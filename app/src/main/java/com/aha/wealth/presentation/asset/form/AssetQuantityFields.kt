@@ -82,7 +82,7 @@ internal fun QuantityPriceFields(
 }
 
 @Composable
-private fun UnitChips(
+internal fun UnitChips(
     units: List<AssetUnit>,
     selected: AssetUnit?,
     onSelect: (AssetUnit) -> Unit,

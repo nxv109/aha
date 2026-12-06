@@ -36,13 +36,16 @@ import com.aha.wealth.presentation.asset.categoryColor
 import com.aha.wealth.presentation.asset.categoryLabelRes
 
 @Composable
-internal fun CategoryLine(categoryId: String) {
+internal fun CategoryLine(
+    categoryId: String,
+    modifier: Modifier = Modifier,
+) {
     val prefix = stringResource(R.string.asset_form_category)
     val name = stringResource(categoryLabelRes(categoryId))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm),
-        modifier = Modifier.padding(bottom = AhaSpace.sm),
+        modifier = modifier,
     ) {
         Box(Modifier.size(AhaSize.iconSm / 2).background(categoryColor(categoryId), CircleShape))
         Text(

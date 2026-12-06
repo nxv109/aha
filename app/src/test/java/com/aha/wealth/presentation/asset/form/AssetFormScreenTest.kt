@@ -40,6 +40,7 @@ class AssetFormScreenTest {
     private val actions =
         AssetFormActions(
             onNameChange = { calls += "name:$it" },
+            onCategoryChange = {},
             onPlatformChange = { calls += "platform:$it" },
             onAddPlatform = { calls += "addPlatform" },
             onMethodChange = { calls += "method:$it" },

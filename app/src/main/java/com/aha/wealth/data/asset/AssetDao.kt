@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
+import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 
 private const val WITH_CURRENT_VALUATION =
@@ -33,6 +34,9 @@ interface AssetDao {
         insertAsset(asset)
         insertValuation(valuation)
     }
+
+    @Update
+    suspend fun updateAsset(entity: AssetEntity)
 
     @Query("SELECT * FROM asset WHERE id = :id")
     suspend fun getAsset(id: String): AssetEntity?

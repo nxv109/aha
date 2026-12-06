@@ -36,14 +36,26 @@ internal val AssetError.field: AssetField?
     get() =
         when (this) {
             AssetError.NameEmpty, AssetError.NameTooLong, AssetError.NameTaken -> AssetField.NAME
+
             AssetError.PlatformMissing, AssetError.PlatformUnavailable -> AssetField.PLATFORM
+
             AssetError.QuantityInvalid, AssetError.QuantityTooPrecise -> AssetField.QUANTITY
+
             AssetError.PriceInvalid -> AssetField.PRICE
+
             AssetError.AmountInvalid -> AssetField.AMOUNT
+
             AssetError.CostBasisInvalid -> AssetField.COST_BASIS
+
             AssetError.DateInFuture -> AssetField.DATE
+
             AssetError.NoteTooLong -> AssetField.NOTE
-            AssetError.CategoryUnknown, AssetError.MethodNotAllowed, AssetError.UnitInvalid -> null
+
+            AssetError.CategoryUnknown,
+            AssetError.MethodNotAllowed,
+            AssetError.UnitInvalid,
+            AssetError.UnitLocked,
+            -> null
         }
 
 @Composable
@@ -92,7 +104,11 @@ private fun AssetError.message(): String =
             stringResource(R.string.asset_error_note_too_long, AssetValidation.NOTE_MAX_LENGTH)
         }
 
-        AssetError.CategoryUnknown, AssetError.MethodNotAllowed, AssetError.UnitInvalid -> {
+        AssetError.CategoryUnknown,
+        AssetError.MethodNotAllowed,
+        AssetError.UnitInvalid,
+        AssetError.UnitLocked,
+        -> {
             ""
         }
     }

@@ -41,6 +41,8 @@ class InMemoryAssetRepository(
     override fun observeValuations(assetId: String): Flow<List<Valuation>> =
         valuationFlow.map { all -> all.filter { it.assetId == assetId }.sortedWith(newestFirst) }
 
+    override suspend fun get(id: String): Asset? = assets.firstOrNull { it.id == id }
+
     override suspend fun valuationCount(assetId: String): Int = valuations.count { it.assetId == assetId }
 
     override suspend fun findTrackedByName(
@@ -57,5 +59,9 @@ class InMemoryAssetRepository(
     ) {
         assetFlow.update { it + asset }
         valuationFlow.update { it + firstValuation }
+    }
+
+    override suspend fun update(asset: Asset) {
+        assetFlow.update { list -> list.map { if (it.id == asset.id) asset else it } }
     }
 }

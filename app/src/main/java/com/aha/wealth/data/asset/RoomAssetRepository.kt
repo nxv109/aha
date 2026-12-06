@@ -20,6 +20,8 @@ class RoomAssetRepository @Inject constructor(
     override fun observeValuations(assetId: String): Flow<List<Valuation>> =
         dao.observeValuations(assetId).map { rows -> rows.map { it.toDomain() } }
 
+    override suspend fun get(id: String): Asset? = dao.getAsset(id)?.toDomain()
+
     override suspend fun valuationCount(assetId: String): Int = dao.valuationCount(assetId)
 
     override suspend fun findTrackedByName(
@@ -31,4 +33,6 @@ class RoomAssetRepository @Inject constructor(
         asset: Asset,
         firstValuation: Valuation,
     ) = dao.insertAssetWithValuation(asset.toEntity(), firstValuation.toEntity())
+
+    override suspend fun update(asset: Asset) = dao.updateAsset(asset.toEntity())
 }

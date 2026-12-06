@@ -8,6 +8,9 @@ sealed interface AssetResult {
     data class Invalid(
         val errors: Set<AssetError>,
     ) : AssetResult
+
+    /** The asset to change no longer exists. */
+    data object Missing : AssetResult
 }
 
 sealed interface AssetError {
@@ -22,6 +25,8 @@ sealed interface AssetError {
     data object MethodNotAllowed : AssetError
 
     data object UnitInvalid : AssetError
+
+    data object UnitLocked : AssetError
 
     data object PlatformMissing : AssetError
 
