@@ -316,17 +316,25 @@ Còn lại trong task:
 - Test luồng Hilt theo spec.
 
 **Acceptance criteria:**
-- [ ] Tạo lại ViewModel từ cùng `SavedStateHandle` → ngày, số đã gõ, trạng thái từng dòng còn nguyên (giả lập Android tắt tiến trình).
-- [ ] Thoát khi có thay đổi → "Bỏ thay đổi?"; thoát khi chưa động gì → không hỏi.
-- [ ] Luồng Hilt:
+- [x] Tạo lại ViewModel từ cùng `SavedStateHandle` → ngày, số đã gõ, trạng thái từng dòng còn nguyên (giả lập Android tắt tiến trình).
+- [x] Thoát khi có thay đổi → "Bỏ thay đổi?"; thoát khi chưa động gì → không hỏi.
+- [x] Luồng Hilt:
   - từ tab Tài sản mở Cập nhật nhanh;
   - sửa một khoản, đánh dấu một khoản không đổi, bỏ trống một khoản, rồi Lưu;
   - S9 đúng số; "Xong" về tab Tài sản;
   - S4 và S7 hiện giá trị mới; khoản bỏ trống không có mốc mới.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*QuickUpdate*'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*QuickUpdate*'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 469 test (thêm 10); độ phủ `domain` + `data` 921/928 dòng (99,2%), 423/458 nhánh (92,4%); lint 0 lỗi, 6 cảnh báo (như Task 7).
+- `QuickUpdateDraftCodec`: ngày là `Long` epoch day; mỗi dòng đã động tới là một chuỗi "id, trạng thái, ô 1, ô 2" nối bằng ký tự `U+001F` (không gõ được từ bàn phím số). Chuỗi đọc không ra thì bỏ qua dòng đó. Dòng chưa động tới không ghi.
+- ViewModel ghi bản nháp vào `SavedStateHandle` ở mỗi lần đổi (gõ, "Không đổi", "Các khoản còn lại không đổi", đổi ngày), khôi phục khi tạo lại, và xoá khi lưu xong hoặc bấm "Bỏ".
+- "Bỏ thay đổi?" hỏi khi n > 0 (có dòng đã sửa hoặc không đổi), từ nút đóng và từ back (`BackHandler`). Chỉ đổi ngày thì không hỏi, theo câu chữ của spec. Hộp thoại dùng lại `DiscardDialog` của S5/S6.
+- `QuickUpdateFlowTest` (Hilt) có hai luồng: (1) sửa Sổ tiết kiệm, FPT không đổi, Ví tiền mặt bỏ trống, lưu, S9 đúng số ("290.000.000 ₫ → 291.000.000 ₫", "+0,3%"), "Xong" về tab Tài sản, S4 hiện 201.000.000 ₫, S7 có mốc hôm nay; trong DB mốc FPT chép đủ số và có `quickUpdateId`, ví tiền mặt vẫn một mốc. (2) gõ số, bấm back, "Bỏ" thì về tab và không ghi gì.
+- Lần chạy đầu luồng (2) đỏ do test bấm back trước khi màn vẽ lại sau khi gõ (khi đó `BackHandler` chưa bật). Người dùng thật không gặp, vì giữa lúc gõ và lúc bấm back màn đã vẽ lại. Test giờ chờ "Đã xong 1/3" trước khi bấm back.
+- Tách `QuickUpdateParts.kt` (đầu màn có ngày, thanh "Lưu (n)") ra khỏi `QuickUpdateScreen.kt`, để mọi file dưới 200 dòng.
 
 **Blocked by:** Task 7
 

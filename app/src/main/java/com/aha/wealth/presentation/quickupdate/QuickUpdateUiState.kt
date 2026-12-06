@@ -26,7 +26,12 @@ sealed interface QuickUpdateUiState {
         val today: LocalDate = date,
         /** Goes up each time saving finds wrong numbers, so the screen moves to the first of them (U9). */
         val errorFocusRequest: Int = 0,
-    ) : QuickUpdateUiState
+        /** "Bỏ thay đổi?" is open. */
+        val askDiscard: Boolean = false,
+    ) : QuickUpdateUiState {
+        /** Leaving asks first once some row is edited or unchanged. */
+        val hasChanges: Boolean get() = progress.done > 0
+    }
 
     /** S9: the quick update is saved; there is no way back to the fields. */
     data class Saved(

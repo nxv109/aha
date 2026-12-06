@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.quickupdate
 
+import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
@@ -37,10 +38,17 @@ class QuickUpdateViewModelTest {
 
     private lateinit var assets: InMemoryAssetRepository
 
+    private val handle = SavedStateHandle()
+
     private fun viewModel(vararg rows: QuickUpdateRow): QuickUpdateViewModel {
         val assets = InMemoryAssetRepository(rows.map { it.asset }, rows.map { it.current })
         this.assets = assets
-        return QuickUpdateViewModel(
+        return viewModelOn(assets)
+    }
+
+    private fun viewModelOn(assets: InMemoryAssetRepository) =
+        QuickUpdateViewModel(
+            handle,
             ObserveQuickUpdateRowsUseCase(assets, platforms),
             SaveQuickUpdateUseCase(
                 assets,
@@ -52,7 +60,6 @@ class QuickUpdateViewModelTest {
             fixedAssetClock,
             testZone,
         )
-    }
 
     private suspend fun QuickUpdateViewModel.loaded() = uiState.first { it != QuickUpdateUiState.Loading }
 
@@ -195,5 +202,54 @@ class QuickUpdateViewModelTest {
                 viewModel.uiState.first { it is QuickUpdateUiState.Saved },
             )
             assertEquals(4, assets.valuations.size)
+        }
+
+    @Test
+    fun aViewModelMadeAgainFromTheSameHandleBringsBackTheDraft() =
+        runTest {
+            val first = viewModel(stockRow("fpt"), depositRow("sav"), depositRow("idle"))
+            first.loaded()
+            first.onDateChange(testToday.minusDays(2))
+            first.onPriceChange("fpt", "90.000")
+            first.onToggleUnchanged("sav")
+            val before = first.editing()
+
+            // Android stopped the process: a new view model reads the same handle.
+            val second = viewModelOn(assets)
+
+            assertEquals(before, second.editing())
+            assertEquals(RowEntry.Edited("", "90000"), second.editing().row("fpt").entry)
+        }
+
+    @Test
+    fun leavingOnPurposeDropsTheDraft() =
+        runTest {
+            val saved = viewModel(depositRow("sav"))
+            saved.loaded()
+            saved.onAmountChange("sav", "1")
+            saved.save()
+            saved.uiState.first { it is QuickUpdateUiState.Saved }
+            assertEquals(null, QuickUpdateDraftCodec.restore(handle))
+
+            val discarded = viewModelOn(assets)
+            discarded.loaded()
+            discarded.onAmountChange("sav", "2")
+            discarded.onDiscard()
+            assertEquals(null, QuickUpdateDraftCodec.restore(handle))
+        }
+
+    @Test
+    fun theDiscardQuestionOpensAndCloses() =
+        runTest {
+            val viewModel = viewModel(depositRow("sav"))
+            viewModel.loaded()
+            assertEquals(false, viewModel.editing().hasChanges)
+            viewModel.onAmountChange("sav", "1")
+            assertEquals(true, viewModel.editing().hasChanges)
+
+            viewModel.onAskDiscard()
+            assertEquals(true, viewModel.editing().askDiscard)
+            viewModel.onDismissDiscard()
+            assertEquals(false, viewModel.editing().askDiscard)
         }
 }

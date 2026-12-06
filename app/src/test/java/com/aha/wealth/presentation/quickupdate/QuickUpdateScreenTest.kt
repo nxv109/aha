@@ -1,5 +1,8 @@
 package com.aha.wealth.presentation.quickupdate
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -59,6 +62,9 @@ class QuickUpdateScreenTest {
                         onToggleUnchanged = { calls += "unchanged $it" },
                         onMarkRestUnchanged = { calls += "rest" },
                         onSave = { calls += "save" },
+                        onAskDiscard = { calls += "ask" },
+                        onDismissDiscard = { calls += "keep" },
+                        onDiscard = { calls += "discard" },
                     ),
                 )
             }
@@ -341,5 +347,41 @@ class QuickUpdateScreenTest {
 
         composeRule.onNodeWithText("Đã cập nhật 3 tài sản").assertExists()
         composeRule.onNodeWithText("Không đổi").assertExists()
+    }
+
+    @Test
+    fun closingWithChangesAsksFirstAndWithoutChangesLeaves() {
+        var state by mutableStateOf(editing(QuickUpdateRowState(depositRow("sav"), RowEntry.Edited("1"), false)))
+        composeRule.setContent {
+            AhaTheme {
+                QuickUpdateScreen(
+                    state,
+                    QuickUpdateActions(
+                        onClose = { closeClicks++ },
+                        onAddAsset = {},
+                        onAskDiscard = { calls += "ask" },
+                    ),
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Đóng").performClick()
+        assertEquals(listOf("ask"), calls)
+        assertEquals(0, closeClicks)
+
+        state = state.copy(progress = Progress(0, 2))
+        composeRule.onNodeWithContentDescription("Đóng").performClick()
+        assertEquals(1, closeClicks)
+    }
+
+    @Test
+    fun theDiscardQuestionDropsTheChangesOrKeepsEditing() {
+        show(editing(QuickUpdateRowState(depositRow("sav"), RowEntry.Edited("1"), false)).copy(askDiscard = true))
+
+        composeRule.onNodeWithText("Bỏ thay đổi?").assertExists()
+        composeRule.onNodeWithText("Tiếp tục sửa").performClick()
+        composeRule.onNodeWithText("Bỏ").performClick()
+        assertEquals(listOf("keep", "discard"), calls)
+        assertEquals(1, closeClicks)
     }
 }

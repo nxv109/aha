@@ -1,11 +1,10 @@
 package com.aha.wealth.presentation.quickupdate
 
-import androidx.compose.foundation.clickable
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,15 +13,11 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -33,11 +28,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
-import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
-import com.aha.wealth.presentation.asset.AssetFormat
-import com.aha.wealth.presentation.asset.form.ValuationDatePicker
+import com.aha.wealth.presentation.asset.form.DiscardDialog
 import java.time.LocalDate
 
 class QuickUpdateActions(
@@ -50,6 +43,9 @@ class QuickUpdateActions(
     val onMarkRestUnchanged: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onDateChange: (LocalDate) -> Unit = {},
+    val onAskDiscard: () -> Unit = {},
+    val onDismissDiscard: () -> Unit = {},
+    val onDiscard: () -> Unit = {},
 )
 
 @Composable
@@ -71,6 +67,9 @@ fun QuickUpdateRoute(
             onMarkRestUnchanged = viewModel::onMarkRestUnchanged,
             onSave = viewModel::save,
             onDateChange = viewModel::onDateChange,
+            onAskDiscard = viewModel::onAskDiscard,
+            onDismissDiscard = viewModel::onDismissDiscard,
+            onDiscard = viewModel::onDiscard,
         ),
     )
 }
@@ -81,10 +80,15 @@ fun QuickUpdateScreen(
     actions: QuickUpdateActions,
     modifier: Modifier = Modifier,
 ) {
+    val editing = state as? QuickUpdateUiState.Editing
+    val askFirst = editing?.hasChanges == true
+    // Leaving with edited or unchanged rows asks "Bỏ thay đổi?" first, from the close button and from back.
+    val requestClose = { if (askFirst) actions.onAskDiscard() else actions.onClose() }
+    BackHandler(enabled = askFirst, onBack = actions.onAskDiscard)
     Column(modifier = modifier.fillMaxSize()) {
         AhaTopAppBar(
             title = stringResource(R.string.quick_update_title),
-            onBack = actions.onClose,
+            onBack = requestClose,
             navigationIcon = Icons.Filled.Close,
             navigationLabel = stringResource(R.string.navigate_close),
         )
@@ -94,6 +98,15 @@ fun QuickUpdateScreen(
             is QuickUpdateUiState.Editing -> QuickUpdateList(state, actions)
             is QuickUpdateUiState.Saved -> SavedSummary(state.summary, actions.onClose)
         }
+    }
+    if (editing?.askDiscard == true) {
+        DiscardDialog(
+            onConfirm = {
+                actions.onDiscard()
+                actions.onClose()
+            },
+            onDismiss = actions.onDismissDiscard,
+        )
     }
 }
 
@@ -132,63 +145,6 @@ private fun QuickUpdateList(
             }
         }
         SaveBar(state.progress.done, actions.onSave)
-    }
-}
-
-/** U9: "Lưu (n)" stays at the bottom and is off while nothing is edited or unchanged. */
-@Composable
-private fun SaveBar(
-    count: Int,
-    onSave: () -> Unit,
-) {
-    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Button(
-            onClick = onSave,
-            enabled = count > 0,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.md)
-                    .height(AhaSize.buttonHeight),
-        ) {
-            Text(stringResource(R.string.quick_update_save, count))
-        }
-    }
-}
-
-@Composable
-private fun UpdateDateHeader(
-    state: QuickUpdateUiState.Editing,
-    onDateChange: (LocalDate) -> Unit,
-) {
-    var picking by rememberSaveable { mutableStateOf(false) }
-    Column(modifier = Modifier.padding(vertical = AhaSpace.sm)) {
-        Text(
-            text = stringResource(R.string.quick_update_date, AssetFormat.date(state.date)),
-            style = MaterialTheme.typography.titleMedium,
-            modifier =
-                Modifier.clickable(onClickLabel = stringResource(R.string.quick_update_pick_date)) {
-                    picking = true
-                },
-        )
-        Text(
-            text = stringResource(R.string.quick_update_source),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = stringResource(R.string.quick_update_progress, state.progress.done, state.progress.total),
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(top = AhaSpace.sm),
-        )
-    }
-    if (picking) {
-        ValuationDatePicker(
-            date = state.date,
-            today = state.today,
-            onPick = onDateChange,
-            onDismiss = { picking = false },
-        )
     }
 }
 
