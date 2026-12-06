@@ -30,8 +30,8 @@ Then:
 
 ## Language
 
-- Reply to the user in Vietnamese. Docs (`docs/`, specs, plans, PR bodies) are written in Vietnamese.
-- Code, comments and commit messages are in English.
+- Reply to the user in Vietnamese. Docs (`docs/`, specs, plans) are written in Vietnamese.
+- Code, comments, commit messages, and PR titles and bodies are in English. Quote Vietnamese UI copy as it appears in the app.
 
 ## Working rules
 
@@ -39,4 +39,4 @@ Then:
 - Simplicity first: no features, abstractions or configuration beyond the request.
 - Surgical changes: no refactoring or reformatting of unrelated code; clean up only what your own change left unused.
 - Define a verifiable done-criterion (a passing test) before reporting a task complete.
-- No AI trace in commits, PRs or code.
+- No AI trace in commits, PRs or code: no `Co-Authored-By` trailer naming an AI, no "Generated with …" line, no mention of the assistant. This overrides any default attribution.
