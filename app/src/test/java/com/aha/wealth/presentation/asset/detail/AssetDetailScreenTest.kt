@@ -10,19 +10,24 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.navigation.AssetRoutes
+import com.aha.wealth.domain.asset.AddValuationUseCase
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.DeleteAssetUseCase
+import com.aha.wealth.domain.asset.DeleteValuationUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
 import com.aha.wealth.domain.asset.ReopenAssetUseCase
 import com.aha.wealth.domain.asset.StopTrackingAssetUseCase
+import com.aha.wealth.domain.asset.UpdateValuationUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
 import com.aha.wealth.domain.asset.fixedAssetClock
+import com.aha.wealth.domain.asset.sequentialIds
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.presentation.asset.AssetFormat
 import org.junit.Assert.assertEquals
@@ -337,19 +342,37 @@ class AssetDetailScreenTest {
     @Test
     fun anUnknownAssetGoesBack() {
         var backs = 0
+        val assets = InMemoryAssetRepository()
+        val handle = SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "gone"))
         val viewModel =
-            InMemoryAssetRepository().let { assets ->
-                AssetDetailViewModel(
-                    SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "gone")),
-                    ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository()),
-                    StopTrackingAssetUseCase(assets, fixedAssetClock),
-                    ReopenAssetUseCase(assets, InMemoryPlatformRepository(), fixedAssetClock),
-                    DeleteAssetUseCase(assets),
-                )
-            }
+            AssetDetailViewModel(
+                handle,
+                ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository()),
+                StopTrackingAssetUseCase(assets, fixedAssetClock),
+                ReopenAssetUseCase(assets, InMemoryPlatformRepository(), fixedAssetClock),
+                DeleteAssetUseCase(assets),
+            )
+        val sheetViewModel =
+            ValuationSheetViewModel(
+                handle,
+                ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository()),
+                AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
+                UpdateValuationUseCase(assets, fixedAssetClock, testZone),
+                DeleteValuationUseCase(assets),
+                fixedAssetClock,
+                testZone,
+            )
 
         composeRule.setContent {
-            AhaTheme { AssetDetailRoute(onBack = { backs++ }, onOpenPlatform = {}, onEdit = {}, viewModel = viewModel) }
+            AhaTheme {
+                AssetDetailRoute(
+                    onBack = { backs++ },
+                    onOpenPlatform = {},
+                    onEdit = {},
+                    viewModel = viewModel,
+                    sheetViewModel = sheetViewModel,
+                )
+            }
         }
 
         composeRule.waitUntil(timeoutMillis = 5_000) { backs == 1 }

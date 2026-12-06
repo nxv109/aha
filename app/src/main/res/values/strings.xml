@@ -174,4 +174,15 @@
     <string name="asset_error_date_in_future">Ngày định giá không được sau hôm nay</string>
     <string name="asset_error_date_taken">Ngày này đã có mốc định giá</string>
     <string name="asset_error_note_too_long">Ghi chú tối đa %1$d ký tự</string>
+    <string name="valuation_update_price">Cập nhật giá</string>
+    <string name="valuation_update_value">Cập nhật giá trị</string>
+    <string name="valuation_save_price">Lưu giá mới</string>
+    <string name="valuation_save_value">Lưu giá trị mới</string>
+    <string name="valuation_new_value">Giá trị mới</string>
+    <string name="valuation_formula">%1$s × %2$s = %3$s</string>
+    <string name="valuation_unchanged">Không đổi</string>
+    <string name="valuation_amount_missing">Nhập số tiền</string>
+    <string name="valuation_big_jump">Giá trị mới chênh %1$s%% so với hiện tại. Kiểm tra lại số 0 trước khi lưu.</string>
+    <string name="valuation_replaces">Ngày này đã có mốc %1$s, lưu sẽ thay mốc đó.</string>
+    <string name="valuation_saved">Đã lưu giá trị %1$s ngày %2$s</string>
 </resources>

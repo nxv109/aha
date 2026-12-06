@@ -163,14 +163,21 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Description:** Thêm `ValuationSheetViewModel` (chế độ thêm), `ValuationSheet.kt` (`ModalBottomSheet` bọc `ValuationSheetContent`), nút chính dưới dòng định giá, mục menu đặt sau "Sửa" (chỉ khi `TRACKED`), `SnackbarHost` ở S7. Sheet điền sẵn số hiện tại; ô ngày dùng `DateField` và `ValuationDatePicker`; có dòng "Ngày này đã có mốc {giá trị}, lưu sẽ thay mốc đó.", ô "Giá trị mới" kèm mức chênh, cảnh báo V5, lỗi sau lần bấm đầu, hỏi "Bỏ thay đổi?" khi đóng lúc đã sửa số, snackbar sau khi lưu.
 
 **Acceptance criteria:**
-- [ ] "FPT" (1.000 × 85.000): nút và tiêu đề "Cập nhật giá", điền sẵn 1.000 và 85.000. Gõ 90.000 → "1.000 × 90.000 ₫ = 90.000.000 ₫" và "+5.000.000 ₫". Lưu → S7 hiện 90.000.000 ₫, lịch sử có 2 mốc, snackbar "Đã lưu giá trị 90.000.000 ₫ ngày …". Tài sản Tiền gửi: "Cập nhật giá trị", một ô "Số dư gốc". Tài sản đã ngừng: không có nút, không có mục menu.
-- [ ] Gõ 850.000 → cảnh báo "Giá trị mới chênh +900% so với hiện tại…" và vẫn lưu được. Ngày đã có mốc → hiện dòng "lưu sẽ thay mốc đó". Lỗi (số lượng 7 chữ số thập phân, giá 0, số tiền trống → "Số tiền phải là số nguyên từ 0 trở lên.") chỉ hiện sau lần bấm đầu; số tiền 0 lưu được.
-- [ ] Luồng Hilt: thêm mốc mới → giá trị đổi ở S7, S4 và S1; "Xoá" tài sản biến mất khỏi menu S7. Đóng sheet khi đã sửa số → "Bỏ thay đổi?".
+- [x] "FPT" (1.000 × 85.000): nút và tiêu đề "Cập nhật giá", điền sẵn 1.000 và 85.000. Gõ 90.000 → "1.000 × 90.000 ₫ = 90.000.000 ₫" và "+5.000.000 ₫". Lưu → S7 hiện 90.000.000 ₫, lịch sử có 2 mốc, snackbar "Đã lưu giá trị 90.000.000 ₫ ngày …". Tài sản Tiền gửi: "Cập nhật giá trị", một ô "Số dư gốc". Tài sản đã ngừng: không có nút, không có mục menu.
+- [x] Gõ 850.000 → cảnh báo "Giá trị mới chênh +900% so với hiện tại…" và vẫn lưu được. Ngày đã có mốc → hiện dòng "lưu sẽ thay mốc đó". Lỗi (số lượng 7 chữ số thập phân, giá 0, số tiền trống → "Số tiền phải là số nguyên từ 0 trở lên.") chỉ hiện sau lần bấm đầu; số tiền 0 lưu được.
+- [x] Luồng Hilt: thêm mốc mới → giá trị đổi ở S7, S4 và S1; "Xoá" tài sản biến mất khỏi menu S7. Đóng sheet khi đã sửa số → "Bỏ thay đổi?".
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*ValuationSheet*' --tests '*AssetDetail*' --tests '*AddValuationFlowTest'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*ValuationSheet*' --tests '*AssetDetail*' --tests '*AddValuationFlowTest'`
+- [x] Cổng như Task 1
 - [ ] Manual (điện thoại, ở checkpoint): sheet không bị bàn phím che, bàn phím số, dấu chấm nghìn khi gõ.
+
+**Kết quả (2026-12-06):** Xong, trừ phần kiểm tay trên điện thoại (để đến checkpoint). Cổng xanh: 381 test (thêm 20); độ phủ `domain` + `data` không đổi (744/746 dòng, 358/388 nhánh) vì task này chỉ thêm presentation; lint 0 lỗi, 4 cảnh báo (như trước). Lần chạy cổng đầu, lint bị crash nội bộ khi phân tích `NoPermissionsManifestTest.kt` (lỗi của lint, file không đổi); chạy lại thì xanh.
+- Có 4 file mới: `ValuationSheetViewModel.kt`, `ValuationSheet.kt`, `ValuationSheetFields.kt` và `ValuationSheetState.kt` (trạng thái, chế độ, `ValuationMessage`). Mọi file dưới 200 dòng.
+- Snackbar dùng `Box` + `SnackbarHost` đặt dưới đáy S7, không dùng `Scaffold`. Thanh trên cùng của S7 vẫn nằm trong cột như cũ.
+- Test mới: `ValuationSheetViewModelTest` (8), `ValuationSheetContentTest` (6), `AssetDetailUpdateValueTest` (4: nút và mục menu, Tiền gửi, tài sản đã ngừng, snackbar), `AddValuationFlowTest` (2). `AssetDetailScreenTest.anUnknownAssetGoesBack` chỉ đổi phần dựng: truyền thêm `ValuationSheetViewModel`, vì test đó chạy ngoài Hilt.
+- Test luồng không dùng Espresso, vì Espresso không có trên classpath, và task này không thêm thư viện. Để đóng sheet, test vuốt xuống (đi qua `confirmValueChange` thật). Để quay lại, test gọi `onBackPressedDispatcher` của activity. Menu đóng bằng cách chọn "Sửa" rồi quay lại, vì popup không nhận back của activity.
+- Màn S1 nằm ở mục "Nền tảng" trong tab "Tài sản", nên luồng kiểm S4 và S1 trên cùng tab đó.
 
 **Blocked by:** Task 2, Task 4
 

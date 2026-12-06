@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.asset.detail
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -132,4 +134,17 @@ private fun valuationLine(detail: AssetDetail): String {
     } else {
         stringResource(R.string.asset_detail_valuation_total, date, source)
     }
+}
+
+@StringRes
+internal fun updateValueLabel(method: ValuationMethod): Int =
+    if (method == ValuationMethod.QUANTITY_PRICE) R.string.valuation_update_price else R.string.valuation_update_value
+
+/** S8 entry point, under the valuation line of a tracked asset. */
+@Composable
+internal fun UpdateValueButton(
+    method: ValuationMethod,
+    onClick: () -> Unit,
+) {
+    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(updateValueLabel(method))) }
 }

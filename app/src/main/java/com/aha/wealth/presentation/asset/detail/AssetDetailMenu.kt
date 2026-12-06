@@ -43,6 +43,9 @@ internal fun AssetDetailMenu(
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Item(R.string.asset_edit) { actions.onEdit(detail.asset.id) }
+            if (detail.asset.status == AssetStatus.TRACKED) {
+                Item(updateValueLabel(detail.asset.valuationMethod), actions.onUpdateValue)
+            }
             when (detail.asset.status) {
                 AssetStatus.TRACKED -> Item(R.string.asset_stop, actions.onStop)
                 AssetStatus.STOPPED -> Item(R.string.asset_reopen_menu, actions.onReopen)

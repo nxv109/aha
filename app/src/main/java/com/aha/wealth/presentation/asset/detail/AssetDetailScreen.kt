@@ -1,21 +1,30 @@
 package com.aha.wealth.presentation.asset.detail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
+import com.aha.wealth.core.designsystem.MoneyFormatter
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.presentation.asset.AssetFormat
 
 class AssetDetailActions(
     val onBack: () -> Unit,
@@ -27,6 +36,7 @@ class AssetDetailActions(
     val onDelete: () -> Unit,
     val onConfirmDelete: () -> Unit,
     val onDismissDialog: () -> Unit,
+    val onUpdateValue: () -> Unit = {},
 )
 
 @Composable
@@ -35,9 +45,12 @@ fun AssetDetailRoute(
     onOpenPlatform: (platformId: String) -> Unit,
     onEdit: (assetId: String) -> Unit,
     viewModel: AssetDetailViewModel = hiltViewModel(),
+    sheetViewModel: ValuationSheetViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dialog by viewModel.dialog.collectAsStateWithLifecycle()
+    val sheet by sheetViewModel.sheet.collectAsStateWithLifecycle()
+    val message by sheetViewModel.message.collectAsStateWithLifecycle()
     val missing = state == AssetDetailUiState.Missing
     LaunchedEffect(missing) { if (missing) onBack() }
     AssetDetailScreen(
@@ -54,6 +67,21 @@ fun AssetDetailRoute(
                 onDelete = viewModel::requestDelete,
                 onConfirmDelete = viewModel::confirmDelete,
                 onDismissDialog = viewModel::dismissDialog,
+                onUpdateValue = sheetViewModel::openAdd,
+            ),
+        message = message,
+        onMessageShown = sheetViewModel::onMessageShown,
+        sheet = sheet,
+        sheetActions =
+            ValuationSheetActions(
+                onQuantityChange = sheetViewModel::onQuantityChange,
+                onUnitPriceChange = sheetViewModel::onUnitPriceChange,
+                onAmountChange = sheetViewModel::onAmountChange,
+                onDateChange = sheetViewModel::onDateChange,
+                onSave = sheetViewModel::save,
+                onRequestClose = sheetViewModel::requestClose,
+                onConfirmDiscard = sheetViewModel::confirmDiscard,
+                onDismissDiscard = sheetViewModel::dismissDiscard,
             ),
     )
 }
@@ -64,19 +92,51 @@ fun AssetDetailScreen(
     actions: AssetDetailActions,
     modifier: Modifier = Modifier,
     dialog: AssetDetailDialog? = null,
+    message: ValuationMessage? = null,
+    onMessageShown: () -> Unit = {},
+    sheet: ValuationSheetState? = null,
+    sheetActions: ValuationSheetActions? = null,
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        AhaTopAppBar(
-            title = "",
-            onBack = actions.onBack,
-            actions = { if (state is AssetDetailUiState.Loaded) AssetDetailMenu(state.detail, actions) },
-        )
-        if (state is AssetDetailUiState.Loaded) {
-            AssetDetailContent(state.detail, actions)
-            AssetDetailDialogHost(dialog, state.detail, actions)
+    val snackbar = remember { SnackbarHostState() }
+    val text = message?.let { messageText(it) }
+    LaunchedEffect(message) {
+        if (text != null) {
+            snackbar.showSnackbar(text)
+            onMessageShown()
         }
     }
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            AhaTopAppBar(
+                title = "",
+                onBack = actions.onBack,
+                actions = { if (state is AssetDetailUiState.Loaded) AssetDetailMenu(state.detail, actions) },
+            )
+            if (state is AssetDetailUiState.Loaded) {
+                AssetDetailContent(state.detail, actions)
+                AssetDetailDialogHost(dialog, state.detail, actions)
+            }
+        }
+        SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+    if (sheet != null && sheetActions != null) ValuationSheet(sheet, sheetActions)
 }
+
+@Composable
+private fun messageText(message: ValuationMessage): String =
+    when (message) {
+        is ValuationMessage.Saved -> {
+            stringResource(
+                R.string.valuation_saved,
+                MoneyFormatter.formatVnd(message.value),
+                AssetFormat.date(message.date),
+            )
+        }
+
+        is ValuationMessage.Edited, is ValuationMessage.Deleted -> {
+            ""
+        }
+    }
 
 @Composable
 private fun AssetDetailContent(
@@ -93,6 +153,11 @@ private fun AssetDetailContent(
     ) {
         if (detail.asset.status == AssetStatus.STOPPED) StoppedBanner(actions.onReopen)
         AssetHeader(detail)
+        if (detail.asset.status ==
+            AssetStatus.TRACKED
+        ) {
+            UpdateValueButton(detail.asset.valuationMethod, actions.onUpdateValue)
+        }
         AssetStats(detail)
         ValuationHistory(detail)
         AssetInfo(detail, actions.onOpenPlatform)
