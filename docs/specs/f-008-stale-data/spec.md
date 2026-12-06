@@ -148,18 +148,18 @@ Dữ liệu mẫu (hôm nay 05/12/2026, dựng trong test):
 | Trái phiếu E | Trái phiếu | 75.000.000 ₫ | 20/10/2026 | 46 |
 | FPT | Cổ phiếu | 85.000.000 ₫ | 05/12/2026 | 0 |
 
-- [ ] Chỉ "Quỹ trái phiếu D" có dấu "Số liệu cũ 38 ngày" ở S4; "Trái phiếu E" không có (ngưỡng 365).
-- [ ] S0 có dải "1 tài sản số liệu cũ · 14,3% tổng tài sản" (60 / 420 triệu); chạm → màn cập nhật nhanh.
-- [ ] S7 của "Quỹ trái phiếu D" có "Số liệu đã cũ 38 ngày" và câu nội dung; S7 của FPT không có.
-- [ ] Ở S-T1 đổi Trái phiếu thành 35 ngày → "Trái phiếu E" có dấu "Số liệu cũ 46 ngày", dải S0 thành "2 tài sản … 32,1%".
-- [ ] "Đặt lại mặc định" → Trái phiếu về 365, dải về như cũ.
-- [ ] Thêm mốc hôm nay cho "Quỹ trái phiếu D" → mọi dấu và dải biến mất.
-- [ ] Lưu cập nhật nhanh với "Không đổi" ở "Quỹ trái phiếu D" → dấu biến mất.
-- [ ] Ngừng theo dõi "Quỹ trái phiếu D" → không còn dấu, dải biến mất.
-- [ ] Nhóm tự tạo mới (F-004) hiện ở S-T1 với 35 ngày.
-- [ ] Database lên version mới, có migration, schema và test migration.
-- [ ] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Đã kiểm trên máy thật ở chế độ sáng và tối (bản mẫu là HTML; S-T1 không có bản mẫu).
+- [x] Chỉ "Quỹ trái phiếu D" có dấu "Số liệu cũ 38 ngày" ở S4; "Trái phiếu E" không có (ngưỡng 365). Test: `ObserveAssetsUseCaseTest.onlyAnAssetOlderThanItsGroupsThresholdIsStale`, `AssetListScreenTest`.
+- [x] S0 có dải "1 tài sản số liệu cũ · 14,3% tổng tài sản" (60 / 420 triệu); chạm → màn cập nhật nhanh. Test: `ObserveDashboardUseCaseTest.theF008SampleHasOneStaleAssetWorthItsShareOfTheTotal`, `DashboardScreenTest`, `DashboardFlowTest.aStaleAssetBringsTheBannerToTheOverviewAndItOpensTheQuickUpdate`.
+- [x] S7 của "Quỹ trái phiếu D" có "Số liệu đã cũ 38 ngày" và câu nội dung; S7 của FPT không có. Test: `AssetDetailScreenTest.aStaleAssetShowsTheStaleBannerAboveTheUpdateButton`, `AssetDetailScreenTest.anAssetThatIsNotStaleHasNoStaleBanner`, `ObserveAssetDetailUseCaseTest`.
+- [x] Ở S-T1 đổi Trái phiếu thành 35 ngày → "Trái phiếu E" có dấu "Số liệu cũ 46 ngày", dải S0 thành "2 tài sản … 32,1%". Test: `StaleDataFlowTest.bondsAt35DaysMarkTheBondAndResetBringsTheSampleBack`.
+- [x] "Đặt lại mặc định" → Trái phiếu về 365, dải về như cũ. Test: `StaleDataFlowTest.bondsAt35DaysMarkTheBondAndResetBringsTheSampleBack`, `StaleThresholdUseCasesTest.resetBringsEveryGroupBackToItsDefaultArchivedOnesIncluded`.
+- [x] Thêm mốc hôm nay cho "Quỹ trái phiếu D" → mọi dấu và dải biến mất. Test: `StaleDataFlowTest.aValuationOfTodayOnTheDetailClearsTheMarkAndTheBanner`.
+- [x] Lưu cập nhật nhanh với "Không đổi" ở "Quỹ trái phiếu D" → dấu biến mất. Test: `StaleDataFlowTest.anUnchangedFundInTheQuickUpdateIsNoLongerStale`.
+- [x] Ngừng theo dõi "Quỹ trái phiếu D" → không còn dấu, dải biến mất. Test: `StaleDataFlowTest.stoppingTheFundRemovesItsMarkAndTheBanner`.
+- [x] Nhóm tự tạo mới (F-004) hiện ở S-T1 với 35 ngày. Test: `CreateCategoryUseCaseTest`, `StaleThresholdUseCasesTest.theListHasEveryActiveGroupBySortOrderWithItsThresholdAndDefault`, `StaleThresholdsViewModelTest.theListHasEveryActiveGroupBySortOrder`.
+- [x] Database lên version mới, có migration, schema và test migration. Version 5, `Migration4To5`, `app/schemas/.../5.json`. Test: `Migration4To5Test`.
+- [x] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh. 701 test, dòng 99,1 %, nhánh 94,1 %.
+- [x] Đã kiểm trên máy thật ở chế độ sáng và tối (bản mẫu là HTML; S-T1 không có bản mẫu). Kiểm ngày 2026-12-06, cả cỡ chữ 2.0.
 
 ## Open Questions
 

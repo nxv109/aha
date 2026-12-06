@@ -1,5 +1,7 @@
 package com.aha.wealth.domain.asset
 
+import com.aha.wealth.domain.stale.DefaultStaleThresholds
+
 enum class AssetCategoryStatus { ACTIVE, ARCHIVED }
 
 /**
@@ -17,6 +19,8 @@ data class AssetCategory(
     val archivedAt: Long? = null,
     val createdAt: Long = 0L,
     val updatedAt: Long = 0L,
+    /** F-008: days the current valuation may age before the group's assets read as stale. */
+    val staleAfterDays: Int = DefaultStaleThresholds.of(id),
 ) {
     fun allows(method: ValuationMethod): Boolean = method == ValuationMethod.TOTAL_VALUE || units.isNotEmpty()
 

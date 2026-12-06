@@ -6,6 +6,7 @@ import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample
 import com.aha.wealth.domain.dashboard.ObserveChangeBaselineUseCase
@@ -29,7 +30,13 @@ class DashboardViewModelTest {
     ): DashboardViewModel {
         val platforms = InMemoryPlatformRepository(DashboardSample.platforms)
         val observeAssets =
-            ObserveAssetsUseCase(assets, platforms, InMemoryAssetCategoryRepository(DefaultAssetCategories.all))
+            ObserveAssetsUseCase(
+                assets,
+                platforms,
+                InMemoryAssetCategoryRepository(DefaultAssetCategories.all),
+                fixedAssetClock,
+                testZone,
+            )
         val baseline = ObserveChangeBaselineUseCase(InMemoryQuickUpdateRepository(assets), assets, testZone)
         return DashboardViewModel(
             handle,

@@ -25,6 +25,7 @@ import com.aha.wealth.core.designsystem.MoneyFormatter
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.presentation.asset.AssetFormat
+import com.aha.wealth.presentation.stale.StaleBanner
 
 class AssetDetailActions(
     val onBack: () -> Unit,
@@ -162,6 +163,7 @@ private fun AssetDetailContent(
     ) {
         if (detail.asset.status == AssetStatus.STOPPED) StoppedBanner(actions.onReopen)
         AssetHeader(detail)
+        detail.staleDays?.let { StaleBanner(it) }
         if (detail.asset.status ==
             AssetStatus.TRACKED
         ) {

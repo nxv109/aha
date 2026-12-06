@@ -25,6 +25,8 @@ class RoomAssetCategoryRepository @Inject constructor(
 
     override suspend fun update(category: AssetCategory) = dao.update(category.toEntity())
 
+    override suspend fun updateAll(categories: List<AssetCategory>) = dao.updateAll(categories.map { it.toEntity() })
+
     override suspend fun delete(categoryId: String) = dao.deleteById(categoryId)
 
     override suspend fun trackedAssetCount(categoryId: String): Int = dao.countTrackedAssets(categoryId)
@@ -45,6 +47,7 @@ internal fun AssetCategory.toEntity() =
         archivedAt = archivedAt,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        staleAfterDays = staleAfterDays,
     )
 
 /** A default group takes its units from the code; a custom group gets "đơn vị" (F-004). */
@@ -65,4 +68,5 @@ internal fun AssetCategoryEntity.toDomain() =
         archivedAt = archivedAt,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        staleAfterDays = staleAfterDays,
     )

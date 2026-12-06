@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.dashboard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,8 +13,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +34,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.presentation.stale.StaleSummaryBanner
 
 @Composable
 fun DashboardRoute(
@@ -39,6 +43,8 @@ fun DashboardRoute(
     onOpenCategory: (String) -> Unit = {},
     onOpenPlatform: (String) -> Unit = {},
     onOpenAssets: () -> Unit = {},
+    onOpenQuickUpdate: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -49,6 +55,8 @@ fun DashboardRoute(
         onOpenCategory = onOpenCategory,
         onOpenPlatform = onOpenPlatform,
         onOpenAssets = onOpenAssets,
+        onOpenQuickUpdate = onOpenQuickUpdate,
+        onOpenSettings = onOpenSettings,
         onSelectTab = viewModel::selectTab,
     )
 }
@@ -63,10 +71,12 @@ fun DashboardScreen(
     onSelectTab: (AllocationTab) -> Unit = {},
     onOpenPlatform: (String) -> Unit = {},
     onOpenAssets: () -> Unit = {},
+    onOpenQuickUpdate: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Wordmark()
+            Wordmark(onOpenSettings)
             when (state) {
                 DashboardUiState.Loading -> {
                     Unit
@@ -77,7 +87,14 @@ fun DashboardScreen(
                 }
 
                 is DashboardUiState.Content -> {
-                    DashboardContent(state, onSelectTab, onOpenCategory, onOpenPlatform, onOpenAssets)
+                    DashboardContent(
+                        state,
+                        onSelectTab,
+                        onOpenCategory,
+                        onOpenPlatform,
+                        onOpenAssets,
+                        onOpenQuickUpdate,
+                    )
                 }
             }
         }
@@ -92,16 +109,17 @@ fun DashboardScreen(
     }
 }
 
+/** The wordmark, and the gear that opens the settings (F-019) at the end, in every state of S0. */
 @Composable
-private fun Wordmark() {
+private fun Wordmark(onOpenSettings: () -> Unit) {
     val accent = AhaTheme.extendedColors.accentText
-    Box(
+    Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = AhaSize.touchTarget)
-                .padding(horizontal = AhaSpace.screenPadding),
-        contentAlignment = Alignment.CenterStart,
+                .padding(start = AhaSpace.screenPadding, end = AhaSpace.xs),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text =
@@ -110,7 +128,11 @@ private fun Wordmark() {
                     withStyle(SpanStyle(color = accent)) { append(".") }
                 },
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+            modifier = Modifier.weight(1f),
         )
+        IconButton(onClick = onOpenSettings) {
+            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
+        }
     }
 }
 
@@ -121,6 +143,7 @@ private fun DashboardContent(
     onOpenCategory: (String) -> Unit,
     onOpenPlatform: (String) -> Unit,
     onOpenAssets: () -> Unit,
+    onOpenQuickUpdate: () -> Unit,
 ) {
     Column(
         modifier =
@@ -131,6 +154,7 @@ private fun DashboardContent(
         verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
     ) {
         TotalCard(state.dashboard, onClick = onOpenAssets)
+        state.dashboard.stale?.let { StaleSummaryBanner(it, onClick = onOpenQuickUpdate) }
         AllocationCard(state.dashboard, state.tab, onSelectTab, onOpenCategory, onOpenPlatform)
         Spacer(Modifier.heightIn(min = AhaSize.fab + AhaSpace.xl))
     }

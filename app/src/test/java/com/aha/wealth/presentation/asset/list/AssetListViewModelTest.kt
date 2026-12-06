@@ -7,9 +7,11 @@ import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
@@ -32,6 +34,8 @@ class AssetListViewModelTest {
                 assets,
                 InMemoryPlatformRepository(listOf(testPlatform())),
                 InMemoryAssetCategoryRepository(),
+                fixedAssetClock,
+                testZone,
             ),
         )
 

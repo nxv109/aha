@@ -9,6 +9,8 @@ import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.fixedAssetClock
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.testing.MainDispatcherRule
@@ -31,7 +33,13 @@ class CategoryAssetsViewModelTest {
     private fun viewModelFor(categoryId: String) =
         CategoryAssetsViewModel(
             SavedStateHandle(mapOf("categoryId" to categoryId)),
-            ObserveAssetsUseCase(assets, InMemoryPlatformRepository(DashboardSample.platforms), categories),
+            ObserveAssetsUseCase(
+                assets,
+                InMemoryPlatformRepository(DashboardSample.platforms),
+                categories,
+                fixedAssetClock,
+                testZone,
+            ),
             categories,
         )
 

@@ -352,4 +352,57 @@ class DashboardFlowTest {
         composeRule.onNode(hasText("Tổng tài sản") and hasText("365.000.000\u00A0₫")).assertExists()
         composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).assertIsSelected()
     }
+
+    @Test
+    fun aStaleAssetBringsTheBannerToTheOverviewAndItOpensTheQuickUpdate() {
+        runBlocking {
+            assets.create(
+                storedAsset("fundD", "Quỹ trái phiếu D", platformId = "vcb")
+                    .copy(categoryId = "fund", valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null),
+                Valuation(
+                    "fundD-v",
+                    "fundD",
+                    today.minusDays(38),
+                    null,
+                    null,
+                    BigDecimal("60000000"),
+                    "VND",
+                    ValuationSource.MANUAL,
+                    1L,
+                ),
+            )
+        }
+        waitFor(hasText("1 tài sản số liệu cũ · 100,0% tổng tài sản"))
+
+        composeRule
+            .onNodeWithContentDescription("1 tài sản số liệu cũ, 100,0 phần trăm tổng tài sản. Mở cập nhật nhanh")
+            .performClick()
+
+        waitFor(hasText("Ngày cập nhật: ${AssetFormat.date(today)}"))
+        composeRule.onNodeWithText("Số liệu cũ 38 ngày", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun theGearOpensTheSettingsWhoseRowsOpenTheThresholdsAndTheGroups() {
+        waitFor(hasText("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn."))
+        composeRule.onNodeWithContentDescription("Cài đặt").performClick()
+
+        waitFor(hasText("Cấu trúc dữ liệu"))
+        composeRule.onNode(hasText("Phiên bản") and hasText("0.1.0")).assertExists()
+        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v5")).assertExists()
+        composeRule.onNode(hasText("Tổng quan") and tabRole).assertDoesNotExist()
+        composeRule.onNode(hasText("Ngưỡng số liệu cũ") and hasClickAction()).performClick()
+        waitFor(hasText("Tài sản chưa có mốc định giá mới quá số ngày này sẽ được đánh dấu số liệu cũ."))
+
+        pressBack()
+        waitFor(hasText("Cấu trúc dữ liệu"))
+        composeRule.onNode(hasText("Nhóm tài sản") and hasClickAction()).performClick()
+        waitFor(hasText("Chưa có nhóm nào của bạn"))
+
+        pressBack()
+        waitFor(hasText("Cấu trúc dữ liệu"))
+        pressBack()
+        waitFor(hasText("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn."))
+        composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).assertIsSelected()
+    }
 }

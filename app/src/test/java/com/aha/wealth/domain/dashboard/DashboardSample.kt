@@ -11,6 +11,7 @@ import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.Platform
@@ -115,6 +116,8 @@ object DashboardSample {
                     assetRepository,
                     platformRepository,
                     InMemoryAssetCategoryRepository(DefaultAssetCategories.all),
+                    fixedAssetClock,
+                    testZone,
                 ),
                 platformRepository,
                 ObserveChangeBaselineUseCase(quickUpdates, assetRepository, testZone),

@@ -41,6 +41,8 @@ class ObserveAssetDetailUseCaseTest {
         InMemoryAssetRepository(listOf(asset), valuations.toList()),
         platforms,
         categories,
+        fixedAssetClock,
+        testZone,
     )("fpt").first()
 
     @Test
@@ -77,7 +79,15 @@ class ObserveAssetDetailUseCaseTest {
     @Test
     fun anUnknownAssetGivesNoDetail() =
         runTest {
-            assertNull(ObserveAssetDetailUseCase(InMemoryAssetRepository(), platforms, categories)("fpt").first())
+            assertNull(
+                ObserveAssetDetailUseCase(
+                    InMemoryAssetRepository(),
+                    platforms,
+                    categories,
+                    fixedAssetClock,
+                    testZone,
+                )("fpt").first(),
+            )
         }
 
     @Test
@@ -104,8 +114,25 @@ class ObserveAssetDetailUseCaseTest {
                         DefaultAssetCategories.all +
                             customCategory("c2", "Crypto", status = AssetCategoryStatus.ARCHIVED),
                     ),
+                    fixedAssetClock,
+                    testZone,
                 )("fpt").first()
 
             assertEquals("Crypto" to AssetCategoryStatus.ARCHIVED, detail?.category?.name to detail?.category?.status)
+        }
+
+    @Test
+    fun aTrackedAssetOlderThanItsGroupsThresholdCarriesItsAge() =
+        runTest {
+            assertEquals(38, detailOf(fpt, valuation("a", 38, "1000", "85000000"))?.staleDays)
+            assertNull(detailOf(fpt, valuation("a", 35, "1000", "85000000"))?.staleDays)
+        }
+
+    @Test
+    fun aStoppedAssetIsNeverStale() =
+        runTest {
+            val stopped = fpt.copy(status = AssetStatus.STOPPED, stoppedAt = 9L)
+
+            assertNull(detailOf(stopped, valuation("a", 38, "1000", "85000000"))?.staleDays)
         }
 }

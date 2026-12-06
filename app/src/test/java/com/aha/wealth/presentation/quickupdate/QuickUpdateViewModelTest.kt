@@ -3,6 +3,8 @@ package com.aha.wealth.presentation.quickupdate
 import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.DefaultAssetCategories
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.sequentialIds
@@ -49,7 +51,13 @@ class QuickUpdateViewModelTest {
     private fun viewModelOn(assets: InMemoryAssetRepository) =
         QuickUpdateViewModel(
             handle,
-            ObserveQuickUpdateRowsUseCase(assets, platforms),
+            ObserveQuickUpdateRowsUseCase(
+                assets,
+                platforms,
+                InMemoryAssetCategoryRepository(DefaultAssetCategories.all),
+                fixedAssetClock,
+                testZone,
+            ),
             SaveQuickUpdateUseCase(
                 assets,
                 InMemoryQuickUpdateRepository(assets),

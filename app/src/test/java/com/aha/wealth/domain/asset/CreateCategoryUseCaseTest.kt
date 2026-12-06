@@ -28,6 +28,7 @@ class CreateCategoryUseCaseTest {
                     archivedAt = null,
                     createdAt = testNow,
                     updatedAt = testNow,
+                    staleAfterDays = 35,
                 ),
                 repository.get("id-1"),
             )

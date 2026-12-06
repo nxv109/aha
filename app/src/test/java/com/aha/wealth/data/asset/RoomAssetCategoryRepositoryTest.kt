@@ -2,6 +2,7 @@ package com.aha.wealth.data.asset
 
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import app.cash.turbine.test
 import com.aha.wealth.core.database.AhaDatabase
 import com.aha.wealth.core.database.withAhaSetup
 import com.aha.wealth.data.platform.PlatformEntity
@@ -36,7 +37,7 @@ class RoomAssetCategoryRepositoryTest {
         id: String,
         method: String,
         sortOrder: Int,
-    ) = AssetCategoryEntity(id, false, "Nhóm $id", method, sortOrder, "nhóm $id", "ARCHIVED", 7L, 5L, 6L)
+    ) = AssetCategoryEntity(id, false, "Nhóm $id", method, sortOrder, "nhóm $id", "ARCHIVED", 7L, 5L, 6L, 90)
 
     @Test
     fun theNineDefaultGroupsKeepTheirUnitsAndMethods() =
@@ -49,6 +50,7 @@ class RoomAssetCategoryRepositoryTest {
             )
             assertEquals((1..9).toList(), groups.map { it.sortOrder })
             assertEquals(List(9) { true to null }, groups.map { it.isDefault to it.name })
+            assertEquals(listOf(35, 35, 35, 35, 35, 35, 365, 365, 35), groups.map { it.staleAfterDays })
         }
 
     @Test
@@ -72,6 +74,7 @@ class RoomAssetCategoryRepositoryTest {
                         archivedAt = 7L,
                         createdAt = 5L,
                         updatedAt = 6L,
+                        staleAfterDays = 90,
                     ),
                     AssetCategory(
                         "c2",
@@ -84,6 +87,7 @@ class RoomAssetCategoryRepositoryTest {
                         archivedAt = 7L,
                         createdAt = 5L,
                         updatedAt = 6L,
+                        staleAfterDays = 90,
                     ),
                 ),
                 custom,
@@ -141,6 +145,26 @@ class RoomAssetCategoryRepositoryTest {
         }
 
     @Test
+    fun aGroupKeepsTheStaleThresholdItIsGiven() =
+        runTest {
+            val group =
+                AssetCategory(
+                    "c9",
+                    ValuationMethod.TOTAL_VALUE,
+                    AssetCategory.CUSTOM_UNITS,
+                    isDefault = false,
+                    name = "Xe",
+                    sortOrder = 10,
+                )
+            repository.insert(group)
+            assertEquals(35, repository.get("c9")?.staleAfterDays)
+
+            repository.update(group.copy(staleAfterDays = 180))
+
+            assertEquals(180, repository.get("c9")?.staleAfterDays)
+        }
+
+    @Test
     fun countsAndDeletionFollowTheAssetsOfTheGroup() =
         runTest {
             dao.insert(customRow("c1", "TOTAL_VALUE", 100).copy(status = "ACTIVE", archivedAt = null))
@@ -177,5 +201,25 @@ class RoomAssetCategoryRepositoryTest {
             repository.delete("c2")
 
             assertNull(repository.get("c2"))
+        }
+
+    @Test
+    fun updateAllWritesEveryGroupInOneChange() =
+        runTest {
+            dao.insert(customRow("c1", "TOTAL_VALUE", 100))
+            val before = repository.observeAll().first()
+            val bond = before.first { it.id == "bond" }
+            val custom = before.first { it.id == "c1" }
+
+            repository.observeAll().test {
+                awaitItem()
+                repository.updateAll(listOf(bond.copy(staleAfterDays = 60), custom.copy(staleAfterDays = 14)))
+
+                val after = awaitItem()
+                assertEquals(
+                    60 to 14,
+                    after.first { it.id == "bond" }.staleAfterDays to after.first { it.id == "c1" }.staleAfterDays,
+                )
+            }
         }
 }

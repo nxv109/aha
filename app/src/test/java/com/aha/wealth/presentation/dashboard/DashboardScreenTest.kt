@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.asset.AssetListItem
@@ -21,7 +22,9 @@ import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.DashboardSample
 import com.aha.wealth.domain.dashboard.TotalChange
+import com.aha.wealth.domain.stale.StaleSummary
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,6 +64,8 @@ class DashboardScreenTest {
     private val pickedTabs = mutableListOf<AllocationTab>()
     private val openedPlatforms = mutableListOf<String>()
     private var totalClicks = 0
+    private var quickUpdateClicks = 0
+    private var settingsClicks = 0
 
     private fun show(state: DashboardUiState) {
         composeRule.setContent {
@@ -72,6 +77,8 @@ class DashboardScreenTest {
                     onSelectTab = { pickedTabs += it },
                     onOpenPlatform = { openedPlatforms += it },
                     onOpenAssets = { totalClicks++ },
+                    onOpenQuickUpdate = { quickUpdateClicks++ },
+                    onOpenSettings = { settingsClicks++ },
                 )
             }
         }
@@ -214,6 +221,54 @@ class DashboardScreenTest {
         )
         composeRule.onNode(hasClickAction() and hasText("TCBS")).performScrollTo().performClick()
         assertEquals(listOf("tcbs"), openedPlatforms)
+    }
+
+    @Test
+    fun staleAssetsShowTheirCountAndShareUnderTheTotalCardAndOpenTheQuickUpdate() {
+        show(
+            DashboardUiState.Content(
+                dashboard.copy(stale = StaleSummary(1, BigDecimal("60000000"), BigDecimal("14.3"))),
+            ),
+        )
+
+        val label = "1 tài sản số liệu cũ, 14,3 phần trăm tổng tài sản. Mở cập nhật nhanh"
+        composeRule.onNodeWithText("1 tài sản số liệu cũ · 14,3% tổng tài sản").assertIsDisplayed()
+        val banner = composeRule.onNodeWithContentDescription(label).assertHasClickAction()
+        val bannerBounds = banner.fetchSemanticsNode().boundsInRoot
+        val totalBounds =
+            composeRule
+                .onNode(hasClickAction() and hasText("Tổng tài sản"))
+                .fetchSemanticsNode()
+                .boundsInRoot
+        assertTrue(bannerBounds.top >= totalBounds.bottom)
+        assertTrue(bannerBounds.height >= with(composeRule.density) { AhaSize.touchTarget.toPx() })
+
+        banner.performClick()
+
+        assertEquals(1, quickUpdateClicks)
+    }
+
+    @Test
+    fun noStaleAssetHasNoStaleBanner() {
+        show(DashboardUiState.Content(dashboard))
+
+        composeRule.onNodeWithText("số liệu cũ", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun theGearOpensTheSettings() {
+        show(DashboardUiState.Content(dashboard))
+
+        composeRule.onNodeWithContentDescription("Cài đặt").assertHasClickAction().performClick()
+
+        assertEquals(1, settingsClicks)
+    }
+
+    @Test
+    fun theGearIsThereWithNoAssetToo() {
+        show(DashboardUiState.Empty(stoppedOnly = false))
+
+        composeRule.onNodeWithContentDescription("Cài đặt").assertIsDisplayed()
     }
 
     @Test

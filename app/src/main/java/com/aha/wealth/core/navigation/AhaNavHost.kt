@@ -46,6 +46,8 @@ fun AhaNavHost(
                     assetsSection = AssetsSection.ASSETS
                     navController.navigateToTopLevel(TopLevelDestination.ASSETS)
                 },
+                onOpenQuickUpdate = { navController.navigate(QuickUpdateRoutes.QUICK_UPDATE) },
+                onOpenSettings = { navController.navigate(SettingsRoutes.SETTINGS) },
             )
         }
         composable(TopLevelDestination.ASSETS.route) {
@@ -167,6 +169,7 @@ fun AhaNavHost(
                 onExit = { navController.popBackStack() },
             )
         }
+        settingsGraph(navController)
     }
 }
 

@@ -7,6 +7,7 @@ import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample.day
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
@@ -14,6 +15,7 @@ import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
 import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
+import com.aha.wealth.domain.stale.StaleSummary
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -24,6 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
+import java.time.LocalDate
 
 class ObserveDashboardUseCaseTest {
     private val categories =
@@ -38,7 +41,7 @@ class ObserveDashboardUseCaseTest {
         val platformRepository = InMemoryPlatformRepository(platforms)
         val useCase =
             ObserveDashboardUseCase(
-                ObserveAssetsUseCase(assetRepository, platformRepository, categories),
+                ObserveAssetsUseCase(assetRepository, platformRepository, categories, fixedAssetClock, testZone),
                 platformRepository,
                 ObserveChangeBaselineUseCase(InMemoryQuickUpdateRepository(assetRepository), assetRepository, testZone),
                 StandardTestDispatcher(testScheduler),
@@ -149,5 +152,31 @@ class ObserveDashboardUseCaseTest {
             assertTrue(stoppedOnly.isEmpty)
             assertTrue(stoppedOnly.hasStoppedOnly)
             assertTrue(stoppedOnly.byPlatform.isEmpty())
+        }
+
+    @Test
+    fun theF008SampleHasOneStaleAssetWorthItsShareOfTheTotal() =
+        runTest {
+            val fund = DashboardSample.saving.copy(id = "fundD", name = "Quỹ trái phiếu D", categoryId = "fund")
+            val bond = DashboardSample.saving.copy(id = "bondE", name = "Trái phiếu E", categoryId = "bond")
+            val dashboard =
+                dashboardOf(
+                    assets = listOf(DashboardSample.saving, fund, bond, DashboardSample.fpt),
+                    valuations =
+                        listOf(
+                            DashboardSample.valuation("sav-1", "sav", day(1), "200000000"),
+                            DashboardSample.valuation("fundD-1", "fundD", LocalDate.of(2026, 10, 28), "60000000"),
+                            DashboardSample.valuation("bondE-1", "bondE", LocalDate.of(2026, 10, 20), "75000000"),
+                            DashboardSample.valuation("fpt-1", "fpt", day(5), "85000000", "1000", "85000"),
+                        ),
+                )
+
+            assertEquals(StaleSummary(1, BigDecimal("60000000"), BigDecimal("14.3")), dashboard.stale)
+        }
+
+    @Test
+    fun noStaleAssetHasNoSummary() =
+        runTest {
+            assertNull(dashboardOf().stale)
         }
 }

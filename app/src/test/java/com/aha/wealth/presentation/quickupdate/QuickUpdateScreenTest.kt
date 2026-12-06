@@ -113,6 +113,25 @@ class QuickUpdateScreenTest {
     }
 
     @Test
+    fun aStaleRowReadsItsAgeUnderItsLastValuation() {
+        show(
+            QuickUpdateUiState.Editing(
+                testToday,
+                listOf(card("vcb", "Vietcombank", depositRow("sav").copy(staleDays = 38) to false)),
+            ),
+        )
+
+        composeRule.onNode(hasText("SAV") and hasText("Số liệu cũ 38 ngày")).assertExists()
+        assertTrue(top("Lần trước: 200.000.000\u00A0₫ · 06/11/2026") < textTop("Số liệu cũ 38 ngày"))
+    }
+
+    private fun textTop(text: String) =
+        composeRule
+            .onNodeWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot.top
+
+    @Test
     fun aLockedRowKeepsItsLastValuationAndSaysWhyItIsLocked() {
         show(
             QuickUpdateUiState.Editing(

@@ -1,7 +1,10 @@
 package com.aha.wealth.presentation.asset.list
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -133,6 +136,33 @@ class AssetListScreenTest {
             ).assertIsDisplayed()
         composeRule.onNodeWithText("Thêm tài sản đầu tiên").performClick()
         assertEquals(1, addClicks)
+    }
+
+    @Test
+    fun aStaleAssetReadsItsAgeInItsRowAndTheOthersDoNot() {
+        val stale = savings.copy(staleDays = 38)
+        show(
+            AssetListUiState(
+                overview.copy(
+                    groups =
+                        listOf(overview.groups[0].copy(items = listOf(stale))) + overview.groups.drop(1),
+                ),
+            ),
+        )
+
+        composeRule
+            .onNode(hasClickAction() and hasText("Sổ tiết kiệm 12 tháng") and hasText("Số liệu cũ 38 ngày"))
+            .assertExists()
+        assertEquals(
+            1,
+            composeRule
+                .onAllNodesWithText(
+                    "Số liệu cũ",
+                    substring = true,
+                    useUnmergedTree = true,
+                ).fetchSemanticsNodes()
+                .size,
+        )
     }
 
     @Test

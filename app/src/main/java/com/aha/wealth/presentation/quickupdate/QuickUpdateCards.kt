@@ -21,6 +21,7 @@ import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.detail.SectionCard
 import com.aha.wealth.presentation.asset.labelRes
+import com.aha.wealth.presentation.stale.StaleBadge
 
 @Composable
 internal fun PlatformCard(
@@ -83,7 +84,7 @@ private fun AssetUpdateRow(
     }
 }
 
-/** The asset's name, "Lần trước: …" and, for a locked row, why it is locked (U3). */
+/** The asset's name, "Lần trước: …", the stale mark (F-008) and, for a locked row, why it is locked (U3). */
 @Composable
 private fun RowHeader(
     state: QuickUpdateRowState,
@@ -103,6 +104,7 @@ private fun RowHeader(
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
+        row.staleDays?.let { StaleBadge(it) }
         if (state.locked) {
             Text(
                 text = stringResource(R.string.quick_update_locked, AssetFormat.date(row.current.valuationDate)),

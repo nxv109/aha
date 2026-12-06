@@ -9,6 +9,7 @@ import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformHoldings
 import com.aha.wealth.domain.platform.PlatformListItem
 import com.aha.wealth.domain.platform.PlatformRepository
+import com.aha.wealth.domain.stale.StaleSummary
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -38,6 +39,11 @@ class ObserveDashboardUseCase @Inject constructor(
                 byPlatform = platformSharesOf(overview, platformList),
                 hasStoppedOnly = overview.trackedCount == 0 && overview.stopped.isNotEmpty(),
                 change = baseline?.let { TotalChange.between(overview.total, it) },
+                stale =
+                    StaleSummary.of(
+                        overview.tracked.filter { it.staleDays != null }.map { it.current.value },
+                        overview.total,
+                    ),
             )
         }.flowOn(dispatcher)
 

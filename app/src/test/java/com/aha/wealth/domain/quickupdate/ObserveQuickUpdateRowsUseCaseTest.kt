@@ -1,8 +1,13 @@
 package com.aha.wealth.domain.quickupdate
 
 import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.DefaultAssetCategories
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testPlatform
+import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -17,7 +22,13 @@ class ObserveQuickUpdateRowsUseCaseTest {
 
     private suspend fun cardsOf(vararg rows: QuickUpdateRow): List<QuickUpdatePlatform> {
         val assets = InMemoryAssetRepository(rows.map { it.asset }, rows.map { it.current })
-        return ObserveQuickUpdateRowsUseCase(assets, platforms)().first()
+        return ObserveQuickUpdateRowsUseCase(
+            assets,
+            platforms,
+            InMemoryAssetCategoryRepository(DefaultAssetCategories.all),
+            fixedAssetClock,
+            testZone,
+        )().first()
     }
 
     @Test
@@ -62,5 +73,26 @@ class ObserveQuickUpdateRowsUseCaseTest {
 
             assertEquals(listOf("vcb"), cards.map { it.platformId })
             assertEquals(listOf("sav"), cards.single().rows.map { it.asset.id })
+        }
+
+    @Test
+    fun aRowOlderThanItsGroupsThresholdCarriesItsAge() =
+        runTest {
+            val bond =
+                stockRow(
+                    "bond",
+                    date = testToday.minusDays(46),
+                ).let { it.copy(asset = it.asset.copy(categoryId = "bond")) }
+            val cards =
+                cardsOf(
+                    depositRow("old", date = testToday.minusDays(38)),
+                    depositRow("new", date = testToday.minusDays(35)),
+                    bond,
+                )
+
+            assertEquals(
+                mapOf<String, Int?>("old" to 38, "new" to null, "bond" to null),
+                cards.flatMap { it.rows }.associate { it.asset.id to it.staleDays },
+            )
         }
 }

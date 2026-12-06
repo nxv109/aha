@@ -1,0 +1,81 @@
+package com.aha.wealth.presentation.settings
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.aha.wealth.core.designsystem.AhaTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class SettingsScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val calls = mutableListOf<String>()
+
+    private fun show() {
+        composeRule.setContent {
+            AhaTheme {
+                SettingsScreen(
+                    versionName = "0.1.0",
+                    databaseVersion = 5,
+                    onBack = { calls += "back" },
+                    onOpenStaleThresholds = { calls += "thresholds" },
+                    onOpenCategories = { calls += "categories" },
+                )
+            }
+        }
+    }
+
+    private fun top(text: String) =
+        composeRule
+            .onNodeWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot.top
+
+    @Test
+    fun theDataAndAboutGroupsComeInOrderWithTheirRowsAndValues() {
+        show()
+
+        composeRule.onNodeWithText("Cài đặt").assertIsDisplayed()
+        val order =
+            listOf("Dữ liệu", "Ngưỡng số liệu cũ", "Nhóm tài sản", "Giới thiệu", "Phiên bản", "Cấu trúc dữ liệu")
+        assertEquals(order, order.sortedBy { top(it) })
+        composeRule.onNode(hasText("Phiên bản") and hasText("0.1.0")).assertIsDisplayed()
+        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v5")).assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Dữ liệu chỉ nằm trên máy này. Aha dùng được khi không có mạng và không gửi số liệu của bạn đi đâu.",
+            ).assertIsDisplayed()
+    }
+
+    @Test
+    fun noRowOfAFeatureThatIsNotThereYet() {
+        show()
+
+        listOf("Hiển thị", "Bảo mật", "Nhắc nhở", "Sao lưu", "Ẩn số tiền", "Mã PIN").forEach {
+            composeRule.onNodeWithText(it, substring = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun theRowsOpenTheirScreensAndBackLeaves() {
+        show()
+
+        composeRule.onNode(hasClickAction() and hasText("Ngưỡng số liệu cũ")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Nhóm tài sản")).performClick()
+        composeRule.onNodeWithContentDescription("Quay lại").performClick()
+
+        assertEquals(listOf("thresholds", "categories", "back"), calls)
+    }
+}

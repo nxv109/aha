@@ -3,6 +3,7 @@ package com.aha.wealth.domain.dashboard
 import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.asset.SharePercent
 import com.aha.wealth.domain.platform.PlatformListItem
+import com.aha.wealth.domain.stale.StaleSummary
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -15,6 +16,8 @@ data class Dashboard(
     val hasStoppedOnly: Boolean,
     /** D7: null before the first quick update or when no asset counted on the day before it. */
     val change: TotalChange? = null,
+    /** F-008, S4: the tracked assets older than their group's threshold; null when there is none. */
+    val stale: StaleSummary? = null,
 ) {
     /** No tracked asset: S0 shows its empty state. */
     val isEmpty: Boolean get() = byCategory.isEmpty()
