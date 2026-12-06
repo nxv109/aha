@@ -1,6 +1,6 @@
 # Implementation Plan: F-010 — Biểu đồ lịch sử tổng tài sản
 
-**Trạng thái:** Đã duyệt 2026-12-06, chọn theo đề xuất ở cả 3 Open Questions. Đã làm xong T1–T5; chờ người dùng xem thẻ trên S0 (checkpoint) trước khi sang T6.
+**Trạng thái:** Đã duyệt 2026-12-06, chọn theo đề xuất ở cả 3 Open Questions. Đã làm xong T1–T6; chờ người dùng duyệt trước khi mở PR.
 
 Spec: [`docs/specs/f-010-wealth-history-chart/spec.md`](../../specs/f-010-wealth-history-chart/spec.md) (rev 1, đã duyệt 2026-12-06) · Spec liên quan: [`f-007`](../../specs/f-007-dashboard/spec.md) (S0, D1, D7), [`f-006`](../../specs/f-006-valuations/spec.md) (biểu đồ S7), [`f-009`](../../specs/f-009-hide-amounts/spec.md) (ẩn số tiền) · Plan trước: [`f-009`](../f-009-hide-amounts/plan.md)
 
@@ -255,7 +255,7 @@ Thứ tự trong thẻ (OQ2): tiêu đề → dòng phụ → biểu đồ → n
 - Đã thử bỏ dòng ghi `SavedStateHandle` trong `selectPeriod`: test kỳ đỏ, rồi trả lại.
 
 ### Checkpoint: Thẻ trên S0
-- [ ] Cổng xanh. Người dùng xem thẻ trên S0 (hiện / ẩn, đủ / thiếu dữ liệu) trước khi sang T6.
+- [x] Cổng xanh. Người dùng xem thẻ trên S0 (hiện / ẩn, đủ / thiếu dữ liệu) trước khi sang T6.
 
 ### Phase 3: Nghiệm thu
 
@@ -270,9 +270,9 @@ Thứ tự trong thẻ (OQ2): tiêu đề → dòng phụ → biểu đồ → n
 - Kiểm trên máy thật ở chế độ sáng và tối, đo thời gian mở S0 với bộ 100 × 120.
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh.
-- [ ] Database vẫn version 6; không log số tiền (`grep -rn "Log\." app/src/main` không thêm chỗ nào).
-- [ ] Trên máy: thẻ đúng màu theme ở hai chế độ; TalkBack đọc đúng mô tả biểu đồ, kể cả khi ẩn; S0 mở ≤ 2 s với 100 × 120. Không đạt 2 s thì hỏi trước khi thêm cache (Ask first).
+- [x] Luồng trên xanh.
+- [x] Database vẫn version 6; không log số tiền (`grep -rn "Log\." app/src/main` không thêm chỗ nào).
+- [x] Trên máy: thẻ đúng màu theme ở hai chế độ; TalkBack đọc đúng mô tả biểu đồ, kể cả khi ẩn; S0 mở ≤ 2 s với 100 × 120. Không đạt 2 s thì hỏi trước khi thêm cache (Ask first).
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy (bật `stay awake` khi test, tắt khi xong).
 
@@ -281,6 +281,20 @@ Thứ tự trong thẻ (OQ2): tiêu đề → dòng phụ → biểu đồ → n
 **Files likely touched:** `app/src/test/.../presentation/dashboard/WealthHistoryFlowTest.kt` (mới), `docs/plans/f-010-wealth-history-chart/plan.md`.
 
 **Estimated scope:** S.
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 780 test; độ phủ 98,9% dòng, 93,8% nhánh; lint 7 cảnh báo có sẵn.
+- `WealthHistoryFlowTest`: 4 test.
+  - Không thay `Clock` qua Hilt (phải khai lại cả `CoreModule`). Thay vào đó, dữ liệu mẫu của spec được dời theo tháng hiện tại nên vẫn ra 215 / 295 / 284 / 294 triệu.
+  - Sửa mốc tháng trước từ 204 xuống 200 triệu thì dòng phụ thành "▲ +75.000.000 ₫ (+34,9%)" và điểm cuối 290 triệu bằng "Tổng tài sản". "Cao nhất" vẫn 295 triệu vì tháng cao nhất (10/2026) không đổi. Bước 3 của phần mô tả nói "Cao nhất đổi theo" là sai so với số của spec.
+  - Đã thử cho use case chỉ phát một lần: test sửa mốc đỏ, rồi trả lại.
+- `AHA_DATABASE_VERSION` vẫn 6, không đổi schema; `app/src/main` không có `Log.`.
+- Trên máy 324651792483: đã sao lưu DB, nhập mẫu của spec, kiểm xong thì khôi phục, hash cả 3 tệp khớp.
+  - Chế độ sáng và tối: thẻ đúng màu theme.
+  - Cây trợ năng: mô tả biểu đồ đúng cả khi hiện và khi ẩn.
+  - Bộ 100 × 120 (12.005 mốc): mở lạnh 3 lần, ảnh chụp ở mốc 2 s đều đã có thẻ đầy đủ.
+- Kiểm trên máy thấy dòng "Thấp nhất •••••• ₫ · Cao nhất •••••• ₫" khi ẩn là chữ thường, nên TalkBack đọc các dấu chấm (trái F-009 H3).
+  - Đã sửa: khi ẩn, dòng có mô tả "Thấp nhất Số tiền đã ẩn · Cao nhất Số tiền đã ẩn"; `WealthHistoryCardTest` đỏ trước, xanh sau.
+  - Ngoài phạm vi F-010: các số tiền đã che nằm trong chữ thường ở những màn khác của F-009 (ví dụ "{số lượng} × •••••• ₫" ở S7) cũng bị đọc như vậy. Sẽ ghi lại để xử lý riêng.
 
 ### Checkpoint: Xong
 - [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
