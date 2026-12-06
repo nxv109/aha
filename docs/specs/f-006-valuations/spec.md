@@ -159,31 +159,31 @@ object ValuationRules {
 ## Success Criteria
 
 **Thêm mốc**
-- [ ] Ở S7 của "FPT" (1.000 cổ phiếu × 85.000, ngày 01/12/2026), chạm "Cập nhật giá" → sheet điền sẵn 1.000 và 85.000; đổi giá thành 90.000 → "1.000 × 90.000 ₫ = 90.000.000 ₫" và "+5.000.000 ₫"; lưu → S7 hiện "90.000.000 ₫", dòng định giá "Định giá 90.000 ₫ / cổ phiếu · {hôm nay} · nhập tay", lịch sử có 2 mốc, snackbar "Đã lưu giá trị 90.000.000 ₫ ngày {hôm nay}".
-- [ ] Tài sản Tiền gửi có nút "Cập nhật giá trị", sheet có một ô "Số dư gốc".
-- [ ] Đổi số lượng thành 1.500 trong sheet → mốc mới lưu số lượng 1.500; ô "Số lượng" ở S7 và giá vốn trung bình tính theo 1.500.
-- [ ] Thêm mốc ngày hôm qua khi mốc gần nhất là hôm nay → vào lịch sử, giá trị hiện tại không đổi.
-- [ ] Thêm mốc vào ngày đã có mốc → sheet báo "Ngày này đã có mốc …"; lưu xong vẫn đúng số mốc cũ, giá trị là số mới.
-- [ ] Ngày mai bị chặn; số lượng 7 chữ số thập phân, giá 0, số tiền trống bị chặn với đúng câu lỗi.
-- [ ] Giá 850.000 (gõ thừa số 0) → cảnh báo "Giá trị mới chênh +900% so với hiện tại…", vẫn lưu được.
-- [ ] Tài sản đã ngừng theo dõi không có nút và mục menu "Cập nhật giá".
+- [x] Ở S7 của "FPT" (1.000 cổ phiếu × 85.000, ngày 01/12/2026), chạm "Cập nhật giá" → sheet điền sẵn 1.000 và 85.000; đổi giá thành 90.000 → "1.000 × 90.000 ₫ = 90.000.000 ₫" và "+5.000.000 ₫"; lưu → S7 hiện "90.000.000 ₫", dòng định giá "Định giá 90.000 ₫ / cổ phiếu · {hôm nay} · nhập tay", lịch sử có 2 mốc, snackbar "Đã lưu giá trị 90.000.000 ₫ ngày {hôm nay}".
+- [x] Tài sản Tiền gửi có nút "Cập nhật giá trị", sheet có một ô "Số dư gốc".
+- [x] Đổi số lượng thành 1.500 trong sheet → mốc mới lưu số lượng 1.500; ô "Số lượng" ở S7 và giá vốn trung bình tính theo 1.500.
+- [x] Thêm mốc ngày hôm qua khi mốc gần nhất là hôm nay → vào lịch sử, giá trị hiện tại không đổi.
+- [x] Thêm mốc vào ngày đã có mốc → sheet báo "Ngày này đã có mốc …"; lưu xong vẫn đúng số mốc cũ, giá trị là số mới.
+- [x] Ngày mai bị chặn; số lượng 7 chữ số thập phân, giá 0, số tiền trống bị chặn với đúng câu lỗi.
+- [x] Giá 850.000 (gõ thừa số 0) → cảnh báo "Giá trị mới chênh +900% so với hiện tại…", vẫn lưu được.
+- [x] Tài sản đã ngừng theo dõi không có nút và mục menu "Cập nhật giá".
 
 **Sửa, xoá mốc**
-- [ ] Chạm một dòng lịch sử → "Sửa mốc định giá" điền sẵn số của mốc đó; sửa và lưu → dòng đổi, nguồn "nhập tay", snackbar "Đã lưu mốc ngày …".
-- [ ] Sửa ngày của một mốc sang ngày của mốc khác → "Ngày này đã có mốc định giá", không lưu.
-- [ ] Xoá mốc gần nhất (sau khi xác nhận) → giá trị hiện tại về mốc trước đó ở S7, S4, S1.
-- [ ] Tài sản chỉ có 1 mốc: sheet sửa không có "Xoá mốc"; sau khi thêm mốc thứ hai thì có, và "Xoá" tài sản trong menu S7 biến mất.
-- [ ] Tài sản đã ngừng theo dõi vẫn sửa và xoá được mốc.
+- [x] Chạm một dòng lịch sử → "Sửa mốc định giá" điền sẵn số của mốc đó; sửa và lưu → dòng đổi, nguồn "nhập tay", snackbar "Đã lưu mốc ngày …".
+- [x] Sửa ngày của một mốc sang ngày của mốc khác → "Ngày này đã có mốc định giá", không lưu.
+- [x] Xoá mốc gần nhất (sau khi xác nhận) → giá trị hiện tại về mốc trước đó ở S7, S4, S1.
+- [x] Tài sản chỉ có 1 mốc: sheet sửa không có "Xoá mốc"; sau khi thêm mốc thứ hai thì có, và "Xoá" tài sản trong menu S7 biến mất.
+- [x] Tài sản đã ngừng theo dõi vẫn sửa và xoá được mốc.
 
 **Biểu đồ**
-- [ ] Tài sản có 1 mốc không có biểu đồ; có từ 2 mốc thì có, kèm ngày đầu và ngày cuối.
-- [ ] "FPT" ghi "Giá 1 cổ phiếu" và mô tả "Biểu đồ giá 1 cổ phiếu từ … đến …, từ 85.000 ₫ đến 90.000 ₫"; tài sản Tiền gửi ghi "Giá trị".
+- [x] Tài sản có 1 mốc không có biểu đồ; có từ 2 mốc thì có, kèm ngày đầu và ngày cuối.
+- [x] "FPT" ghi "Giá 1 cổ phiếu" và mô tả "Biểu đồ giá 1 cổ phiếu từ … đến …, từ 85.000 ₫ đến 90.000 ₫"; tài sản Tiền gửi ghi "Giá trị".
 
 **Chung**
-- [ ] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Database vẫn version 2, không có file schema mới.
-- [ ] Không log số tiền, số lượng, giá, ngày; manifest vẫn không có `INTERNET`.
-- [ ] Đã kiểm trên máy thật ở chế độ sáng và tối (bản mẫu là HTML, không phải ảnh); dữ liệu test được dọn.
+- [x] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Database vẫn version 2, không có file schema mới.
+- [x] Không log số tiền, số lượng, giá, ngày; manifest vẫn không có `INTERNET`.
+- [x] Đã kiểm trên máy thật ở chế độ sáng và tối (bản mẫu là HTML, không phải ảnh); dữ liệu test được dọn.
 
 ## Open Questions
 

@@ -170,7 +170,7 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Verification:**
 - [x] `./gradlew testDebugUnitTest --tests '*ValuationSheet*' --tests '*AssetDetail*' --tests '*AddValuationFlowTest'`
 - [x] Cổng như Task 1
-- [ ] Manual (điện thoại, ở checkpoint): sheet không bị bàn phím che, bàn phím số, dấu chấm nghìn khi gõ.
+- [x] Manual (điện thoại, ở checkpoint): sheet không bị bàn phím che, bàn phím số, dấu chấm nghìn khi gõ.
 
 **Kết quả (2026-12-06):** Xong, trừ phần kiểm tay trên điện thoại (để đến checkpoint). Cổng xanh: 381 test (thêm 20); độ phủ `domain` + `data` không đổi (744/746 dòng, 358/388 nhánh) vì task này chỉ thêm presentation; lint 0 lỗi, 4 cảnh báo (như trước). Lần chạy cổng đầu, lint bị crash nội bộ khi phân tích `NoPermissionsManifestTest.kt` (lỗi của lint, file không đổi); chạy lại thì xanh.
 - Có 4 file mới: `ValuationSheetViewModel.kt`, `ValuationSheet.kt`, `ValuationSheetFields.kt` và `ValuationSheetState.kt` (trạng thái, chế độ, `ValuationMessage`). Mọi file dưới 200 dòng.
@@ -246,9 +246,9 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Estimated scope:** M
 
 ### Checkpoint: Hoàn tất F-006
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh; database vẫn version 2.
-- [ ] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
-- [ ] Manual trên điện thoại (sáng và tối), sao lưu DB trước và khôi phục sau:
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh; database vẫn version 2.
+- [x] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
+- [x] Manual trên điện thoại (sáng và tối), sao lưu DB trước và khôi phục sau:
   - thêm, thay, sửa và xoá mốc trên một tài sản mỗi cách định giá;
   - sheet khi bàn phím mở;
   - biểu đồ;
@@ -256,6 +256,17 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 
   Sau khi kiểm: bật lại chế độ tối, tắt giữ màn hình sáng.
 - [ ] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo.
+
+**Kết quả (2026-12-06):** Chờ người dùng duyệt.
+- Cổng xanh: 403 test, 0 lỗi; độ phủ `domain` + `data` 744/746 dòng (99,7%), 358/388 nhánh (92,3%); lint 0 lỗi, 4 cảnh báo (như trước). `app/schemas/…/AhaDatabase/` vẫn chỉ có `1.json`, `2.json`. Không có lệnh log nào trong `app/src/main`; manifest không có `INTERNET`.
+- Thêm `AddValuationFlowTest.aNewQuantityBecomesTheQuantityAndTheAverageCostOnTheDetail` và kiểm dòng định giá sau khi lưu, để phủ đầu-cuối hai tiêu chí trong spec trước đó chỉ phủ ở domain.
+- Mọi tiêu chí Success Criteria của spec đã đánh dấu.
+- Kiểm trên điện thoại (Android 15), sao lưu DB trước bằng `run-as` + `tar` (version 2, 2 nền tảng, 0 tài sản):
+  - Chế độ tối: tạo "FPT" (1.000 × 85.000). Sheet điền sẵn và có dòng "Ngày này đã có mốc 85.000.000 ₫, lưu sẽ thay mốc đó.". Gõ 850.000 → "+765.000.000 ₫" màu tăng và cảnh báo +900% màu cảnh báo; bàn phím số, sheet nằm trên bàn phím, dấu chấm nghìn khi gõ. Lưu 90.000 → thay mốc cùng ngày, snackbar "Đã lưu giá trị 90.000.000 ₫ ngày 06/12/2026". Thêm mốc 01/12 giá 85.000 → chỉ vào lịch sử, biểu đồ hiện với nhãn "Giá 1 cổ phiếu" và đúng câu mô tả. S9: "Sửa mốc định giá", "+5.000.000 ₫ so với trước khi sửa", chọn ngày 01/12 → "Ngày này đã có mốc định giá", lưu → snackbar "Đã lưu mốc ngày 06/12/2026". Xoá mốc → hộp thoại "Xoá mốc ngày 06/12/2026?", về 85.000.000 ₫, snackbar "Đã xoá mốc ngày 06/12/2026". Mốc duy nhất không có "Xoá mốc"; vuốt đóng khi đã sửa số → "Bỏ thay đổi?"; menu: Sửa · Cập nhật giá · Ngừng theo dõi · Xoá.
+  - Chế độ sáng: sheet S8, biểu đồ, S9 với mức giảm màu `loss` và cảnh báo -22%.
+  - Dọn dữ liệu: dừng app, khôi phục bản sao lưu; bốn file DB giống hệt bản sao lưu (so mã băm); app mở lại thấy "Chưa có tài sản nào". Bật lại chế độ tối, tắt giữ màn hình sáng (`stay_on_while_plugged_in` = 0). Trên máy giờ là bản build F-006.
+  - Điểm cần người dùng nhìn lại: khi sheet mở từ một dòng lịch sử, nút "Quay lại" phía sau có vòng tròn sáng như đang được focus.
+
 
 ## Đối chiếu tiêu chí của spec → task
 
