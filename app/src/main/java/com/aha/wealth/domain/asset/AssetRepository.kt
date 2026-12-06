@@ -1,6 +1,7 @@
 package com.aha.wealth.domain.asset
 
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 interface AssetRepository {
     fun observeAll(): Flow<List<AssetWithValue>>
@@ -27,6 +28,23 @@ interface AssetRepository {
 
     /** Removes the asset and, by cascade, its valuations. */
     suspend fun delete(id: String)
+
+    suspend fun getValuation(id: String): Valuation?
+
+    suspend fun findValuationOn(
+        assetId: String,
+        date: LocalDate,
+    ): Valuation?
+
+    /** Adds [valuation]; the valuation [replacingId] names is removed in the same transaction (V2). */
+    suspend fun addValuation(
+        valuation: Valuation,
+        replacingId: String? = null,
+    )
+
+    suspend fun updateValuation(valuation: Valuation)
+
+    suspend fun deleteValuation(id: String)
 }
 
 data class AssetWithValue(

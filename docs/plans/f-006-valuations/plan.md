@@ -51,13 +51,18 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Description:** Thêm vào `AssetRepository` 5 hàm ghi mốc, cài đặt cho `RoomAssetRepository` (DAO thêm truy vấn mốc theo ngày, `@Transaction` thay mốc, `@Update`, xoá theo id) và cho `InMemoryAssetRepository`. Task này chưa có use case.
 
 **Acceptance criteria:**
-- [ ] `addValuation(v, replacingId = id cũ)` xoá mốc cũ và chèn mốc mới trong một transaction. Nếu bước chèn lỗi (ví dụ `assetId` không tồn tại, vi phạm khoá ngoại) thì mốc cũ vẫn còn.
-- [ ] `findValuationOn(assetId, date)` trả mốc của đúng tài sản và đúng ngày. `updateValuation` đổi ngày và các số, giữ `id`. `deleteValuation` chỉ xoá mốc đó.
-- [ ] Sau khi thêm một mốc mới hơn, `observeById` trả giá trị mới. Thêm một mốc cũ hơn thì giá trị hiện tại không đổi (A8).
+- [x] `addValuation(v, replacingId = id cũ)` xoá mốc cũ và chèn mốc mới trong một transaction. Nếu bước chèn lỗi (ví dụ `assetId` không tồn tại, vi phạm khoá ngoại) thì mốc cũ vẫn còn.
+- [x] `findValuationOn(assetId, date)` trả mốc của đúng tài sản và đúng ngày. `updateValuation` đổi ngày và các số, giữ `id`. `deleteValuation` chỉ xoá mốc đó.
+- [x] Sau khi thêm một mốc mới hơn, `observeById` trả giá trị mới. Thêm một mốc cũ hơn thì giá trị hiện tại không đổi (A8).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*AssetDaoTest' --tests '*RoomAssetRepositoryTest'`
-- [ ] Cổng: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew testDebugUnitTest --tests '*AssetDaoTest' --tests '*RoomAssetRepositoryTest'`
+- [x] Cổng: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 342 test (thêm 5), độ phủ `domain` + `data` 659/661 dòng (99,7%), 307/332 nhánh (92,5%); lint 0 lỗi, 4 cảnh báo (như trước).
+- Test mới ở file riêng `RoomValuationWritesTest` (Room in-memory), vì `RoomAssetRepositoryTest` đã 215 dòng.
+- `replaceValuation` (`@Transaction`) xoá rồi chèn: chèn lỗi vì khoá ngoại thì mốc cũ còn nguyên (có test).
+- Test đỏ vì assertion trước: em thêm hàm rỗng vào `RoomAssetRepository` để test biên dịch được rồi mới cài đặt. Bản giả `InMemoryAssetRepository` cài đặt luôn vì nó là hạ tầng test.
 
 **Blocked by:** None — có thể bắt đầu ngay.
 
