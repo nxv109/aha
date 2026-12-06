@@ -1,5 +1,6 @@
 package com.aha.wealth.data.platform
 
+import com.aha.wealth.data.asset.RoomPlatformUsageReader
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformUsageReader
 import dagger.Binds
@@ -14,5 +15,5 @@ abstract class PlatformDataModule {
     abstract fun bindPlatformRepository(repository: RoomPlatformRepository): PlatformRepository
 
     @Binds
-    abstract fun bindPlatformUsageReader(reader: NoAssetsPlatformUsageReader): PlatformUsageReader
+    abstract fun bindPlatformUsageReader(reader: RoomPlatformUsageReader): PlatformUsageReader
 }

@@ -12,6 +12,7 @@
     <string name="platform_add">Thêm nền tảng</string>
     <string name="platform_list_intro">Nơi bạn đang giữ tài sản. Aha không lưu tên đăng nhập hay mật khẩu của các nền tảng này.</string>
     <string name="platform_asset_count" tools:ignore="PluralsCandidate">%1$d tài sản</string>
+    <string name="platform_asset_summary" tools:ignore="PluralsCandidate">%1$d tài sản · %2$s</string>
     <string name="platform_archived_header">Đã lưu trữ (%1$d)</string>
     <string name="platform_type_bank">Ngân hàng</string>
     <string name="platform_type_securities">Công ty chứng khoán</string>

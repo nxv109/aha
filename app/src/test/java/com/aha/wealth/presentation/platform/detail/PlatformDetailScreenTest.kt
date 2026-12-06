@@ -6,8 +6,18 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.AssetGroup
+import com.aha.wealth.domain.asset.AssetListItem
+import com.aha.wealth.domain.asset.AssetOverview
+import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.storedAsset
+import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformDetail
 import com.aha.wealth.domain.platform.PlatformHoldings
@@ -21,6 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -45,15 +56,41 @@ class PlatformDetailScreenTest {
         ),
     )
 
+    private fun assetItem(
+        id: String,
+        name: String,
+        value: String,
+        status: AssetStatus = AssetStatus.TRACKED,
+    ) = AssetListItem(
+        storedAsset(id, name, platformId = "m", status = status)
+            .copy(categoryId = "cash", valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null),
+        Valuation("v-$id", id, testToday, null, null, BigDecimal(value), "VND", ValuationSource.MANUAL, 1L),
+        "Ví MoMo",
+    )
+
+    private fun withAssets(): PlatformDetailUiState {
+        val tracked = assetItem("a", "Ví chính", "2000000")
+        val overview =
+            AssetOverview(
+                trackedCount = 1,
+                total = BigDecimal("2000000"),
+                groups = listOf(AssetGroup("cash", listOf(tracked), BigDecimal("2000000"), BigDecimal("100.0"))),
+                stopped = listOf(assetItem("b", "Ví cũ", "10000", AssetStatus.STOPPED)),
+            )
+        return loaded().copy(assets = overview)
+    }
+
     private fun show(
         state: PlatformDetailUiState,
         dialog: PlatformDetailDialog? = null,
+        stoppedExpanded: Boolean = false,
     ) {
         composeRule.setContent {
             AhaTheme {
                 PlatformDetailScreen(
                     state = state,
                     dialog = dialog,
+                    stoppedExpanded = stoppedExpanded,
                     actions =
                         PlatformDetailActions(
                             onBack = { calls += "back" },
@@ -64,6 +101,8 @@ class PlatformDetailScreenTest {
                             onConfirmArchive = { calls += "confirmArchive" },
                             onConfirmDelete = { calls += "confirmDelete" },
                             onDismissDialog = { calls += "dismiss" },
+                            onOpenAsset = { calls += "asset:$it" },
+                            onToggleStopped = { calls += "toggleStopped" },
                         ),
                 )
             }
@@ -82,6 +121,33 @@ class PlatformDetailScreenTest {
         composeRule.onNodeWithText("Tổng giá trị").assertIsDisplayed()
         composeRule.onNodeWithText("0 ₫").assertIsDisplayed()
         composeRule.onNodeWithText("Chưa có tài sản").assertIsDisplayed()
+    }
+
+    @Test
+    fun theTrackedAssetsAreListedAndOpenTheirDetail() {
+        show(withAssets())
+
+        composeRule.onNodeWithText("Chưa có tài sản").assertDoesNotExist()
+        composeRule.onNodeWithText("Ví chính").performScrollTo().performClick()
+        composeRule.onNodeWithText("Ví cũ").assertDoesNotExist()
+
+        assertEquals(listOf("asset:a"), calls)
+    }
+
+    @Test
+    fun theStoppedAssetsSitInAFoldedGroup() {
+        show(withAssets())
+
+        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performScrollTo().performClick()
+
+        assertEquals(listOf("toggleStopped"), calls)
+    }
+
+    @Test
+    fun anOpenStoppedGroupShowsItsAssets() {
+        show(withAssets(), stoppedExpanded = true)
+
+        composeRule.onNodeWithText("Ví cũ").performScrollTo().assertIsDisplayed()
     }
 
     @Test

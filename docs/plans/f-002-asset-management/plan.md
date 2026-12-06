@@ -376,12 +376,12 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 **Description:** `RoomPlatformUsageReader` (A10) thay `NoAssetsPlatformUsageReader` trong `PlatformDataModule`; xoá bản cũ và test của nó, sửa `PlatformListViewModelTest`. Dòng nền tảng ở S1 thêm "{N} tài sản · {các nhóm}" và %; S3 liệt kê tài sản (dòng như S4, chạm mở S7) và nhóm "Đã ngừng theo dõi (n)".
 
 **Acceptance criteria:**
-- [ ] S1 hiện "Vietcombank · 200.000.000 ₫ · 1 tài sản · Tiền gửi" và % trên tổng tài sản; tối đa 2 tên nhóm, còn nữa thì "…".
-- [ ] S3 của Vietcombank liệt kê "Sổ tiết kiệm 12 tháng", chạm mở S7. Lưu trữ khi còn tài sản đang theo dõi → "Còn 1 tài sản đang theo dõi..."; nền tảng từng có tài sản (kể cả đã ngừng) không còn "Xoá".
-- [ ] Tài sản đã ngừng không tính vào tổng và số tài sản của nền tảng.
+- [x] S1 hiện "Vietcombank · 200.000.000 ₫ · 1 tài sản · Tiền gửi" và % trên tổng tài sản; tối đa 2 tên nhóm, còn nữa thì "…".
+- [x] S3 của Vietcombank liệt kê "Sổ tiết kiệm 12 tháng", chạm mở S7. Lưu trữ khi còn tài sản đang theo dõi → "Còn 1 tài sản đang theo dõi..."; nền tảng từng có tài sản (kể cả đã ngừng) không còn "Xoá".
+- [x] Tài sản đã ngừng không tính vào tổng và số tài sản của nền tảng.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 - [ ] Manual: điện thoại, R4 chặn lưu trữ với dữ liệu thật (mục F-001 còn chưa kiểm được trên máy).
 
 **Blocked by:** Task 5 (cần S7 để chạm vào); dùng Task 3
@@ -393,6 +393,15 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 - Test: `RoomPlatformUsageReaderTest` (mới), `PlatformListScreenTest`, `PlatformDetailScreenTest`, `PlatformListViewModelTest`
 
 **Estimated scope:** M (đổi `PlatformHoldings` chạm 7 file đang dùng `PlatformUsageReader`; đếm lại bằng `grep -rln PlatformHoldings app/src` lúc bắt đầu)
+
+**Kết quả (2026-12-06):**
+- `RoomPlatformUsageReader` (data/asset) thay `NoAssetsPlatformUsageReader` trong `PlatformDataModule`; bản cũ và test của nó đã xoá. Tổng và số tài sản chỉ tính tài sản đang theo dõi, cộng bằng `BigDecimal` trong Kotlin (không dùng `SUM` của SQLite trên cột chuỗi). `activeAssetCount` / `hasAnyAsset` là hai truy vấn mới trong `AssetDao`.
+- `PlatformHoldings` thêm `categoryIds` (nhóm theo giá trị giảm dần, bằng nhau theo thứ tự nhóm), có giá trị mặc định nên 21 chỗ đang tạo nó không phải sửa. `PlatformListItem` thêm `sharePercent` (A9, dùng chung `SharePercent` với S4).
+- S1: dòng phụ "{N} tài sản · {nhóm}" (tối đa 2 tên, ngăn cách ", ", còn nữa thì "…", theo bản mẫu `AssetList.dc.html`), dưới tổng là "{x,x}%". Nền tảng không có tài sản giữ "0 tài sản"; khi chưa theo dõi gì thì không hiện %.
+- S3: `ObserveAssetsUseCase(platformId)` lọc theo nền tảng; `AssetOverview.tracked` là danh sách phẳng theo giá trị giảm dần. S3 dùng lại `AssetRow` và `StoppedHeader` của S4; nhóm "Đã ngừng theo dõi (n)" mặc định thu gọn.
+- Test: `RoomPlatformUsageReaderTest` (4), `ObservePlatformsUseCaseTest` (+2, sửa 1 test so cả đối tượng), `ObserveAssetsUseCaseTest` (+1), `PlatformListScreenTest` (+3), `PlatformDetailScreenTest` (+3), `PlatformDetailViewModelTest` (+1, test cũ chỉ còn so phần `detail` vì `Loaded` có thêm tài sản và một lần đổi tên có thể phát hai lần), `PlatformAssetsFlowTest` (2: S1 → S3 → S7; R4 chặn lưu trữ, R6 ẩn "Xoá"). 323 → 337 test, 99,8% dòng / 92,3% nhánh.
+- Như Task 10, test màn S3 chỉ chạy được sau khi có code (đổi chữ ký `PlatformDetailActions`).
+- Manual R4 trên máy: làm cùng checkpoint Hoàn tất (ghi ở đó).
 
 ### Checkpoint: Hoàn tất F-002
 - [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.

@@ -33,6 +33,42 @@ class ObservePlatformsUseCaseTest {
     private fun List<PlatformListItem>.names() = map { it.platform.name }
 
     @Test
+    fun eachPlatformShowsItsShareOfAllTrackedAssets() =
+        runTest {
+            val repository =
+                InMemoryPlatformRepository(
+                    listOf(platform("vcb", "Vietcombank"), platform("tcbs", "TCBS"), platform("e", "Trống")),
+                )
+            val holdings =
+                mapOf(
+                    "vcb" to PlatformHoldings(BigDecimal("200000000"), 1),
+                    "tcbs" to PlatformHoldings(BigDecimal("85000000"), 1),
+                )
+
+            val shares = useCase(repository, holdings)().first().active.associate { it.platform.id to it.sharePercent }
+
+            assertEquals(
+                mapOf("vcb" to BigDecimal("70.2"), "tcbs" to BigDecimal("29.8"), "e" to BigDecimal("0.0")),
+                shares,
+            )
+        }
+
+    @Test
+    fun withNothingTrackedNoShareIsShown() =
+        runTest {
+            val repository = InMemoryPlatformRepository(listOf(platform("vcb", "Vietcombank")))
+
+            assertEquals(
+                null,
+                useCase(repository)()
+                    .first()
+                    .active
+                    .single()
+                    .sharePercent,
+            )
+        }
+
+    @Test
     fun activePlatformsAreSortedByVietnameseAlphabet() =
         runTest {
             val names = listOf("Đông", "Ân", "Dung", "Ăn", "An")
@@ -89,8 +125,16 @@ class ObservePlatformsUseCaseTest {
 
             assertEquals(
                 listOf(
-                    PlatformListItem(platform("m", "MoMo"), PlatformHoldings(BigDecimal("250000"), 3)),
-                    PlatformListItem(platform("v", "Vietcombank"), PlatformHoldings(BigDecimal.ZERO, 0)),
+                    PlatformListItem(
+                        platform("m", "MoMo"),
+                        PlatformHoldings(BigDecimal("250000"), 3),
+                        BigDecimal("100.0"),
+                    ),
+                    PlatformListItem(
+                        platform("v", "Vietcombank"),
+                        PlatformHoldings(BigDecimal.ZERO, 0),
+                        BigDecimal("0.0"),
+                    ),
                 ),
                 groups.active,
             )

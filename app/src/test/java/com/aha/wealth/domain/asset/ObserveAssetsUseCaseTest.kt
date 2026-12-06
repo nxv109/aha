@@ -51,6 +51,27 @@ class ObserveAssetsUseCaseTest {
         }
 
     @Test
+    fun onePlatformsAssetsComeAsOneListLargestFirstWithItsStoppedOnesApart() =
+        runTest {
+            val rows =
+                listOf(
+                    asset("fpt", "FPT", "stock", platformId = "tcbs") to "100",
+                    asset("sav", "Sổ tiết kiệm", "deposit") to "600",
+                    asset("gold", "Vàng", "gold") to "600",
+                    asset("old", "Sổ cũ", "deposit", status = AssetStatus.STOPPED) to "50",
+                    asset("cash", "Ăn trưa", "cash") to "10",
+                )
+            val repository =
+                InMemoryAssetRepository(rows.map { it.first }, rows.map { (asset, value) -> valueOf(asset.id, value) })
+
+            val overview = ObserveAssetsUseCase(repository, platforms)("vcb").first()
+
+            assertEquals(listOf("Sổ tiết kiệm", "Vàng", "Ăn trưa"), overview.tracked.map { it.asset.name })
+            assertEquals(listOf("old"), overview.stopped.map { it.asset.id })
+            assertEquals(BigDecimal("1210"), overview.total)
+        }
+
+    @Test
     fun equalValuesFallBackToVietnameseNameOrderAndEqualGroupsToTheFixedGroupOrder() =
         runTest {
             val overview =

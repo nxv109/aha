@@ -20,6 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -71,6 +72,41 @@ class PlatformListScreenTest {
             .onNode(hasText("Vietcombank") and hasText("0 ₫") and hasText("0 tài sản"))
             .assertIsDisplayed()
         composeRule.onNodeWithText("Chưa có nền tảng nào", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aRowWithAssetsShowsTheirCountGroupsAndShare() {
+        val vcb =
+            item("v", "Vietcombank").copy(
+                holdings = PlatformHoldings(BigDecimal("200000000"), 1, listOf("deposit")),
+                sharePercent = BigDecimal("70.2"),
+            )
+        show(PlatformListUiState(isLoading = false, active = listOf(vcb)))
+
+        composeRule
+            .onNode(
+                hasText("Vietcombank") and hasText("200.000.000\u00A0₫") and hasText("1 tài sản · Tiền gửi") and
+                    hasText("70,2%"),
+            ).assertIsDisplayed()
+    }
+
+    @Test
+    fun atMostTwoGroupsAreNamedAndMoreAreElided() {
+        val vcb =
+            item("v", "Vietcombank").copy(
+                holdings = PlatformHoldings(BigDecimal("9"), 4, listOf("deposit", "gold", "cash")),
+                sharePercent = BigDecimal("100.0"),
+            )
+        show(PlatformListUiState(isLoading = false, active = listOf(vcb)))
+
+        composeRule.onNodeWithText("4 tài sản · Tiền gửi, Vàng…", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun withoutAShareNoPercentIsShown() {
+        show(PlatformListUiState(isLoading = false, active = listOf(item("v", "Vietcombank"))))
+
+        composeRule.onNodeWithText("%", substring = true, useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

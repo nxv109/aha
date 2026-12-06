@@ -9,6 +9,11 @@ import java.text.Collator
 import java.util.Locale
 import javax.inject.Inject
 
+/** Largest value first; equal values by Vietnamese name order. */
+private val byValueThenName =
+    compareByDescending<AssetListItem> { it.current.value }
+        .thenBy(Collator.getInstance(Locale.forLanguageTag("vi-VN"))) { it.asset.name }
+
 data class AssetListItem(
     val asset: Asset,
     val current: Valuation,
@@ -29,19 +34,20 @@ data class AssetOverview(
     val stopped: List<AssetListItem>,
 ) {
     val isEmpty: Boolean get() = trackedCount == 0 && stopped.isEmpty()
+
+    /** Every tracked asset in one list, largest value first. */
+    val tracked: List<AssetListItem> get() = groups.flatMap { it.items }.sortedWith(byValueThenName)
 }
 
 class ObserveAssetsUseCase @Inject constructor(
     private val assets: AssetRepository,
     private val platforms: PlatformRepository,
 ) {
-    private val byValueThenName =
-        compareByDescending<AssetListItem> { it.current.value }
-            .thenBy(Collator.getInstance(Locale.forLanguageTag("vi-VN"))) { it.asset.name }
-
-    operator fun invoke(): Flow<AssetOverview> =
-        combine(assets.observeAll(), platforms.observeAll()) { rows, platformList ->
+    /** Every asset, or only those on [platformId]. */
+    operator fun invoke(platformId: String? = null): Flow<AssetOverview> =
+        combine(assets.observeAll(), platforms.observeAll()) { all, platformList ->
             val names = platformList.associate { it.id to it.name }
+            val rows = if (platformId == null) all else all.filter { it.asset.platformId == platformId }
             val items = rows.map { AssetListItem(it.asset, it.current, names[it.asset.platformId].orEmpty()) }
             val (tracked, stopped) = items.partition { it.asset.status == AssetStatus.TRACKED }
             val total = tracked.sumOf { it.current.value }

@@ -89,6 +89,7 @@ fun AhaNavHost(
             PlatformDetailRoute(
                 onBack = { navController.popBackStack() },
                 onEdit = { navController.navigate(PlatformRoutes.edit(it)) },
+                onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
             )
         }
         composable(PlatformRoutes.EDIT) {

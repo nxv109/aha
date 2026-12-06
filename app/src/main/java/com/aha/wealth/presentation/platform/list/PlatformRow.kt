@@ -1,6 +1,7 @@
 package com.aha.wealth.presentation.platform.list
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -10,13 +11,17 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.MoneyText
+import com.aha.wealth.domain.platform.PlatformHoldings
 import com.aha.wealth.domain.platform.PlatformListItem
+import com.aha.wealth.presentation.asset.AssetFormat
+import com.aha.wealth.presentation.asset.categoryLabelRes
 import com.aha.wealth.presentation.platform.icon
 import com.aha.wealth.presentation.platform.labelRes
 
@@ -36,14 +41,32 @@ internal fun PlatformRow(
             Icon(platform.type.icon, contentDescription = stringResource(platform.type.labelRes))
         },
         headlineContent = { Text(platform.name) },
-        supportingContent = {
-            Text(stringResource(R.string.platform_asset_count, item.holdings.assetCount))
-        },
+        supportingContent = { Text(holdingsSummary(item.holdings)) },
         trailingContent = {
-            MoneyText(amount = item.holdings.totalValue, style = MaterialTheme.typography.bodyLarge)
+            Column(horizontalAlignment = Alignment.End) {
+                MoneyText(amount = item.holdings.totalValue, style = MaterialTheme.typography.bodyLarge)
+                item.sharePercent?.let {
+                    Text(
+                        text = stringResource(R.string.asset_share_percent, AssetFormat.percent(it)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         },
     )
 }
+
+/** "{N} tài sản · {nhóm}", naming at most two groups by value and eliding the rest. */
+@Composable
+private fun holdingsSummary(holdings: PlatformHoldings): String {
+    if (holdings.categoryIds.isEmpty()) return stringResource(R.string.platform_asset_count, holdings.assetCount)
+    val names = holdings.categoryIds.take(MAX_NAMED_GROUPS).map { stringResource(categoryLabelRes(it)) }
+    val groups = names.joinToString(", ") + if (holdings.categoryIds.size > MAX_NAMED_GROUPS) "…" else ""
+    return stringResource(R.string.platform_asset_summary, holdings.assetCount, groups)
+}
+
+private const val MAX_NAMED_GROUPS = 2
 
 @Composable
 internal fun ArchivedHeader(
