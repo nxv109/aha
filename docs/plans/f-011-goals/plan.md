@@ -255,9 +255,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - `ObserveGoalSharesUseCase(): Flow<GoalShares>`: mục tiêu có đã có > 0 (mọi trạng thái) theo đã có giảm dần rồi tên, `SharePercent` trên tổng; dòng chưa phân bổ.
 
 **Acceptance criteria:**
-- [ ] Bộ mẫu của spec (A 200tr, B 50tr, FPT 85tr; "Quỹ khẩn cấp" 60% A + 100% B): đã có 170.000.000, 85%; chia sẻ 50,7%; chưa phân bổ 165.000.000 (49,3%).
-- [ ] Cập nhật giá A thành 210tr (repository giả) → phát lại 176.000.000, 88%. Ngừng theo dõi B → B góp 0, tổng tài sản theo `ObserveAssetsUseCase`.
-- [ ] Chạy trên `@DefaultDispatcher`; tổng tài sản = 0 thì `allocatedShare = null`.
+- [x] Bộ mẫu của spec (A 200tr, B 50tr, FPT 85tr; "Quỹ khẩn cấp" 60% A + 100% B): đã có 170.000.000, 85%; chia sẻ 50,7%; chưa phân bổ 165.000.000 (49,3%).
+- [x] Cập nhật giá A thành 210tr (repository giả) → phát lại 176.000.000, 88%. Ngừng theo dõi B → B góp 0, tổng tài sản theo `ObserveAssetsUseCase`.
+- [x] Chạy trên `@DefaultDispatcher`; tổng tài sản = 0 thì `allocatedShare = null`.
 
 **Verification:** cổng đầy đủ.
 
@@ -266,6 +266,11 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched (mới):** `domain/goal/ObserveGoalsUseCase.kt`, `ObserveGoalSharesUseCase.kt`, `domain/goal/GoalSample.kt` (test, bộ mẫu của spec). Test: `ObserveGoalsUseCaseTest`, `ObserveGoalSharesUseCaseTest`.
 
 **Estimated scope:** M.
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 848 test; độ phủ 98,8% dòng, 92,6% nhánh; lint 7 cảnh báo có sẵn.
+- `allocatedAssetsOf(goalId, allocations, overview)` (`domain/goal/GoalAssets.kt`) ghép phân bổ với `AssetOverview` (cả `tracked` và `stopped`), bỏ qua phân bổ của tài sản không còn. T8 dùng lại.
+- `ObserveGoalSharesUseCase` không cần `Clock` / `ZoneId` (không có gợi ý nhịp hay hạn), nên constructor chỉ có repository, `ObserveAssetsUseCase` và dispatcher.
+- Dữ liệu mẫu của spec ở `GoalSample` (test), dựng từ `DashboardSample`.
 
 #### Task 8: Use case đọc cho G-S2 và S7
 
