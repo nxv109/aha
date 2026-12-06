@@ -1,6 +1,6 @@
 # Implementation Plan: F-008 — Cảnh báo số liệu cũ
 
-**Trạng thái:** Đã duyệt 2026-12-06 (kèm phạm vi thêm: vỏ S-S1, và hai lựa chọn kỹ thuật ở Open Questions). Đã làm xong 10 task theo `/nxv:build auto`, chờ duyệt để push và mở PR.
+**Trạng thái:** Đã duyệt 2026-12-06 (kèm phạm vi thêm: vỏ S-S1, và hai lựa chọn kỹ thuật ở Open Questions). Đã làm xong 10 task theo `/nxv:build auto`, đã mở PR #11.
 
 Spec: [`docs/specs/f-008-stale-data/spec.md`](../../specs/f-008-stale-data/spec.md) (rev 1, đã duyệt 2026-12-06) · Spec liên quan: [`f-019`](../../specs/f-019-settings/spec.md) (vỏ S-S1) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) (rev 2) · Plan trước: [`f-007`](../f-007-dashboard/plan.md)
 
@@ -375,7 +375,7 @@ Kết quả:
 
 ### Checkpoint: Hoàn tất
 - [x] Mọi Success Criteria đạt; cổng xanh (701 test, dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như cũ).
-- [ ] Tóm tắt bằng tiếng Việt, chờ duyệt rồi mới push và mở PR vào `upstream/main`.
+- [x] Tóm tắt bằng tiếng Việt, chờ duyệt rồi mới push và mở PR vào `upstream/main` (PR #11).
 
 ## Đối chiếu Success Criteria → Task
 
