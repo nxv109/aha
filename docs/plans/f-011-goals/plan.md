@@ -106,9 +106,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - `GoalDeadline.monthsLeft(targetMonth, today)` (dòng hạn) và `GoalOrder` (M12, `Collator` tiếng Việt).
 
 **Acceptance criteria:**
-- [ ] M1: tên 50 ký tự được, 51 lỗi; tên chỉ có khoảng trắng lỗi; số tiền "0", "", "1,5" lỗi, "1" được; mô tả 501 ký tự lỗi, rỗng thành `null`.
-- [ ] M2: tạo với 11/2026 (hôm nay 06/12/2026) lỗi, 12/2026 được; sửa giữ 10/2026 được, đổi sang 11/2026 lỗi.
-- [ ] M12: `ACTIVE` theo hạn tăng dần, không hạn xuống cuối, cùng hạn theo tên ("Ă" sau "A"); `PAUSED` / `COMPLETED` theo `statusChangedAt` mới nhất trước. `monthsLeft(06/2027, 06/12/2026) = 6`, tháng này = 0, quá hạn < 0.
+- [x] M1: tên 50 ký tự được, 51 lỗi; tên chỉ có khoảng trắng lỗi; số tiền "0", "", "1,5" lỗi, "1" được; mô tả 501 ký tự lỗi, rỗng thành `null`.
+- [x] M2: tạo với 11/2026 (hôm nay 06/12/2026) lỗi, 12/2026 được; sửa giữ 10/2026 được, đổi sang 11/2026 lỗi.
+- [x] M12: `ACTIVE` theo hạn tăng dần, không hạn xuống cuối, cùng hạn theo tên ("Ă" sau "A"); `PAUSED` / `COMPLETED` theo `statusChangedAt` mới nhất trước. `monthsLeft(06/2027, 06/12/2026) = 6`, tháng này = 0, quá hạn < 0.
 
 **Verification:** `./gradlew testDebugUnitTest --tests 'com.aha.wealth.domain.goal.*'`, sau đó cổng đầy đủ.
 
@@ -117,6 +117,10 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched (mới):** `domain/goal/Goal.kt` (`Goal`, `GoalStatus`, `GoalAllocation`), `GoalInput.kt`, `GoalValidation.kt` (kèm `GoalError`), `GoalOrder.kt` (kèm `GoalDeadline`). Test: `GoalValidationTest`, `GoalOrderTest`.
 
 **Estimated scope:** M (hàm thuần).
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 791 test; độ phủ `domain` + `data` 98,6% dòng, 93,8% nhánh; lint 7 cảnh báo có sẵn.
+- `GoalStatus.canBecome(next)` giữ M3; `GoalValidation.targetAmount` dùng `DecimalInput.parse` rồi chặn số lẻ và số ≤ 0; `GoalValidation.description` đổi mô tả rỗng thành `null`.
+- `GoalOrder.byLatestChange` dùng cho cả nhóm tạm dừng và nhóm đã xong.
 
 #### Task 2: Phép tính tiến độ trong `domain/goal/allocation`
 
