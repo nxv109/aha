@@ -93,11 +93,11 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `AssetCategory` thêm `isDefault`, `name`, `status`, `sortOrder`; `units` lấy từ `DefaultAssetCategories` khi mặc định, `[UNIT]` khi tự tạo; `allows()` giữ nguyên. Thêm `AssetCategoryStatus`, interface `AssetCategoryRepository` (`observeAll()`, `get(id)`), `RoomAssetCategoryRepository` + mapping, binding trong `AssetDataModule`, và `InMemoryAssetCategoryRepository` cho test. `DefaultAssetCategories` chỉ còn định nghĩa 9 nhóm. Chưa ai gọi repository: các task sau chuyển chỗ gọi sang.
 
 **Acceptance criteria:**
-- [ ] `observeAll()` trả 9 nhóm theo `sortOrder`, nhóm mặc định có đúng đơn vị và cách định giá như F-002 (`DefaultAssetCategoriesTest` vẫn xanh).
-- [ ] Một dòng nhóm tự tạo chèn bằng DAO được đọc ra với `units = [UNIT]`, cho cả hai cách định giá.
+- [x] `observeAll()` trả 9 nhóm theo `sortOrder`, nhóm mặc định có đúng đơn vị và cách định giá như F-002 (`DefaultAssetCategoriesTest` vẫn xanh).
+- [x] Một dòng nhóm tự tạo chèn bằng DAO được đọc ra với `units = [UNIT]`, cho cả hai cách định giá.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 1
 
@@ -107,6 +107,11 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `data/asset/RoomAssetCategoryRepositoryTest.kt` (mới), `domain/asset/InMemoryAssetCategoryRepository.kt` (mới)
 
 **Estimated scope:** M
+
+**Kết quả:**
+- `AssetCategory` thêm `isDefault`, `name`, `status`, `sortOrder`, `archivedAt`, `createdAt`, `updatedAt`. Các trường mới có giá trị mặc định, nên những chỗ đang dựng nhóm mặc định không phải sửa. `AssetCategory.CUSTOM_UNITS = [UNIT]`.
+- `AssetCategoryRepository` (`observeAll`, `get`), `RoomAssetCategoryRepository` có mapping `AssetCategoryEntity.toDomain()`: nhóm mặc định lấy đơn vị từ `DefaultAssetCategories`, nhóm tự tạo nhận `[UNIT]`. Binding nằm trong `AssetDataModule`. Test có `InMemoryAssetCategoryRepository` và hàm `customCategory(...)`.
+- Cổng: 479 test, 98,8% dòng, 92,1% nhánh. Nhánh còn hụt là trường hợp `is_default = 1` với id lạ, không xảy ra được.
 
 #### Task 3: Hàm kiểm và use case tạo / sửa tài sản đọc nhóm từ repository
 
