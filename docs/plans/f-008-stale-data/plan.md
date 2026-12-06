@@ -194,9 +194,9 @@ Cổng xanh, 665 test, độ phủ dòng 99,1 %, nhánh 94,3 %, lint 6 cảnh b�
 **Description:** `ObserveQuickUpdateRowsUseCase` đọc thêm `AssetCategoryRepository`, `Clock`, `ZoneId` và điền `QuickUpdateRow.staleDays`. `RowHeader` hiện `StaleBadge` dưới dòng "Lần trước".
 
 **Acceptance criteria:**
-- [ ] Use case: dòng của tài sản cũ có `staleDays` đúng, tài sản khác `null`.
-- [ ] UI: dòng cũ có "Số liệu cũ 38 ngày" trong nhãn gộp của phần đầu dòng.
-- [ ] Test F-005 hiện có vẫn xanh.
+- [x] Use case: dòng của tài sản cũ có `staleDays` đúng, tài sản khác `null`.
+- [x] UI: dòng cũ có "Số liệu cũ 38 ngày" trong nhãn gộp của phần đầu dòng.
+- [x] Test F-005 hiện có vẫn xanh.
 
 **Verification:** cổng đầy đủ.
 
@@ -205,6 +205,8 @@ Cổng xanh, 665 test, độ phủ dòng 99,1 %, nhánh 94,3 %, lint 6 cảnh b�
 **Files likely touched:** `domain/quickupdate/ObserveQuickUpdateRowsUseCase.kt`, `domain/quickupdate/QuickUpdateDraft.kt`, `presentation/quickupdate/QuickUpdateCards.kt`. Test: `ObserveQuickUpdateRowsUseCaseTest`, `QuickUpdateScreenTest`.
 
 **Estimated scope:** S
+
+Kết quả: `QuickUpdateRow.staleDays`; `ObserveQuickUpdateRowsUseCase` lấy ngưỡng theo nhóm và ngày hôm nay mỗi lần phát; dấu nằm dưới dòng "Lần trước" trong nút gộp của tiêu đề dòng. 2 test mới, cổng xanh (667 test, dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như cũ).
 
 #### Task 5: Dải ở S7 — Chi tiết tài sản
 

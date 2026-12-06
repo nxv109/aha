@@ -4,10 +4,11 @@ import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.Valuation
 import java.time.LocalDate
 
-/** One tracked asset on S8 with its current (newest) valuation. */
+/** One tracked asset on S8 with its current (newest) valuation and, when stale, its age in days (F-008). */
 data class QuickUpdateRow(
     val asset: Asset,
     val current: Valuation,
+    val staleDays: Int? = null,
 ) {
     /** U3: the newest valuation is after [date], so the row is read-only and writes nothing. */
     fun isLocked(date: LocalDate): Boolean = current.valuationDate.isAfter(date)
