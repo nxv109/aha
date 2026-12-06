@@ -381,4 +381,28 @@ class DashboardFlowTest {
         waitFor(hasText("Ngày cập nhật: ${AssetFormat.date(today)}"))
         composeRule.onNodeWithText("Số liệu cũ 38 ngày", useUnmergedTree = true).assertExists()
     }
+
+    @Test
+    fun theGearOpensTheSettingsWhoseRowsOpenTheThresholdsAndTheGroups() {
+        waitFor(hasText("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn."))
+        composeRule.onNodeWithContentDescription("Cài đặt").performClick()
+
+        waitFor(hasText("Cấu trúc dữ liệu"))
+        composeRule.onNode(hasText("Phiên bản") and hasText("0.1.0")).assertExists()
+        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v5")).assertExists()
+        composeRule.onNode(hasText("Tổng quan") and tabRole).assertDoesNotExist()
+        composeRule.onNode(hasText("Ngưỡng số liệu cũ") and hasClickAction()).performClick()
+        waitFor(hasText("Tài sản chưa có mốc định giá mới quá số ngày này sẽ được đánh dấu số liệu cũ."))
+
+        pressBack()
+        waitFor(hasText("Cấu trúc dữ liệu"))
+        composeRule.onNode(hasText("Nhóm tài sản") and hasClickAction()).performClick()
+        waitFor(hasText("Chưa có nhóm nào của bạn"))
+
+        pressBack()
+        waitFor(hasText("Cấu trúc dữ liệu"))
+        pressBack()
+        waitFor(hasText("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn."))
+        composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).assertIsSelected()
+    }
 }

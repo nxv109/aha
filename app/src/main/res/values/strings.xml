@@ -84,6 +84,14 @@
     <string name="stale_summary_count" tools:ignore="PluralsCandidate">%1$d tài sản</string>
     <string name="stale_summary_rest">\u0020số liệu cũ · %1$s%% tổng tài sản</string>
     <string name="stale_summary_label" tools:ignore="PluralsCandidate">%1$d tài sản số liệu cũ, %2$s phần trăm tổng tài sản. Mở cập nhật nhanh</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_data">Dữ liệu</string>
+    <string name="settings_section_about">Giới thiệu</string>
+    <string name="settings_version">Phiên bản</string>
+    <string name="settings_database">Cấu trúc dữ liệu</string>
+    <string name="settings_database_value">v%1$d</string>
+    <string name="settings_footer_lead">Dữ liệu chỉ nằm trên máy này.</string>
+    <string name="settings_footer_rest">Aha dùng được khi không có mạng và không gửi số liệu của bạn đi đâu.</string>
     <string name="stale_thresholds_title">Ngưỡng số liệu cũ</string>
     <string name="stale_thresholds_intro">Tài sản chưa có mốc định giá mới quá số ngày này sẽ được đánh dấu số liệu cũ.</string>
     <string name="stale_threshold_days" tools:ignore="PluralsCandidate">%1$d ngày</string>

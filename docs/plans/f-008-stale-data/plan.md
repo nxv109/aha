@@ -321,9 +321,9 @@ Kết quả: route `settings/stale-thresholds` trong `SettingsNavigation.kt` (`s
 - Mỗi nhóm có tiêu đề nhỏ và một thẻ (`AhaRadius.card`), dòng cao tối thiểu `AhaSize.touchTarget`, giữa các dòng có đường kẻ. Không có nhóm Hiển thị, Bảo mật, Nhắc nhở (thuộc F-009, F-018, F-019).
 
 **Acceptance criteria:**
-- [ ] UI: đúng hai nhóm theo thứ tự, đúng dòng và giá trị, có chân trang; không có dòng của chức năng chưa có.
-- [ ] Luồng Hilt: S0 → bánh răng → S-S1 (không có thanh điều hướng dưới) → "Ngưỡng số liệu cũ" → S-T1 → quay lại → quay lại về S0. "Nhóm tài sản" mở màn quản lý nhóm.
-- [ ] Test F-007 và điều hướng hiện có vẫn xanh.
+- [x] UI: đúng hai nhóm theo thứ tự, đúng dòng và giá trị, có chân trang; không có dòng của chức năng chưa có.
+- [x] Luồng Hilt: S0 → bánh răng → S-S1 (không có thanh điều hướng dưới) → "Ngưỡng số liệu cũ" → S-T1 → quay lại → quay lại về S0. "Nhóm tài sản" mở màn quản lý nhóm.
+- [x] Test F-007 và điều hướng hiện có vẫn xanh.
 
 **Verification:** cổng đầy đủ.
 
@@ -332,6 +332,8 @@ Kết quả: route `settings/stale-thresholds` trong `SettingsNavigation.kt` (`s
 **Files likely touched:** `presentation/settings/SettingsScreen.kt` (mới), `presentation/dashboard/DashboardScreen.kt`, `core/navigation/SettingsNavigation.kt`, `core/navigation/AhaNavHost.kt`, `core/database/AhaDatabase.kt` (hằng version), `strings.xml`. Test: `SettingsScreenTest` (mới), `DashboardScreenTest`, `DashboardFlowTest`.
 
 **Estimated scope:** M
+
+Kết quả: bánh răng nằm cuối hàng chữ "aha." nên có ở mọi trạng thái của S0; route `settings` trong `settingsGraph`; `SettingsScreen` nhận `versionName` và `databaseVersion` làm tham số (route đọc `PackageManager` và `AHA_DATABASE_VERSION`), nên test UI không phụ thuộc bản build. Câu chữ theo spec F-019 (chân trang không có vế "khi chưa có sự đồng ý"). Thanh điều hướng dưới tự ẩn vì `settings` không phải tab. 6 test mới, gồm luồng Hilt S0 → Cài đặt → S-T1 → Nhóm tài sản → S0; cổng xanh (697 test, lint 6 cảnh báo như cũ).
 
 ### Phase 4: Nghiệm thu
 

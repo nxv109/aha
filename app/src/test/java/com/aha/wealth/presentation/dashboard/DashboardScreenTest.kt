@@ -65,6 +65,7 @@ class DashboardScreenTest {
     private val openedPlatforms = mutableListOf<String>()
     private var totalClicks = 0
     private var quickUpdateClicks = 0
+    private var settingsClicks = 0
 
     private fun show(state: DashboardUiState) {
         composeRule.setContent {
@@ -77,6 +78,7 @@ class DashboardScreenTest {
                     onOpenPlatform = { openedPlatforms += it },
                     onOpenAssets = { totalClicks++ },
                     onOpenQuickUpdate = { quickUpdateClicks++ },
+                    onOpenSettings = { settingsClicks++ },
                 )
             }
         }
@@ -251,6 +253,22 @@ class DashboardScreenTest {
         show(DashboardUiState.Content(dashboard))
 
         composeRule.onNodeWithText("số liệu cũ", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun theGearOpensTheSettings() {
+        show(DashboardUiState.Content(dashboard))
+
+        composeRule.onNodeWithContentDescription("Cài đặt").assertHasClickAction().performClick()
+
+        assertEquals(1, settingsClicks)
+    }
+
+    @Test
+    fun theGearIsThereWithNoAssetToo() {
+        show(DashboardUiState.Empty(stoppedOnly = false))
+
+        composeRule.onNodeWithContentDescription("Cài đặt").assertIsDisplayed()
     }
 
     @Test
