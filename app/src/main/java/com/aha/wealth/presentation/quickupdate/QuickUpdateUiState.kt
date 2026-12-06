@@ -1,7 +1,9 @@
 package com.aha.wealth.presentation.quickupdate
 
+import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.quickupdate.Progress
 import com.aha.wealth.domain.quickupdate.QuickUpdateRow
+import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.domain.quickupdate.RowEntry
 import java.math.BigDecimal
@@ -20,6 +22,15 @@ sealed interface QuickUpdateUiState {
         val progress: Progress = Progress(0, 0),
         /** U8: some row that is not locked is still untouched. */
         val canMarkRest: Boolean = false,
+        /** U2: the last day the picker offers. */
+        val today: LocalDate = date,
+        /** Goes up each time saving finds wrong numbers, so the screen moves to the first of them (U9). */
+        val errorFocusRequest: Int = 0,
+    ) : QuickUpdateUiState
+
+    /** S9: the quick update is saved; there is no way back to the fields. */
+    data class Saved(
+        val summary: QuickUpdateSummary,
     ) : QuickUpdateUiState
 }
 
@@ -37,4 +48,6 @@ data class QuickUpdateRowState(
     /** U11, shown while the row is edited and its numbers are valid. */
     val change: RowChange? = null,
     val newValue: BigDecimal? = null,
+    /** Shown once saving was tried, then kept up to date while the owner types (U9). */
+    val errors: Set<AssetError> = emptySet(),
 )

@@ -282,13 +282,21 @@ Còn lại trong task:
   - "Xong" và back quay về nơi đã mở S8.
 
 **Acceptance criteria:**
-- [ ] Không chọn được ngày mai. Chọn hôm qua làm dòng có mốc hôm nay thành khoá, và dòng đó mất số đã gõ.
-- [ ] Số lượng 0 → "Số lượng phải lớn hơn 0."; giá 0 → "Giá phải lớn hơn 0."; số tiền lẻ → "Số tiền phải là số nguyên từ 0 trở lên."; không lưu, cuộn tới dòng lỗi. Ví tiền mặt gõ 0 → lưu được.
-- [ ] S9 hiện "Đã cập nhật 2 tài sản", tổng trước → sau, thay đổi đúng; "Xong" về tab Tài sản.
+- [x] Không chọn được ngày mai. Chọn hôm qua làm dòng có mốc hôm nay thành khoá, và dòng đó mất số đã gõ.
+- [x] Số lượng 0 → "Số lượng phải lớn hơn 0."; giá 0 → "Giá phải lớn hơn 0."; số tiền lẻ → "Số tiền phải là số nguyên từ 0 trở lên."; không lưu, cuộn tới dòng lỗi. Ví tiền mặt gõ 0 → lưu được.
+- [x] S9 hiện "Đã cập nhật 2 tài sản", tổng trước → sau, thay đổi đúng; "Xong" về tab Tài sản.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*QuickUpdate*'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*QuickUpdate*'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 459 test (thêm 8); độ phủ `domain` + `data` 921/928 dòng (99,2%), 423/458 nhánh (92,4%); lint 0 lỗi, 6 cảnh báo (thêm 1 `PluralsCandidate` cho "Đã cập nhật %1$d tài sản"; tiếng Việt không có số nhiều, giữ câu của spec). Lần chạy cổng đầu, lint crash nội bộ khi phân tích `NoPermissionsManifestTest.kt` (lỗi của lint, đã gặp ở F-006); chạy lại thì xanh.
+- Lỗi tính lại ngay trong ViewModel bằng `QuickUpdateRules.errors` (cùng hàm use case dùng), chỉ khi đã bấm Lưu một lần. Mỗi lần lưu hỏng, `errorFocusRequest` tăng; màn đặt focus vào ô lỗi đầu tiên theo thứ tự trên màn. Focus kéo ô vào tầm nhìn và mở bàn phím, nên đây là cách "cuộn tới dòng lỗi".
+- Câu lỗi: chỉ giá dùng câu riêng "Giá phải lớn hơn 0." (`QuickUpdateErrorText.kt`); số lượng và số tiền dùng lại câu của S6, vốn trùng với spec.
+- Ô số tiền chỉ nhận chữ số (như S6), nên không gõ được số lẻ trên màn này. Câu "Số tiền phải là số nguyên từ 0 trở lên." vẫn có test hiển thị; luật được khoá ở test domain (Task 3).
+- Dòng "Ngày cập nhật" bấm được, mở `ValuationDatePicker` của S6 (chỉ chọn tới hôm nay). Trạng thái mở bộ chọn là trạng thái giao diện tạm (`rememberSaveable`), không nằm trong ViewModel.
+- S9 (`QuickUpdateSaved.kt`) dùng lại `ChangeLine` của dòng (không có màu cảnh báo ở tổng). "Xong" gọi cùng `onClose` với nút đóng. Back ở S9 đi theo back mặc định của điều hướng nên cũng về nơi đã mở S8. Phần "Xong về tab Tài sản" kiểm ở luồng Hilt của Task 8.
+- Bấm Lưu hai lần liền không lưu hai lượt (cờ `saving`).
 
 **Blocked by:** Task 6
 

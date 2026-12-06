@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.quickupdate
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,8 +17,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -32,6 +37,8 @@ import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.presentation.asset.AssetFormat
+import com.aha.wealth.presentation.asset.form.ValuationDatePicker
+import java.time.LocalDate
 
 class QuickUpdateActions(
     val onClose: () -> Unit,
@@ -42,6 +49,7 @@ class QuickUpdateActions(
     val onToggleUnchanged: (assetId: String) -> Unit = {},
     val onMarkRestUnchanged: () -> Unit = {},
     val onSave: () -> Unit = {},
+    val onDateChange: (LocalDate) -> Unit = {},
 )
 
 @Composable
@@ -61,6 +69,8 @@ fun QuickUpdateRoute(
             onPriceChange = viewModel::onPriceChange,
             onToggleUnchanged = viewModel::onToggleUnchanged,
             onMarkRestUnchanged = viewModel::onMarkRestUnchanged,
+            onSave = viewModel::save,
+            onDateChange = viewModel::onDateChange,
         ),
     )
 }
@@ -82,6 +92,7 @@ fun QuickUpdateScreen(
             QuickUpdateUiState.Loading -> Unit
             QuickUpdateUiState.Empty -> EmptyQuickUpdate(actions.onAddAsset)
             is QuickUpdateUiState.Editing -> QuickUpdateList(state, actions)
+            is QuickUpdateUiState.Saved -> SavedSummary(state.summary, actions.onClose)
         }
     }
 }
@@ -99,6 +110,9 @@ private fun QuickUpdateList(
             keyboard?.hide()
             focusManager.clearFocus()
         }
+    LaunchedEffect(state.errorFocusRequest) {
+        if (state.errorFocusRequest > 0) state.firstErrorField()?.let { focus.requester(it).requestFocus() }
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         // A plain scrolling column keeps every field composed, so "Tiếp" can reach a card off screen.
         Column(
@@ -109,7 +123,7 @@ private fun QuickUpdateList(
                     .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
             verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
         ) {
-            UpdateDateHeader(state)
+            UpdateDateHeader(state, actions.onDateChange)
             state.cards.forEach { PlatformCard(it, focus, actions) }
             if (state.canMarkRest) {
                 OutlinedButton(onClick = actions.onMarkRestUnchanged, modifier = Modifier.fillMaxWidth()) {
@@ -143,11 +157,19 @@ private fun SaveBar(
 }
 
 @Composable
-private fun UpdateDateHeader(state: QuickUpdateUiState.Editing) {
+private fun UpdateDateHeader(
+    state: QuickUpdateUiState.Editing,
+    onDateChange: (LocalDate) -> Unit,
+) {
+    var picking by rememberSaveable { mutableStateOf(false) }
     Column(modifier = Modifier.padding(vertical = AhaSpace.sm)) {
         Text(
             text = stringResource(R.string.quick_update_date, AssetFormat.date(state.date)),
             style = MaterialTheme.typography.titleMedium,
+            modifier =
+                Modifier.clickable(onClickLabel = stringResource(R.string.quick_update_pick_date)) {
+                    picking = true
+                },
         )
         Text(
             text = stringResource(R.string.quick_update_source),
@@ -158,6 +180,14 @@ private fun UpdateDateHeader(state: QuickUpdateUiState.Editing) {
             text = stringResource(R.string.quick_update_progress, state.progress.done, state.progress.total),
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(top = AhaSpace.sm),
+        )
+    }
+    if (picking) {
+        ValuationDatePicker(
+            date = state.date,
+            today = state.today,
+            onPick = onDateChange,
+            onDismiss = { picking = false },
         )
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.input.ImeAction
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.quickupdate.RowEntry
+import com.aha.wealth.presentation.asset.form.AssetField
 
 /** One number field of S8: the amount (index 0), or the quantity (0) and the price (1) of a row. */
 internal data class FieldKey(
@@ -21,6 +22,21 @@ internal fun QuickUpdateUiState.Editing.fieldOrder(): List<FieldKey> =
             listOf(FieldKey(id, 0))
         }
     }
+
+/** U9: the first field, in screen order, whose number is wrong. */
+internal fun QuickUpdateUiState.Editing.firstErrorField(): FieldKey? {
+    val rows = cards.flatMap { it.rows }.associateBy { it.row.asset.id }
+    return fieldOrder().firstOrNull { key ->
+        val state = rows.getValue(key.assetId)
+        val field =
+            when {
+                state.row.asset.valuationMethod == ValuationMethod.TOTAL_VALUE -> AssetField.AMOUNT
+                key.index == 0 -> AssetField.QUANTITY
+                else -> AssetField.PRICE
+            }
+        state.errors.hasErrorOn(field)
+    }
+}
 
 /** "Tiếp" moves to the next field in [order]; the last field shows "Xong" and runs [onDone]. */
 internal class FieldFocus(

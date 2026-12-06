@@ -1,17 +1,22 @@
 package com.aha.wealth.presentation.quickupdate
 
+import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.fixedAssetClock
+import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.domain.quickupdate.ObserveQuickUpdateRowsUseCase
 import com.aha.wealth.domain.quickupdate.Progress
 import com.aha.wealth.domain.quickupdate.QuickUpdateRow
+import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.domain.quickupdate.RowEntry
+import com.aha.wealth.domain.quickupdate.SaveQuickUpdateUseCase
 import com.aha.wealth.domain.quickupdate.depositRow
 import com.aha.wealth.domain.quickupdate.stockRow
 import com.aha.wealth.testing.MainDispatcherRule
@@ -30,9 +35,23 @@ class QuickUpdateViewModelTest {
     private val platforms =
         InMemoryPlatformRepository(listOf(testPlatform("vcb", "Vietcombank"), testPlatform("tcbs", "TCBS")))
 
+    private lateinit var assets: InMemoryAssetRepository
+
     private fun viewModel(vararg rows: QuickUpdateRow): QuickUpdateViewModel {
         val assets = InMemoryAssetRepository(rows.map { it.asset }, rows.map { it.current })
-        return QuickUpdateViewModel(ObserveQuickUpdateRowsUseCase(assets, platforms), fixedAssetClock, testZone)
+        this.assets = assets
+        return QuickUpdateViewModel(
+            ObserveQuickUpdateRowsUseCase(assets, platforms),
+            SaveQuickUpdateUseCase(
+                assets,
+                InMemoryQuickUpdateRepository(assets),
+                sequentialIds(),
+                fixedAssetClock,
+                testZone,
+            ),
+            fixedAssetClock,
+            testZone,
+        )
     }
 
     private suspend fun QuickUpdateViewModel.loaded() = uiState.first { it != QuickUpdateUiState.Loading }
@@ -116,5 +135,65 @@ class QuickUpdateViewModelTest {
 
             viewModel.onToggleUnchanged("a")
             assertEquals(RowEntry.Untouched, viewModel.editing().row("a").entry)
+        }
+
+    @Test
+    fun anEarlierDateLocksTheRowsWithANewerValuationAndDropsTheirNumbers() =
+        runTest {
+            val viewModel = viewModel(depositRow("sav", date = testToday), depositRow("old"))
+            viewModel.loaded()
+            viewModel.onAmountChange("sav", "5")
+
+            viewModel.onDateChange(testToday.minusDays(1))
+
+            val state = viewModel.editing()
+            assertEquals(testToday.minusDays(1), state.date)
+            assertEquals(testToday, state.today)
+            assertEquals(QuickUpdateRowState(state.row("sav").row, RowEntry.Untouched, locked = true), state.row("sav"))
+            assertEquals(Progress(0, 1), state.progress)
+        }
+
+    @Test
+    fun wrongNumbersShowOnlyAfterSavingAndThenFollowTheTyping() =
+        runTest {
+            val viewModel = viewModel(stockRow("fpt"), depositRow("sav"))
+            viewModel.loaded()
+            viewModel.onPriceChange("fpt", "0")
+            assertEquals(emptySet<AssetError>(), viewModel.editing().row("fpt").errors)
+
+            viewModel.save()
+
+            val state = viewModel.editing()
+            assertEquals(setOf(AssetError.PriceInvalid), state.row("fpt").errors)
+            assertEquals(1, state.errorFocusRequest)
+            assertEquals(2, assets.valuations.size)
+
+            viewModel.onPriceChange("fpt", "90000")
+            assertEquals(emptySet<AssetError>(), viewModel.editing().row("fpt").errors)
+            viewModel.onQuantityChange("fpt", "0")
+            assertEquals(setOf(AssetError.QuantityInvalid), viewModel.editing().row("fpt").errors)
+            // The amount field keeps digits only, so "1,5" reads as 15 and is valid.
+            viewModel.onAmountChange("sav", "1,5")
+            assertEquals(emptySet<AssetError>(), viewModel.editing().row("sav").errors)
+        }
+
+    @Test
+    fun savingShowsWhatWasWrittenAndHowTheTotalMoved() =
+        runTest {
+            val cash = depositRow("wallet", value = "500000")
+            val viewModel = viewModel(cash.copy(asset = cash.asset.copy(categoryId = "cash")), stockRow("fpt"))
+            viewModel.loaded()
+            viewModel.onAmountChange("wallet", "0")
+            viewModel.onToggleUnchanged("fpt")
+
+            viewModel.save()
+
+            assertEquals(
+                QuickUpdateUiState.Saved(
+                    QuickUpdateSummary(testToday, 1, 1, BigDecimal("85500000"), BigDecimal("85000000")),
+                ),
+                viewModel.uiState.first { it is QuickUpdateUiState.Saved },
+            )
+            assertEquals(4, assets.valuations.size)
         }
 }

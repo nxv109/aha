@@ -16,9 +16,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.input.ImeAction
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.quickupdate.Progress
 import com.aha.wealth.domain.quickupdate.QuickUpdateRow
+import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.domain.quickupdate.depositRow
@@ -254,5 +256,90 @@ class QuickUpdateScreenTest {
         field("Số dư gốc").assertIsFocused()
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc") and hasImeAction(ImeAction.Done)).assertExists()
         composeRule.onAllNodes(hasSetTextAction()).assertCountEquals(4)
+    }
+
+    private fun editing(vararg rows: QuickUpdateRowState) =
+        QuickUpdateUiState.Editing(
+            testToday,
+            listOf(QuickUpdateCardState("vcb", "Vietcombank", rows.toList())),
+            Progress(1, 2),
+        )
+
+    @Test
+    fun wrongNumbersShowUnderTheirFieldsInTheWordsOfThisScreen() {
+        show(
+            editing(
+                QuickUpdateRowState(
+                    stockRow("fpt"),
+                    RowEntry.Edited("0", "0"),
+                    false,
+                    errors = setOf(AssetError.QuantityInvalid, AssetError.PriceInvalid),
+                ),
+                QuickUpdateRowState(
+                    depositRow("sav"),
+                    RowEntry.Edited("1"),
+                    false,
+                    errors = setOf(AssetError.ValuationAmountInvalid),
+                ),
+            ),
+        )
+
+        composeRule.onNodeWithText("Số lượng phải lớn hơn 0.").assertExists()
+        composeRule.onNodeWithText("Giá phải lớn hơn 0.").assertExists()
+        composeRule.onNodeWithText("Số tiền phải là số nguyên từ 0 trở lên.").assertExists()
+    }
+
+    @Test
+    fun aFailedSaveMovesToTheFirstWrongField() {
+        show(
+            editing(
+                QuickUpdateRowState(cash("a"), RowEntry.Edited("1"), false),
+                QuickUpdateRowState(
+                    stockRow("fpt"),
+                    RowEntry.Edited("", "0"),
+                    false,
+                    errors = setOf(AssetError.PriceInvalid),
+                ),
+            ).copy(errorFocusRequest = 1),
+        )
+
+        field("Giá 1 cổ phiếu").assertIsFocused()
+    }
+
+    @Test
+    fun theUpdateDateOpensThePicker() {
+        show(editing(QuickUpdateRowState(depositRow("sav"), RowEntry.Untouched, false)))
+
+        composeRule.onNodeWithText("Ngày cập nhật: 06/12/2026").performClick()
+
+        composeRule.onNodeWithText("Chọn").assertExists()
+    }
+
+    @Test
+    fun theResultShowsWhatWasSavedAndHowTheTotalMoved() {
+        show(
+            QuickUpdateUiState.Saved(
+                QuickUpdateSummary(testToday, 1, 1, BigDecimal("285000000"), BigDecimal("286000000")),
+            ),
+        )
+
+        composeRule.onNodeWithText("Đã cập nhật 2 tài sản").assertExists()
+        composeRule.onNodeWithText("1 đã sửa · 1 không đổi · ngày 06/12/2026").assertExists()
+        composeRule.onNodeWithText("285.000.000\u00A0₫ → 286.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("▲ +1.000.000\u00A0₫ · +0,4%").assertExists()
+        composeRule.onNodeWithText("Xong").performClick()
+        assertEquals(1, closeClicks)
+    }
+
+    @Test
+    fun aResultWithTheSameTotalSaysUnchanged() {
+        show(
+            QuickUpdateUiState.Saved(
+                QuickUpdateSummary(testToday, 0, 3, BigDecimal("285000000"), BigDecimal("285000000")),
+            ),
+        )
+
+        composeRule.onNodeWithText("Đã cập nhật 3 tài sản").assertExists()
+        composeRule.onNodeWithText("Không đổi").assertExists()
     }
 }

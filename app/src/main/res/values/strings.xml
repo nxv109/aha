@@ -217,4 +217,11 @@
     <string name="quick_update_quantity">Số lượng (%1$s)</string>
     <string name="quick_update_rest_unchanged">Các khoản còn lại không đổi</string>
     <string name="quick_update_save">Lưu (%1$d)</string>
+    <string name="quick_update_error_price">Giá phải lớn hơn 0.</string>
+    <string name="quick_update_pick_date">Chọn ngày cập nhật</string>
+    <string name="quick_update_saved_title">Đã cập nhật %1$d tài sản</string>
+    <string name="quick_update_saved_counts">%1$d đã sửa · %2$d không đổi · ngày %3$s</string>
+    <string name="quick_update_saved_total">Tổng tài sản</string>
+    <string name="quick_update_saved_totals">%1$s → %2$s</string>
+    <string name="quick_update_done">Xong</string>
 </resources>

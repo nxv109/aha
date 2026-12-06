@@ -15,6 +15,7 @@ import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.form.AmountVisualTransformation
+import com.aha.wealth.presentation.asset.form.AssetField
 import com.aha.wealth.presentation.asset.form.AssetTextField
 import com.aha.wealth.presentation.asset.form.NumericInput
 import com.aha.wealth.presentation.asset.form.amountLabelRes
@@ -40,6 +41,7 @@ internal fun RowNumberFields(
             value = typed?.first.orEmpty(),
             onValueChange = { actions.onQuantityChange(asset.id, it) },
             label = stringResource(R.string.quick_update_quantity, unit),
+            error = state.errors.quickUpdateMessageFor(AssetField.QUANTITY),
             hint = current.quantity?.let(AssetFormat::quantity),
             numeric = NumericInput.QUANTITY,
         )
@@ -48,6 +50,7 @@ internal fun RowNumberFields(
             focus = focus,
             value = typed?.second.orEmpty(),
             onValueChange = { actions.onPriceChange(asset.id, it) },
+            error = state.errors.quickUpdateMessageFor(AssetField.PRICE),
             label =
                 if (asset.categoryId == "fund") {
                     stringResource(R.string.asset_form_unit_price_fund)
@@ -63,6 +66,7 @@ internal fun RowNumberFields(
             focus = focus,
             value = typed?.first.orEmpty(),
             onValueChange = { actions.onAmountChange(asset.id, it) },
+            error = state.errors.quickUpdateMessageFor(AssetField.AMOUNT),
             label = stringResource(amountLabelRes(asset.categoryId)),
             hint = grouped(current.value),
             numeric = NumericInput.AMOUNT,
@@ -77,6 +81,7 @@ private fun NumberField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
+    error: String?,
     hint: String?,
     numeric: NumericInput,
 ) {
@@ -84,7 +89,7 @@ private fun NumberField(
         value = value,
         onValueChange = onValueChange,
         label = label,
-        error = null,
+        error = error,
         placeholder = hint,
         numeric = numeric,
         imeAction = focus.imeAction(key),
@@ -107,7 +112,7 @@ internal fun RowResult(state: QuickUpdateRowState) {
 }
 
 @Composable
-private fun ChangeLine(change: RowChange) {
+internal fun ChangeLine(change: RowChange) {
     Text(
         text = change.text() ?: stringResource(R.string.valuation_unchanged),
         style = MaterialTheme.typography.bodyMedium,
