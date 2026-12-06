@@ -42,7 +42,8 @@ internal fun GoalShareRows(
             amount = shares.unallocated,
             share = shareText(shares.unallocatedShare),
             onClick = null,
-            modifier = Modifier.heightIn(min = AhaSize.touchTarget),
+            // No chevron: keep its room so the amounts line up with the goal rows.
+            modifier = Modifier.heightIn(min = AhaSize.touchTarget).padding(end = AhaSize.icon + AhaSpace.sm),
         )
         if (shares.goals.isEmpty()) {
             Text(
