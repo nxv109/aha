@@ -43,11 +43,11 @@ internal val AssetError.field: AssetField?
 
             AssetError.PriceInvalid -> AssetField.PRICE
 
-            AssetError.AmountInvalid -> AssetField.AMOUNT
+            AssetError.AmountInvalid, AssetError.ValuationAmountInvalid -> AssetField.AMOUNT
 
             AssetError.CostBasisInvalid -> AssetField.COST_BASIS
 
-            AssetError.DateInFuture -> AssetField.DATE
+            AssetError.DateInFuture, AssetError.DateTaken -> AssetField.DATE
 
             AssetError.NoteTooLong -> AssetField.NOTE
 
@@ -96,8 +96,16 @@ private fun AssetError.message(): String =
             stringResource(R.string.asset_error_amount_invalid)
         }
 
+        AssetError.ValuationAmountInvalid -> {
+            stringResource(R.string.asset_error_valuation_amount_invalid)
+        }
+
         AssetError.DateInFuture -> {
             stringResource(R.string.asset_error_date_in_future)
+        }
+
+        AssetError.DateTaken -> {
+            stringResource(R.string.asset_error_date_taken)
         }
 
         AssetError.NoteTooLong -> {

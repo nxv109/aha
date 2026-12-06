@@ -170,6 +170,33 @@
     <string name="asset_error_quantity_too_precise">Số lượng tối đa %1$d chữ số thập phân</string>
     <string name="asset_error_price_invalid">Nhập giá để tính giá trị hiện tại.</string>
     <string name="asset_error_amount_invalid">Số tiền phải lớn hơn 0.</string>
+    <string name="asset_error_valuation_amount_invalid">Số tiền phải là số nguyên từ 0 trở lên.</string>
     <string name="asset_error_date_in_future">Ngày định giá không được sau hôm nay</string>
+    <string name="asset_error_date_taken">Ngày này đã có mốc định giá</string>
     <string name="asset_error_note_too_long">Ghi chú tối đa %1$d ký tự</string>
+    <string name="valuation_update_price">Cập nhật giá</string>
+    <string name="valuation_update_value">Cập nhật giá trị</string>
+    <string name="valuation_save_price">Lưu giá mới</string>
+    <string name="valuation_save_value">Lưu giá trị mới</string>
+    <string name="valuation_new_value">Giá trị mới</string>
+    <string name="valuation_formula">%1$s × %2$s = %3$s</string>
+    <string name="valuation_unchanged">Không đổi</string>
+    <string name="valuation_amount_missing">Nhập số tiền</string>
+    <string name="valuation_big_jump">Giá trị mới chênh %1$s%% so với hiện tại. Kiểm tra lại số 0 trước khi lưu.</string>
+    <string name="valuation_replaces">Ngày này đã có mốc %1$s, lưu sẽ thay mốc đó.</string>
+    <string name="valuation_saved">Đã lưu giá trị %1$s ngày %2$s</string>
+    <string name="valuation_edit_title">Sửa mốc định giá</string>
+    <string name="valuation_save_edit">Lưu</string>
+    <string name="valuation_change_since_edit">%1$s so với trước khi sửa</string>
+    <string name="valuation_big_jump_edit">Giá trị mới chênh %1$s%% so với giá trị cũ của mốc. Kiểm tra lại số 0 trước khi lưu.</string>
+    <string name="valuation_delete">Xoá mốc</string>
+    <string name="valuation_delete_confirm_title">Xoá mốc ngày %1$s?</string>
+    <string name="valuation_delete_confirm_text">Giá trị hiện tại sẽ tính lại từ các mốc còn lại.</string>
+    <string name="valuation_delete_confirm">Xoá</string>
+    <string name="valuation_edited">Đã lưu mốc ngày %1$s</string>
+    <string name="valuation_deleted">Đã xoá mốc ngày %1$s</string>
+    <string name="valuation_chart_label_unit">Giá 1 %1$s</string>
+    <string name="valuation_chart_label_value">Giá trị</string>
+    <string name="valuation_chart_description_unit">Biểu đồ giá 1 %1$s từ %2$s đến %3$s, từ %4$s đến %5$s</string>
+    <string name="valuation_chart_description_value">Biểu đồ giá trị từ %1$s đến %2$s, từ %3$s đến %4$s</string>
 </resources>

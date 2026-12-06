@@ -28,68 +28,10 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.MoneyFormatter
-import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.asset.AssetDetail
-import com.aha.wealth.domain.asset.Valuation
-import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.categoryLabelRes
 import com.aha.wealth.presentation.asset.labelRes
-
-@Composable
-internal fun ValuationHistory(detail: AssetDetail) {
-    val showQuantity = detail.asset.valuationMethod == ValuationMethod.QUANTITY_PRICE
-    SectionCard(title = stringResource(R.string.asset_detail_history)) {
-        detail.valuations.forEach { valuation ->
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ValuationRow(valuation, showQuantity)
-        }
-    }
-}
-
-@Composable
-private fun ValuationRow(
-    valuation: Valuation,
-    showQuantity: Boolean,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = AhaSize.touchTarget)
-                .padding(vertical = AhaSpace.sm)
-                .semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AhaSpace.md),
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AhaSpace.xxs)) {
-            Text(text = AssetFormat.date(valuation.valuationDate), style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = stringResource(valuation.source.labelRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(AhaSpace.xxs)) {
-            MoneyText(amount = valuation.value, style = MaterialTheme.typography.titleSmall)
-            val quantity = valuation.quantity
-            val unitPrice = valuation.unitPrice
-            if (showQuantity && quantity != null && unitPrice != null) {
-                Text(
-                    text =
-                        stringResource(
-                            R.string.asset_detail_history_quantity_price,
-                            AssetFormat.quantity(quantity),
-                            MoneyFormatter.formatVnd(unitPrice),
-                        ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
 
 @Composable
 internal fun AssetInfo(
@@ -155,8 +97,9 @@ private fun InfoRow(
 }
 
 @Composable
-private fun SectionCard(
+internal fun SectionCard(
     title: String,
+    trailing: String? = null,
     content: @Composable () -> Unit,
 ) {
     Surface(
@@ -165,11 +108,24 @@ private fun SectionCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(start = AhaSpace.lg, end = AhaSpace.lg, top = AhaSpace.lg)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = AhaSpace.sm).semantics { heading() },
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = AhaSpace.sm),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                trailing?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             content()
         }
     }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import java.time.LocalDate
 
 class InMemoryAssetRepository(
     initial: List<Asset> = emptyList(),
@@ -68,5 +69,27 @@ class InMemoryAssetRepository(
     override suspend fun delete(id: String) {
         assetFlow.update { list -> list.filterNot { it.id == id } }
         valuationFlow.update { list -> list.filterNot { it.assetId == id } }
+    }
+
+    override suspend fun getValuation(id: String): Valuation? = valuations.firstOrNull { it.id == id }
+
+    override suspend fun findValuationOn(
+        assetId: String,
+        date: LocalDate,
+    ): Valuation? = valuations.firstOrNull { it.assetId == assetId && it.valuationDate == date }
+
+    override suspend fun addValuation(
+        valuation: Valuation,
+        replacingId: String?,
+    ) {
+        valuationFlow.update { list -> list.filterNot { it.id == replacingId } + valuation }
+    }
+
+    override suspend fun updateValuation(valuation: Valuation) {
+        valuationFlow.update { list -> list.map { if (it.id == valuation.id) valuation else it } }
+    }
+
+    override suspend fun deleteValuation(id: String) {
+        valuationFlow.update { list -> list.filterNot { it.id == id } }
     }
 }

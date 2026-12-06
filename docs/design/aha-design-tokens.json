@@ -226,7 +226,9 @@
     "fab": { "$value": "56dp" },
     "bottomNavHeight": { "$value": "80dp" },
     "chartStroke": { "$value": "2dp" },
-    "chartSegmentGap": { "$value": "2dp" }
+    "chartSegmentGap": { "$value": "2dp" },
+    "chartHeight": { "$value": "100dp" },
+    "chartDot": { "$value": "6dp" }
   },
   "motion": {
     "duration": {

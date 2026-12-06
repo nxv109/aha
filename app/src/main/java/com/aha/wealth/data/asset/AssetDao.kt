@@ -70,4 +70,29 @@ interface AssetDao {
 
     @Query("DELETE FROM asset WHERE id = :id")
     suspend fun deleteAsset(id: String)
+
+    @Query("SELECT * FROM valuation WHERE id = :id")
+    suspend fun getValuation(id: String): ValuationEntity?
+
+    @Query("SELECT * FROM valuation WHERE asset_id = :assetId AND valuation_date = :epochDay LIMIT 1")
+    suspend fun findValuationOn(
+        assetId: String,
+        epochDay: Long,
+    ): ValuationEntity?
+
+    @Update
+    suspend fun updateValuation(entity: ValuationEntity)
+
+    @Query("DELETE FROM valuation WHERE id = :id")
+    suspend fun deleteValuation(id: String)
+
+    /** V2: the old valuation of the day goes only if the new one is stored. */
+    @Transaction
+    suspend fun replaceValuation(
+        oldId: String,
+        entity: ValuationEntity,
+    ) {
+        deleteValuation(oldId)
+        insertValuation(entity)
+    }
 }
