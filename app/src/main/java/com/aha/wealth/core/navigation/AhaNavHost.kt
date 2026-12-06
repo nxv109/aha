@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.aha.wealth.presentation.ComingSoonScreen
+import com.aha.wealth.presentation.asset.category.CategoryAssetsRoute
 import com.aha.wealth.presentation.asset.category.CategoryPickerRoute
 import com.aha.wealth.presentation.asset.category.form.CategoryFormRoute
 import com.aha.wealth.presentation.asset.category.manage.CategoryListRoute
@@ -98,6 +99,12 @@ fun AhaNavHost(
                 onAddPlatform = { navController.navigate(PlatformRoutes.ADD_TO_PICK) },
                 pickedPlatformId = picked,
                 onPickedPlatformHandled = { entry.savedStateHandle.remove<String>(PlatformRoutes.PICKED_ID) },
+            )
+        }
+        composable(AssetRoutes.CATEGORY) {
+            CategoryAssetsRoute(
+                onBack = { navController.popBackStack() },
+                onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
             )
         }
         composable(AssetRoutes.DETAIL) {

@@ -289,8 +289,8 @@ Test: 9 test domain, 5 test UI và 1 test luồng (cập nhật nhanh từ tab T
 - Tên của nhóm tự tạo lấy từ `AssetCategory`; nhóm mặc định lấy từ `categoryLabelRes`.
 
 **Acceptance criteria:**
-- [ ] ViewModel: nhóm có tài sản thì hiện nội dung; nhóm mất tài sản cuối cùng thì sang trạng thái "không còn tài sản".
-- [ ] UI: S8 "Tiền gửi" hiện 200.000.000 ₫, "1 tài sản · 63,5% tổng tài sản" và "Sổ tiết kiệm 12 tháng". Không có mục "Đã ngừng theo dõi", không có nút nổi. Nhóm tự tạo hiện đúng tên.
+- [x] ViewModel: nhóm có tài sản thì hiện nội dung; nhóm mất tài sản cuối cùng thì sang trạng thái "không còn tài sản".
+- [x] UI: S8 "Tiền gửi" hiện 200.000.000 ₫, "1 tài sản · 63,5% tổng tài sản" và "Sổ tiết kiệm 12 tháng". Không có mục "Đã ngừng theo dõi", không có nút nổi. Nhóm tự tạo hiện đúng tên.
 - [ ] Luồng Hilt: route S8 → chạm tài sản → S7 → quay lại về S8.
 
 **Verification:** cổng đầy đủ.
@@ -300,6 +300,14 @@ Test: 9 test domain, 5 test UI và 1 test luồng (cập nhật nhanh từ tab T
 **Files likely touched:** `core/navigation/AssetRoutes.kt`, `AhaNavHost.kt`, `presentation/asset/category/CategoryAssetsViewModel.kt`, `CategoryAssetsScreen.kt` (mới), `strings.xml`. Test: ViewModel, Screen, flow.
 
 **Estimated scope:** M
+
+**Kết quả (2026-12-06):**
+- Route `AssetRoutes.CATEGORY`.
+- `CategoryAssetsViewModel`: lấy nhóm trong `ObserveAssetsUseCase().groups`. Tên nhóm lấy từ `AssetCategoryRepository`, để nhóm không còn tài sản vẫn có tiêu đề.
+- `CategoryAssetsScreen`: tổng `AmountLarge`, dòng "{N} tài sản · {x,x}% tổng tài sản", các dòng `AssetRow`. Khi nhóm hết tài sản thì hiện "Nhóm này không còn tài sản đang theo dõi.", 0 ₫, không có %.
+- Test luồng Hilt "S8 → S7 → quay lại" dời sang Task 9: chỉ đi vào S8 được từ dòng nhóm ở S0, mà test Hilt không điều hướng thẳng tới route.
+
+Kết quả kiểm tra: 3 test ViewModel và 3 test UI. Cổng xanh, 627 test, độ phủ dòng 99,1 %, nhánh 94,1 %.
 
 #### Task 9: Thẻ Phân bổ tài sản, tab Nhóm → S8
 
