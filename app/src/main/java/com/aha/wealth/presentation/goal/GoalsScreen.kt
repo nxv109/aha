@@ -20,11 +20,15 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,10 +50,12 @@ import com.aha.wealth.presentation.asset.AssetFormat
 fun GoalsRoute(
     onOpenGoal: (String) -> Unit,
     onCreateGoal: () -> Unit,
+    deletedName: String? = null,
+    onDeletedShown: () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    GoalsScreen(state, onOpenGoal, onCreateGoal)
+    GoalsScreen(state, onOpenGoal, onCreateGoal, deletedName = deletedName, onDeletedShown = onDeletedShown)
 }
 
 /** G-S1: the goals tab. */
@@ -59,7 +65,17 @@ fun GoalsScreen(
     onOpenGoal: (String) -> Unit,
     onCreateGoal: () -> Unit,
     modifier: Modifier = Modifier,
+    deletedName: String? = null,
+    onDeletedShown: () -> Unit = {},
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    val deletedText = deletedName?.let { stringResource(R.string.goal_deleted_message, it) }
+    LaunchedEffect(deletedText) {
+        if (deletedText != null) {
+            snackbar.showSnackbar(deletedText)
+            onDeletedShown()
+        }
+    }
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = AhaSpace.screenPadding)) {
             Text(
@@ -96,6 +112,10 @@ fun GoalsScreen(
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.goal_create))
             }
         }
+        SnackbarHost(
+            snackbar,
+            Modifier.align(Alignment.BottomCenter).padding(bottom = AhaSize.fab + AhaSpace.lg),
+        )
     }
 }
 
@@ -118,73 +138,5 @@ private fun GoalsEmpty(onCreateGoal: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Button(onClick = onCreateGoal) { Text(stringResource(R.string.goals_empty_action)) }
-    }
-}
-
-/** "Tạm dừng · {n}" or "Đã hoàn thành · {n}": folded until its title is tapped; nothing when empty. */
-@Composable
-private fun FoldedGoals(
-    titleRes: Int,
-    goals: List<GoalSummary>,
-    onOpenGoal: (String) -> Unit,
-) {
-    if (goals.isEmpty()) return
-    var expanded by rememberSaveable(titleRes) { mutableStateOf(false) }
-    Column {
-        Surface(onClick = { expanded = !expanded }, color = MaterialTheme.colorScheme.background) {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = AhaSize.touchTarget),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    stringResource(titleRes, goals.size),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(
-                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = null,
-                )
-            }
-        }
-        if (expanded) goals.forEach { FoldedGoalRow(it) { onOpenGoal(it.goal.id) } }
-    }
-}
-
-@Composable
-private fun FoldedGoalRow(
-    summary: GoalSummary,
-    onClick: () -> Unit,
-) {
-    val goal = summary.goal
-    val date = goal.statusChangedAt?.let(AssetFormat::dateOf).orEmpty()
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    Surface(onClick = onClick, color = MaterialTheme.colorScheme.background) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = AhaSize.touchTarget).padding(vertical = AhaSpace.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(goal.name, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(
-                        if (goal.status ==
-                            GoalStatus.PAUSED
-                        ) {
-                            R.string.goals_paused_since
-                        } else {
-                            R.string.goals_completed_on
-                        },
-                        date,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                stringResource(R.string.goal_percent, summary.progress.percent),
-                style = MaterialTheme.typography.titleSmall,
-            )
-        }
     }
 }

@@ -336,9 +336,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - Nút "Phân bổ thêm tài sản" và chạm dòng tài sản gọi callback (nối ở T12); "Sửa mục tiêu" gọi callback (nối ở T11).
 
 **Acceptance criteria:**
-- [ ] Bộ mẫu: "170.000.000 ₫", "trên mục tiêu 200.000.000 ₫ · 85%", "Còn thiếu 30.000.000 ₫", "Cần thêm khoảng 4.286.000 ₫ mỗi tháng để kịp hạn.", hai dòng tài sản; dòng tài sản đã ngừng "100% · Đã ngừng theo dõi".
-- [ ] "Tạm dừng" → dải "Đang tạm dừng.", không gợi ý nhịp, không nút "Phân bổ thêm tài sản", snackbar "Đã tạm dừng Quỹ khẩn cấp"; "Tiếp tục" → `ACTIVE`. "Đánh dấu hoàn thành" → "Chúc mừng! Đã hoàn thành Quỹ khẩn cấp". Hạn đã qua → "Đã quá hạn. …".
-- [ ] Biểu đồ: tối đa 6 cột, mô tả "Lịch sử tiến độ 6 tháng, từ {x}% đến {y}%", ghi chú "Tính theo phân bổ hiện tại.". Xoá → hộp thoại đúng câu chữ → về G-S1, "Đã xoá mục tiêu Quỹ khẩn cấp".
+- [x] Bộ mẫu: "170.000.000 ₫", "trên mục tiêu 200.000.000 ₫ · 85%", "Còn thiếu 30.000.000 ₫", "Cần thêm khoảng 4.286.000 ₫ mỗi tháng để kịp hạn.", hai dòng tài sản; dòng tài sản đã ngừng "100% · Đã ngừng theo dõi".
+- [x] "Tạm dừng" → dải "Đang tạm dừng.", không gợi ý nhịp, không nút "Phân bổ thêm tài sản", snackbar "Đã tạm dừng Quỹ khẩn cấp"; "Tiếp tục" → `ACTIVE`. "Đánh dấu hoàn thành" → "Chúc mừng! Đã hoàn thành Quỹ khẩn cấp". Hạn đã qua → "Đã quá hạn. …".
+- [x] Biểu đồ: tối đa 6 cột, mô tả "Lịch sử tiến độ 6 tháng, từ {x}% đến {y}%", ghi chú "Tính theo phân bổ hiện tại.". Xoá → hộp thoại đúng câu chữ → về G-S1, "Đã xoá mục tiêu Quỹ khẩn cấp".
 
 **Verification:** cổng đầy đủ.
 
@@ -347,6 +347,8 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched (mới):** `presentation/goal/GoalDetailScreen.kt`, `GoalDetailViewModel.kt`, `GoalDetailSections.kt` (tiến độ, danh sách tài sản, dải trạng thái), `GoalHistoryChart.kt`; sửa `GoalNavigation.kt`, `strings.xml`. Test: `GoalDetailScreenTest`, `GoalDetailViewModelTest`, `GoalHistoryChartTest`.
 
 **Estimated scope:** L (màn lớn nhất); giữ mỗi file dưới 200 dòng.
+
+**Kết quả:** G-S2 (`GoalDetailScreen`, `GoalDetailViewModel`, `GoalDetailSections`, `GoalDetailMenu`, `GoalHistoryChart`) nối vào `GoalRoutes.DETAIL`. Xoá xong quay về G-S1 qua `savedStateHandle[GoalRoutes.DELETED_NAME]`, G-S1 hiện snackbar "Đã xoá mục tiêu {tên}". Mục tiêu bị xoá ở nơi khác thì G-S2 tự đóng. `FoldedGoals` tách khỏi `GoalsScreen.kt` để file dưới 200 dòng. Lint thêm 1 `PluralsCandidate` ("%d tài sản"), cùng loại với cảnh báo đã có. 876 test, line 98,9%, branch 92,7%.
 
 #### Task 11: G-S3 tạo / sửa mục tiêu
 

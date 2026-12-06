@@ -158,4 +158,25 @@ class GoalsScreenTest {
         composeRule.onNodeWithText("50,7% tổng tài sản").assertIsDisplayed()
         composeRule.assertNoAmountShown()
     }
+
+    @Test
+    fun aGoalDeletedOnItsDetailIsAnnouncedOnce() {
+        var shown = 0
+        composeRule.setContent {
+            AmountsVisible {
+                GoalsScreen(
+                    GoalsUiState.Content(overview(active = emptyList())),
+                    onOpenGoal = {},
+                    onCreateGoal = {},
+                    deletedName = "Quỹ khẩn cấp",
+                    onDeletedShown = { shown++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Đã xoá mục tiêu Quỹ khẩn cấp").assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(10_000)
+        composeRule.waitForIdle()
+        assertEquals(1, shown)
+    }
 }
