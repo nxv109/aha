@@ -33,6 +33,6 @@ object Migration1To2 : Migration(1, 2) {
             "CREATE INDEX IF NOT EXISTS `index_valuation_asset_id_valuation_date` " +
                 "ON `valuation` (`asset_id`, `valuation_date`)",
         )
-        DefaultCategorySeed.insert(connection)
+        DefaultCategorySeed.insertVersion2(connection)
     }
 }

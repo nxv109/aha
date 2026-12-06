@@ -62,14 +62,14 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** Thêm 5 cột vào `AssetCategoryEntity` (`name_key`, `status` mặc định `'ACTIVE'`, `archived_at`, `created_at`, `updated_at`) với `defaultValue` khớp câu SQL, index trên `name_key`. Viết `Migration3To4` (ALTER TABLE, ghi `name_key` và thời điểm cho 9 nhóm), nâng `AhaDatabase` lên 4, gắn vào `withAhaSetup()` sau `Migration2To3`. `DefaultCategorySeed` ghi đủ cột cho DB mới. `CategoryDao` có: đọc mọi nhóm theo `sortOrder`, đọc theo id, tìm theo `name_key`, thêm, sửa, xoá, đếm tài sản đang theo dõi / mọi tài sản theo nhóm, `max(sort_order)`. Làm đầu tiên vì dữ liệu thật trên điện thoại đi qua migration này.
 
 **Acceptance criteria:**
-- [ ] Test migration: DB version 3 có nền tảng, tài sản, mốc, một lượt cập nhật nhanh và mốc gắn `quick_update_id` → migrate lên 4 → dữ liệu cũ còn nguyên từng trường; 9 nhóm `ACTIVE`, `name_key` bằng `NameNormalizer.key` của tên trong `strings.xml`; Room mở DB version 4 không báo lệch schema.
-- [ ] Chuỗi đầy đủ: DB version 2 migrate qua 3 rồi 4 vẫn mở được (đúng đường đi của DB thật trên điện thoại).
-- [ ] DB tạo mới có 9 nhóm với đủ cột mới.
-- [ ] Test DAO: tìm theo `name_key` gồm cả nhóm mặc định; đếm tài sản theo trạng thái; xoá nhóm còn tài sản bị khoá ngoại chặn.
-- [ ] `app/schemas/.../4.json` được sinh và commit.
+- [x] Test migration: DB version 3 có nền tảng, tài sản, mốc, một lượt cập nhật nhanh và mốc gắn `quick_update_id` → migrate lên 4 → dữ liệu cũ còn nguyên từng trường; 9 nhóm `ACTIVE`, `name_key` bằng `NameNormalizer.key` của tên trong `strings.xml`; Room mở DB version 4 không báo lệch schema.
+- [x] Chuỗi đầy đủ: DB version 2 migrate qua 3 rồi 4 vẫn mở được (đúng đường đi của DB thật trên điện thoại).
+- [x] DB tạo mới có 9 nhóm với đủ cột mới.
+- [x] Test DAO: tìm theo `name_key` gồm cả nhóm mặc định; đếm tài sản theo trạng thái; xoá nhóm còn tài sản bị khoá ngoại chặn.
+- [x] `app/schemas/.../4.json` được sinh và commit.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 - [ ] Manual: sao lưu DB và APK đang có trên điện thoại (`run-as`), đọc version DB trên máy, cài **đè** bản này, mở tab Tài sản: tài sản và nền tảng còn nguyên, không crash; DB version 4. Kiểm xong thì khôi phục bản sao lưu, trừ khi người dùng đồng ý giữ.
 
 **Blocked by:** None — có thể bắt đầu ngay.
@@ -80,6 +80,13 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `core/database/Migration3To4Test.kt` (mới), `data/asset/CategoryDaoTest.kt` (mới); `app/schemas/.../4.json`
 
 **Estimated scope:** M
+
+**Kết quả:**
+- `Migration3To4` thêm 5 cột bằng `ALTER TABLE` (chép từ `4.json`), ghi `name_key` và thời điểm cho 9 nhóm, tạo index `name_key`. `DefaultCategorySeed` giữ danh sách 9 nhóm kèm `name_key` (một nguồn cho seed và migration). `Migration1To2` gọi `insertVersion2`, chỉ ghi các cột của version 2, vì đường đi 1 → 2 → 3 → 4 chạy trước khi có cột mới.
+- `CategoryDao` (đọc theo thứ tự, theo id, theo `name_key`, `max(sort_order)`, đếm tài sản đang theo dõi và mọi tài sản, thêm, sửa, xoá), cung cấp qua `AssetDataModule`.
+- Test: `Migration3To4Test` (3 → 4 có lượt cập nhật nhanh, chuỗi 2 → 3 → 4, khoá tên so với `strings.xml`), `CategoryDaoTest` (6 test, gồm DB tạo mới và khoá ngoại chặn xoá). `MigrationTestHelper` dựng DB không có seed, nên test tự chèn 9 nhóm như DB thật.
+- Cổng: 477 test, 98,7% dòng, 92,4% nhánh, lint 0 lỗi.
+- Manual trên điện thoại dời tới checkpoint Phase 1: cùng một lần cài đè kiểm cả migration lẫn luồng F-002/F-005/F-006, đỡ một vòng sao lưu và khôi phục.
 
 #### Task 2: `AssetCategory` đầy đủ và `AssetCategoryRepository` (đọc)
 
