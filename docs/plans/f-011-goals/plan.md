@@ -429,9 +429,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - `GoalShares.kt`: dòng mỗi mục tiêu ("Đạt {x}% · mục tiêu {đích}", đích qua `rememberMoneyFormatter()`), dòng "Chưa phân bổ" không chạm được, câu gợi ý khi chưa có phân bổ. `DashboardRoute` nhận `onOpenGoal`.
 
 **Acceptance criteria:**
-- [ ] Bộ mẫu: "Quỹ khẩn cấp · Đạt 85% · mục tiêu 200.000.000 ₫ · 170.000.000 ₫ · 50,7%" và "Chưa phân bổ 165.000.000 ₫ · 49,3%"; chạm dòng mục tiêu → G-S2; dòng "Chưa phân bổ" không có hành động chạm.
-- [ ] Chưa mục tiêu nào có phân bổ → chỉ "Chưa phân bổ" (100,0%) và "Gán tài sản vào mục tiêu ở tab Mục tiêu.". Đang ẩn: `assertNoAmountShown()` xanh.
-- [ ] `ShareListItemTest`, `DashboardScreenTest`, `DashboardViewModelTest` vẫn xanh; `DashboardScreen.kt` dưới 200 dòng (tách `DashboardContent.kt` nếu cần).
+- [x] Bộ mẫu: "Quỹ khẩn cấp · Đạt 85% · mục tiêu 200.000.000 ₫ · 170.000.000 ₫ · 50,7%" và "Chưa phân bổ 165.000.000 ₫ · 49,3%"; chạm dòng mục tiêu → G-S2; dòng "Chưa phân bổ" không có hành động chạm.
+- [x] Chưa mục tiêu nào có phân bổ → chỉ "Chưa phân bổ" (100,0%) và "Gán tài sản vào mục tiêu ở tab Mục tiêu.". Đang ẩn: `assertNoAmountShown()` xanh.
+- [x] `ShareListItemTest`, `DashboardScreenTest`, `DashboardViewModelTest` vẫn xanh; `DashboardScreen.kt` dưới 200 dòng (tách `DashboardContent.kt` nếu cần).
 
 **Verification:** cổng đầy đủ.
 
@@ -440,6 +440,8 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched:** `core/designsystem/ShareListItem.kt`, `presentation/dashboard/AllocationCard.kt`, `GoalShares.kt` (mới), `DashboardViewModel.kt`, `DashboardScreen.kt`, `AhaNavHost.kt`, `strings.xml`. Test: `ShareListItemTest`, `DashboardScreenTest`, `DashboardViewModelTest`.
 
 **Estimated scope:** M (nhiều file, mỗi file sửa ít).
+
+- Kết quả: tab "Mục tiêu" trong thẻ phân bổ ở Tổng quan (S0): mỗi mục tiêu đang giữ tài sản một dòng "Đạt {x}% · mục tiêu {đích}", chạm mở G-S2; dòng "Chưa phân bổ" cuối cùng, không chạm được; chưa có phân bổ nào thì hiện gợi ý. Khi ẩn số tiền, đích đọc là "Số tiền đã ẩn". `ShareListItem` nhận `onClick` null và `summaryDescription`. `DashboardContent` tách khỏi `DashboardScreen` để file dưới 200 dòng. Hai test của `DashboardViewModelTest` chờ đúng trạng thái vì luồng phân bổ mục tiêu cũng theo dõi tài sản. Gate xanh: 941 test, line 98,9%, branch 93,1%, lint 8.
 
 ### Phase 5: Nghiệm thu
 

@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import java.math.BigDecimal
 
@@ -24,6 +25,7 @@ private const val LARGE_FONT_SCALE = 1.5f
 
 /**
  * A row of a name, a summary, an amount and its share of the total, such as a platform or a group with its holdings.
+ * Without [onClick] the row cannot be tapped.
  * At a large system font the amount and share move under the summary and only the chevron stays at the end, so the
  * name keeps the row's width instead of breaking letter by letter.
  */
@@ -33,25 +35,29 @@ fun ShareListItem(
     summary: String,
     amount: BigDecimal,
     share: String?,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
     showChevron: Boolean = false,
+    summaryDescription: String? = null,
 ) {
     val stacked = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
     ListItem(
-        modifier = modifier.clickable(onClick = onClick).semantics(mergeDescendants = true) {},
+        modifier =
+            modifier
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .semantics(mergeDescendants = true) {},
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = leading,
         headlineContent = { Text(headline) },
         supportingContent = {
             if (stacked) {
                 Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
-                    Text(summary)
+                    Summary(summary, summaryDescription)
                     AmountAndShare(amount, share, Alignment.Start)
                 }
             } else {
-                Text(summary)
+                Summary(summary, summaryDescription)
             }
         },
         trailingContent =
@@ -73,6 +79,25 @@ fun ShareListItem(
                         }
                     }
                 }
+            },
+    )
+}
+
+/** [description] replaces what TalkBack reads, e.g. "Số tiền đã ẩn" for a masked amount inside the summary. */
+@Composable
+private fun Summary(
+    text: String,
+    description: String?,
+) {
+    Text(
+        text,
+        modifier =
+            if (description !=
+                null
+            ) {
+                Modifier.semantics { contentDescription = description }
+            } else {
+                Modifier
             },
     )
 }

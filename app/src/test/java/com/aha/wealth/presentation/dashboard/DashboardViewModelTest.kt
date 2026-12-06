@@ -11,6 +11,10 @@ import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample
 import com.aha.wealth.domain.dashboard.ObserveChangeBaselineUseCase
 import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
+import com.aha.wealth.domain.goal.GoalAllocation
+import com.aha.wealth.domain.goal.InMemoryGoalRepository
+import com.aha.wealth.domain.goal.ObserveGoalSharesUseCase
+import com.aha.wealth.domain.goal.storedGoal
 import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.domain.history.MonthlyPoint
 import com.aha.wealth.domain.history.ObserveWealthHistoryUseCase
@@ -35,6 +39,7 @@ class DashboardViewModelTest {
         assets: InMemoryAssetRepository,
         handle: SavedStateHandle = SavedStateHandle(),
         settings: InMemoryAppSettingsRepository = InMemoryAppSettingsRepository(),
+        goals: InMemoryGoalRepository = InMemoryGoalRepository(),
     ): DashboardViewModel {
         val platforms = InMemoryPlatformRepository(DashboardSample.platforms)
         val observeAssets =
@@ -50,6 +55,7 @@ class DashboardViewModelTest {
             handle,
             ObserveDashboardUseCase(observeAssets, platforms, baseline, mainDispatcherRule.dispatcher),
             ObserveWealthHistoryUseCase(assets, fixedAssetClock, testZone, mainDispatcherRule.dispatcher),
+            ObserveGoalSharesUseCase(goals, observeAssets, mainDispatcherRule.dispatcher),
             settings,
         )
     }
@@ -92,8 +98,9 @@ class DashboardViewModelTest {
 
                 assets.create(DashboardSample.saving, DashboardSample.valuations.first())
 
-                val content = awaitItem() as DashboardUiState.Content
-                assertEquals(BigDecimal("200000000"), content.dashboard.total)
+                // The goal shares follow the same write, so the total may come in more than one emission.
+                awaitContent { it.dashboard.total == BigDecimal("200000000") }
+                cancelAndIgnoreRemainingEvents()
             }
         }
 
@@ -165,6 +172,7 @@ class DashboardViewModelTest {
                             it.history.last().value == it.dashboard.total
                     }
                 assertEquals(BigDecimal("320000000"), next.history.single().value)
+                cancelAndIgnoreRemainingEvents()
             }
         }
 
@@ -181,4 +189,23 @@ class DashboardViewModelTest {
         while (item == DashboardUiState.Loading) item = awaitItem()
         return item
     }
+
+    @Test
+    fun theGoalTabGetsEveryGoalHoldingSomethingAndTheRest() =
+        runTest {
+            val assets = InMemoryAssetRepository(DashboardSample.assets, DashboardSample.valuations)
+            val goals = InMemoryGoalRepository(listOf(storedGoal()), listOf(GoalAllocation("emergency", "fpt", 100)))
+            val viewModel = viewModelOver(assets, goals = goals)
+
+            viewModel.uiState.test {
+                val shares = checkNotNull((awaitUntilLoaded() as DashboardUiState.Content).goalShares)
+                assertEquals(listOf("emergency"), shares.goals.map { it.goal.id })
+                assertEquals(
+                    BigDecimal("85000000"),
+                    shares.goals
+                        .single()
+                        .progress.held,
+                )
+            }
+        }
 }

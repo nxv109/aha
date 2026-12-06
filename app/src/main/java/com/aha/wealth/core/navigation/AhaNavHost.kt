@@ -50,6 +50,7 @@ fun AhaNavHost(
                 },
                 onOpenQuickUpdate = { navController.navigate(QuickUpdateRoutes.QUICK_UPDATE) },
                 onOpenSettings = { navController.navigate(SettingsRoutes.SETTINGS) },
+                onOpenGoal = { navController.navigate(GoalRoutes.detail(it)) },
             )
         }
         composable(TopLevelDestination.ASSETS.route) {

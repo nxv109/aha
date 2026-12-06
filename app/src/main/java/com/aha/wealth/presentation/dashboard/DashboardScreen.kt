@@ -50,6 +50,7 @@ fun DashboardRoute(
     onOpenAssets: () -> Unit = {},
     onOpenQuickUpdate: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenGoal: (String) -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,6 +66,7 @@ fun DashboardRoute(
         onSelectTab = viewModel::selectTab,
         onSelectPeriod = viewModel::selectPeriod,
         onHideAmounts = viewModel::setHideAmounts,
+        onOpenGoal = onOpenGoal,
     )
 }
 
@@ -82,6 +84,7 @@ fun DashboardScreen(
     onOpenSettings: () -> Unit = {},
     onHideAmounts: (Boolean) -> Unit = {},
     onSelectPeriod: (HistoryPeriod) -> Unit = {},
+    onOpenGoal: (String) -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -104,6 +107,7 @@ fun DashboardScreen(
                         onOpenAssets,
                         onOpenQuickUpdate,
                         onSelectPeriod,
+                        onOpenGoal,
                     )
                 }
             }
@@ -163,31 +167,5 @@ private fun HideAmountsButton(onHideAmounts: (Boolean) -> Unit) {
             contentDescription =
                 stringResource(if (hidden) R.string.dashboard_show_amounts else R.string.dashboard_hide_amounts),
         )
-    }
-}
-
-@Composable
-private fun DashboardContent(
-    state: DashboardUiState.Content,
-    onSelectTab: (AllocationTab) -> Unit,
-    onOpenCategory: (String) -> Unit,
-    onOpenPlatform: (String) -> Unit,
-    onOpenAssets: () -> Unit,
-    onOpenQuickUpdate: () -> Unit,
-    onSelectPeriod: (HistoryPeriod) -> Unit,
-) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.sm),
-        verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
-    ) {
-        TotalCard(state.dashboard, onClick = onOpenAssets)
-        state.dashboard.stale?.let { StaleSummaryBanner(it, onClick = onOpenQuickUpdate) }
-        WealthHistoryCard(state.history, state.period, onSelectPeriod)
-        AllocationCard(state.dashboard, state.tab, onSelectTab, onOpenCategory, onOpenPlatform)
-        Spacer(Modifier.heightIn(min = AhaSize.fab + AhaSpace.xl))
     }
 }

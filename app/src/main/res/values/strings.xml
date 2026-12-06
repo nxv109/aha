@@ -425,4 +425,10 @@
     <string name="asset_allocations_over" formatted="false">Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.</string>
     <string name="asset_allocations_empty">Chưa có mục tiêu nào.</string>
     <string name="allocation_saved_message">Đã lưu phân bổ</string>
+    <!-- S0 goal tab -->
+    <string name="dashboard_tab_goal">Mục tiêu</string>
+    <string name="dashboard_goal_summary">Đạt %1$d%% · mục tiêu %2$s</string>
+    <string name="dashboard_goal_unallocated">Chưa phân bổ</string>
+    <string name="dashboard_goal_unallocated_summary">Chưa gắn với mục tiêu nào</string>
+    <string name="dashboard_goal_hint">Gán tài sản vào mục tiêu ở tab Mục tiêu.</string>
 </resources>

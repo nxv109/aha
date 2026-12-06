@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
+import com.aha.wealth.domain.goal.GoalShares
+import com.aha.wealth.domain.goal.ObserveGoalSharesUseCase
 import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.domain.history.MonthlyPoint
 import com.aha.wealth.domain.history.ObserveWealthHistoryUseCase
@@ -31,17 +33,20 @@ sealed interface DashboardUiState {
         /** F-010: the monthly totals, and the period the history card shows. */
         val history: List<MonthlyPoint> = emptyList(),
         val period: HistoryPeriod = HistoryPeriod.DEFAULT,
+        /** F-011: the "Mục tiêu" tab. */
+        val goalShares: GoalShares? = null,
     ) : DashboardUiState
 }
 
-/** The two tabs of the allocation card; the picked one survives leaving S0, not reopening the app. */
-enum class AllocationTab { CATEGORY, PLATFORM }
+/** The tabs of the allocation card; the picked one survives leaving S0, not reopening the app. */
+enum class AllocationTab { CATEGORY, PLATFORM, GOAL }
 
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     observeDashboard: ObserveDashboardUseCase,
     observeHistory: ObserveWealthHistoryUseCase,
+    observeGoalShares: ObserveGoalSharesUseCase,
     private val settings: AppSettingsRepository,
 ) : ViewModel() {
     val uiState: StateFlow<DashboardUiState> =
@@ -50,11 +55,12 @@ class DashboardViewModel @Inject constructor(
             savedStateHandle.getStateFlow(TAB_KEY, AllocationTab.CATEGORY),
             observeHistory(),
             savedStateHandle.getStateFlow(PERIOD_KEY, HistoryPeriod.DEFAULT),
-        ) { dashboard, tab, history, period ->
+            observeGoalShares(),
+        ) { dashboard, tab, history, period, goalShares ->
             if (dashboard.isEmpty) {
                 DashboardUiState.Empty(dashboard.hasStoppedOnly)
             } else {
-                DashboardUiState.Content(dashboard, tab, history, period)
+                DashboardUiState.Content(dashboard, tab, history, period, goalShares)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState.Loading)
 
