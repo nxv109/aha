@@ -292,12 +292,12 @@ Kết quả: `StaleThresholdUseCases.kt` với `ObserveStaleThresholdsUseCase`, 
   - nút chữ "Đặt lại mặc định" → hộp thoại xác nhận → snackbar "Đã đặt lại ngưỡng mặc định".
 
 **Acceptance criteria:**
-- [ ] ViewModel: danh sách đủ nhóm đang hoạt động theo `sortOrder`; chọn 35 cho Trái phiếu thì ghi qua use case; đặt lại thì phát sự kiện snackbar.
-- [ ] UI:
+- [x] ViewModel: danh sách đủ nhóm đang hoạt động theo `sortOrder`; chọn 35 cho Trái phiếu thì ghi qua use case; đặt lại thì phát sự kiện snackbar.
+- [x] UI:
   - đủ 9 nhóm với "35 ngày" / "365 ngày";
   - hộp thoại của Trái phiếu có "365 ngày (mặc định)", đang chọn 365; "Huỷ" không ghi gì;
   - hộp thoại đặt lại đúng tiêu đề, nội dung và hai nút.
-- [ ] Đổi ngưỡng xong, dấu ở S4 tính lại ngay (Flow), có test.
+- [x] Đổi ngưỡng xong, dấu ở S4 tính lại ngay (Flow), có test.
 
 **Verification:** cổng đầy đủ.
 
@@ -306,6 +306,8 @@ Kết quả: `StaleThresholdUseCases.kt` với `ObserveStaleThresholdsUseCase`, 
 **Files likely touched:** `core/navigation/SettingsNavigation.kt` (mới), `core/navigation/AhaNavHost.kt`, `presentation/settings/stale/StaleThresholdsScreen.kt`, `StaleThresholdsViewModel.kt`, `StaleThresholdDialogs.kt` (mới), `strings.xml`. Test: `StaleThresholdsViewModelTest`, `StaleThresholdsScreenTest` (mới).
 
 **Estimated scope:** M
+
+Kết quả: route `settings/stale-thresholds` trong `SettingsNavigation.kt` (`settingsGraph`, `AhaNavHost` gọi ở cuối đồ thị); `StaleThresholdsScreen` dùng lại `GroupedRow` của danh sách nền tảng cho thẻ nhóm; hộp thoại chọn giữ lựa chọn tạm bằng `rememberSaveable`, nên "Huỷ" không ghi gì; snackbar theo mẫu `resetDone` + `onMessageShown`. Màn chưa mở được từ giao diện cho tới Task 9. 9 test mới (4 ViewModel, gồm dấu S4 tính lại qua Flow; 5 UI), cổng xanh (691 test, lint 6 cảnh báo như cũ).
 
 #### Task 9: Vỏ S-S1 — Cài đặt, mở từ bánh răng ở S0
 

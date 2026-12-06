@@ -84,6 +84,16 @@
     <string name="stale_summary_count" tools:ignore="PluralsCandidate">%1$d tài sản</string>
     <string name="stale_summary_rest">\u0020số liệu cũ · %1$s%% tổng tài sản</string>
     <string name="stale_summary_label" tools:ignore="PluralsCandidate">%1$d tài sản số liệu cũ, %2$s phần trăm tổng tài sản. Mở cập nhật nhanh</string>
+    <string name="stale_thresholds_title">Ngưỡng số liệu cũ</string>
+    <string name="stale_thresholds_intro">Tài sản chưa có mốc định giá mới quá số ngày này sẽ được đánh dấu số liệu cũ.</string>
+    <string name="stale_threshold_days" tools:ignore="PluralsCandidate">%1$d ngày</string>
+    <string name="stale_threshold_default">%1$s (mặc định)</string>
+    <string name="stale_threshold_save">Lưu</string>
+    <string name="stale_thresholds_reset">Đặt lại mặc định</string>
+    <string name="stale_thresholds_reset_title">Đặt lại tất cả ngưỡng?</string>
+    <string name="stale_thresholds_reset_body">Mọi nhóm về 35 ngày, riêng Bất động sản và Trái phiếu về 365 ngày.</string>
+    <string name="stale_thresholds_reset_confirm">Đặt lại</string>
+    <string name="stale_thresholds_reset_done">Đã đặt lại ngưỡng mặc định</string>
     <string name="stale_banner_body">Giá trị đang hiển thị có thể khác giá thị trường. Cập nhật để số liệu đáng tin hơn.</string>
     <string name="asset_category_cash">Tiền mặt</string>
     <string name="asset_category_deposit">Tiền gửi</string>

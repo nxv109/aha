@@ -168,6 +168,7 @@ fun AhaNavHost(
                 onExit = { navController.popBackStack() },
             )
         }
+        settingsGraph(navController)
     }
 }
 
