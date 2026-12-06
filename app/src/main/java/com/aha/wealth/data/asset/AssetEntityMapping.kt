@@ -3,9 +3,11 @@ package com.aha.wealth.data.asset
 import com.aha.wealth.core.common.NameNormalizer
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.AssetTimeline
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.AssetValueOn
 import com.aha.wealth.domain.asset.AssetWithValue
+import com.aha.wealth.domain.asset.DatedValue
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
@@ -79,3 +81,15 @@ internal fun AssetWithCurrentValuation.toDomain() = AssetWithValue(asset.toDomai
 
 internal fun AssetValueOnRow.toDomain() =
     AssetValueOn(assetId, AssetStatus.valueOf(status), stoppedAt, BigDecimal(value))
+
+/** Groups the sorted rows of [VALUATION_TIMELINE] by asset; each asset keeps its valuations' order. */
+internal fun List<AssetTimelineRow>.toTimelines(): List<AssetTimeline> =
+    groupBy { it.assetId }.map { (assetId, rows) ->
+        val first = rows.first()
+        AssetTimeline(
+            assetId,
+            AssetStatus.valueOf(first.status),
+            first.stoppedAt,
+            rows.map { DatedValue(LocalDate.ofEpochDay(it.valuationDate), BigDecimal(it.value)) },
+        )
+    }

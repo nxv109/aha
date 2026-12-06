@@ -6,6 +6,10 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.aha.wealth.core.database.AhaDatabase
 import com.aha.wealth.core.database.withAhaSetup
 import com.aha.wealth.data.platform.PlatformEntity
+import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.AssetTimeline
+import com.aha.wealth.domain.asset.DatedValue
+import com.aha.wealth.domain.history.WealthHistory
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
 import kotlinx.coroutines.flow.first
@@ -16,6 +20,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * NFR Capacity of the brief (F-007 spec, DAO level): 20 platforms, 100 assets, 120 monthly valuations each.
@@ -120,6 +126,37 @@ class AssetDaoPerformanceTest {
             assertTrue(plan.toString(), plan.any { it.contains("valuation USING INDEX $ASSET_DATE_INDEX") })
             assertFalse(plan.toString(), plan.any { it.startsWith("SCAN valuation") || it.startsWith("SCAN v") })
             assertEquals(ASSETS, dao.observeValuesOn(FIRST_DAY + 60 * 30L).first().size)
+        }
+
+    @Test
+    fun theTimelineOfEveryValuationGivesTheSameMonthlyPointsAsThePureSum() =
+        runTest {
+            seed()
+            val lastDay = LocalDate.ofEpochDay(FIRST_DAY + (MONTHS - 1) * 30L)
+            // The same valuations, built in code: what F-010's W1–W4 must give whatever the query does.
+            val built =
+                (0 until ASSETS).map { i ->
+                    val values =
+                        (0 until MONTHS).map { m ->
+                            DatedValue(LocalDate.ofEpochDay(FIRST_DAY + m * 30L), BigDecimal((i + 1) * 1000 + m))
+                        }
+                    val late =
+                        if (i % 10 ==
+                            0
+                        ) {
+                            listOf(DatedValue(lastDay, BigDecimal((i + 1) * 1000 + MONTHS - 1 + 7)))
+                        } else {
+                            emptyList()
+                        }
+                    AssetTimeline("a$i", AssetStatus.TRACKED, null, values + late)
+                }
+
+            val stored = RoomAssetRepository(dao).observeValuationTimeline().first()
+            val points = WealthHistory.monthly(stored, lastDay, ZoneOffset.UTC)
+
+            assertEquals(WealthHistory.monthly(built, lastDay, ZoneOffset.UTC), points)
+            // W5: the last point is the total of the current valuations, as the test above adds it up.
+            assertEquals(BigDecimal("5061970"), points.last().value)
         }
 
     private suspend fun queryPlan(sql: String): List<String> =

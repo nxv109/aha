@@ -15,3 +15,12 @@ data class AssetValueOnRow(
     @ColumnInfo(name = "stopped_at") val stoppedAt: Long?,
     val value: String,
 )
+
+/** One row of [VALUATION_TIMELINE]: one valuation, with its asset's status. */
+data class AssetTimelineRow(
+    @ColumnInfo(name = "asset_id") val assetId: String,
+    val status: String,
+    @ColumnInfo(name = "stopped_at") val stoppedAt: Long?,
+    @ColumnInfo(name = "valuation_date") val valuationDate: Long,
+    val value: String,
+)

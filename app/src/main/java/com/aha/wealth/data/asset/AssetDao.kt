@@ -22,6 +22,12 @@ internal const val VALUES_ON_DAY =
         "FROM asset a JOIN valuation v ON v.id = (SELECT id FROM valuation WHERE asset_id = a.id " +
         "AND valuation_date <= :epochDay ORDER BY valuation_date DESC, created_at DESC LIMIT 1)"
 
+/** F-010: every valuation with what W4 needs about its asset, sorted by asset, then date, then creation (A8). */
+internal const val VALUATION_TIMELINE =
+    "SELECT a.id AS asset_id, a.status AS status, a.stopped_at AS stopped_at, " +
+        "v.valuation_date AS valuation_date, v.value AS value " +
+        "FROM asset a JOIN valuation v ON v.asset_id = a.id ORDER BY a.id, v.valuation_date, v.created_at"
+
 @Dao
 interface AssetDao {
     @Query("SELECT * FROM asset_category ORDER BY sort_order")
@@ -62,6 +68,9 @@ interface AssetDao {
 
     @Query(VALUES_ON_DAY)
     fun observeValuesOn(epochDay: Long): Flow<List<AssetValueOnRow>>
+
+    @Query(VALUATION_TIMELINE)
+    fun observeValuationTimeline(): Flow<List<AssetTimelineRow>>
 
     @Query("SELECT * FROM valuation WHERE asset_id = :assetId ORDER BY valuation_date DESC, created_at DESC")
     suspend fun valuations(assetId: String): List<ValuationEntity>

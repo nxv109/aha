@@ -14,6 +14,9 @@ interface AssetRepository {
     /** W3 of F-010: each asset's latest valuation up to [day]; an asset with none by then has no row. */
     fun observeValuesOn(day: LocalDate): Flow<List<AssetValueOn>>
 
+    /** F-010: every valuation of every asset, stopped ones too, for the monthly history (W1–W4). */
+    fun observeValuationTimeline(): Flow<List<AssetTimeline>>
+
     suspend fun get(id: String): Asset?
 
     suspend fun valuationCount(assetId: String): Int

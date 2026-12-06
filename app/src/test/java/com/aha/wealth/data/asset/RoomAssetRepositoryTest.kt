@@ -9,9 +9,11 @@ import com.aha.wealth.core.database.withAhaSetup
 import com.aha.wealth.data.platform.PlatformEntity
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetStatus
+import com.aha.wealth.domain.asset.AssetTimeline
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.AssetValueOn
 import com.aha.wealth.domain.asset.AssetWithValue
+import com.aha.wealth.domain.asset.DatedValue
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
@@ -252,6 +254,66 @@ class RoomAssetRepositoryTest {
 
                 dao.insertValuation(valuation("v2", date = dec3, value = "2").toEntity())
                 assertEquals(listOf("2"), awaitItem().map { it.value.toPlainString() })
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun theTimelineHasEveryValuationOfEveryAssetSortedByDateThenCreation() =
+        runTest {
+            val dec3 = LocalDate.of(2026, 12, 3)
+            repository.create(gold(), valuation("dec5", date = LocalDate.of(2026, 12, 5), value = "4"))
+            dao.insertValuation(valuation("dec3-last", date = dec3, createdAt = 20L, value = "3").toEntity())
+            dao.insertValuation(valuation("dec3-first", date = dec3, createdAt = 10L, value = "2").toEntity())
+            repository.create(
+                gold("later", status = AssetStatus.STOPPED),
+                valuation("later-1", assetId = "later", date = LocalDate.of(2026, 12, 4), value = "9"),
+            )
+
+            assertEquals(
+                listOf(
+                    AssetTimeline(
+                        "gold-1",
+                        AssetStatus.TRACKED,
+                        null,
+                        listOf(
+                            DatedValue(dec3, BigDecimal("2")),
+                            DatedValue(dec3, BigDecimal("3")),
+                            DatedValue(LocalDate.of(2026, 12, 5), BigDecimal("4")),
+                        ),
+                    ),
+                    AssetTimeline(
+                        "later",
+                        AssetStatus.STOPPED,
+                        9L,
+                        listOf(DatedValue(LocalDate.of(2026, 12, 4), BigDecimal("9"))),
+                    ),
+                ),
+                repository.observeValuationTimeline().first(),
+            )
+        }
+
+    @Test
+    fun theTimelineEmitsAgainWhenAValuationChangesOrAnAssetGoes() =
+        runTest {
+            repository.create(gold(), valuation("v1", date = LocalDate.of(2026, 12, 1), value = "1"))
+            repository.create(gold("gold-2", name = "Vàng miếng"), valuation("w1", assetId = "gold-2", value = "5"))
+
+            repository.observeValuationTimeline().test {
+                assertEquals(listOf("gold-1", "gold-2"), awaitItem().map { it.assetId })
+
+                repository.updateValuation(valuation("v1", date = LocalDate.of(2026, 12, 1), value = "2"))
+                assertEquals(
+                    BigDecimal("2"),
+                    awaitItem()
+                        .first()
+                        .valuations
+                        .single()
+                        .value,
+                )
+
+                repository.delete("gold-2")
+                assertEquals(listOf("gold-1"), awaitItem().map { it.assetId })
                 cancelAndIgnoreRemainingEvents()
             }
         }
