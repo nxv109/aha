@@ -104,14 +104,14 @@ T3, T4, T5, T7 có thể chạy song song sau T1–T2. Trong lần build này v�
 - `DefaultCategorySeed` ghi cột này cho DB tạo mới.
 
 **Acceptance criteria:**
-- [ ] Test migration 4 → 5:
+- [x] Test migration 4 → 5:
   - `real_estate`, `bond` có 365;
   - 7 nhóm mặc định khác có 35;
   - một nhóm tự tạo có sẵn ở version 4 có 35;
   - mọi dòng và cột cũ giữ nguyên.
-- [ ] DB tạo mới (callback) có đủ 9 nhóm với ngưỡng đúng mặc định.
-- [ ] `RoomAssetCategoryRepository` đọc và ghi `staleAfterDays`; nhóm tạo qua `CreateCategoryUseCase` nhận 35.
-- [ ] Các test migration cũ (`1→2`, `2→3`, `3→4`) vẫn xanh.
+- [x] DB tạo mới (callback) có đủ 9 nhóm với ngưỡng đúng mặc định.
+- [x] `RoomAssetCategoryRepository` đọc và ghi `staleAfterDays`; nhóm tạo qua `CreateCategoryUseCase` nhận 35.
+- [x] Các test migration cũ (`1→2`, `2→3`, `3→4`) vẫn xanh.
 
 **Verification:** cổng đầy đủ (`spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`).
 
@@ -120,6 +120,15 @@ T3, T4, T5, T7 có thể chạy song song sau T1–T2. Trong lần build này v�
 **Files likely touched:** `domain/stale/DefaultStaleThresholds.kt` (mới), `domain/asset/AssetCategory.kt`, `data/asset/AssetCategoryEntity.kt`, `data/asset/RoomAssetCategoryRepository.kt`, `core/database/AhaDatabase.kt`, `core/database/Migration4To5.kt` (mới), `core/database/AhaDatabaseSetup.kt`, `core/database/DefaultCategorySeed.kt`, `app/schemas/.../5.json` (sinh ra). Test: `Migration4To5Test` (mới), `RoomAssetCategoryRepositoryTest`.
 
 **Estimated scope:** M
+
+**Kết quả (2026-12-06):**
+- `DefaultStaleThresholds` (domain/stale) là nguồn duy nhất của mặc định: 365 cho `real_estate`, `bond`; 35 cho mọi nhóm khác. Có thêm `ALLOWED`.
+- `AssetCategory.staleAfterDays` mặc định theo `DefaultStaleThresholds.of(id)`, nên nhóm tự tạo và `unknown` tự nhận 35.
+- Cột `stale_after_days INTEGER NOT NULL DEFAULT 35`; `Migration4To5` cập nhật từng nhóm mặc định theo `DefaultStaleThresholds`; `DefaultCategorySeed` ghi cột này cho DB tạo mới. Schema `5.json` đã sinh.
+- Version DB đọc từ hằng `AHA_DATABASE_VERSION` (dùng lại ở dòng "Cấu trúc dữ liệu", Task 9).
+- Hai test cũ dựng `AssetCategoryEntity` theo vị trí (`CategoryDaoTest`, `RoomPlatformUsageReaderTest`) được thêm giá trị cột mới.
+
+Cổng xanh, 650 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như trước.
 
 #### Task 2: Quy tắc tuổi và tổng hợp (S1, S2, S4)
 

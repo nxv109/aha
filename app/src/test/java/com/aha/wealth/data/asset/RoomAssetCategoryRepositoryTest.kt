@@ -36,7 +36,7 @@ class RoomAssetCategoryRepositoryTest {
         id: String,
         method: String,
         sortOrder: Int,
-    ) = AssetCategoryEntity(id, false, "Nhóm $id", method, sortOrder, "nhóm $id", "ARCHIVED", 7L, 5L, 6L)
+    ) = AssetCategoryEntity(id, false, "Nhóm $id", method, sortOrder, "nhóm $id", "ARCHIVED", 7L, 5L, 6L, 90)
 
     @Test
     fun theNineDefaultGroupsKeepTheirUnitsAndMethods() =
@@ -49,6 +49,7 @@ class RoomAssetCategoryRepositoryTest {
             )
             assertEquals((1..9).toList(), groups.map { it.sortOrder })
             assertEquals(List(9) { true to null }, groups.map { it.isDefault to it.name })
+            assertEquals(listOf(35, 35, 35, 35, 35, 35, 365, 365, 35), groups.map { it.staleAfterDays })
         }
 
     @Test
@@ -72,6 +73,7 @@ class RoomAssetCategoryRepositoryTest {
                         archivedAt = 7L,
                         createdAt = 5L,
                         updatedAt = 6L,
+                        staleAfterDays = 90,
                     ),
                     AssetCategory(
                         "c2",
@@ -84,6 +86,7 @@ class RoomAssetCategoryRepositoryTest {
                         archivedAt = 7L,
                         createdAt = 5L,
                         updatedAt = 6L,
+                        staleAfterDays = 90,
                     ),
                 ),
                 custom,
@@ -138,6 +141,26 @@ class RoomAssetCategoryRepositoryTest {
             assertEquals(renamed, repository.get("c1"))
             assertEquals("c1", repository.findByNameKey("crypto")?.id)
             assertNull(repository.findByNameKey("tiền điện tử"))
+        }
+
+    @Test
+    fun aGroupKeepsTheStaleThresholdItIsGiven() =
+        runTest {
+            val group =
+                AssetCategory(
+                    "c9",
+                    ValuationMethod.TOTAL_VALUE,
+                    AssetCategory.CUSTOM_UNITS,
+                    isDefault = false,
+                    name = "Xe",
+                    sortOrder = 10,
+                )
+            repository.insert(group)
+            assertEquals(35, repository.get("c9")?.staleAfterDays)
+
+            repository.update(group.copy(staleAfterDays = 180))
+
+            assertEquals(180, repository.get("c9")?.staleAfterDays)
         }
 
     @Test

@@ -12,6 +12,9 @@ import com.aha.wealth.data.platform.PlatformEntity
 import com.aha.wealth.data.quickupdate.QuickUpdateDao
 import com.aha.wealth.data.quickupdate.QuickUpdateEntity
 
+/** The schema version, also shown as "Cấu trúc dữ liệu" in the settings. */
+const val AHA_DATABASE_VERSION = 5
+
 @Database(
     entities = [
         PlatformEntity::class,
@@ -20,7 +23,7 @@ import com.aha.wealth.data.quickupdate.QuickUpdateEntity
         ValuationEntity::class,
         QuickUpdateEntity::class,
     ],
-    version = 4,
+    version = AHA_DATABASE_VERSION,
     exportSchema = true,
 )
 abstract class AhaDatabase : RoomDatabase() {

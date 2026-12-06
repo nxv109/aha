@@ -45,6 +45,7 @@ internal fun AssetCategory.toEntity() =
         archivedAt = archivedAt,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        staleAfterDays = staleAfterDays,
     )
 
 /** A default group takes its units from the code; a custom group gets "đơn vị" (F-004). */
@@ -65,4 +66,5 @@ internal fun AssetCategoryEntity.toDomain() =
         archivedAt = archivedAt,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        staleAfterDays = staleAfterDays,
     )

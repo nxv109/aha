@@ -3,6 +3,7 @@ package com.aha.wealth.core.database
 import androidx.room3.RoomDatabase
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import com.aha.wealth.domain.stale.DefaultStaleThresholds
 
 /** The nine default asset groups, written when the database is created. */
 object DefaultCategorySeed : RoomDatabase.Callback() {
@@ -45,11 +46,12 @@ object DefaultCategorySeed : RoomDatabase.Callback() {
         val values =
             rows
                 .mapIndexed { index, row ->
-                    "('${row.id}', 1, NULL, '${row.method}', ${index + 1}, '${row.nameKey}', 'ACTIVE', NULL, $now, $now)"
+                    "('${row.id}', 1, NULL, '${row.method}', ${index + 1}, '${row.nameKey}', 'ACTIVE', NULL, $now, " +
+                        "$now, ${DefaultStaleThresholds.of(row.id)})"
                 }.joinToString(", ")
         connection.execSQL(
             "INSERT OR IGNORE INTO asset_category (id, is_default, name, default_method, sort_order, " +
-                "name_key, status, archived_at, created_at, updated_at) VALUES $values",
+                "name_key, status, archived_at, created_at, updated_at, stale_after_days) VALUES $values",
         )
     }
 

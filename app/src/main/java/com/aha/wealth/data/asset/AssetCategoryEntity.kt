@@ -18,4 +18,6 @@ data class AssetCategoryEntity(
     @ColumnInfo(name = "archived_at") val archivedAt: Long?,
     @ColumnInfo(name = "created_at", defaultValue = "0") val createdAt: Long,
     @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long,
+    // Migration 4 → 5 adds the column with 35, then sets the yearly groups (F-008).
+    @ColumnInfo(name = "stale_after_days", defaultValue = "35") val staleAfterDays: Int,
 )
