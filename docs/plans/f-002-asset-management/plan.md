@@ -407,7 +407,7 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 - [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
 - [x] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
 - [x] Manual trên điện thoại (sáng và tối): toàn bộ vòng đời một tài sản; dữ liệu test được dọn; chế độ tối được bật lại.
-- [ ] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo.
+- [x] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo (PR #3 merge ngày 2026-12-06).
 
 **Kết quả (2026-12-06):** Điện thoại Android 15, bản build sau Task 11 (cài đè, không gỡ app).
 - Cổng: 337 test, 0 lỗi; độ phủ 99,8% dòng / 92,3% nhánh; lint 0 lỗi, 4 cảnh báo cũ. Không có lệnh log trong `app/src/main`, manifest không có `INTERNET`, `2.json` đã commit. Đã đánh dấu toàn bộ mục Success Criteria trong spec.
