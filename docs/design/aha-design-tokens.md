@@ -164,6 +164,8 @@ Thang bội số 4dp.
 | `radius.xl` — bottom sheet | 24dp | | `size.inputHeight` | 56dp |
 | `radius.full` — nút | 999dp | | `size.fab` | 56dp |
 | | | | `size.bottomNavHeight` | 80dp |
+| | | | `size.chartHeight` | 100dp (biểu đồ đường lịch sử định giá) |
+| | | | `size.chartDot` | 6dp (chấm mỗi mốc, có viền `surface` rộng `size.chartStroke`) |
 
 **Độ nổi:** ưu tiên phân lớp bằng màu nền (`background` → `surface` → `surfaceContainer`) thay vì đổ bóng. `level0` 0dp (mặc định cho thẻ), `level1` 1dp, `level2` 3dp (FAB, bottom sheet), `level3` 6dp (dialog).
 

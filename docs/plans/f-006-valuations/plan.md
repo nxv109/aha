@@ -223,12 +223,18 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Description:** `ValuationChartModel` (hàm thuần) và `ValuationChart` (`Canvas`) đặt đầu thẻ "Lịch sử định giá", chỉ hiện khi có từ 2 mốc. Bên phải tiêu đề thẻ: "Giá 1 {đơn vị}" hoặc "Giá trị". Dưới biểu đồ: ngày đầu và ngày cuối. Có câu mô tả cho trình đọc màn hình. Đường và chấm dùng `colorScheme.primary`, lưới dùng `outlineVariant`, nét `AhaSize.chartStroke`.
 
 **Acceptance criteria:**
-- [ ] `ValuationChartModel`: trục ngang theo tỉ lệ ngày thật, mốc cũ nhất ở trái; trục dọc từ nhỏ nhất đến lớn nhất; mọi giá trị bằng nhau thì đường nằm giữa. Tài sản "Số lượng × giá" dùng `unitPrice`, "Tổng giá trị" dùng `value`. Dưới 2 mốc thì không có biểu đồ.
-- [ ] S7 của "FPT" (2 mốc 85.000 → 90.000) có nhãn "Giá 1 cổ phiếu" và mô tả "Biểu đồ giá 1 cổ phiếu từ … đến …, từ 85.000 ₫ đến 90.000 ₫". Tài sản Tiền gửi có nhãn "Giá trị". Tài sản 1 mốc không có biểu đồ.
+- [x] `ValuationChartModel`: trục ngang theo tỉ lệ ngày thật, mốc cũ nhất ở trái; trục dọc từ nhỏ nhất đến lớn nhất; mọi giá trị bằng nhau thì đường nằm giữa. Tài sản "Số lượng × giá" dùng `unitPrice`, "Tổng giá trị" dùng `value`. Dưới 2 mốc thì không có biểu đồ.
+- [x] S7 của "FPT" (2 mốc 85.000 → 90.000) có nhãn "Giá 1 cổ phiếu" và mô tả "Biểu đồ giá 1 cổ phiếu từ … đến …, từ 85.000 ₫ đến 90.000 ₫". Tài sản Tiền gửi có nhãn "Giá trị". Tài sản 1 mốc không có biểu đồ.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*ValuationChart*' --tests '*AssetDetailScreenTest'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*ValuationChart*' --tests '*AssetDetailScreenTest'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 402 test (thêm 7); độ phủ `domain` + `data` không đổi (744/746 dòng, 358/388 nhánh); lint 0 lỗi, 4 cảnh báo (như trước).
+- Thêm 2 token kích thước, `size.chartHeight` (100dp) và `size.chartDot` (6dp), vào `aha-design-tokens.json`, `aha-design-tokens.md` và `AhaSize`, vì CLAUDE.md không cho chép kích thước từ CSS của bản mẫu. Vòng `surface` quanh chấm rộng `size.chartStroke`, nên chấm có bán kính 3dp và vòng 5dp như bản mẫu. Đường lưới dùng nét mảnh 1px (`Stroke.HairlineWidth`). Bài kiểm parity token vẫn xanh.
+- Thẻ lịch sử chuyển sang file mới `ValuationHistory.kt` (cùng dòng lịch sử và câu mô tả biểu đồ), để `AssetDetailSections.kt` còn dưới 200 dòng. `SectionCard` đổi thành `internal` và nhận thêm nhãn bên phải (`trailing`).
+- Nhãn "Giá 1 {đơn vị}" / "Giá trị" chỉ hiện khi có biểu đồ, vì spec xếp nó vào phần biểu đồ.
+- Sửa test cũ `AssetDetailScreenTest.theHistoryListsEveryValuationInTheGivenOrderWithQuantityTimesPrice`: ngày đầu và ngày cuối giờ hiện cả dưới biểu đồ, nên test tìm dòng lịch sử (`hasText(ngày) and hasClickAction()`) thay vì tìm chữ ngày. Điều test kiểm tra không đổi.
 
 **Blocked by:** None về logic. Làm sau Task 6 vì cùng sửa `AssetDetailSections.kt`.
 

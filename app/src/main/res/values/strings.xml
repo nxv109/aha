@@ -195,4 +195,8 @@
     <string name="valuation_delete_confirm">Xoá</string>
     <string name="valuation_edited">Đã lưu mốc ngày %1$s</string>
     <string name="valuation_deleted">Đã xoá mốc ngày %1$s</string>
+    <string name="valuation_chart_label_unit">Giá 1 %1$s</string>
+    <string name="valuation_chart_label_value">Giá trị</string>
+    <string name="valuation_chart_description_unit">Biểu đồ giá 1 %1$s từ %2$s đến %3$s, từ %4$s đến %5$s</string>
+    <string name="valuation_chart_description_value">Biểu đồ giá trị từ %1$s đến %2$s, từ %3$s đến %4$s</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.aha.wealth.presentation.asset.detail
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -147,6 +149,8 @@ class AssetDetailScreenTest {
 
     private val singleValuation = deposit.copy(valuations = listOf(deposit.current))
 
+    private fun row(date: String) = composeRule.onNode(hasText(date) and hasClickAction())
+
     private fun text(value: String) = composeRule.onNodeWithText(value, useUnmergedTree = true)
 
     @Test
@@ -171,13 +175,14 @@ class AssetDetailScreenTest {
     fun theHistoryListsEveryValuationInTheGivenOrderWithQuantityTimesPrice() {
         show(AssetDetailUiState.Loaded(fptDetail))
 
+        // The rows, not the chart's end dates, which repeat the first and last day.
         val newer =
-            text("06/12/2026")
+            row("06/12/2026")
                 .performScrollTo()
                 .fetchSemanticsNode()
                 .boundsInRoot.top
         val old =
-            text("01/11/2026")
+            row("01/11/2026")
                 .performScrollTo()
                 .fetchSemanticsNode()
                 .boundsInRoot.top
