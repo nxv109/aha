@@ -17,6 +17,7 @@ import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testToday
 import org.junit.Assert.assertEquals
@@ -65,7 +66,9 @@ class AssetDetailUpdateValueTest {
                 ValuationSource.MANUAL,
                 1L,
             )
-        return AssetDetailUiState.Loaded(AssetDetail(asset, current, "TCBS", listOf(current), null))
+        return AssetDetailUiState.Loaded(
+            AssetDetail(asset, current, "TCBS", listOf(current), null, defaultCategory(asset.categoryId)),
+        )
     }
 
     private fun show(

@@ -173,11 +173,11 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `ObserveAssetDetailUseCase` trả kèm `AssetCategory` của tài sản. Đầu trang "{nhóm} · {nền tảng}" và mục Thông tin ở S7 dùng `label()` / `categoryColor(AssetCategory)`.
 
 **Acceptance criteria:**
-- [ ] Test S7 của F-002 vẫn xanh.
-- [ ] Tài sản ở nhóm tự tạo hiện tên nhóm ở đầu trang và mục Thông tin.
+- [x] Test S7 của F-002 vẫn xanh.
+- [x] Tài sản ở nhóm tự tạo hiện tên nhóm ở đầu trang và mục Thông tin.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 2; dùng `CategoryLabel.kt` của Task 4 (làm sau Task 4, hoặc Task nào đến trước thì tạo file)
 
@@ -187,6 +187,12 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `ObserveAssetDetailUseCaseTest`, `AssetDetailScreenTest`
 
 **Estimated scope:** S–M
+
+**Kết quả:**
+- `AssetDetail` thêm `category: AssetCategory`. `ObserveAssetDetailUseCase` kết hợp thêm `AssetCategoryRepository`; nhóm không có dòng thì dùng `AssetCategory.unknown`.
+- Dòng phụ "{nhóm} · {nền tảng}" (`AssetDetailHeader`) và dòng "Nhóm" ở mục Thông tin (`AssetDetailSections`) dùng `label()`. Plan ghi `AssetDetailScreen.kt`, nhưng sau F-006 phần đầu trang nằm ở `AssetDetailHeader.kt`.
+- Test: use case trả nhóm mặc định, nhóm tự tạo và nhóm không có dòng; S7 với nhóm tự tạo hiện tên ở đầu trang và mục Thông tin (đỏ vì assertion trước khi đổi màn). Các chỗ dựng `AssetDetail` trong test truyền `defaultCategory(...)`.
+- Cổng: 491 test xanh, 98,8% dòng, 94,0% nhánh. Sau đó thêm một assertion cho nhóm không có dòng; đã chạy riêng test đó.
 
 #### Task 6: S5 và S6 đọc nhóm từ ViewModel; thu hẹp
 

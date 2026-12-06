@@ -13,6 +13,7 @@ data class AssetDetail(
     val platformName: String,
     val valuations: List<Valuation>,
     val averageCost: BigDecimal?,
+    val category: AssetCategory,
 ) {
     /** A7: only an asset that still has its first valuation alone may be deleted. */
     val canDelete: Boolean get() = valuations.size == 1
@@ -21,13 +22,15 @@ data class AssetDetail(
 class ObserveAssetDetailUseCase @Inject constructor(
     private val assets: AssetRepository,
     private val platforms: PlatformRepository,
+    private val categories: AssetCategoryRepository,
 ) {
     operator fun invoke(assetId: String): Flow<AssetDetail?> =
         combine(
             assets.observeById(assetId),
             assets.observeValuations(assetId),
             platforms.observeAll(),
-        ) { row, valuations, platformList ->
+            categories.observeAll(),
+        ) { row, valuations, platformList, groups ->
             row?.let {
                 AssetDetail(
                     asset = it.asset,
@@ -35,6 +38,9 @@ class ObserveAssetDetailUseCase @Inject constructor(
                     platformName = platformList.firstOrNull { p -> p.id == it.asset.platformId }?.name.orEmpty(),
                     valuations = valuations,
                     averageCost = averageCost(it.asset.costBasis, it.current.quantity),
+                    category =
+                        groups.firstOrNull { g -> g.id == it.asset.categoryId }
+                            ?: AssetCategory.unknown(it.asset.categoryId),
                 )
             }
         }

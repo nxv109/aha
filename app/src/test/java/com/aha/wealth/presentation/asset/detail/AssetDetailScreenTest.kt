@@ -19,6 +19,7 @@ import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.DeleteAssetUseCase
 import com.aha.wealth.domain.asset.DeleteValuationUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
 import com.aha.wealth.domain.asset.ReopenAssetUseCase
@@ -27,6 +28,8 @@ import com.aha.wealth.domain.asset.UpdateValuationUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.testZone
@@ -102,7 +105,7 @@ class AssetDetailScreenTest {
     private val older = stockValuation("old", LocalDate.of(2026, 11, 1), "80000")
 
     private val fptDetail =
-        AssetDetail(fpt, latest, "TCBS", listOf(latest, older), averageCost = BigDecimal("72000"))
+        AssetDetail(fpt, latest, "TCBS", listOf(latest, older), BigDecimal("72000"), defaultCategory("stock"))
 
     private val deposit =
         AssetDetail(
@@ -132,6 +135,7 @@ class AssetDetailScreenTest {
             platformName = "Vietcombank",
             valuations = emptyList(),
             averageCost = null,
+            category = defaultCategory("deposit"),
         )
 
     private fun show(
@@ -352,7 +356,7 @@ class AssetDetailScreenTest {
         val viewModel =
             AssetDetailViewModel(
                 handle,
-                ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository()),
+                ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository(), InMemoryAssetCategoryRepository()),
                 StopTrackingAssetUseCase(assets, fixedAssetClock),
                 ReopenAssetUseCase(assets, InMemoryPlatformRepository(), fixedAssetClock),
                 DeleteAssetUseCase(assets),
@@ -360,7 +364,7 @@ class AssetDetailScreenTest {
         val sheetViewModel =
             ValuationSheetViewModel(
                 handle,
-                ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository()),
+                ObserveAssetDetailUseCase(assets, InMemoryPlatformRepository(), InMemoryAssetCategoryRepository()),
                 AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
                 UpdateValuationUseCase(assets, fixedAssetClock, testZone),
                 DeleteValuationUseCase(assets),
@@ -381,5 +385,20 @@ class AssetDetailScreenTest {
         }
 
         composeRule.waitUntil(timeoutMillis = 5_000) { backs == 1 }
+    }
+
+    @Test
+    fun anAssetInACustomGroupShowsTheGroupNameInTheHeaderAndTheInfoSection() {
+        show(
+            AssetDetailUiState.Loaded(
+                deposit.copy(
+                    asset = deposit.asset.copy(categoryId = "c1"),
+                    category = customCategory("c1", "Bảo hiểm"),
+                ),
+            ),
+        )
+
+        text("Bảo hiểm · Vietcombank").assertIsDisplayed()
+        composeRule.onNodeWithText("Bảo hiểm").performScrollTo().assertIsDisplayed()
     }
 }

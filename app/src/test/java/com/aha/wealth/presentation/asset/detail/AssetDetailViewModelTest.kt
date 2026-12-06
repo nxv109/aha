@@ -7,6 +7,7 @@ import com.aha.wealth.core.navigation.AssetRoutes
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.DeleteAssetUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
 import com.aha.wealth.domain.asset.ReopenAssetUseCase
@@ -37,7 +38,7 @@ class AssetDetailViewModelTest {
     private fun viewModel(assets: InMemoryAssetRepository) =
         AssetDetailViewModel(
             SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
-            ObserveAssetDetailUseCase(assets, platforms),
+            ObserveAssetDetailUseCase(assets, platforms, InMemoryAssetCategoryRepository()),
             StopTrackingAssetUseCase(assets, fixedAssetClock),
             ReopenAssetUseCase(assets, platforms, fixedAssetClock),
             DeleteAssetUseCase(assets),

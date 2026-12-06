@@ -30,7 +30,7 @@ import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.presentation.asset.AssetFormat
-import com.aha.wealth.presentation.asset.categoryLabelRes
+import com.aha.wealth.presentation.asset.label
 import com.aha.wealth.presentation.asset.labelRes
 
 @Composable
@@ -41,7 +41,7 @@ internal fun AssetInfo(
     val asset = detail.asset
     val empty = stringResource(R.string.asset_detail_empty_value)
     SectionCard(title = stringResource(R.string.asset_detail_info)) {
-        InfoRow(stringResource(R.string.asset_detail_category), stringResource(categoryLabelRes(asset.categoryId)))
+        InfoRow(stringResource(R.string.asset_detail_category), detail.category.label())
         InfoRow(
             label = stringResource(R.string.asset_detail_platform),
             value = detail.platformName,

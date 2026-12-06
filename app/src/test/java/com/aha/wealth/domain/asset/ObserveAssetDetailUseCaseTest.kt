@@ -29,12 +29,19 @@ class ObserveAssetDetailUseCaseTest {
         createdAt = createdAt,
     )
 
+    private val categories =
+        InMemoryAssetCategoryRepository(DefaultAssetCategories.all + customCategory("c1", "Bảo hiểm"))
+
     private val fpt = storedAsset("fpt", "FPT", platformId = "tcbs").copy(costBasis = BigDecimal("72000000"))
 
     private suspend fun detailOf(
         asset: Asset,
         vararg valuations: Valuation,
-    ) = ObserveAssetDetailUseCase(InMemoryAssetRepository(listOf(asset), valuations.toList()), platforms)("fpt").first()
+    ) = ObserveAssetDetailUseCase(
+        InMemoryAssetRepository(listOf(asset), valuations.toList()),
+        platforms,
+        categories,
+    )("fpt").first()
 
     @Test
     fun theDetailCarriesThePlatformNameAndEveryValuationNewestFirst() =
@@ -70,6 +77,18 @@ class ObserveAssetDetailUseCaseTest {
     @Test
     fun anUnknownAssetGivesNoDetail() =
         runTest {
-            assertNull(ObserveAssetDetailUseCase(InMemoryAssetRepository(), platforms)("fpt").first())
+            assertNull(ObserveAssetDetailUseCase(InMemoryAssetRepository(), platforms, categories)("fpt").first())
+        }
+
+    @Test
+    fun theDetailCarriesTheAssetsGroupDefaultOrCustom() =
+        runTest {
+            assertEquals(defaultCategory("stock"), detailOf(fpt, valuation("a", 0, "1000", "85000000"))?.category)
+            assertEquals(
+                "Bảo hiểm",
+                detailOf(fpt.copy(categoryId = "c1"), valuation("a", 0, "1000", "85000000"))?.category?.name,
+            )
+            val orphan = detailOf(fpt.copy(categoryId = "gone"), valuation("a", 0, "1000", "85000000"))
+            assertEquals(Int.MAX_VALUE, orphan?.category?.sortOrder)
         }
 }

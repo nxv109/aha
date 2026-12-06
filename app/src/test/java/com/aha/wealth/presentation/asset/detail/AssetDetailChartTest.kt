@@ -10,6 +10,7 @@ import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testToday
 import org.junit.Assert.assertEquals
@@ -84,7 +85,16 @@ class AssetDetailChartTest {
     ) = composeRule.setContent {
         AhaTheme {
             AssetDetailScreen(
-                AssetDetailUiState.Loaded(AssetDetail(asset, valuations.first(), "TCBS", valuations.toList(), null)),
+                AssetDetailUiState.Loaded(
+                    AssetDetail(
+                        asset,
+                        valuations.first(),
+                        "TCBS",
+                        valuations.toList(),
+                        null,
+                        defaultCategory(asset.categoryId),
+                    ),
+                ),
                 actions,
             )
         }

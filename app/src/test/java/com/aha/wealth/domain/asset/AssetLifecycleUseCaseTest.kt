@@ -128,7 +128,14 @@ class AssetLifecycleUseCaseTest {
     @Test
     fun onlyAnAssetWithASingleValuationCanBeDeleted() {
         val detail = { count: Int ->
-            AssetDetail(fpt, valuation("a"), "Vietcombank", List(count) { valuation("v$it") }, null)
+            AssetDetail(
+                fpt,
+                valuation("a"),
+                "Vietcombank",
+                List(count) { valuation("v$it") },
+                null,
+                defaultCategory("stock"),
+            )
         }
 
         assertEquals(true, detail(1).canDelete)
