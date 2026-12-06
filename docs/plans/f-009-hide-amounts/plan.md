@@ -1,6 +1,6 @@
 # Implementation Plan: F-009 — Ẩn số tiền
 
-**Trạng thái:** Đã duyệt 2026-12-06, chọn theo đề xuất ở cả hai Open Questions. Làm theo thứ tự task.
+**Trạng thái:** Đã duyệt 2026-12-06, chọn theo đề xuất ở cả hai Open Questions. Đã làm xong T1–T7, phần tự động; còn kiểm trên máy với tài sản thật (mặt nạ, TalkBack) và người dùng duyệt trước khi mở PR.
 
 Spec: [`docs/specs/f-009-hide-amounts/spec.md`](../../specs/f-009-hide-amounts/spec.md) (rev 1, đã duyệt 2026-12-06) · Spec liên quan: [`f-019`](../../specs/f-019-settings/spec.md) (bảng `app_setting`, nhóm "Hiển thị" của S-S1) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) (rev 2) · Plan trước: [`f-008`](../f-008-stale-data/plan.md)
 
@@ -261,10 +261,10 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 - Kiểm trên máy thật ở chế độ sáng và tối.
 
 **Acceptance criteria:**
-- [ ] Test H7 xanh; thêm một `formatVnd` ngoài `core/designsystem` thì test đỏ (kiểm một lần bằng tay rồi bỏ).
-- [ ] Luồng trên xanh, kể cả bước tạo lại activity.
+- [x] Test H7 xanh; thêm một `formatVnd` ngoài `core/designsystem` thì test đỏ (kiểm một lần bằng tay rồi bỏ).
+- [x] Luồng trên xanh, kể cả bước tạo lại activity.
 - [ ] Trên máy: đóng hẳn app khi đang ẩn, mở lại không thấy số thật loé lên (H2); TalkBack đọc "Số tiền đã ẩn"; nút mắt đúng màu theme ở hai chế độ.
-- [ ] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy (bật `stay awake` khi test, tắt khi xong).
 
@@ -273,6 +273,15 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Files likely touched:** `app/src/test/.../core/designsystem/MoneyFormattingArchitectureTest.kt` (mới), `app/src/test/.../presentation/HideAmountsFlowTest.kt` (mới), `docs/plans/f-009-hide-amounts/plan.md`.
 
 **Estimated scope:** S.
+
+**Kết quả (2026-12-06):** Phần tự động xong. Cổng xanh: 736 test; độ phủ `domain` + `data` 1278/1293 dòng (98,8%), 540/574 nhánh (94,1%); lint 0 lỗi, 7 cảnh báo có sẵn.
+- Thêm tạm một file gọi `formatVnd` ở `presentation/` thì `MoneyFormattingArchitectureTest` đỏ; đã xoá file đó.
+- `HideAmountsFlowTest` kiểm luôn `hide_amounts` đã lưu trong DB trước khi tạo lại activity, vì ViewModel sống qua `recreate()`.
+- **Kiểm trên máy (Z2461), mới được một phần:**
+  - Cài đè lên DB thật: migration 5 → 6 chạy không lỗi, Cài đặt hiện "v6".
+  - Nút mắt đổi icon, công tắc trong Cài đặt cùng trạng thái. Sau khi đóng hẳn app và mở lại thì vẫn ẩn. Chế độ sáng và tối đều dùng màu theme.
+  - Máy chưa có tài sản nào, nên chưa xem được mặt nạ trên số tiền thật, và chưa thử TalkBack. Còn chờ người dùng kiểm.
+  - Đã trả máy về trạng thái cũ: tắt ẩn, chế độ tối, `stayon false`.
 
 ### Checkpoint: Xong
 - [ ] Mọi Success Criteria của spec đã có test, trừ hai mục chờ F-017 / F-018 ghi ở dưới.
