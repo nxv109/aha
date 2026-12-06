@@ -31,6 +31,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.presentation.stale.StaleSummaryBanner
 
 @Composable
 fun DashboardRoute(
@@ -39,6 +40,7 @@ fun DashboardRoute(
     onOpenCategory: (String) -> Unit = {},
     onOpenPlatform: (String) -> Unit = {},
     onOpenAssets: () -> Unit = {},
+    onOpenQuickUpdate: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -49,6 +51,7 @@ fun DashboardRoute(
         onOpenCategory = onOpenCategory,
         onOpenPlatform = onOpenPlatform,
         onOpenAssets = onOpenAssets,
+        onOpenQuickUpdate = onOpenQuickUpdate,
         onSelectTab = viewModel::selectTab,
     )
 }
@@ -63,6 +66,7 @@ fun DashboardScreen(
     onSelectTab: (AllocationTab) -> Unit = {},
     onOpenPlatform: (String) -> Unit = {},
     onOpenAssets: () -> Unit = {},
+    onOpenQuickUpdate: () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -77,7 +81,14 @@ fun DashboardScreen(
                 }
 
                 is DashboardUiState.Content -> {
-                    DashboardContent(state, onSelectTab, onOpenCategory, onOpenPlatform, onOpenAssets)
+                    DashboardContent(
+                        state,
+                        onSelectTab,
+                        onOpenCategory,
+                        onOpenPlatform,
+                        onOpenAssets,
+                        onOpenQuickUpdate,
+                    )
                 }
             }
         }
@@ -121,6 +132,7 @@ private fun DashboardContent(
     onOpenCategory: (String) -> Unit,
     onOpenPlatform: (String) -> Unit,
     onOpenAssets: () -> Unit,
+    onOpenQuickUpdate: () -> Unit,
 ) {
     Column(
         modifier =
@@ -131,6 +143,7 @@ private fun DashboardContent(
         verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
     ) {
         TotalCard(state.dashboard, onClick = onOpenAssets)
+        state.dashboard.stale?.let { StaleSummaryBanner(it, onClick = onOpenQuickUpdate) }
         AllocationCard(state.dashboard, state.tab, onSelectTab, onOpenCategory, onOpenPlatform)
         Spacer(Modifier.heightIn(min = AhaSize.fab + AhaSpace.xl))
     }

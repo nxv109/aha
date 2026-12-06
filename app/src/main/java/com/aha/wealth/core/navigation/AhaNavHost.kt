@@ -46,6 +46,7 @@ fun AhaNavHost(
                     assetsSection = AssetsSection.ASSETS
                     navController.navigateToTopLevel(TopLevelDestination.ASSETS)
                 },
+                onOpenQuickUpdate = { navController.navigate(QuickUpdateRoutes.QUICK_UPDATE) },
             )
         }
         composable(TopLevelDestination.ASSETS.route) {

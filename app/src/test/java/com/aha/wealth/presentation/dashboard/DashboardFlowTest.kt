@@ -352,4 +352,33 @@ class DashboardFlowTest {
         composeRule.onNode(hasText("Tổng tài sản") and hasText("365.000.000\u00A0₫")).assertExists()
         composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).assertIsSelected()
     }
+
+    @Test
+    fun aStaleAssetBringsTheBannerToTheOverviewAndItOpensTheQuickUpdate() {
+        runBlocking {
+            assets.create(
+                storedAsset("fundD", "Quỹ trái phiếu D", platformId = "vcb")
+                    .copy(categoryId = "fund", valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null),
+                Valuation(
+                    "fundD-v",
+                    "fundD",
+                    today.minusDays(38),
+                    null,
+                    null,
+                    BigDecimal("60000000"),
+                    "VND",
+                    ValuationSource.MANUAL,
+                    1L,
+                ),
+            )
+        }
+        waitFor(hasText("1 tài sản số liệu cũ · 100,0% tổng tài sản"))
+
+        composeRule
+            .onNodeWithContentDescription("1 tài sản số liệu cũ, 100,0 phần trăm tổng tài sản. Mở cập nhật nhanh")
+            .performClick()
+
+        waitFor(hasText("Ngày cập nhật: ${AssetFormat.date(today)}"))
+        composeRule.onNodeWithText("Số liệu cũ 38 ngày", useUnmergedTree = true).assertExists()
+    }
 }

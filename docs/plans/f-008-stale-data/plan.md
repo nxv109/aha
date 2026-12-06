@@ -237,9 +237,9 @@ Kết quả: `AssetDetail.staleDays`; `StaleBanner` (thẻ viền `warning` lấ
 - `DashboardRoute` có thêm `onOpenQuickUpdate`; `AhaNavHost` điều hướng tới `quick-update`.
 
 **Acceptance criteria:**
-- [ ] Domain trên dữ liệu mẫu: 1 tài sản, 60.000.000 ₫, 14,3% (60 / 420 triệu).
-- [ ] UI: dải đúng chữ và đúng nhãn cho trình đọc màn hình; không có tài sản cũ thì không có dải và không để chỗ trống; chạm dải gọi `onOpenQuickUpdate`.
-- [ ] Luồng Hilt: tài sản có mốc 38 ngày trước → S0 có dải → chạm → màn cập nhật nhanh.
+- [x] Domain trên dữ liệu mẫu: 1 tài sản, 60.000.000 ₫, 14,3% (60 / 420 triệu).
+- [x] UI: dải đúng chữ và đúng nhãn cho trình đọc màn hình; không có tài sản cũ thì không có dải và không để chỗ trống; chạm dải gọi `onOpenQuickUpdate`.
+- [x] Luồng Hilt: tài sản có mốc 38 ngày trước → S0 có dải → chạm → màn cập nhật nhanh.
 
 **Verification:** cổng đầy đủ.
 
@@ -249,9 +249,11 @@ Kết quả: `AssetDetail.staleDays`; `StaleBanner` (thẻ viền `warning` lấ
 
 **Estimated scope:** M
 
+Kết quả: `Dashboard.stale` tính từ `staleDays` của tổng quan tài sản; `StaleSummaryBanner` (nền `warning` 12 %, cả dải một nút `Role.Button`, nhãn đọc màn hình đặt bằng `contentDescription`) dưới `TotalCard`; `AhaNavHost` mở `quick-update`. Chuỗi phần sau dùng ` ` vì Android bỏ dấu cách đầu chuỗi. 5 test mới, gồm luồng Hilt; cổng xanh (676 test, dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như cũ).
+
 ### Checkpoint: Dấu và dải (sau Task 3–6)
-- [ ] Cổng xanh, độ phủ đạt.
-- [ ] Mọi chỗ hiển thị đều dùng `staleDays` từ domain, không tự tính tuổi.
+- [x] Cổng xanh, độ phủ đạt.
+- [x] Mọi chỗ hiển thị đều dùng `staleDays` từ domain, không tự tính tuổi (chỉ ba use case trong `domain/` gọi `StaleRule`).
 
 ### Phase 3: Ngưỡng và Cài đặt
 
