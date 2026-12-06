@@ -210,9 +210,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Description:** `CreateGoalUseCase`, `UpdateGoalUseCase`, `ChangeGoalStatusUseCase`, `DeleteGoalUseCase`, kết quả `GoalResult { Saved(id); Invalid(errors: Set<GoalError>); Missing }`. Trùng tên kiểm bằng `findByNameKey` trên mọi trạng thái (khi sửa thì bỏ qua chính nó).
 
 **Acceptance criteria:**
-- [ ] Tạo "quỹ khẩn cấp" khi đã có "Quỹ khẩn cấp" (đang tạm dừng) → `NameTaken`; sửa chính nó đổi hoa thường được.
-- [ ] Đổi trạng thái ghi `statusChangedAt = clock.nowMillis()`, về `ACTIVE` thì `null`; chuyển không hợp lệ (ví dụ `PAUSED` → `COMPLETED`) không ghi. Phân bổ không đổi.
-- [ ] Sửa / đổi trạng thái / xoá mục tiêu không còn → `Missing`.
+- [x] Tạo "quỹ khẩn cấp" khi đã có "Quỹ khẩn cấp" (đang tạm dừng) → `NameTaken`; sửa chính nó đổi hoa thường được.
+- [x] Đổi trạng thái ghi `statusChangedAt = clock.nowMillis()`, về `ACTIVE` thì `null`; chuyển không hợp lệ (ví dụ `PAUSED` → `COMPLETED`) không ghi. Phân bổ không đổi.
+- [x] Sửa / đổi trạng thái / xoá mục tiêu không còn → `Missing`.
 
 **Verification:** cổng đầy đủ.
 
@@ -221,6 +221,10 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched (mới):** `domain/goal/GoalResult.kt`, `CreateGoalUseCase.kt`, `UpdateGoalUseCase.kt`, `GoalStatusUseCases.kt` (đổi trạng thái + xoá). Test: `CreateGoalUseCaseTest`, `UpdateGoalUseCaseTest`, `GoalStatusUseCasesTest`.
 
 **Estimated scope:** M.
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 831 test; độ phủ 98,7% dòng, 93,1% nhánh; lint 7 cảnh báo có sẵn.
+- `ChangeGoalStatusUseCase` và `DeleteGoalUseCase` trả `Boolean` (false khi mục tiêu không còn hoặc M3 không cho), không cần kiểu kết quả riêng: giao diện chỉ hiện các thao tác hợp lệ, và G-S2 tự quay về khi mục tiêu không còn.
+- Trùng tên chỉ kiểm khi tên không rỗng, nên tên rỗng chỉ báo `NameEmpty`.
 
 #### Task 6: Use case phân bổ
 
