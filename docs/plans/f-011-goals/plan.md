@@ -159,9 +159,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - `AhaDatabase` version 7, thêm entity và `goalDao()`. `Migration6To7` (SQL khớp schema Room sinh ra), đăng ký trong `AhaDatabaseSetup`. Sinh `7.json`.
 
 **Acceptance criteria:**
-- [ ] `Migration6To7Test`: DB version 6 có tài sản và mốc → migrate → validate với schema 7; dữ liệu cũ còn nguyên; hai bảng mới rỗng.
-- [ ] `GoalDaoTest`: thêm trùng `(goal_id, asset_id)` thì thay; xoá tài sản → mất phân bổ; xoá mục tiêu → mất phân bổ; `replaceAssetAllocations` với một `percent` không hợp lệ ở giữa (vỡ ràng buộc) thì không ghi gì.
-- [ ] `observeAllocations` phát lại khi tài sản bị xoá.
+- [x] `Migration6To7Test`: DB version 6 có tài sản và mốc → migrate → validate với schema 7; dữ liệu cũ còn nguyên; hai bảng mới rỗng.
+- [x] `GoalDaoTest`: thêm trùng `(goal_id, asset_id)` thì thay; xoá tài sản → mất phân bổ; xoá mục tiêu → mất phân bổ; `replaceAssetAllocations` với một `percent` không hợp lệ ở giữa (vỡ ràng buộc) thì không ghi gì.
+- [x] `observeAllocations` phát lại khi tài sản bị xoá.
 
 **Verification:** `./gradlew testDebugUnitTest --tests 'com.aha.wealth.core.database.*' --tests 'com.aha.wealth.data.goal.*'`, sau đó cổng đầy đủ.
 
@@ -170,6 +170,11 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched:** `data/goal/GoalEntity.kt` (mới, cả hai entity), `data/goal/GoalDao.kt` (mới), `core/database/AhaDatabase.kt`, `AhaDatabaseSetup.kt`, `Migration6To7.kt` (mới), `app/schemas/.../7.json` (sinh). Test: `Migration6To7Test`, `GoalDaoTest` (mới).
 
 **Estimated scope:** M (một file sinh tự động).
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 816 test; độ phủ 98,9% dòng, 94,0% nhánh; lint 7 cảnh báo có sẵn.
+- `Migration6To7Test` đỏ với migration rỗng (Room báo thiếu bảng), xanh sau khi chép SQL từ `7.json`.
+- Room không có ràng buộc `CHECK`, nên test "tất cả hoặc không" của `replaceAssetAllocations` dùng một mục tiêu không tồn tại (vỡ FK) ở dòng thứ hai: không dòng nào được ghi.
+- `DashboardFlowTest` kiểm "Cấu trúc dữ liệu v6" trong Cài đặt: đổi thành "v7" theo version mới.
 
 #### Task 4: `GoalRepository` và bản Room
 

@@ -9,4 +9,5 @@ fun RoomDatabase.Builder<AhaDatabase>.withAhaSetup(): RoomDatabase.Builder<AhaDa
         Migration3To4,
         Migration4To5,
         Migration5To6,
+        Migration6To7,
     ).addCallback(DefaultCategorySeed)
