@@ -47,5 +47,8 @@ sealed interface AssetError {
 
     data object DateInFuture : AssetError
 
+    /** V2: another valuation of the same asset already has this date. */
+    data object DateTaken : AssetError
+
     data object NoteTooLong : AssetError
 }

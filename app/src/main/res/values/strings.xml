@@ -172,5 +172,6 @@
     <string name="asset_error_amount_invalid">Số tiền phải lớn hơn 0.</string>
     <string name="asset_error_valuation_amount_invalid">Số tiền phải là số nguyên từ 0 trở lên.</string>
     <string name="asset_error_date_in_future">Ngày định giá không được sau hôm nay</string>
+    <string name="asset_error_date_taken">Ngày này đã có mốc định giá</string>
     <string name="asset_error_note_too_long">Ghi chú tối đa %1$d ký tự</string>
 </resources>

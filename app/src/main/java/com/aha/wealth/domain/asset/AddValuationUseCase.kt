@@ -15,6 +15,10 @@ sealed interface ValuationResult {
         val errors: Set<AssetError>,
     ) : ValuationResult
 
+    data class Deleted(
+        val valuation: Valuation,
+    ) : ValuationResult
+
     /** The asset or the valuation no longer exists (V7). */
     data object NotFound : ValuationResult
 

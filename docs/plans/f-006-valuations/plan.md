@@ -106,13 +106,17 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Description:** Thêm `UpdateValuationUseCase` và `DeleteValuationUseCase`, và `AssetError.DateTaken` (gắn vào trường `DATE` trong `AssetFormText.kt`). Sửa được cả khi tài sản `TRACKED` lẫn `STOPPED`.
 
 **Acceptance criteria:**
-- [ ] Sửa giữ `id` và `createdAt`, đặt `source = MANUAL`, kiểm như V1. Đổi sang ngày của một mốc khác → `Invalid({DateTaken})`, không lưu gì. Giữ nguyên ngày thì lưu được.
-- [ ] Xoá được khi có từ 2 mốc, kể cả khi `STOPPED`. Mốc duy nhất → `LastValuation`. Mốc hoặc tài sản không còn → `NotFound`.
-- [ ] Sau khi xoá mốc gần nhất, giá trị hiện tại là của mốc trước đó (kiểm qua repository giả).
+- [x] Sửa giữ `id` và `createdAt`, đặt `source = MANUAL`, kiểm như V1. Đổi sang ngày của một mốc khác → `Invalid({DateTaken})`, không lưu gì. Giữ nguyên ngày thì lưu được.
+- [x] Xoá được khi có từ 2 mốc, kể cả khi `STOPPED`. Mốc duy nhất → `LastValuation`. Mốc hoặc tài sản không còn → `NotFound`.
+- [x] Sau khi xoá mốc gần nhất, giá trị hiện tại là của mốc trước đó (kiểm qua repository giả).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*UpdateValuationUseCaseTest' --tests '*DeleteValuationUseCaseTest'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*UpdateValuationUseCaseTest' --tests '*DeleteValuationUseCaseTest'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 361 test (thêm 6), độ phủ `domain` + `data` 744/746 dòng (99,7%), 358/388 nhánh (92,3%); lint 0 lỗi, 4 cảnh báo (như trước).
+- Thêm `ValuationResult.Deleted(valuation)` (plan chưa có) để snackbar "Đã xoá mốc ngày …" có ngày của mốc.
+- Nhánh thiếu duy nhất trong `UpdateValuationUseCase`: mốc còn mà tài sản đã mất, điều Room không cho xảy ra (xoá tài sản kéo theo mốc).
 
 **Blocked by:** Task 2 (dùng `ValuationRules` và `ValuationResult`)
 
@@ -124,8 +128,10 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Estimated scope:** M
 
 ### Checkpoint: Dữ liệu và quy tắc (sau Task 1–3)
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Không có file schema mới (`app/schemas/.../` chỉ có `1.json`, `2.json`).
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Không có file schema mới (`app/schemas/.../` chỉ có `1.json`, `2.json`).
+
+**Kết quả (2026-12-06):** Cổng xanh sau Task 3 (361 test, 99,7% dòng / 92,3% nhánh). `app/schemas/com.aha.wealth.core.database.AhaDatabase/` vẫn chỉ có `1.json`, `2.json`.
 
 ### Phase 2: Giao diện
 
