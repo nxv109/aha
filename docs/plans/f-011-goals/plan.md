@@ -484,7 +484,7 @@ Sửa một lỗi: dòng "Chưa phân bổ" ở S0 không có mũi tên nên s�
 
 ### Checkpoint: Xong
 - [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (backup chuyển sang F-017 theo OQ3).
-- [ ] Người dùng duyệt trước khi mở PR.
+- [x] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
 
