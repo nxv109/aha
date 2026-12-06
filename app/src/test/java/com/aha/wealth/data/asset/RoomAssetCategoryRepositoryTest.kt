@@ -2,6 +2,7 @@ package com.aha.wealth.data.asset
 
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import app.cash.turbine.test
 import com.aha.wealth.core.database.AhaDatabase
 import com.aha.wealth.core.database.withAhaSetup
 import com.aha.wealth.data.platform.PlatformEntity
@@ -200,5 +201,25 @@ class RoomAssetCategoryRepositoryTest {
             repository.delete("c2")
 
             assertNull(repository.get("c2"))
+        }
+
+    @Test
+    fun updateAllWritesEveryGroupInOneChange() =
+        runTest {
+            dao.insert(customRow("c1", "TOTAL_VALUE", 100))
+            val before = repository.observeAll().first()
+            val bond = before.first { it.id == "bond" }
+            val custom = before.first { it.id == "c1" }
+
+            repository.observeAll().test {
+                awaitItem()
+                repository.updateAll(listOf(bond.copy(staleAfterDays = 60), custom.copy(staleAfterDays = 14)))
+
+                val after = awaitItem()
+                assertEquals(
+                    60 to 14,
+                    after.first { it.id == "bond" }.staleAfterDays to after.first { it.id == "c1" }.staleAfterDays,
+                )
+            }
         }
 }

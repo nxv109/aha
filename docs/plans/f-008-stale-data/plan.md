@@ -265,10 +265,10 @@ Kết quả: `Dashboard.stale` tính từ `staleDays` của tổng quan tài s�
 - `ResetStaleThresholdsUseCase`: đưa **mọi** nhóm, kể cả nhóm đã lưu trữ, về mặc định, qua `AssetCategoryRepository.updateAll` (một transaction).
 
 **Acceptance criteria:**
-- [ ] Giá trị ngoài danh sách (ví dụ 30) bị từ chối và không ghi gì; nhóm không tồn tại trả kết quả riêng.
-- [ ] Đặt lại đưa cả nhóm đã lưu trữ về mặc định; `observeAll` chỉ phát một lần cho cả lượt đặt lại (test Room).
-- [ ] Nhóm đã lưu trữ không có trong danh sách ngưỡng nhưng giữ giá trị của nó.
-- [ ] Nhóm tự tạo mới có trong danh sách với 35.
+- [x] Giá trị ngoài danh sách (ví dụ 30) bị từ chối và không ghi gì; nhóm không tồn tại trả kết quả riêng.
+- [x] Đặt lại đưa cả nhóm đã lưu trữ về mặc định; `observeAll` chỉ phát một lần cho cả lượt đặt lại (test Room).
+- [x] Nhóm đã lưu trữ không có trong danh sách ngưỡng nhưng giữ giá trị của nó.
+- [x] Nhóm tự tạo mới có trong danh sách với 35.
 
 **Verification:** cổng đầy đủ.
 
@@ -277,6 +277,8 @@ Kết quả: `Dashboard.stale` tính từ `staleDays` của tổng quan tài s�
 **Files likely touched:** `domain/stale/StaleThresholdUseCases.kt` (mới), `domain/asset/AssetCategoryRepository.kt`, `data/asset/CategoryDao.kt`, `data/asset/RoomAssetCategoryRepository.kt`. Test: `StaleThresholdUseCasesTest` (mới), `RoomAssetCategoryRepositoryTest`, `InMemoryAssetCategoryRepository`.
 
 **Estimated scope:** S
+
+Kết quả: `StaleThresholdUseCases.kt` với `ObserveStaleThresholdsUseCase`, `SetStaleThresholdUseCase` (`Done` / `NotFound` / `NotAllowed`) và `ResetStaleThresholdsUseCase` (chỉ ghi các nhóm khác mặc định). `AssetCategoryRepository.updateAll` dùng một `@Update` nhận danh sách: Room tự bọc một lần gọi trong một transaction nên không cần `@Transaction`; test Room xác nhận lần phát đầu sau khi ghi đã có đủ hai giá trị mới. 6 test mới, cổng xanh (682 test, dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như cũ).
 
 #### Task 8: S-T1 — màn Ngưỡng số liệu cũ
 

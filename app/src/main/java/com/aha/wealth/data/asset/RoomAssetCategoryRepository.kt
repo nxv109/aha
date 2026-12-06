@@ -25,6 +25,8 @@ class RoomAssetCategoryRepository @Inject constructor(
 
     override suspend fun update(category: AssetCategory) = dao.update(category.toEntity())
 
+    override suspend fun updateAll(categories: List<AssetCategory>) = dao.updateAll(categories.map { it.toEntity() })
+
     override suspend fun delete(categoryId: String) = dao.deleteById(categoryId)
 
     override suspend fun trackedAssetCount(categoryId: String): Int = dao.countTrackedAssets(categoryId)

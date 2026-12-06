@@ -32,6 +32,10 @@ interface CategoryDao {
     @Update
     suspend fun update(entity: AssetCategoryEntity)
 
+    /** Room runs one call in one transaction. */
+    @Update
+    suspend fun updateAll(entities: List<AssetCategoryEntity>)
+
     @Query("DELETE FROM asset_category WHERE id = :id")
     suspend fun deleteById(id: String)
 }

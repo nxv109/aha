@@ -18,6 +18,9 @@ interface AssetCategoryRepository {
 
     suspend fun update(category: AssetCategory)
 
+    /** Writes every group in one transaction, so observers see a single change. */
+    suspend fun updateAll(categories: List<AssetCategory>)
+
     /** Removes the group; the database refuses it while any asset, stopped included, points at it. */
     suspend fun delete(categoryId: String)
 

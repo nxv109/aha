@@ -29,6 +29,11 @@ class InMemoryAssetCategoryRepository(
     override suspend fun update(category: AssetCategory) =
         flow.update { list -> list.map { if (it.id == category.id) category else it } }
 
+    override suspend fun updateAll(categories: List<AssetCategory>) {
+        val byId = categories.associateBy { it.id }
+        flow.update { list -> list.map { byId[it.id] ?: it } }
+    }
+
     override suspend fun delete(categoryId: String) {
         check(assetCount(categoryId) == 0) { "FOREIGN KEY constraint failed" }
         flow.update { list -> list.filterNot { it.id == categoryId } }
