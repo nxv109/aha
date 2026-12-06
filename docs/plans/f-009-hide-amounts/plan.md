@@ -207,9 +207,9 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Description:** "Lần trước: …", giá một đơn vị và dòng "Không đổi" trong `QuickUpdateCards` chuyển sang `rememberMoneyFormatter()`. Tổng trước / sau ở `QuickUpdateSaved` cũng vậy. `RowChange.text()` nhận thêm hàm định dạng: dòng đang nhập truyền formatter "thật", màn "Đã lưu" truyền formatter theo trạng thái; khi ẩn chỉ còn mũi tên và %. "= {giá trị mới}" ở `QuickUpdateRowFields` giữ số thật.
 
 **Acceptance criteria:**
-- [ ] Khi ẩn: "Lần trước: •••••• ₫ · 05/12/2026", dòng "Không đổi" ẩn tiền; số lượng và ngày còn.
-- [ ] Khi ẩn, dòng đang sửa: ô nhập, "= …" và mức chênh là số thật (H6).
-- [ ] Màn "Đã lưu" khi ẩn: tổng trước / sau ẩn, mức chênh "▲ +0,5%".
+- [x] Khi ẩn: "Lần trước: •••••• ₫ · 05/12/2026", dòng "Không đổi" ẩn tiền; số lượng và ngày còn.
+- [x] Khi ẩn, dòng đang sửa: ô nhập, "= …" và mức chênh là số thật (H6).
+- [x] Màn "Đã lưu" khi ẩn: tổng trước / sau ẩn, mức chênh "▲ +0,5%".
 
 **Verification:** cổng đầy đủ.
 
@@ -218,6 +218,10 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Files likely touched:** `presentation/quickupdate/QuickUpdateCards.kt`, `QuickUpdateChange.kt`, `QuickUpdateRowFields.kt`, `QuickUpdateSaved.kt`. Test: `QuickUpdateScreenTest`, `QuickUpdateChangeTest`.
 
 **Estimated scope:** M.
+
+**Kết quả (2026-12-06):** Xong, cổng xanh; lint không thêm cảnh báo. Ngoài `core/designsystem` không còn chỗ gọi `formatVnd`.
+- `RowChange.text(format)`: `format` là `null` khi ẩn. `ChangeLine(change, entered = true)` dùng ở dòng đang sửa; màn "Đã lưu" truyền `entered = false`.
+- Test mới: `QuickUpdateHideAmountsTest` và một ca trong `QuickUpdateChangeTest`.
 
 #### Task 6: Công tắc "Ẩn số tiền" trong Cài đặt
 

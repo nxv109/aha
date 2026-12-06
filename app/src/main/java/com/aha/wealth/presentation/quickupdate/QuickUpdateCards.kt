@@ -15,7 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.MoneyFormatter
+import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.quickupdate.QuickUpdateRow
 import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -69,7 +69,7 @@ private fun AssetUpdateRow(
                     text =
                         stringResource(
                             R.string.quick_update_unchanged_row,
-                            MoneyFormatter.formatVnd(state.row.current.value),
+                            rememberMoneyFormatter()(state.row.current.value),
                         ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -119,7 +119,8 @@ private fun RowHeader(
 @Composable
 private fun lastValuation(row: QuickUpdateRow): String {
     val current = row.current
-    val value = MoneyFormatter.formatVnd(current.value)
+    val money = rememberMoneyFormatter()
+    val value = money(current.value)
     val date = AssetFormat.date(current.valuationDate)
     val quantity = current.quantity
     val unitPrice = current.unitPrice
@@ -131,7 +132,7 @@ private fun lastValuation(row: QuickUpdateRow): String {
             date,
             AssetFormat.quantity(quantity),
             stringResource(unit.labelRes),
-            MoneyFormatter.formatVnd(unitPrice),
+            money(unitPrice),
         )
     } else {
         stringResource(R.string.quick_update_last, value, date)

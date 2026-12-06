@@ -20,7 +20,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.MoneyFormatter
+import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -63,6 +63,7 @@ internal fun SavedSummary(
 @Composable
 private fun TotalCard(summary: QuickUpdateSummary) {
     val change = RowChange(summary.change, summary.changePercent, isBigJump = false)
+    val money = rememberMoneyFormatter()
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(AhaRadius.card),
@@ -81,12 +82,12 @@ private fun TotalCard(summary: QuickUpdateSummary) {
                 text =
                     stringResource(
                         R.string.quick_update_saved_totals,
-                        MoneyFormatter.formatVnd(summary.totalBefore),
-                        MoneyFormatter.formatVnd(summary.totalAfter),
+                        money(summary.totalBefore),
+                        money(summary.totalAfter),
                     ),
                 style = MaterialTheme.typography.titleMedium,
             )
-            ChangeLine(change)
+            ChangeLine(change, entered = false)
         }
     }
 }
