@@ -27,7 +27,6 @@ import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.TotalChange
 import com.aha.wealth.presentation.asset.AssetFormat
-import java.math.BigDecimal
 
 /**
  * D1, D7 and D2: "Tổng tài sản", the total, its change since the latest quick update and the date of the newest current
@@ -92,34 +91,10 @@ private fun ChangeLine(change: TotalChange) {
         text =
             buildAnnotatedString {
                 withStyle(SpanStyle(color = amountColor, fontWeight = FontWeight.SemiBold)) {
-                    append(changeAmountText(change, money))
+                    append(changeAmountText(change.amount, change.percent, money))
                 }
                 withStyle(SpanStyle(color = muted)) { append(" $since") }
             },
         style = MaterialTheme.typography.bodyMedium,
     )
 }
-
-/**
- * "▲ +5.000.000 ₫ (+1,6%)", "▼ −80.000.000 ₫ (−25,8%)", without the percent when there is none. While amounts are
- * hidden ([money] is null) only the arrow and the signed percent stay: "▲ +1,6%", or "▲" alone (F-009 H5).
- */
-internal fun changeAmountText(
-    change: TotalChange,
-    money: ((BigDecimal) -> String)?,
-): String {
-    val rising = change.amount.signum() > 0
-    val arrow = if (rising) RISE else FALL
-    val sign = if (rising) "+" else MINUS
-    val percent = change.percent?.let { "$sign${AssetFormat.percent(it.abs())}%" }
-    val amount = money?.let { "$sign${it(change.amount.abs())}" }
-    return when {
-        amount == null -> listOfNotNull(arrow, percent).joinToString(" ")
-        percent == null -> "$arrow $amount"
-        else -> "$arrow $amount ($percent)"
-    }
-}
-
-private const val RISE = "▲"
-private const val FALL = "▼"
-private const val MINUS = "\u2212"
