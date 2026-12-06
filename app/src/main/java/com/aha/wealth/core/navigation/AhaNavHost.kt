@@ -141,7 +141,7 @@ fun AhaNavHost(
                 onPickedPlatformHandled = { entry.savedStateHandle.remove<String>(PlatformRoutes.PICKED_ID) },
             )
         }
-        composable(TopLevelDestination.GOALS.route) { ComingSoonScreen() }
+        goalGraph(navController)
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
         composable(
             PlatformRoutes.ADD_PATTERN,

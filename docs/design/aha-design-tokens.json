@@ -229,6 +229,7 @@
     "chartSegmentGap": { "$value": "2dp" },
     "chartHeight": { "$value": "100dp" },
     "trendChartHeight": { "$value": "140dp" },
+    "progressBarHeight": { "$value": "8dp" },
     "chartDot": { "$value": "6dp" }
   },
   "motion": {

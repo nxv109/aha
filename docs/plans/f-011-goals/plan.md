@@ -308,9 +308,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - Chạm thẻ → `goals/{goalId}` (tạm thời màn trống tới T10). Nút nổi / "Tạo mục tiêu đầu tiên" gọi `onCreateGoal` (nối ở T11).
 
 **Acceptance criteria:**
-- [ ] Trống: "Chưa có mục tiêu nào", câu giải thích, nút "Tạo mục tiêu đầu tiên", không có nút nổi.
-- [ ] Bộ mẫu: thẻ tóm tắt "50,7% tổng tài sản", "Chưa phân bổ 165.000.000 ₫ trên tổng 335.000.000 ₫. …"; thẻ "Quỹ khẩn cấp" có "Hạn 06/2027 · còn 6 tháng", "85%", "Còn thiếu 30.000.000 ₫", gợi ý nhịp. Có mục tiêu tạm dừng → nhóm "Tạm dừng · 1" thu gọn, chạm thì mở.
-- [ ] Đang ẩn: `assertNoAmountShown()` xanh, "85%" vẫn hiện. Thanh tiến độ đọc "85% hoàn thành".
+- [x] Trống: "Chưa có mục tiêu nào", câu giải thích, nút "Tạo mục tiêu đầu tiên", không có nút nổi.
+- [x] Bộ mẫu: thẻ tóm tắt "50,7% tổng tài sản", "Chưa phân bổ 165.000.000 ₫ trên tổng 335.000.000 ₫. …"; thẻ "Quỹ khẩn cấp" có "Hạn 06/2027 · còn 6 tháng", "85%", "Còn thiếu 30.000.000 ₫", gợi ý nhịp. Có mục tiêu tạm dừng → nhóm "Tạm dừng · 1" thu gọn, chạm thì mở.
+- [x] Đang ẩn: `assertNoAmountShown()` xanh, "85%" vẫn hiện. Thanh tiến độ đọc "85% hoàn thành".
 
 **Verification:** cổng đầy đủ.
 
@@ -319,6 +319,14 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched:** `core/navigation/GoalNavigation.kt` (mới), `core/navigation/AhaNavHost.kt`, `presentation/goal/GoalsScreen.kt`, `GoalsViewModel.kt`, `GoalProgressBar.kt` (kèm dòng hạn) (mới), `res/values/strings.xml`. Test: `GoalsScreenTest`, `GoalsViewModelTest`. Nếu OQ1 chọn token: `Dimens.kt`, `aha-design-tokens.md`, `.json` (OQ1: thêm `size.progressBarHeight = 8dp`).
 
 **Estimated scope:** L ở giới hạn trên (route + màn). Nếu vượt 5 file code thì tách prefactor route thành task riêng.
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 861 test; độ phủ 98,9% dòng, 92,7% nhánh; lint 7 cảnh báo có sẵn.
+- Token `size.progressBarHeight = 8dp` (OQ1) đã thêm ở `aha-design-tokens.md`, `.json` và `Dimens.kt`.
+- File: `GoalsScreen.kt` (190 dòng, màn + nhóm thu gọn), `GoalCard.kt` (thẻ tóm tắt, thẻ mục tiêu), `GoalText.kt` (`GoalProgressBar`, `deadlineText`, `PaceText`, `MoneySentence`), `GoalsViewModel.kt`. `AhaNavHost.kt` vẫn 184 dòng.
+- `MoneySentence(id, args…)` ghép câu có số tiền qua `rememberMoneyFormatter()`; khi ẩn, mô tả cho trình đọc màn hình thay số bằng "Số tiền đã ẩn" (H3), tránh lỗi đọc dấu chấm mà F-010 đã gặp.
+- Route `goals/{goalId}` tạm hiện `ComingSoonScreen` tới T10; nút "Tạo mục tiêu" chưa làm gì tới T11.
+- `AhaNavigationTest` mong tab Mục tiêu hiện "Sắp có": đổi thành "Chưa có mục tiêu nào"; tab Lịch sử vẫn "Sắp có".
+- Chuỗi số tiền trong test viết ` ₫` như các test có sẵn (`MoneyFormatter` dùng khoảng trắng không ngắt).
 
 #### Task 10: G-S2 chi tiết mục tiêu
 

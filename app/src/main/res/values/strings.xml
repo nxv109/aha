@@ -315,4 +315,29 @@
     <string name="quick_update_saved_total">Tổng tài sản</string>
     <string name="quick_update_saved_totals">%1$s → %2$s</string>
     <string name="quick_update_done">Xong</string>
+    <!-- F-011: goals -->
+    <string name="goal_create">Tạo mục tiêu</string>
+    <string name="goals_empty_title">Chưa có mục tiêu nào</string>
+    <string name="goals_empty_body">Tạo mục tiêu như quỹ khẩn cấp hay học phí cho con, rồi gán một phần tài sản vào để theo dõi tiến độ.</string>
+    <string name="goals_empty_action">Tạo mục tiêu đầu tiên</string>
+    <string name="goals_summary_label">Đã phân bổ cho mục tiêu</string>
+    <string name="goals_summary_share">%1$s%% tổng tài sản</string>
+    <string name="goals_summary_unallocated">Chưa phân bổ %1$s trên tổng %2$s. Phân bổ không làm tăng tổng tài sản.</string>
+    <string name="goals_paused_section">Tạm dừng · %1$d</string>
+    <string name="goals_completed_section">Đã hoàn thành · %1$d</string>
+    <string name="goals_paused_since">Tạm dừng từ %1$s</string>
+    <string name="goals_completed_on">Hoàn thành %1$s</string>
+    <string name="goal_percent">%1$d%%</string>
+    <string name="goal_progress_description">%1$d%% hoàn thành</string>
+    <string name="goal_held_of_target">%1$s / %2$s</string>
+    <string name="goal_missing">Còn thiếu %1$s</string>
+    <string name="goal_enough">Đã đủ số tiền</string>
+    <string name="goal_pace">Cần thêm khoảng %1$s mỗi tháng để kịp hạn.</string>
+    <string name="goal_overdue_hint">Đã quá hạn. Cân nhắc dời hạn hoặc giảm số tiền mục tiêu.</string>
+    <string name="goal_deadline_none">Không đặt hạn</string>
+    <string name="goal_deadline_left">Hạn %1$s · còn %2$s</string>
+    <string name="goal_deadline_this_month">Hạn %1$s · tháng này</string>
+    <string name="goal_deadline_overdue">Hạn %1$s · đã quá hạn</string>
+    <string name="goal_years">%1$d năm</string>
+    <string name="goal_months">%1$d tháng</string>
 </resources>
