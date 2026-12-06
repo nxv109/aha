@@ -16,6 +16,12 @@ internal const val WITH_CURRENT_VALUATION =
         "FROM asset a JOIN valuation v ON v.id = (SELECT id FROM valuation WHERE asset_id = a.id " +
         "ORDER BY valuation_date DESC, created_at DESC LIMIT 1)"
 
+/** D7 of F-007 (W3 of F-010): each asset's latest valuation up to a day, with what W4 needs to count it. */
+internal const val VALUES_ON_DAY =
+    "SELECT a.id AS asset_id, a.status AS status, a.stopped_at AS stopped_at, v.value AS value " +
+        "FROM asset a JOIN valuation v ON v.id = (SELECT id FROM valuation WHERE asset_id = a.id " +
+        "AND valuation_date <= :epochDay ORDER BY valuation_date DESC, created_at DESC LIMIT 1)"
+
 @Dao
 interface AssetDao {
     @Query("SELECT * FROM asset_category ORDER BY sort_order")
@@ -53,6 +59,9 @@ interface AssetDao {
 
     @Query("$WITH_CURRENT_VALUATION WHERE a.id = :id")
     fun observeWithCurrentValuation(id: String): Flow<AssetWithCurrentValuation?>
+
+    @Query(VALUES_ON_DAY)
+    fun observeValuesOn(epochDay: Long): Flow<List<AssetValueOnRow>>
 
     @Query("SELECT * FROM valuation WHERE asset_id = :assetId ORDER BY valuation_date DESC, created_at DESC")
     suspend fun valuations(assetId: String): List<ValuationEntity>

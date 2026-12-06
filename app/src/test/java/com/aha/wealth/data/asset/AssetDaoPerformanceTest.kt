@@ -110,6 +110,18 @@ class AssetDaoPerformanceTest {
             assertFalse(plan.toString(), plan.any { it.startsWith("SCAN valuation") || it.startsWith("SCAN v") })
         }
 
+    @Test
+    fun theValueOnADayQueryAlsoFindsValuationsThroughTheAssetDateIndex() =
+        runTest {
+            seed()
+
+            val plan = queryPlan(VALUES_ON_DAY)
+
+            assertTrue(plan.toString(), plan.any { it.contains("valuation USING INDEX $ASSET_DATE_INDEX") })
+            assertFalse(plan.toString(), plan.any { it.startsWith("SCAN valuation") || it.startsWith("SCAN v") })
+            assertEquals(ASSETS, dao.observeValuesOn(FIRST_DAY + 60 * 30L).first().size)
+        }
+
     private suspend fun queryPlan(sql: String): List<String> =
         database.useReaderConnection { connection ->
             connection.usePrepared("EXPLAIN QUERY PLAN $sql") { statement ->

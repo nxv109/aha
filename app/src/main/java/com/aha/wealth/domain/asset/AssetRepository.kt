@@ -1,6 +1,7 @@
 package com.aha.wealth.domain.asset
 
 import kotlinx.coroutines.flow.Flow
+import java.math.BigDecimal
 import java.time.LocalDate
 
 interface AssetRepository {
@@ -9,6 +10,9 @@ interface AssetRepository {
     fun observeById(id: String): Flow<AssetWithValue?>
 
     fun observeValuations(assetId: String): Flow<List<Valuation>>
+
+    /** W3 of F-010: each asset's latest valuation up to [day]; an asset with none by then has no row. */
+    fun observeValuesOn(day: LocalDate): Flow<List<AssetValueOn>>
 
     suspend fun get(id: String): Asset?
 
@@ -50,4 +54,12 @@ interface AssetRepository {
 data class AssetWithValue(
     val asset: Asset,
     val current: Valuation,
+)
+
+/** What one asset was worth on a day, with what W4 of F-010 needs to tell whether it still counted then. */
+data class AssetValueOn(
+    val assetId: String,
+    val status: AssetStatus,
+    val stoppedAt: Long?,
+    val value: BigDecimal,
 )

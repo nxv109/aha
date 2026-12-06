@@ -212,13 +212,13 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 - Thêm `EXPLAIN QUERY PLAN` của truy vấn này vào test hiệu năng.
 
 **Acceptance criteria:**
-- [ ] DAO / repository test:
+- [x] DAO / repository test:
   - mốc sau `t` bị bỏ qua, mốc đúng ngày `t` được lấy;
   - hai mốc cùng ngày thì lấy mốc có `created_at` lớn hơn;
   - tài sản chỉ có mốc sau `t` thì không có dòng;
   - `status` và `stopped_at` đúng;
   - thêm một mốc thì `Flow` phát lại.
-- [ ] Query plan dùng `index_valuation_asset_id_valuation_date`. Nếu không đạt thì dừng và hỏi.
+- [x] Query plan dùng `index_valuation_asset_id_valuation_date`. Nếu không đạt thì dừng và hỏi.
 
 **Verification:** cổng đầy đủ.
 
@@ -227,6 +227,8 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 **Files likely touched:** `data/asset/AssetDao.kt`, `RoomAssetRepository.kt`, `domain/asset/AssetRepository.kt` (+ `AssetValueOn`), test `RoomAssetRepositoryTest.kt`, `AssetDaoPerformanceTest.kt`, `InMemoryAssetRepository.kt`.
 
 **Estimated scope:** M
+
+**Kết quả (2026-12-06):** truy vấn `VALUES_ON_DAY` / `AssetDao.observeValuesOn(epochDay)` (mốc gần nhất ≤ `t`, bằng nhau theo `created_at`, kèm `status`, `stopped_at`), `AssetRepository.observeValuesOn(day)` trả `AssetValueOn` ở bản Room và bản giả. Query plan trên bộ 100 × 120 dùng `index_valuation_asset_id_valuation_date`, không quét bảng. Cổng xanh, 606 test, độ phủ dòng 99,1 %, nhánh 94,2 %.
 
 #### Task 7: D7 — `ObserveTotalChangeUseCase` và dòng thay đổi trên S0
 
