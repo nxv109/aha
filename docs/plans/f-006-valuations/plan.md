@@ -23,7 +23,7 @@ Thêm vào S7 cách ghi mốc định giá mới (sheet S8), sửa và xoá mố
 | Quyết định | Lý do |
 |---|---|
 | Repository thêm 5 hàm: `getValuation(id)`, `findValuationOn(assetId, date)`, `addValuation(valuation, replacingId: String?)`, `updateValuation(valuation)`, `deleteValuation(id)`. DAO thay mốc cùng ngày bằng một hàm `@Transaction` (xoá rồi chèn) | V2 cần thay mốc trong một transaction. Use case quyết định có thay hay không, DAO chỉ làm cho nguyên tử |
-| Lỗi theo trường dùng lại `AssetError` (`QuantityInvalid`, `QuantityTooPrecise`, `PriceInvalid`, `AmountInvalid`, `DateInFuture`) và thêm `AssetError.DateTaken` (trường `DATE`) cùng `AssetError.AmountNegative` (trường `AMOUNT`, "Số tiền phải là số nguyên từ 0 trở lên.": mốc của tài sản `TOTAL_VALUE` nhận 0 theo spec rev 2, còn tạo tài sản theo A1 vẫn cần > 0). Kết quả use case là `ValuationResult`: `Saved`, `Invalid(errors)`, `NotFound`, `AssetStopped`, `LastValuation` | Câu lỗi giống S6 nên dùng lại `messageFor`. Các trường hợp bị chặn có kiểu riêng, giống `AssetActionResult` |
+| Lỗi theo trường dùng lại `AssetError` (`QuantityInvalid`, `QuantityTooPrecise`, `PriceInvalid`, `AmountInvalid`, `DateInFuture`) và thêm `AssetError.DateTaken` (trường `DATE`) cùng `AssetError.ValuationAmountInvalid` (trường `AMOUNT`, "Số tiền phải là số nguyên từ 0 trở lên.": mốc của tài sản `TOTAL_VALUE` nhận 0 theo spec rev 2, còn tạo tài sản theo A1 vẫn cần > 0). Kết quả use case là `ValuationResult`: `Saved`, `Invalid(errors)`, `NotFound`, `AssetStopped`, `LastValuation` | Câu lỗi giống S6 nên dùng lại `messageFor`. Các trường hợp bị chặn có kiểu riêng, giống `AssetActionResult` |
 | `ValuationRules` (domain) gom V1 (kiểm số và ngày), giá trị mới (`ValuationMath`), mức chênh và % V5. Đổi `quantityError` / `isPositiveWhole` của `AssetValidation` thành `internal` để dùng chung | Mọi phép tính tiền ở domain và có unit test (Boundaries của spec). Presentation chỉ định dạng |
 | ViewModel riêng cho sheet: `ValuationSheetViewModel` (`@HiltViewModel`). Lấy trong `AssetDetailRoute` trên cùng back stack entry với S7 nên đọc được `ARG_ID`. Nó giữ chế độ (thêm, hoặc sửa mốc `id`), bản nháp, lỗi, cờ "đã bấm lưu", hộp thoại bỏ thay đổi / xoá và thông báo cho snackbar | `AssetDetailViewModel` giữ nguyên kích thước. Trạng thái sheet sống qua xoay màn |
 | Snackbar: S7 bọc nội dung trong `Scaffold` có `SnackbarHost`. ViewModel phát `message: StateFlow<ValuationMessage?>`; màn hình hiện rồi gọi `onMessageShown()` | Snackbar đầu tiên của app. Dùng state chứ không dùng `Channel` để test được bằng Turbine và không mất khi xoay màn |
@@ -79,19 +79,24 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Description:** Thêm `ValuationInput`, `ValuationRules`, `ValuationResult` và `AddValuationUseCase`. Use case kiểm V1, chặn tài sản `STOPPED`, tìm mốc cùng ngày để thay (V2) và tính giá trị bằng `ValuationMath`. `ValuationRules` có thêm hàm tính mức chênh và % V5, để sheet hiện trước khi lưu. Hàm này dùng chung cho thêm và sửa.
 
 **Acceptance criteria:**
-- [ ] V1 ở các biên: số lượng 6 / 7 chữ số thập phân, giá 0 / 1, số tiền −1 / 0 (0 lưu được, trống hoặc âm → `AmountNegative`), ngày hôm nay / ngày mai. Ngày trước mốc đầu tiên vẫn lưu được. Tài sản `STOPPED` trả `AssetStopped`, tài sản không còn trả `NotFound`.
-- [ ] V2: thêm vào ngày đã có mốc thì thay mốc cũ, số mốc không đổi, giá trị là số mới. `source = MANUAL`, `currency = "VND"`, tài sản "Tổng giá trị" có `quantity` và `unitPrice` là `null`.
-- [ ] V5: chênh đúng 20% thì không cảnh báo, 20,01% thì có. Giá trị so sánh bằng 0 (tài khoản trống) thì không cảnh báo. % làm tròn đến số nguyên, có dấu (850.000 so với 85.000 → +900). Mức chênh bằng tiền tính bằng `BigDecimal`.
+- [x] V1 ở các biên: số lượng 6 / 7 chữ số thập phân, giá 0 / 1, số tiền −1 / 0 (0 lưu được, trống hoặc âm → `ValuationAmountInvalid`), ngày hôm nay / ngày mai. Ngày trước mốc đầu tiên vẫn lưu được. Tài sản `STOPPED` trả `AssetStopped`, tài sản không còn trả `NotFound`.
+- [x] V2: thêm vào ngày đã có mốc thì thay mốc cũ, số mốc không đổi, giá trị là số mới. `source = MANUAL`, `currency = "VND"`, tài sản "Tổng giá trị" có `quantity` và `unitPrice` là `null`.
+- [x] V5: chênh đúng 20% thì không cảnh báo, 20,01% thì có. Giá trị so sánh bằng 0 (tài khoản trống) thì không cảnh báo. % làm tròn đến số nguyên, có dấu (850.000 so với 85.000 → +900). Mức chênh bằng tiền tính bằng `BigDecimal`.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*ValuationRulesTest' --tests '*AddValuationUseCaseTest'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*ValuationRulesTest' --tests '*AddValuationUseCaseTest'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 355 test (thêm 13), độ phủ `domain` + `data` 720/723 dòng (99,6%), 345/374 nhánh (92,2%); lint 0 lỗi, 4 cảnh báo (như trước).
+- Lỗi mới tên `AssetError.ValuationAmountInvalid` (plan ban đầu gọi `AmountNegative`), vì nó gồm cả ô trống và số lẻ, không chỉ số âm. Câu chữ "Số tiền phải là số nguyên từ 0 trở lên." (spec rev 2).
+- `ValuationRules`: `validate` (V1), `value` (giá trị mới, `null` khi số chưa hợp lệ, để sheet hiện "Nhập số…"), `bigJump` (V5) và `change` (mức chênh). `ValuationInput.toValuation` dùng chung cho thêm và sửa (Task 3).
+- `ValuationResult.Saved` mang theo mốc vừa lưu để snackbar có giá trị và ngày.
 
 **Blocked by:** Task 1
 
 **Files likely touched:**
 - `app/src/main/java/com/aha/wealth/domain/asset/ValuationRules.kt` (mới), `AddValuationUseCase.kt` (mới; gồm `ValuationInput`, `ValuationResult`)
-- `app/src/main/java/com/aha/wealth/domain/asset/AssetValidation.kt` (hai hàm thành `internal`), `AssetResult.kt` (`AmountNegative`), `presentation/asset/form/AssetFormText.kt` (câu lỗi)
+- `app/src/main/java/com/aha/wealth/domain/asset/AssetValidation.kt` (hai hàm thành `internal`), `AssetResult.kt` (`ValuationAmountInvalid`), `presentation/asset/form/AssetFormText.kt` (câu lỗi)
 - Test: `ValuationRulesTest`, `AddValuationUseCaseTest` (mới)
 
 **Estimated scope:** M

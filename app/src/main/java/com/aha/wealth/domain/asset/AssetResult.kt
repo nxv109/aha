@@ -40,6 +40,9 @@ sealed interface AssetError {
 
     data object AmountInvalid : AssetError
 
+    /** A valuation's total value: a whole number of 0 or more (V1; creating an asset still needs more than 0). */
+    data object ValuationAmountInvalid : AssetError
+
     data object CostBasisInvalid : AssetError
 
     data object DateInFuture : AssetError

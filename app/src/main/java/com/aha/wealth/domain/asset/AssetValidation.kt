@@ -53,7 +53,7 @@ object AssetValidation {
         }
     }
 
-    private fun quantityError(text: String): AssetError? {
+    internal fun quantityError(text: String): AssetError? {
         val quantity = DecimalInput.parse(text)
         return when {
             quantity == null || quantity.signum() <= 0 -> AssetError.QuantityInvalid
@@ -62,6 +62,6 @@ object AssetValidation {
         }
     }
 
-    private fun isPositiveWhole(text: String): Boolean =
+    internal fun isPositiveWhole(text: String): Boolean =
         DecimalInput.parse(text)?.let { it.signum() > 0 && it.isWhole() } == true
 }
