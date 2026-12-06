@@ -89,15 +89,21 @@ T5 Lối vào + S8 hiển thị ────────────────
 **Description:** `QuickUpdate` (domain), `QuickUpdateRepository.save(quickUpdate, valuations, replacedIds)`, `QuickUpdateDao` với hàm `@Transaction` (chèn lượt, xoá mốc bị thay, chèn mốc mới), `RoomQuickUpdateRepository`, `QuickUpdateDataModule` (Hilt, lấy DAO từ `AhaDatabase`). Bản giả `InMemoryQuickUpdateRepository` cho test domain.
 
 **Acceptance criteria:**
-- [ ] Lưu một lượt có 3 mốc → 1 dòng `quick_update`, 3 mốc cùng `quick_update_id`.
-- [ ] Mốc cùng ngày được thay: số mốc của tài sản không đổi, mốc ngày khác còn nguyên.
-- [ ] Lỗi giữa chừng (ví dụ mốc trùng id) → không còn gì của lượt, mốc cũ cùng ngày vẫn còn.
-- [ ] Mốc có `quickUpdateId` đọc ra đúng qua `observeById` / `observeValuations`; xoá một `quick_update` thì mốc còn, `quick_update_id` thành null (chuyển từ Task 1).
-- [ ] Lưu 100 mốc trên Room in-memory xong dưới 1 giây (kiểm sơ bộ; số thật đo trên máy ở checkpoint).
+- [x] Lưu một lượt có 3 mốc → 1 dòng `quick_update`, 3 mốc cùng `quick_update_id`.
+- [x] Mốc cùng ngày được thay: số mốc của tài sản không đổi, mốc ngày khác còn nguyên.
+- [x] Lỗi giữa chừng (ví dụ mốc trùng id) → không còn gì của lượt, mốc cũ cùng ngày vẫn còn.
+- [x] Mốc có `quickUpdateId` đọc ra đúng qua `observeById` / `observeValuations`; xoá một `quick_update` thì mốc còn, `quick_update_id` thành null (chuyển từ Task 1).
+- [x] Lưu 100 mốc trên Room in-memory xong dưới 1 giây (kiểm sơ bộ; số thật đo trên máy ở checkpoint).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*RoomQuickUpdateRepositoryTest'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*RoomQuickUpdateRepositoryTest'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 409 test (thêm 4); độ phủ `domain` + `data` 768/776 dòng (99,0%), 362/392 nhánh (92,3%); lint 0 lỗi, 4 cảnh báo (như trước).
+- `QuickUpdateDao.save` là `@Transaction`: chèn lượt, xoá các mốc bị thay (nếu có), chèn mốc mới. Test "lỗi giữa chừng" dùng hai mốc trùng id: sau lỗi không còn dòng `quick_update` nào và mốc cũ cùng ngày vẫn còn.
+- Phần "xoá một `quick_update` thì `quick_update_id` thành null" không có test chạy thật: app không có đường xoá lượt (spec không yêu cầu), và Room 3 không cho chạy SQL thô gọn trong test. Hành vi `ON DELETE SET NULL` được khoá bằng kiểm schema: `Migration2To3Test` so khoá ngoại (kể cả `onDelete`) với `3.json`.
+- Test 100 mốc chạy trên Robolectric nên chỉ là kiểm sơ bộ; số thật đo trên máy ở checkpoint cuối.
+- Chưa tạo `InMemoryQuickUpdateRepository`: để Task 4 tạo khi use case cần.
 
 **Blocked by:** Task 1
 
