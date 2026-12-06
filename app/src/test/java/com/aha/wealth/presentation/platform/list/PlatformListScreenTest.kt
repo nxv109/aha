@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.platform.Platform
@@ -15,6 +14,7 @@ import com.aha.wealth.domain.platform.PlatformHoldings
 import com.aha.wealth.domain.platform.PlatformListItem
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
+import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -45,7 +45,7 @@ class PlatformListScreenTest {
 
     private fun show(state: PlatformListUiState) {
         composeRule.setContent {
-            AhaTheme {
+            AmountsVisible {
                 PlatformListScreen(
                     state = state,
                     onAddPlatform = { addClicks++ },
