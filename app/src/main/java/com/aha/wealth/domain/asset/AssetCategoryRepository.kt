@@ -17,4 +17,12 @@ interface AssetCategoryRepository {
     suspend fun insert(category: AssetCategory)
 
     suspend fun update(category: AssetCategory)
+
+    /** Removes the group; the database refuses it while any asset, stopped included, points at it. */
+    suspend fun delete(categoryId: String)
+
+    suspend fun trackedAssetCount(categoryId: String): Int
+
+    /** Every asset the group ever had that still exists, stopped ones included (G7). */
+    suspend fun assetCount(categoryId: String): Int
 }

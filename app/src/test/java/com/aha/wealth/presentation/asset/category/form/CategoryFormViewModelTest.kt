@@ -4,15 +4,20 @@ import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.common.IdGenerator
 import com.aha.wealth.core.navigation.CategoryRoutes
+import com.aha.wealth.domain.asset.ArchiveCategoryUseCase
 import com.aha.wealth.domain.asset.AssetCategoryStatus
+import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.CreateCategoryUseCase
 import com.aha.wealth.domain.asset.DefaultAssetCategories
+import com.aha.wealth.domain.asset.DeleteCategoryUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
+import com.aha.wealth.domain.asset.RestoreCategoryUseCase
 import com.aha.wealth.domain.asset.UpdateCategoryUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
+import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,8 +46,19 @@ class CategoryFormViewModelTest {
         SavedStateHandle(listOfNotNull(editingId?.let { CategoryRoutes.ARG_ID to it }).toMap()),
         CreateCategoryUseCase(repository, ids, clock),
         UpdateCategoryUseCase(repository, clock),
+        CategoryLifecycle(
+            ArchiveCategoryUseCase(repository, clock),
+            RestoreCategoryUseCase(repository, clock),
+            DeleteCategoryUseCase(repository),
+        ),
         repository,
     )
+
+    private fun withAssets(vararg statuses: AssetStatus) =
+        InMemoryAssetCategoryRepository(
+            DefaultAssetCategories.all + crypto,
+            statuses.mapIndexed { i, status -> storedAsset("a$i", "a$i", status = status).copy(categoryId = "c1") },
+        )
 
     private val crypto = customCategory("c1", "Tiền điện tử", ValuationMethod.QUANTITY_PRICE)
 
@@ -191,5 +207,77 @@ class CategoryFormViewModelTest {
     fun aDefaultOrMissingGroupCannotBeOpenedForEditing() {
         assertTrue(viewModel(editingId = "gold").state.exitRequested)
         assertTrue(viewModel(editingId = "missing").state.exitRequested)
+    }
+
+    @Test
+    fun editingKnowsTheStatusAndWhetherTheGroupMayBeDeleted() {
+        assertTrue(viewModel(withAssets(), "c1").state.canDelete)
+        assertFalse(viewModel(withAssets(AssetStatus.STOPPED), "c1").state.canDelete)
+        assertEquals(AssetCategoryStatus.ACTIVE, viewModel(withAssets(), "c1").state.status)
+    }
+
+    @Test
+    fun archivingAGroupWithTrackedAssetsShowsTheBlockInsteadOfAsking() {
+        val viewModel = viewModel(withAssets(AssetStatus.TRACKED, AssetStatus.STOPPED), "c1")
+
+        viewModel.requestArchive()
+
+        assertEquals(CategoryFormDialog.ArchiveBlocked(1), viewModel.state.dialog)
+        viewModel.dismissDialog()
+        assertNull(viewModel.state.dialog)
+    }
+
+    @Test
+    fun archivingAfterTheQuestionStoresItAndLeaves() {
+        val repository = withAssets(AssetStatus.STOPPED)
+        val viewModel = viewModel(repository, "c1")
+
+        viewModel.requestArchive()
+        assertEquals(CategoryFormDialog.ConfirmArchive, viewModel.state.dialog)
+        viewModel.confirmArchive()
+
+        assertEquals(AssetCategoryStatus.ARCHIVED, repository.categories.last().status)
+        assertNull(viewModel.state.dialog)
+        assertTrue(viewModel.state.exitRequested)
+    }
+
+    @Test
+    fun restoringFromTheMenuStaysOnTheForm() {
+        val repository = InMemoryAssetCategoryRepository(listOf(crypto.copy(status = AssetCategoryStatus.ARCHIVED)))
+        val viewModel = viewModel(repository, "c1")
+        assertEquals(AssetCategoryStatus.ARCHIVED, viewModel.state.status)
+
+        viewModel.restore()
+
+        assertEquals(AssetCategoryStatus.ACTIVE, viewModel.state.status)
+        assertEquals(AssetCategoryStatus.ACTIVE, repository.categories.single().status)
+        assertFalse(viewModel.state.exitRequested)
+    }
+
+    @Test
+    fun deletingAfterTheQuestionRemovesTheGroupAndLeaves() {
+        val repository = withAssets()
+        val viewModel = viewModel(repository, "c1")
+
+        viewModel.requestDelete()
+        assertEquals(CategoryFormDialog.ConfirmDelete, viewModel.state.dialog)
+        viewModel.confirmDelete()
+
+        assertTrue(repository.categories.none { it.id == "c1" })
+        assertTrue(viewModel.state.exitRequested)
+    }
+
+    @Test
+    fun restoringTheArchivedNamesakeGoesOnAsIfItWereSaved() {
+        val archived = customCategory("c3", "Xe", status = AssetCategoryStatus.ARCHIVED)
+        val repository = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + archived)
+        val viewModel = viewModel(repository)
+
+        viewModel.onNameChange("xe")
+        viewModel.save()
+        viewModel.restoreArchived()
+
+        assertEquals("c3", viewModel.state.savedCategoryId)
+        assertEquals(AssetCategoryStatus.ACTIVE, repository.categories.last().status)
     }
 }

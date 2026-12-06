@@ -18,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -35,6 +36,8 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
+import com.aha.wealth.domain.asset.AssetCategoryStatus
+import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.CategoryValidation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.presentation.asset.form.FieldLabel
@@ -53,6 +56,7 @@ fun CategoryFormScreen(
     onConfirmDiscard: () -> Unit,
     onDismissDiscard: () -> Unit,
     modifier: Modifier = Modifier,
+    lifecycle: CategoryLifecycleActions = CategoryLifecycleActions(),
 ) {
     BackHandler(onBack = onBack)
     Scaffold(
@@ -64,6 +68,7 @@ fun CategoryFormScreen(
                 onBack = onBack,
                 navigationIcon = Icons.Filled.Close,
                 navigationLabel = stringResource(R.string.navigate_close),
+                actions = { if (state.isEditing) CategoryFormMenu(state, lifecycle) },
             )
         },
     ) { padding ->
@@ -77,6 +82,7 @@ fun CategoryFormScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = AhaSpace.screenPadding),
         ) {
+            if (state.isEditing && state.status == AssetCategoryStatus.ARCHIVED) CategoryArchivedBanner()
             CountedTextField(
                 value = state.name,
                 onValueChange = onNameChange,
@@ -87,6 +93,11 @@ fun CategoryFormScreen(
                 singleLine = true,
                 placeholder = stringResource(R.string.category_name_hint),
             )
+            if (state.nameError is CategoryError.NameArchived) {
+                OutlinedButton(onClick = lifecycle.onRestoreArchived) {
+                    Text(stringResource(R.string.category_restore))
+                }
+            }
             Spacer(Modifier.height(AhaSpace.lg))
             DefaultMethodField(method = state.method, onMethodChange = onMethodChange)
             Spacer(Modifier.height(AhaSpace.xl))
@@ -98,6 +109,7 @@ fun CategoryFormScreen(
             Spacer(Modifier.height(AhaSpace.lg))
         }
     }
+    CategoryFormDialogHost(dialog = state.dialog, storedName = state.initialName, actions = lifecycle)
     if (state.showDiscardDialog) {
         AlertDialog(
             onDismissRequest = onDismissDiscard,
@@ -153,5 +165,15 @@ fun CategoryFormRoute(
         onBack = viewModel::requestExit,
         onConfirmDiscard = viewModel::confirmDiscard,
         onDismissDiscard = viewModel::dismissDiscard,
+        lifecycle =
+            CategoryLifecycleActions(
+                onArchive = viewModel::requestArchive,
+                onRestore = viewModel::restore,
+                onDelete = viewModel::requestDelete,
+                onConfirmArchive = viewModel::confirmArchive,
+                onConfirmDelete = viewModel::confirmDelete,
+                onDismissDialog = viewModel::dismissDialog,
+                onRestoreArchived = viewModel::restoreArchived,
+            ),
     )
 }

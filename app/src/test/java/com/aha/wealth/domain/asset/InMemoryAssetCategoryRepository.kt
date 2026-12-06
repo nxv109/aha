@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.update
 
 class InMemoryAssetCategoryRepository(
     initial: List<AssetCategory> = DefaultAssetCategories.all,
+    private val assets: List<Asset> = emptyList(),
 ) : AssetCategoryRepository {
     private val flow = MutableStateFlow(initial)
 
@@ -27,6 +28,16 @@ class InMemoryAssetCategoryRepository(
 
     override suspend fun update(category: AssetCategory) =
         flow.update { list -> list.map { if (it.id == category.id) category else it } }
+
+    override suspend fun delete(categoryId: String) {
+        check(assetCount(categoryId) == 0) { "FOREIGN KEY constraint failed" }
+        flow.update { list -> list.filterNot { it.id == categoryId } }
+    }
+
+    override suspend fun trackedAssetCount(categoryId: String): Int =
+        assets.count { it.categoryId == categoryId && it.status == AssetStatus.TRACKED }
+
+    override suspend fun assetCount(categoryId: String): Int = assets.count { it.categoryId == categoryId }
 
     /** Like the database: a default group's key is that of its Vietnamese label. */
     private fun keyOf(category: AssetCategory): String =

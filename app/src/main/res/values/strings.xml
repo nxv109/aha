@@ -138,6 +138,14 @@
     <string name="category_list_empty_title">Chưa có nhóm nào của bạn</string>
     <string name="category_list_empty_body">Tạo nhóm cho những tài sản không thuộc 9 nhóm có sẵn, như tiền điện tử hay bảo hiểm có tích luỹ.</string>
     <string name="category_list_create">Tạo nhóm</string>
+    <string name="category_archive">Lưu trữ</string>
+    <string name="category_restore">Khôi phục</string>
+    <string name="category_delete">Xoá</string>
+    <string name="category_archived_banner">Đã lưu trữ.</string>
+    <string name="category_archive_confirm_title">Lưu trữ «%1$s»?</string>
+    <string name="category_archive_confirm_text">Nhóm sẽ ẩn khỏi danh sách chọn, tài sản đã ngừng trong nhóm vẫn giữ tên nhóm.</string>
+    <string name="category_delete_confirm_title">Xoá vĩnh viễn «%1$s»?</string>
+    <string name="category_archive_blocked" tools:ignore="PluralsCandidate">Còn %1$d tài sản đang theo dõi. Hãy chuyển chúng sang nhóm khác hoặc ngừng theo dõi trước.</string>
     <string name="category_edit_title">Sửa nhóm</string>
     <string name="category_field_name">Tên nhóm</string>
     <string name="category_name_hint">Ví dụ: Tiền điện tử</string>

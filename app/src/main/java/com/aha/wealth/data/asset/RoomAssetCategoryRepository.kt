@@ -24,6 +24,12 @@ class RoomAssetCategoryRepository @Inject constructor(
     override suspend fun insert(category: AssetCategory) = dao.insert(category.toEntity())
 
     override suspend fun update(category: AssetCategory) = dao.update(category.toEntity())
+
+    override suspend fun delete(categoryId: String) = dao.deleteById(categoryId)
+
+    override suspend fun trackedAssetCount(categoryId: String): Int = dao.countTrackedAssets(categoryId)
+
+    override suspend fun assetCount(categoryId: String): Int = dao.countAssets(categoryId)
 }
 
 /** Only custom groups are written; their key comes from the name the owner typed. */

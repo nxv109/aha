@@ -5,12 +5,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.common.NameNormalizer
 import com.aha.wealth.core.navigation.CategoryRoutes
+import com.aha.wealth.domain.asset.ArchiveCategoryUseCase
 import com.aha.wealth.domain.asset.AssetCategoryRepository
+import com.aha.wealth.domain.asset.AssetCategoryStatus
+import com.aha.wealth.domain.asset.CategoryActionResult
 import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.CategoryInput
 import com.aha.wealth.domain.asset.CategoryResult
 import com.aha.wealth.domain.asset.CategoryValidation
 import com.aha.wealth.domain.asset.CreateCategoryUseCase
+import com.aha.wealth.domain.asset.DeleteCategoryUseCase
+import com.aha.wealth.domain.asset.RestoreCategoryUseCase
 import com.aha.wealth.domain.asset.UpdateCategoryUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.platform.PlatformValidation
@@ -36,10 +41,32 @@ data class CategoryFormUiState(
     val showDiscardDialog: Boolean = false,
     val savedCategoryId: String? = null,
     val exitRequested: Boolean = false,
+    val status: AssetCategoryStatus = AssetCategoryStatus.ACTIVE,
+    /** G7: only a group that never held an asset offers "Xoá". */
+    val canDelete: Boolean = false,
+    val dialog: CategoryFormDialog? = null,
 ) {
     val nameCount: Int get() = PlatformValidation.charCount(name)
     val hasChanges: Boolean get() = name != initialName || method != initialMethod
 }
+
+sealed interface CategoryFormDialog {
+    data object ConfirmArchive : CategoryFormDialog
+
+    data object ConfirmDelete : CategoryFormDialog
+
+    /** G5: tracked assets keep the group from being archived. */
+    data class ArchiveBlocked(
+        val trackedCount: Int,
+    ) : CategoryFormDialog
+}
+
+/** G5–G7 together, so S9 takes one dependency for the group's lifecycle. */
+class CategoryLifecycle @Inject constructor(
+    val archive: ArchiveCategoryUseCase,
+    val restore: RestoreCategoryUseCase,
+    val delete: DeleteCategoryUseCase,
+)
 
 /** S9: adds a custom group (F-004 G1–G3) or edits one (G4). */
 @HiltViewModel
@@ -47,6 +74,7 @@ class CategoryFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val createCategory: CreateCategoryUseCase,
     private val updateCategory: UpdateCategoryUseCase,
+    private val lifecycle: CategoryLifecycle,
     private val repository: AssetCategoryRepository,
 ) : ViewModel() {
     private val editingId: String? = savedStateHandle[CategoryRoutes.ARG_ID]
@@ -61,6 +89,7 @@ class CategoryFormViewModel @Inject constructor(
     /** Only a custom group opens for editing (G4); anything else leaves the form. */
     private suspend fun load(id: String) {
         val category = repository.get(id)?.takeUnless { it.isDefault }
+        val canDelete = category != null && repository.assetCount(id) == 0
         state.update {
             if (category == null) {
                 it.copy(isLoading = false, exitRequested = true)
@@ -72,6 +101,8 @@ class CategoryFormViewModel @Inject constructor(
                     method = category.defaultMethod,
                     initialName = name,
                     initialMethod = category.defaultMethod,
+                    status = category.status,
+                    canDelete = canDelete,
                 )
             }
         }
@@ -109,6 +140,82 @@ class CategoryFormViewModel @Inject constructor(
             CategoryError.NotFound, CategoryError.NotEditable -> copy(isSaving = false, exitRequested = true)
             else -> copy(isSaving = false, nameError = error)
         }
+
+    /** G5 is checked before asking, so a blocked archive explains itself instead of asking. */
+    fun requestArchive() {
+        val id = editingId ?: return
+        viewModelScope.launch {
+            val tracked = repository.trackedAssetCount(id)
+            val dialog =
+                if (tracked >
+                    0
+                ) {
+                    CategoryFormDialog.ArchiveBlocked(tracked)
+                } else {
+                    CategoryFormDialog.ConfirmArchive
+                }
+            state.update { it.copy(dialog = dialog) }
+        }
+    }
+
+    fun confirmArchive() = act(lifecycle.archive::invoke) { copy(dialog = null, exitRequested = true) }
+
+    fun restore() = act(lifecycle.restore::invoke) { copy(status = AssetCategoryStatus.ACTIVE) }
+
+    fun requestDelete() = state.update { it.copy(dialog = CategoryFormDialog.ConfirmDelete) }
+
+    fun confirmDelete() = act(lifecycle.delete::invoke) { copy(dialog = null, exitRequested = true) }
+
+    fun dismissDialog() = state.update { it.copy(dialog = null) }
+
+    /** G3: brings the archived namesake back and goes on as if it had just been saved. */
+    fun restoreArchived() {
+        val archived = state.value.nameError as? CategoryError.NameArchived ?: return
+        viewModelScope.launch {
+            val result = lifecycle.restore(archived.id)
+            state.update {
+                if (result == CategoryActionResult.Done) {
+                    it.copy(savedCategoryId = archived.id)
+                } else {
+                    it.copy(nameError = null)
+                }
+            }
+        }
+    }
+
+    private fun act(
+        action: suspend (String) -> CategoryActionResult,
+        onDone: CategoryFormUiState.() -> CategoryFormUiState,
+    ) {
+        val id = editingId ?: return
+        viewModelScope.launch {
+            val result = action(id)
+            state.update {
+                when (result) {
+                    CategoryActionResult.Done -> {
+                        it.onDone()
+                    }
+
+                    is CategoryActionResult.TrackedAssetsRemain -> {
+                        it.copy(
+                            dialog = CategoryFormDialog.ArchiveBlocked(result.count),
+                        )
+                    }
+
+                    CategoryActionResult.HasAssetHistory -> {
+                        it.copy(dialog = null, canDelete = false)
+                    }
+
+                    CategoryActionResult.NotFound, CategoryActionResult.NotEditable -> {
+                        it.copy(
+                            dialog = null,
+                            exitRequested = true,
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     fun requestExit() =
         state.update { if (it.hasChanges) it.copy(showDiscardDialog = true) else it.copy(exitRequested = true) }

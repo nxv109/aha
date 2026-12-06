@@ -4,11 +4,14 @@ import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.aha.wealth.core.database.AhaDatabase
 import com.aha.wealth.core.database.withAhaSetup
+import com.aha.wealth.data.platform.PlatformEntity
 import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.domain.platform.PlatformType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -135,5 +138,44 @@ class RoomAssetCategoryRepositoryTest {
             assertEquals(renamed, repository.get("c1"))
             assertEquals("c1", repository.findByNameKey("crypto")?.id)
             assertNull(repository.findByNameKey("tiền điện tử"))
+        }
+
+    @Test
+    fun countsAndDeletionFollowTheAssetsOfTheGroup() =
+        runTest {
+            dao.insert(customRow("c1", "TOTAL_VALUE", 100).copy(status = "ACTIVE", archivedAt = null))
+            dao.insert(customRow("c2", "TOTAL_VALUE", 101).copy(status = "ACTIVE", archivedAt = null))
+            database.platformDao().insert(
+                PlatformEntity("vcb", "VCB", "vcb", PlatformType.BANK, null, PlatformStatus.ACTIVE, null, 1L, 1L),
+            )
+            database.assetDao().insertAsset(
+                AssetEntity(
+                    "a",
+                    "A",
+                    "a",
+                    "c1",
+                    "vcb",
+                    "TOTAL_VALUE",
+                    null,
+                    "VND",
+                    null,
+                    null,
+                    "TRACKED",
+                    null,
+                    1L,
+                    1L,
+                ),
+            )
+            database.assetDao().insertAsset(
+                AssetEntity("b", "B", "b", "c1", "vcb", "TOTAL_VALUE", null, "VND", null, null, "STOPPED", 2L, 1L, 1L),
+            )
+
+            assertEquals(1, repository.trackedAssetCount("c1"))
+            assertEquals(2, repository.assetCount("c1"))
+            assertEquals(0, repository.assetCount("c2"))
+
+            repository.delete("c2")
+
+            assertNull(repository.get("c2"))
         }
 }

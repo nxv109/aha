@@ -348,12 +348,12 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `ArchiveCategoryUseCase` (G5), `RestoreCategoryUseCase` (G6), `DeleteCategoryUseCase` (G7), cùng kiểu use case nền tảng của F-001. Menu "Thêm lựa chọn" ở S9 chế độ sửa: Lưu trữ / Khôi phục / Xoá theo trạng thái và G7; hộp thoại xác nhận, hộp thoại chặn G5; dải "Đã lưu trữ." Lỗi G3 có nút "Khôi phục": khôi phục rồi đi tiếp như vừa lưu (chế độ chọn → S6, từ S8 → S8).
 
 **Acceptance criteria:**
-- [ ] Lưu trữ "Crypto" khi Bitcoin còn theo dõi → "Còn 1 tài sản đang theo dõi. Hãy chuyển chúng sang nhóm khác hoặc ngừng theo dõi trước."; ngừng Bitcoin rồi lưu trữ → nhóm vào "Đã lưu trữ (1)" ở S8, tổng tài sản không đổi.
-- [ ] Tạo "crypto" → "Nhóm «Crypto» đang được lưu trữ" + "Khôi phục"; chạm → nhóm hoạt động lại.
-- [ ] Nhóm chưa từng có tài sản có "Xoá", xoá xong biến khỏi S8 và S5; nhóm từng có tài sản (kể cả đã ngừng) không có "Xoá".
+- [x] Lưu trữ "Crypto" khi Bitcoin còn theo dõi → "Còn 1 tài sản đang theo dõi. Hãy chuyển chúng sang nhóm khác hoặc ngừng theo dõi trước."; ngừng Bitcoin rồi lưu trữ → nhóm vào "Đã lưu trữ (1)" ở S8, tổng tài sản không đổi.
+- [x] Tạo "crypto" → "Nhóm «Crypto» đang được lưu trữ" + "Khôi phục"; chạm → nhóm hoạt động lại.
+- [x] Nhóm chưa từng có tài sản có "Xoá", xoá xong biến khỏi S8 và S5; nhóm từng có tài sản (kể cả đã ngừng) không có "Xoá".
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 10
 
@@ -363,6 +363,8 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `CategoryLifecycleUseCaseTest` (mới), `CategoryFormViewModelTest`, `CategoryFormScreenTest`
 
 **Estimated scope:** M–L
+
+**Kết quả (Task 11):** `CategoryLifecycleUseCases.kt`: `ArchiveCategoryUseCase` (G5), `RestoreCategoryUseCase` (G6), `DeleteCategoryUseCase` (G7), kết quả `CategoryActionResult`; nhóm mặc định trả `NotEditable`. `AssetCategoryRepository` thêm `trackedAssetCount`, `assetCount`, `delete` (dùng truy vấn DAO có sẵn từ Task 2). S9 chế độ sửa: menu "Thêm lựa chọn" (Lưu trữ / Khôi phục, Xoá khi G7 cho phép), dải "Đã lưu trữ.", hộp thoại hỏi lưu trữ / xoá, hộp thoại chặn G5 có nút "Đã hiểu" (kiểm số tài sản trước khi hỏi). Lỗi G3 có nút "Khôi phục": khôi phục rồi đi tiếp như vừa lưu nhóm đó. View model nhận một `CategoryLifecycle` gom ba use case. Test mới: `CategoryLifecycleUseCaseTest` (6), `CategoryLifecycleFlowTest` (3), thêm 6 test view model, 7 test màn hình, 1 test repository. Gate xanh: 568 test, line 99,0 %, branch 93,8 %; lint vẫn 6 cảnh báo cũ.
 
 #### Task 12: Nhóm lưu trữ với tài sản (G8, G9)
 
