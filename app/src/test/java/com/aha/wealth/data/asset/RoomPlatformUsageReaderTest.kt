@@ -33,7 +33,7 @@ class RoomPlatformUsageReaderTest {
             .withAhaSetup()
             .build()
     private val repository = RoomAssetRepository(database.assetDao())
-    private val reader = RoomPlatformUsageReader(database.assetDao())
+    private val reader = RoomPlatformUsageReader(database.assetDao(), database.categoryDao())
 
     @Before
     fun addPlatforms() =
@@ -105,10 +105,12 @@ class RoomPlatformUsageReaderTest {
 
             assertEquals(
                 mapOf(
-                    "vcb" to PlatformHoldings(BigDecimal("800000000"), 4, listOf("cash", "gold", "deposit")),
-                    "tcbs" to PlatformHoldings(BigDecimal("85000000"), 1, listOf("stock")),
+                    "vcb" to Triple(BigDecimal("800000000"), 4, listOf("cash", "gold", "deposit")),
+                    "tcbs" to Triple(BigDecimal("85000000"), 1, listOf("stock")),
                 ),
-                reader.observeHoldings().first(),
+                reader.observeHoldings().first().mapValues { (_, holdings) ->
+                    Triple(holdings.totalValue, holdings.assetCount, holdings.categories.map { it.id })
+                },
             )
         }
 
@@ -124,8 +126,40 @@ class RoomPlatformUsageReaderTest {
                     .observeHoldings()
                     .first()
                     .getValue("vcb")
-                    .categoryIds,
+                    .categories
+                    .map { it.id },
             )
+        }
+
+    @Test
+    fun aCustomGroupComesWithItsNameAfterTheDefaultGroupsWhenValuesTie() =
+        runTest {
+            database.categoryDao().insert(
+                AssetCategoryEntity(
+                    "c1",
+                    false,
+                    "Tiền điện tử",
+                    "TOTAL_VALUE",
+                    100,
+                    "tiền điện tử",
+                    "ACTIVE",
+                    null,
+                    1L,
+                    1L,
+                ),
+            )
+            add("btc", "vcb", "c1", "100")
+            add("sav", "vcb", "other", "100")
+
+            val categories =
+                reader
+                    .observeHoldings()
+                    .first()
+                    .getValue("vcb")
+                    .categories
+
+            assertEquals(listOf("other", "c1"), categories.map { it.id })
+            assertEquals("Tiền điện tử", categories.last().name)
         }
 
     @Test

@@ -16,6 +16,8 @@ class InMemoryAssetCategoryRepository(
     override suspend fun get(id: String): AssetCategory? = flow.value.firstOrNull { it.id == id }
 }
 
+fun defaultCategory(id: String): AssetCategory = checkNotNull(DefaultAssetCategories.byId(id))
+
 /** A custom group as the owner would create it (F-004): unit "đơn vị", sort order from 100. */
 fun customCategory(
     id: String,

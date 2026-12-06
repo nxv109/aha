@@ -31,7 +31,7 @@ import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.asset.AssetListItem
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.categoryColor
-import com.aha.wealth.presentation.asset.categoryLabelRes
+import com.aha.wealth.presentation.asset.label
 import com.aha.wealth.presentation.asset.labelRes
 
 private val transparentRow
@@ -49,7 +49,7 @@ internal fun AssetGroupHeader(group: AssetGroup) {
             text =
                 stringResource(
                     R.string.asset_group_header,
-                    stringResource(categoryLabelRes(group.categoryId)),
+                    group.category.label(),
                     group.items.size,
                 ),
             style = MaterialTheme.typography.titleSmall,

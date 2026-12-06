@@ -22,6 +22,9 @@ data class AssetCategory(
 
     companion object {
         val CUSTOM_UNITS = listOf(AssetUnit.UNIT)
+
+        /** A group id with no row, which the foreign key rules out; it sorts last and reads as "Tài sản khác". */
+        fun unknown(id: String) = AssetCategory(id, ValuationMethod.TOTAL_VALUE, emptyList(), sortOrder = Int.MAX_VALUE)
     }
 }
 

@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformHoldings
 import com.aha.wealth.domain.platform.PlatformListItem
@@ -78,7 +80,7 @@ class PlatformListScreenTest {
     fun aRowWithAssetsShowsTheirCountGroupsAndShare() {
         val vcb =
             item("v", "Vietcombank").copy(
-                holdings = PlatformHoldings(BigDecimal("200000000"), 1, listOf("deposit")),
+                holdings = PlatformHoldings(BigDecimal("200000000"), 1, listOf(defaultCategory("deposit"))),
                 sharePercent = BigDecimal("70.2"),
             )
         show(PlatformListUiState(isLoading = false, active = listOf(vcb)))
@@ -94,7 +96,12 @@ class PlatformListScreenTest {
     fun atMostTwoGroupsAreNamedAndMoreAreElided() {
         val vcb =
             item("v", "Vietcombank").copy(
-                holdings = PlatformHoldings(BigDecimal("9"), 4, listOf("deposit", "gold", "cash")),
+                holdings =
+                    PlatformHoldings(
+                        BigDecimal("9"),
+                        4,
+                        listOf(defaultCategory("deposit"), defaultCategory("gold"), defaultCategory("cash")),
+                    ),
                 sharePercent = BigDecimal("100.0"),
             )
         show(PlatformListUiState(isLoading = false, active = listOf(vcb)))
@@ -198,5 +205,17 @@ class PlatformListScreenTest {
 
         composeRule.onNodeWithText("MoMo").assertIsDisplayed()
         composeRule.onNodeWithText("Chưa có nền tảng nào", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aCustomGroupIsNamedByTheNameTheOwnerGaveIt() {
+        val vcb =
+            item("v", "Vietcombank").copy(
+                holdings = PlatformHoldings(BigDecimal("9"), 1, listOf(customCategory("c1", "Tiền điện tử"))),
+                sharePercent = BigDecimal("100.0"),
+            )
+        show(PlatformListUiState(isLoading = false, active = listOf(vcb)))
+
+        composeRule.onNodeWithText("1 tài sản · Tiền điện tử", useUnmergedTree = true).assertIsDisplayed()
     }
 }

@@ -16,6 +16,7 @@ import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.platform.Platform
@@ -74,7 +75,15 @@ class PlatformDetailScreenTest {
             AssetOverview(
                 trackedCount = 1,
                 total = BigDecimal("2000000"),
-                groups = listOf(AssetGroup("cash", listOf(tracked), BigDecimal("2000000"), BigDecimal("100.0"))),
+                groups =
+                    listOf(
+                        AssetGroup(
+                            defaultCategory("cash"),
+                            listOf(tracked),
+                            BigDecimal("2000000"),
+                            BigDecimal("100.0"),
+                        ),
+                    ),
                 stopped = listOf(assetItem("b", "Ví cũ", "10000", AssetStatus.STOPPED)),
             )
         return loaded().copy(assets = overview)

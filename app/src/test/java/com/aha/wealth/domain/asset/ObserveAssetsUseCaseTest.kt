@@ -11,6 +11,8 @@ import java.math.BigDecimal
 
 class ObserveAssetsUseCaseTest {
     private val platforms = InMemoryPlatformRepository(listOf(testPlatform(), testPlatform("tcbs", "TCBS")))
+    private val categories =
+        InMemoryAssetCategoryRepository(DefaultAssetCategories.all + customCategory("crypto-id", "Tiền điện tử"))
 
     private fun asset(
         id: String,
@@ -28,7 +30,7 @@ class ObserveAssetsUseCaseTest {
     private suspend fun overviewOf(vararg rows: Pair<Asset, String>): AssetOverview {
         val repository =
             InMemoryAssetRepository(rows.map { it.first }, rows.map { (asset, value) -> valueOf(asset.id, value) })
-        return ObserveAssetsUseCase(repository, platforms)().first()
+        return ObserveAssetsUseCase(repository, platforms, categories)().first()
     }
 
     @Test
@@ -64,7 +66,7 @@ class ObserveAssetsUseCaseTest {
             val repository =
                 InMemoryAssetRepository(rows.map { it.first }, rows.map { (asset, value) -> valueOf(asset.id, value) })
 
-            val overview = ObserveAssetsUseCase(repository, platforms)("vcb").first()
+            val overview = ObserveAssetsUseCase(repository, platforms, categories)("vcb").first()
 
             assertEquals(listOf("Sổ tiết kiệm", "Vàng", "Ăn trưa"), overview.tracked.map { it.asset.name })
             assertEquals(listOf("old"), overview.stopped.map { it.asset.id })
@@ -139,5 +141,43 @@ class ObserveAssetsUseCaseTest {
             val overview = overviewOf(asset("a", "Ví trống", "cash") to "0")
 
             assertNull(overview.groups.single().sharePercent)
+        }
+
+    @Test
+    fun aCustomGroupCarriesItsNameAndFollowsTheDefaultGroupsWhenTotalsTie() =
+        runTest {
+            val overview =
+                overviewOf(
+                    asset("btc", "Bitcoin", "crypto-id") to "500",
+                    asset("sav", "Sổ tiết kiệm", "other") to "500",
+                    asset("fpt", "FPT", "stock") to "900",
+                )
+
+            assertEquals(listOf("stock", "other", "crypto-id"), overview.groups.map { it.categoryId })
+            assertEquals(
+                "Tiền điện tử",
+                overview.groups
+                    .last()
+                    .category.name,
+            )
+            assertEquals(
+                false,
+                overview.groups
+                    .last()
+                    .category.isDefault,
+            )
+        }
+
+    @Test
+    fun anAssetWhoseGroupHasNoRowStillCountsAndItsGroupSortsLast() =
+        runTest {
+            val overview =
+                overviewOf(
+                    asset("x", "Lạ", "gone") to "100",
+                    asset("sav", "Sổ", "deposit") to "100",
+                )
+
+            assertEquals(listOf("deposit", "gone"), overview.groups.map { it.categoryId })
+            assertEquals(BigDecimal("200"), overview.total)
         }
 }

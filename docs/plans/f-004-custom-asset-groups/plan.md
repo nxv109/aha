@@ -146,11 +146,11 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** Thêm `presentation/asset/CategoryLabel.kt`: `AssetCategory.label()` và `categoryColor(AssetCategory)` (nhóm tự tạo → `chart.other`). `ObserveAssetsUseCase` lấy nhóm từ repository: nhóm trong kết quả mang `AssetCategory`, thứ tự bằng nhau theo `sortOrder` thay cho vị trí trong `DefaultAssetCategories`. `RoomPlatformUsageReader` trả `PlatformHoldings.categories: List<AssetCategory>` (giữ `categoryIds` tới cuối Phase 1). `AssetGroupCard` và `PlatformRow` dùng `label()`.
 
 **Acceptance criteria:**
-- [ ] Test S4 và S1 của F-002 vẫn xanh.
-- [ ] Một tài sản trong nhóm tự tạo (dựng bằng DAO trong test) hiện thẻ có tên nhóm ở S4 và tên nhóm ở dòng phụ S1; thẻ bằng tổng xếp theo `sortOrder`.
+- [x] Test S4 và S1 của F-002 vẫn xanh.
+- [x] Một tài sản trong nhóm tự tạo (dựng bằng DAO trong test) hiện thẻ có tên nhóm ở S4 và tên nhóm ở dòng phụ S1; thẻ bằng tổng xếp theo `sortOrder`.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 2
 
@@ -160,6 +160,13 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `ObserveAssetsUseCaseTest`, `RoomPlatformUsageReaderTest`, `AssetListScreenTest`, `PlatformListScreenTest`
 
 **Estimated scope:** M (6 file; `PlatformHoldings` có giá trị mặc định nên chỗ tạo nó không phải sửa — đếm lại bằng `grep -rln PlatformHoldings app/src`)
+
+**Kết quả:**
+- `presentation/asset/CategoryLabel.kt`: `AssetCategory.label()`. `AssetGroupCard` (S4) và `PlatformRow` (S1) hiện tên nhóm qua hàm này. Màu chấm vẫn là `categoryColor(id)`, vì id của nhóm tự tạo luôn rơi vào `chart.other`.
+- `AssetGroup` mang `category: AssetCategory`; `categoryId` thành thuộc tính tính ra, nên `AssetListScreen` không phải sửa. `ObserveAssetsUseCase` kết hợp thêm `AssetCategoryRepository`; các nhóm bằng tổng xếp theo `sortOrder`.
+- Lệch plan: `PlatformHoldings.categoryIds` được thay thẳng bằng `categories: List<AssetCategory>` ngay ở task này, không giữ song song tới Task 6. Lý do: chỉ có 4 chỗ dùng, đều nằm trong task này. `RoomPlatformUsageReader` đọc thêm `CategoryDao`. Tài sản trỏ tới nhóm không có dòng nào (khoá ngoại không cho xảy ra) dùng `AssetCategory.unknown`, xếp cuối.
+- Test: nhóm tự tạo ở S4 và S1 (đỏ vì assertion trước khi dùng `label()`), thứ tự khi bằng tổng ở use case và ở reader, nhóm không có dòng.
+- Cổng: 488 test xanh, 98,8% dòng, 93,9% nhánh. Sau đó thêm test nhóm không có dòng và chạy `spotlessApply`; đã chạy riêng test đó.
 
 #### Task 5: S7 hiện tên nhóm qua `label()`
 
