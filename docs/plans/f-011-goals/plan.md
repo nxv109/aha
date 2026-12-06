@@ -133,10 +133,10 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - `Unallocated.of(total, heldSum)` (M11, chặn ở 0).
 
 **Acceptance criteria:**
-- [ ] M7, M8: ba phân bổ 33% của tài sản 100 đồng → đã có 99 (làm tròn sau khi cộng); tài sản `STOPPED` góp 0; ⌊⌋ (169.999.999 / 200.000.000 → 84%), vượt 100 (250%); đủ đích → `missing = null`.
-- [ ] M9: còn thiếu 30.000.000, hạn 06/2027, hôm nay 06/12/2026 → 7 tháng → 4.286.000; hạn tháng này → chia 1; quá hạn → `Overdue`; `PAUSED`, không hạn hay đã đủ → `null`.
-- [ ] M5, M6: Σ 100 được, 101 → `Exceeds(free)` tính cả mục tiêu tạm dừng / đã xong; tài sản `STOPPED` giảm được, tăng → `StoppedCannotGrow`.
-- [ ] M10: tối đa 6 điểm, bắt đầu không sớm hơn tháng có mốc đầu của các tài sản đã phân bổ, dùng % hiện tại cho mọi tháng, điểm cuối bằng `GoalProgress.held`. M11: không âm.
+- [x] M7, M8: ba phân bổ 33% của tài sản 100 đồng → đã có 99 (làm tròn sau khi cộng); tài sản `STOPPED` góp 0; ⌊⌋ (169.999.999 / 200.000.000 → 84%), vượt 100 (250%); đủ đích → `missing = null`.
+- [x] M9: còn thiếu 30.000.000, hạn 06/2027, hôm nay 06/12/2026 → 7 tháng → 4.286.000; hạn tháng này → chia 1; quá hạn → `Overdue`; `PAUSED`, không hạn hay đã đủ → `null`.
+- [x] M5, M6: Σ 100 được, 101 → `Exceeds(free)` tính cả mục tiêu tạm dừng / đã xong; tài sản `STOPPED` giảm được, tăng → `StoppedCannotGrow`.
+- [x] M10: tối đa 6 điểm, bắt đầu không sớm hơn tháng có mốc đầu của các tài sản đã phân bổ, dùng % hiện tại cho mọi tháng, điểm cuối bằng `GoalProgress.held`. M11: không âm.
 
 **Verification:** `./gradlew testDebugUnitTest --tests 'com.aha.wealth.domain.goal.allocation.*'`, sau đó cổng đầy đủ.
 
@@ -145,6 +145,11 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched (mới):** `domain/goal/allocation/GoalProgress.kt` (kèm `AllocatedAsset`, `Unallocated`), `PaceHint.kt`, `AllocationRules.kt`, `GoalHistory.kt`. Test: `GoalProgressTest`, `PaceHintTest`, `AllocationRulesTest`, `GoalHistoryTest`.
 
 **Estimated scope:** M.
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 810 test; độ phủ 98,9% dòng, 94,0% nhánh; lint 7 cảnh báo có sẵn.
+- `AllocatedAsset` có `exactAmount` (chưa làm tròn, cộng vào M7) và `amount` (làm tròn cho từng dòng). Test 3 × 15% của 5 đồng = 2 đồng giữ quy tắc làm tròn sau khi cộng.
+- `AllocationRules.check(status, current, wanted, free)` xét theo thứ tự: ngoài 1–100, tài sản đã ngừng tăng %, vượt phần còn trống. `parsePercent` cho ô %.
+- `GoalHistory.lastSixMonths` dùng `MonthlyPoint` của F-010.
 
 #### Task 3: Bảng `goal`, `goal_allocation` và migration 6 → 7
 
