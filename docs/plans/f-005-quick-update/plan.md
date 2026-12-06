@@ -158,14 +158,22 @@ T5 Lối vào + S8 hiển thị ────────────────
   - trả `Saved(QuickUpdateSummary)`.
 
 **Acceptance criteria:**
-- [ ] Ba tài sản (một sửa, một không đổi, một bỏ trống) → 1 lượt (1 đã sửa, 1 không đổi), đúng 2 mốc với ngày cập nhật và nguồn nhập tay; tài sản bỏ trống không có mốc mới. Mốc của dòng không đổi có cùng số lượng, giá, giá trị với mốc trước.
-- [ ] Tài sản đã có mốc hôm nay → sau khi lưu vẫn một mốc hôm nay, mang giá trị mới. Ngày cập nhật hôm qua → mốc ghi ngày hôm qua.
-- [ ] Tổng trước / sau / thay đổi đúng khi có mốc bị thay. Dòng sai hoặc n = 0 → không ghi gì.
-- [ ] Tài sản đã ngừng không có trong các dòng; thẻ nền tảng và dòng đúng thứ tự.
+- [x] Ba tài sản (một sửa, một không đổi, một bỏ trống) → 1 lượt (1 đã sửa, 1 không đổi), đúng 2 mốc với ngày cập nhật và nguồn nhập tay; tài sản bỏ trống không có mốc mới. Mốc của dòng không đổi có cùng số lượng, giá, giá trị với mốc trước.
+- [x] Tài sản đã có mốc hôm nay → sau khi lưu vẫn một mốc hôm nay, mang giá trị mới. Ngày cập nhật hôm qua → mốc ghi ngày hôm qua.
+- [x] Tổng trước / sau / thay đổi đúng khi có mốc bị thay. Dòng sai hoặc n = 0 → không ghi gì.
+- [x] Tài sản đã ngừng không có trong các dòng; thẻ nền tảng và dòng đúng thứ tự.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*QuickUpdateUseCaseTest' --tests '*ObserveQuickUpdateRowsUseCaseTest'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*QuickUpdateUseCaseTest' --tests '*ObserveQuickUpdateRowsUseCaseTest'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 434 test (thêm 9); độ phủ `domain` + `data` 920/928 dòng (99,1%), 422/458 nhánh (92,1%); lint 0 lỗi, 4 cảnh báo (như trước).
+- `SaveQuickUpdateUseCase` đọc lại các tài sản `TRACKED` từ repository khi lưu (không tin danh sách màn đang giữ), nên tài sản vừa bị ngừng ở nơi khác không được ghi. Tổng sau cũng đọc lại sau khi lưu, không tự cộng.
+- Mốc bị thay suy ra từ mốc hiện tại: dòng không khoá thì mốc mới nhất không sau ngày cập nhật, nên có mốc đúng ngày đó khi và chỉ khi mốc mới nhất mang ngày đó. Không cần thêm truy vấn.
+- Kiểm lỗi chạy trước khi xét "n = 0", và chỉ trên dòng đã sửa. Dòng khoá luôn đọc là chưa động tới, kể cả khi bản nháp còn số cũ của nó.
+- Mốc của dòng không đổi chép nguyên mốc hiện tại (số lượng, giá, giá trị, tiền tệ), chỉ đổi id, ngày, nguồn, `createdAt` và `quickUpdateId`.
+- `InMemoryQuickUpdateRepository` (bản giả cho test) ghi mốc vào `InMemoryAssetRepository`, để test thấy đúng điều repository thật làm.
+- Một test của `ObserveQuickUpdateRowsUseCaseTest` đỏ lần đầu do số liệu test sai (tổng thẻ TCBS nhỏ hơn Vietcombank), không do code; đã sửa số liệu.
 
 **Blocked by:** Task 2, Task 3
 
@@ -176,8 +184,8 @@ T5 Lối vào + S8 hiển thị ────────────────
 **Estimated scope:** M
 
 ### Checkpoint: Phase 1
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Schema có `3.json`; test migration 2 → 3 xanh.
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh. (434 test; 99,1% dòng, 92,1% nhánh.)
+- [x] Schema có `3.json`; test migration 2 → 3 xanh.
 
 ### Phase 2: Giao diện
 
