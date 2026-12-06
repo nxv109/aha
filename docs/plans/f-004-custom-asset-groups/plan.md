@@ -1,0 +1,375 @@
+# Implementation Plan: F-004 — Nhóm tài sản tự tạo
+
+**Trạng thái:** Đã duyệt 2026-12-06 ("duyệt, chạy hết": chạy hết 12 task, không dừng ở checkpoint giữa phase).
+
+Spec: [`docs/specs/f-004-custom-asset-groups/spec.md`](../../specs/f-004-custom-asset-groups/spec.md) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) · Plan trước: [`f-002`](../f-002-asset-management/plan.md), [`f-006`](../f-006-valuations/plan.md), [`f-005`](../f-005-quick-update/plan.md)
+
+## Overview
+
+Cho chủ sở hữu tạo, đổi tên, lưu trữ, khôi phục và xoá nhóm tài sản riêng, dùng được ở mọi chỗ nhóm mặc định đang dùng. Việc chính là một bước dọn trước: hiện nhóm được tra từ danh sách cố định trong code (`DefaultAssetCategories`) và tên nhóm lấy từ `strings.xml` theo id (`categoryLabelRes`). Phase 1 chuyển mọi chỗ đó sang đọc nhóm từ DB mà người dùng không thấy gì thay đổi. Phase 2 và 3 là các lát dọc người dùng thấy được.
+
+## Hiện trạng repo (đã kiểm 2026-12-06, sau khi F-006 và F-005 vào `main`)
+
+- `AhaDatabase` version 3 (F-005 thêm bảng `quick_update` và cột `valuation.quick_update_id`); `withAhaSetup()` (`core/database/AhaDatabaseSetup.kt`) gắn `Migration1To2`, `Migration2To3` và callback `DefaultCategorySeed`. Schema `1.json`, `2.json`, `3.json` đã commit. `room3-testing` đã có, `Migration2To3Test` là mẫu cho test migration.
+- Bảng `asset_category` có `id`, `is_default`, `name`, `default_method`, `sort_order`. `AssetDao.categories()` đọc nhóm nhưng domain không dùng: mọi quy tắc đi qua `DefaultAssetCategories`.
+- `DefaultAssetCategories` có 8 file dùng trong `main` (`grep -rln DefaultAssetCategories app/src/main`): `AssetCategory`, `AssetEditRules`, `AssetValidation`, `ObserveAssetsUseCase`, `RoomPlatformUsageReader`, `CategoryPickerScreen`, `AssetFormViewModel`, `AssetEditViewModel`; và 3 file test.
+- `categoryLabelRes` có 8 file dùng (`AssetLabels` định nghĩa; `CategoryPickerScreen`, `AssetDetailHeader`, `AssetDetailSections`, `AssetEditFields`, `AssetFormSections`, `AssetGroupCard`, `PlatformRow`). `categoryColor` có 6 file.
+- `AssetValidation.validate(input, today)` được gọi từ `AssetFormViewModel`; `AssetEditRules.validate` / `categoriesFor` từ `UpdateAssetUseCase` và `AssetEditViewModel`. Cả ba tra nhóm đồng bộ.
+- `PlatformHoldings.categoryIds` (`domain/platform/PlatformUsageReader.kt`) có 4 file dùng; `PlatformRow` đổi id ra tên.
+- Code của F-006 (`ValuationSheetState`, `ValuationSheetFields`) và F-005 (`QuickUpdateRowFields`) chỉ đọc `categoryId` cho `amountLabelRes(categoryId)` và phép so `categoryId == "fund"`; `AssetQuantityFields` cũng vậy. Nhánh `else` đã phủ nhóm tự tạo, nên Phase 1 không sửa các file này, chỉ thêm test (Task 6).
+- `AssetFormText`: `namePlaceholderRes` / `amountLabelRes` có nhánh `else` (gợi ý của "Tài sản khác", "Giá trị hiện tại"), nên nhóm tự tạo đã có nhãn ô số tiền đúng spec; riêng gợi ý tên phải thêm "Ví dụ: tên khoản".
+- `AssetActionResult` có `PlatformArchived`, `NameTaken`; G9 thêm một trường hợp.
+- Chưa có màn Cài đặt; S8 chỉ mở từ S5.
+
+## Architecture Decisions
+
+| Quyết định | Lý do |
+|---|---|
+| **Migration 3 → 4 bằng `ALTER TABLE ADD COLUMN`**, cột `NOT NULL` khai báo `defaultValue` trong `@ColumnInfo` cho khớp schema Room | Không phải dựng lại bảng `asset_category` đang bị `asset` tham chiếu khoá ngoại. Room so `defaultValue` khi mở DB, nên entity và câu SQL phải cùng giá trị |
+| `name_key` của 9 nhóm mặc định ghi cứng trong migration và `DefaultCategorySeed`, có test so với `NameNormalizer.key(tên trong strings.xml)` | Domain chặn trùng bằng một truy vấn, không đọc tài nguyên Android (spec, điểm tự điền 1) |
+| `DefaultAssetCategories` chỉ còn giữ định nghĩa nghiệp vụ của nhóm mặc định (đơn vị, cho đổi cách định giá); `AssetCategory` thật đến từ `AssetCategoryRepository`, ghép định nghĩa đó với dòng DB. Nhóm tự tạo: `units = [UNIT]` | Một nguồn cho danh sách nhóm (DB), quy tắc đơn vị vẫn test được không cần DB |
+| Hàm kiểm thuần nhận nhóm làm tham số (`AssetValidation.validate(input, category, today)`, `AssetEditRules.categoriesFor(asset, count, categories)`); use case và ViewModel lấy nhóm từ repository rồi truyền vào | Giữ hàm kiểm đồng bộ và thuần như F-002; chỉ chỗ gọi đổi |
+| Use case trả nhóm dưới dạng `AssetCategory` (nhóm ở S4, chi tiết S7, `PlatformHoldings.categories`), màn hình gọi `AssetCategory.label()` | Một hàm hiển thị tên duy nhất (spec Code Style). Đổi theo kiểu mở rộng → chuyển dần → thu hẹp: thêm trường mới bên cạnh trường id, chuyển từng màn, cuối Phase 1 xoá trường id và đưa `categoryLabelRes` thành `private` |
+| `CategoryDao` riêng (không nhét vào `AssetDao`) | `AssetDao` đã chứa truy vấn tài sản và mốc; nhóm có vòng đời riêng |
+| Chế độ chọn của S9: lưu xong `navigate(AssetRoutes.form(id)) { popUpTo(S9) { inclusive = true } }` | Quay lại từ S6 về S5 như spec; không cần trả kết quả qua `SavedStateHandle` vì S9 không quay về S5 |
+| G3 trả `CategoryError.NameArchived(id, name)` để màn hiện nút "Khôi phục" | Cùng cách R2 của F-001 |
+
+## Dependency Graph
+
+```
+T1 DB v4 + migration 3 → 4 + CategoryDao
+ └─ T2 AssetCategory + repository (đọc)
+     ├─ T3 Hàm kiểm và use case tạo / sửa tài sản đọc nhóm từ repository
+     │   └─ T6 S5, S6 đọc nhóm từ ViewModel ─────────────┐
+     ├─ T4 S4 và S1 hiện tên nhóm qua label() ──────────┤
+     ├─ T5 S7 hiện tên nhóm qua label() ────────────────┤  (T4, T5, T6 xong → thu hẹp)
+     └─ T7 Domain tạo nhóm (G1–G3) ─────────────────────┤
+                                                        └─ T8 Tạo nhóm từ S5 (S9 chế độ chọn → S6)
+                                                            └─ T9 S8 Nhóm tài sản + tạo từ S8
+                                                                └─ T10 Sửa nhóm (G4)
+                                                                    └─ T11 Lưu trữ / khôi phục / xoá (G3 Khôi phục, G5–G7)
+                                                                        └─ T12 Nhóm lưu trữ với tài sản (G8, G9)
+```
+
+Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ `strings.xml` ở T7 thì không đụng). T6 cần T3 (chữ ký hàm kiểm mới).
+
+## Task List
+
+### Phase 1: Đọc nhóm từ DB (người dùng không thấy thay đổi)
+
+#### Task 1: Database version 4, migration 3 → 4 và `CategoryDao`
+
+**Description:** Thêm 5 cột vào `AssetCategoryEntity` (`name_key`, `status` mặc định `'ACTIVE'`, `archived_at`, `created_at`, `updated_at`) với `defaultValue` khớp câu SQL, index trên `name_key`. Viết `Migration3To4` (ALTER TABLE, ghi `name_key` và thời điểm cho 9 nhóm), nâng `AhaDatabase` lên 4, gắn vào `withAhaSetup()` sau `Migration2To3`. `DefaultCategorySeed` ghi đủ cột cho DB mới. `CategoryDao` có: đọc mọi nhóm theo `sortOrder`, đọc theo id, tìm theo `name_key`, thêm, sửa, xoá, đếm tài sản đang theo dõi / mọi tài sản theo nhóm, `max(sort_order)`. Làm đầu tiên vì dữ liệu thật trên điện thoại đi qua migration này.
+
+**Acceptance criteria:**
+- [ ] Test migration: DB version 3 có nền tảng, tài sản, mốc, một lượt cập nhật nhanh và mốc gắn `quick_update_id` → migrate lên 4 → dữ liệu cũ còn nguyên từng trường; 9 nhóm `ACTIVE`, `name_key` bằng `NameNormalizer.key` của tên trong `strings.xml`; Room mở DB version 4 không báo lệch schema.
+- [ ] Chuỗi đầy đủ: DB version 2 migrate qua 3 rồi 4 vẫn mở được (đúng đường đi của DB thật trên điện thoại).
+- [ ] DB tạo mới có 9 nhóm với đủ cột mới.
+- [ ] Test DAO: tìm theo `name_key` gồm cả nhóm mặc định; đếm tài sản theo trạng thái; xoá nhóm còn tài sản bị khoá ngoại chặn.
+- [ ] `app/schemas/.../4.json` được sinh và commit.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [ ] Manual: sao lưu DB và APK đang có trên điện thoại (`run-as`), đọc version DB trên máy, cài **đè** bản này, mở tab Tài sản: tài sản và nền tảng còn nguyên, không crash; DB version 4. Kiểm xong thì khôi phục bản sao lưu, trừ khi người dùng đồng ý giữ.
+
+**Blocked by:** None — có thể bắt đầu ngay.
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/data/asset/AssetCategoryEntity.kt`, `data/asset/CategoryDao.kt` (mới)
+- `app/src/main/java/com/aha/wealth/core/database/Migration3To4.kt` (mới), `AhaDatabase.kt`, `AhaDatabaseSetup.kt`, `DefaultCategorySeed.kt`
+- Test: `core/database/Migration3To4Test.kt` (mới), `data/asset/CategoryDaoTest.kt` (mới); `app/schemas/.../4.json`
+
+**Estimated scope:** M
+
+#### Task 2: `AssetCategory` đầy đủ và `AssetCategoryRepository` (đọc)
+
+**Description:** `AssetCategory` thêm `isDefault`, `name`, `status`, `sortOrder`; `units` lấy từ `DefaultAssetCategories` khi mặc định, `[UNIT]` khi tự tạo; `allows()` giữ nguyên. Thêm `AssetCategoryStatus`, interface `AssetCategoryRepository` (`observeAll()`, `get(id)`), `RoomAssetCategoryRepository` + mapping, binding trong `AssetDataModule`, và `InMemoryAssetCategoryRepository` cho test. `DefaultAssetCategories` chỉ còn định nghĩa 9 nhóm. Chưa ai gọi repository: các task sau chuyển chỗ gọi sang.
+
+**Acceptance criteria:**
+- [ ] `observeAll()` trả 9 nhóm theo `sortOrder`, nhóm mặc định có đúng đơn vị và cách định giá như F-002 (`DefaultAssetCategoriesTest` vẫn xanh).
+- [ ] Một dòng nhóm tự tạo chèn bằng DAO được đọc ra với `units = [UNIT]`, cho cả hai cách định giá.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 1
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/domain/asset/AssetCategory.kt`, `domain/asset/AssetCategoryRepository.kt` (mới)
+- `app/src/main/java/com/aha/wealth/data/asset/RoomAssetCategoryRepository.kt` (mới), `data/asset/AssetDataModule.kt`
+- Test: `data/asset/RoomAssetCategoryRepositoryTest.kt` (mới), `domain/asset/InMemoryAssetCategoryRepository.kt` (mới)
+
+**Estimated scope:** M
+
+#### Task 3: Hàm kiểm và use case tạo / sửa tài sản đọc nhóm từ repository
+
+**Description:** `AssetValidation.validate` và `AssetEditRules.validate` / `categoriesFor` nhận nhóm (hoặc danh sách nhóm) làm tham số thay vì tra `DefaultAssetCategories`. `CreateAssetUseCase` và `UpdateAssetUseCase` lấy nhóm qua `AssetCategoryRepository`; id không có → `CategoryUnknown` như cũ. Hai ViewModel form chỉ sửa chỗ gọi (lấy nhóm từ repository khi khởi tạo). Thêm test G10 bằng nhóm tự tạo dựng trong repository giả.
+
+**Acceptance criteria:**
+- [ ] Mọi test F-002 của `AssetValidation`, `CreateAssetUseCase`, `UpdateAssetUseCase`, form ViewModel vẫn xanh (chỉ sửa cách dựng dữ liệu).
+- [ ] G10: tài sản vàng (chỉ) có 1 mốc chuyển được sang nhóm tự tạo với đơn vị `UNIT`; có 2 mốc thì nhóm tự tạo không có trong `categoriesFor` và `validate` trả `UnitLocked`. Tài sản `TOTAL_VALUE` luôn chuyển được.
+- [ ] Trong `domain` không còn chỗ nào gọi `DefaultAssetCategories.byId` ngoài `AssetCategory` / repository.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 2
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/domain/asset/AssetValidation.kt`, `AssetEditRules.kt`, `CreateAssetUseCase.kt`, `UpdateAssetUseCase.kt`
+- `app/src/main/java/com/aha/wealth/presentation/asset/form/AssetFormViewModel.kt`, `AssetEditViewModel.kt`
+- Test: `AssetValidationTest`, `CreateAssetUseCaseTest`, `UpdateAssetUseCaseTest`
+
+**Estimated scope:** L, nhưng sửa máy móc (6 file `main`, đếm bằng `grep -rln "AssetValidation.validate\|AssetEditRules\." app/src/main`). Đầy 200 dòng thì tách file.
+
+#### Task 4: S4 và S1 hiện tên nhóm qua `label()`
+
+**Description:** Thêm `presentation/asset/CategoryLabel.kt`: `AssetCategory.label()` và `categoryColor(AssetCategory)` (nhóm tự tạo → `chart.other`). `ObserveAssetsUseCase` lấy nhóm từ repository: nhóm trong kết quả mang `AssetCategory`, thứ tự bằng nhau theo `sortOrder` thay cho vị trí trong `DefaultAssetCategories`. `RoomPlatformUsageReader` trả `PlatformHoldings.categories: List<AssetCategory>` (giữ `categoryIds` tới cuối Phase 1). `AssetGroupCard` và `PlatformRow` dùng `label()`.
+
+**Acceptance criteria:**
+- [ ] Test S4 và S1 của F-002 vẫn xanh.
+- [ ] Một tài sản trong nhóm tự tạo (dựng bằng DAO trong test) hiện thẻ có tên nhóm ở S4 và tên nhóm ở dòng phụ S1; thẻ bằng tổng xếp theo `sortOrder`.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 2
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/presentation/asset/CategoryLabel.kt` (mới), `presentation/asset/list/AssetGroupCard.kt`, `presentation/platform/list/PlatformRow.kt`
+- `app/src/main/java/com/aha/wealth/domain/asset/ObserveAssetsUseCase.kt`, `domain/platform/PlatformUsageReader.kt`, `data/asset/RoomPlatformUsageReader.kt`
+- Test: `ObserveAssetsUseCaseTest`, `RoomPlatformUsageReaderTest`, `AssetListScreenTest`, `PlatformListScreenTest`
+
+**Estimated scope:** M (6 file; `PlatformHoldings` có giá trị mặc định nên chỗ tạo nó không phải sửa — đếm lại bằng `grep -rln PlatformHoldings app/src`)
+
+#### Task 5: S7 hiện tên nhóm qua `label()`
+
+**Description:** `ObserveAssetDetailUseCase` trả kèm `AssetCategory` của tài sản. Đầu trang "{nhóm} · {nền tảng}" và mục Thông tin ở S7 dùng `label()` / `categoryColor(AssetCategory)`.
+
+**Acceptance criteria:**
+- [ ] Test S7 của F-002 vẫn xanh.
+- [ ] Tài sản ở nhóm tự tạo hiện tên nhóm ở đầu trang và mục Thông tin.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 2; dùng `CategoryLabel.kt` của Task 4 (làm sau Task 4, hoặc Task nào đến trước thì tạo file)
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/domain/asset/ObserveAssetDetailUseCase.kt`
+- `app/src/main/java/com/aha/wealth/presentation/asset/detail/AssetDetailHeader.kt`, `AssetDetailSections.kt`, `AssetDetailViewModel.kt`
+- Test: `ObserveAssetDetailUseCaseTest`, `AssetDetailScreenTest`
+
+**Estimated scope:** S–M
+
+#### Task 6: S5 và S6 đọc nhóm từ ViewModel; thu hẹp
+
+**Description:** Thêm `CategoryPickerViewModel` (nhóm đang hoạt động từ repository); `CategoryPickerScreen` vẽ từ danh sách đó, gợi ý nhóm tự tạo "Nhóm của bạn". `AssetFormUiState` mang `AssetCategory` thay cho id ở dòng "Loại" và danh sách đổi nhóm; `AssetFormSections`, `AssetEditFields` dùng `label()`; gợi ý tên của nhóm tự tạo "Ví dụ: tên khoản". Thu hẹp: xoá `PlatformHoldings.categoryIds` và các trường id tạm của Task 4–5; `categoryLabelRes` thành `private` trong `CategoryLabel.kt`.
+
+**Acceptance criteria:**
+- [ ] Test S5, S6 và các test luồng F-002 (`AddAssetFlowTest`, `EditAssetFlowTest`) vẫn xanh.
+- [ ] `grep -rn "categoryLabelRes\|DefaultAssetCategories" app/src/main` chỉ còn trong `CategoryLabel.kt`, `CategoryPickerScreen` (gợi ý nhóm mặc định), `domain/asset/AssetCategory.kt` và data.
+- [ ] Nhóm tự tạo dựng bằng DAO hiện ở S5 sau "Tài sản khác"; mở S6 với nhóm đó: "Loại: {tên}", cách định giá theo `defaultMethod`, đơn vị "đơn vị".
+- [ ] Tài sản `TOTAL_VALUE` ở nhóm tự tạo: ô số tiền ở sheet định giá (F-006) và ở dòng cập nhật nhanh (F-005) có nhãn "Giá trị hiện tại" (thêm test, không sửa code).
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 3, Task 4, Task 5
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/presentation/asset/category/CategoryPickerScreen.kt`, `category/CategoryPickerViewModel.kt` (mới)
+- `app/src/main/java/com/aha/wealth/presentation/asset/form/AssetFormUiState.kt`, `AssetFormSections.kt`, `AssetEditFields.kt`, `AssetFormText.kt`
+- `app/src/main/res/values/strings.xml`
+- Test: `CategoryPickerViewModelTest` (mới), `AssetFormScreenTest`, `AssetEditScreenTest`, `ValuationSheetContentTest`, `QuickUpdateScreenTest`
+
+**Estimated scope:** L (vượt 5 file vì thu hẹp; nếu dài, tách phần thu hẹp thành task riêng)
+
+### Checkpoint: Phase 1
+- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [ ] Manual: cài đè trên điện thoại, đi lại toàn bộ luồng F-002 (thêm, sửa đổi nhóm, ngừng, mở lại), một lần cập nhật giá (F-006) và một lượt cập nhật nhanh (F-005): không có gì thay đổi so với trước.
+- [ ] Người dùng xem trước khi sang Phase 2.
+
+### Phase 2: Tạo và quản lý nhóm
+
+#### Task 7: Domain tạo nhóm (G1–G3)
+
+**Description:** `CategoryValidation` (tên 1–30 sau `NameNormalizer.displayName`), `CategoryResult` / `CategoryError` (`NameEmpty`, `NameTooLong`, `NameTaken`, `NameArchived(id, name)`), `CreateCategoryUseCase` (UUID, `sortOrder = max(100, max hiện có + 1)`, `nameKey`, thời điểm qua `Clock`). Repository thêm `findByNameKey`, `insert`.
+
+**Acceptance criteria:**
+- [ ] G1: tên 30 lưu được, 31 bị chặn, trống / chỉ khoảng trắng bị chặn.
+- [ ] G2: "tiền gửi" và " TIỀN GỬI " trùng nhóm mặc định → `NameTaken`; trùng nhóm tự tạo đang hoạt động → `NameTaken`. G3: trùng nhóm lưu trữ → `NameArchived` có id và tên.
+- [ ] Nhóm đầu tiên có `sortOrder = 100`, nhóm sau 101.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 2
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/domain/asset/CategoryValidation.kt`, `CategoryResult.kt`, `CreateCategoryUseCase.kt` (mới), `AssetCategoryRepository.kt`
+- `app/src/main/java/com/aha/wealth/data/asset/RoomAssetCategoryRepository.kt`
+- Test: `CategoryValidationTest`, `CreateCategoryUseCaseTest` (mới)
+
+**Estimated scope:** M
+
+#### Task 8: Tạo nhóm từ S5 (S9 chế độ chọn → S6)
+
+**Description:** `CategoryRoutes` (`category/manage`, `category/new`, `category/new?pick=true`, `category/{id}/edit`). `CategoryFormScreen` + `CategoryFormViewModel` ở chế độ thêm: tên (`x/30`), cách định giá mặc định, lỗi dưới ô tên theo spec, "Bỏ thay đổi?". S5 thêm thẻ nét đứt "+ Nhóm mới" → S9 chế độ chọn; lưu xong mở S6 với nhóm mới, S9 rời khỏi back stack. Nút "Khôi phục" của G3 chưa làm (Task 11): lỗi G3 hiện chữ, chưa có nút.
+
+**Acceptance criteria:**
+- [ ] S5 → "+ Nhóm mới" → "Tiền điện tử", "Số lượng × giá" → Lưu → S6 "Loại: Tiền điện tử", cách "Số lượng × giá", đơn vị "đơn vị"; quay lại từ S6 về S5, S5 có thẻ "Tiền điện tử" sau "Tài sản khác".
+- [ ] Lưu "Bitcoin" ở nhóm đó → S4 có thẻ "Tiền điện tử · 1", chấm `chart.other`.
+- [ ] "tiền gửi" → "Đã có nhóm tên này"; tên 31 ký tự → "Tên tối đa 30 ký tự"; trống → "Nhập tên nhóm".
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [ ] Manual: điện thoại, tạo nhóm từ S5 và thêm một tài sản vào nhóm (chế độ sáng và tối).
+
+**Blocked by:** Task 6, Task 7
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/core/navigation/CategoryRoutes.kt` (mới), `core/navigation/AhaNavHost.kt`
+- `app/src/main/java/com/aha/wealth/presentation/asset/category/form/CategoryFormScreen.kt`, `CategoryFormViewModel.kt` (mới)
+- `app/src/main/java/com/aha/wealth/presentation/asset/category/CategoryPickerScreen.kt`, `app/src/main/res/values/strings.xml`
+- Test: `CategoryFormViewModelTest`, `CategoryFormScreenTest`, `CreateCategoryFlowTest` (mới)
+
+**Estimated scope:** M
+
+#### Task 9: S8 Nhóm tài sản và tạo nhóm từ S8
+
+**Description:** `ObserveCategoriesUseCase` (nhóm tự tạo kèm số tài sản đang theo dõi, chia đang hoạt động / đã lưu trữ). `CategoryListScreen` + `CategoryListViewModel`: câu dẫn, dòng "{N} tài sản · {cách định giá}", nút nét đứt "+ Nhóm mới", "Đã lưu trữ (n)" thu gọn, trạng thái trống với nút "Tạo nhóm". S5 thêm nút "Quản lý nhóm" → S8. S9 mở từ S8 lưu xong quay lại S8.
+
+**Acceptance criteria:**
+- [ ] S8 trống hiện "Chưa có nhóm nào của bạn" và "Tạo nhóm"; tạo xong quay lại S8, nhóm có trong danh sách.
+- [ ] Nhóm có Bitcoin hiện "1 tài sản · Số lượng × giá"; tài sản đã ngừng không được đếm.
+- [ ] S5 → "Quản lý nhóm" → S8.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 8
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/domain/asset/ObserveCategoriesUseCase.kt` (mới)
+- `app/src/main/java/com/aha/wealth/presentation/asset/category/manage/CategoryListScreen.kt`, `CategoryListViewModel.kt` (mới)
+- `app/src/main/java/com/aha/wealth/core/navigation/AhaNavHost.kt`, `presentation/asset/category/CategoryPickerScreen.kt`, `strings.xml`
+- Test: `ObserveCategoriesUseCaseTest`, `CategoryListScreenTest`, `CategoryListViewModelTest` (mới)
+
+**Estimated scope:** M
+
+#### Task 10: Sửa nhóm (G4)
+
+**Description:** `UpdateCategoryUseCase` (G1–G3 trừ trùng chính nó; nhóm mặc định → lỗi; đổi `defaultMethod` không đụng tài sản). S9 chế độ sửa: tiêu đề "Sửa nhóm", điền sẵn, lưu xong quay lại S8. Chạm dòng ở S8 → S9 sửa.
+
+**Acceptance criteria:**
+- [ ] Đổi "Tiền điện tử" thành "Crypto" → S8, S5, S4, S7 của Bitcoin và dòng phụ S1 hiện "Crypto".
+- [ ] Đổi hoa thường của chính tên mình lưu được; trùng nhóm khác bị chặn.
+- [ ] Đổi cách định giá mặc định → tài sản có sẵn giữ nguyên cách định giá; tài sản mới trong nhóm mặc định theo cách mới.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 9
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/domain/asset/UpdateCategoryUseCase.kt` (mới), `AssetCategoryRepository.kt`, `data/asset/RoomAssetCategoryRepository.kt`
+- `app/src/main/java/com/aha/wealth/presentation/asset/category/form/CategoryFormViewModel.kt`, `CategoryFormScreen.kt`
+- Test: `UpdateCategoryUseCaseTest` (mới), `CategoryFormViewModelTest`, `RenameCategoryFlowTest` (mới)
+
+**Estimated scope:** M
+
+### Checkpoint: Phase 2
+- [ ] Cổng xanh; độ phủ đạt.
+- [ ] Manual: điện thoại, sáng và tối: tạo nhóm từ S5 và từ S8, thêm tài sản, đổi tên; ghi lại những chỗ bố cục lệch S1 / S2 (không có bản mẫu).
+- [ ] Người dùng xem S5, S8, S9 trước khi sang Phase 3.
+
+### Phase 3: Vòng đời nhóm
+
+#### Task 11: Lưu trữ, khôi phục, xoá nhóm (G3 Khôi phục, G5–G7)
+
+**Description:** `ArchiveCategoryUseCase` (G5), `RestoreCategoryUseCase` (G6), `DeleteCategoryUseCase` (G7), cùng kiểu use case nền tảng của F-001. Menu "Thêm lựa chọn" ở S9 chế độ sửa: Lưu trữ / Khôi phục / Xoá theo trạng thái và G7; hộp thoại xác nhận, hộp thoại chặn G5; dải "Đã lưu trữ." Lỗi G3 có nút "Khôi phục": khôi phục rồi đi tiếp như vừa lưu (chế độ chọn → S6, từ S8 → S8).
+
+**Acceptance criteria:**
+- [ ] Lưu trữ "Crypto" khi Bitcoin còn theo dõi → "Còn 1 tài sản đang theo dõi. Hãy chuyển chúng sang nhóm khác hoặc ngừng theo dõi trước."; ngừng Bitcoin rồi lưu trữ → nhóm vào "Đã lưu trữ (1)" ở S8, tổng tài sản không đổi.
+- [ ] Tạo "crypto" → "Nhóm «Crypto» đang được lưu trữ" + "Khôi phục"; chạm → nhóm hoạt động lại.
+- [ ] Nhóm chưa từng có tài sản có "Xoá", xoá xong biến khỏi S8 và S5; nhóm từng có tài sản (kể cả đã ngừng) không có "Xoá".
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 10
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/domain/asset/CategoryLifecycleUseCases.kt` (mới), `AssetCategoryRepository.kt`, `data/asset/RoomAssetCategoryRepository.kt`
+- `app/src/main/java/com/aha/wealth/presentation/asset/category/form/CategoryFormViewModel.kt`, `CategoryFormDialogs.kt` (mới), `CategoryFormScreen.kt`
+- Test: `CategoryLifecycleUseCaseTest` (mới), `CategoryFormViewModelTest`, `CategoryFormScreenTest`
+
+**Estimated scope:** M–L
+
+#### Task 12: Nhóm lưu trữ với tài sản (G8, G9)
+
+**Description:** `CategoryPickerViewModel` bỏ nhóm lưu trữ (đã lọc nhóm đang hoạt động ở Task 6, thêm test). `AssetEditRules.categoriesFor` / `AssetEditViewModel` giữ nhóm hiện tại của tài sản dù đã lưu trữ, bỏ các nhóm lưu trữ khác. `CreateAssetUseCase` / `UpdateAssetUseCase` trả `CategoryUnavailable` khi nhóm đích đã lưu trữ (trừ nhóm hiện tại khi sửa). `ReopenAssetUseCase` thêm `AssetActionResult.CategoryArchived(name)` theo thứ tự nền tảng → nhóm → tên trùng; S7 hiện hộp thoại "Đã hiểu".
+
+**Acceptance criteria:**
+- [ ] Mở lại Bitcoin khi "Crypto" lưu trữ → "Nhóm «Crypto» đang được lưu trữ. Hãy khôi phục nhóm trước."; nền tảng cũng lưu trữ thì báo nền tảng trước.
+- [ ] Sửa tài sản đang ở nhóm lưu trữ: danh sách đổi nhóm có nhóm hiện tại, lưu tên mới được; không có nhóm lưu trữ khác.
+- [ ] Tạo tài sản vào nhóm vừa bị lưu trữ (S6 còn mở) → bị chặn, không ghi gì.
+
+**Verification:**
+- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Blocked by:** Task 11
+
+**Files likely touched:**
+- `app/src/main/java/com/aha/wealth/domain/asset/AssetLifecycleUseCases.kt`, `AssetEditRules.kt`, `CreateAssetUseCase.kt`, `UpdateAssetUseCase.kt`, `AssetResult.kt`
+- `app/src/main/java/com/aha/wealth/presentation/asset/detail/AssetDetailDialogs.kt`, `presentation/asset/form/AssetFormText.kt`
+- Test: `AssetLifecycleUseCaseTest`, `CreateAssetUseCaseTest`, `UpdateAssetUseCaseTest`, `AssetDetailViewModelTest`, `ArchivedCategoryFlowTest` (mới)
+
+**Estimated scope:** L (domain 5 file nhưng mỗi file thêm một nhánh; nếu dài, tách G9 ra task riêng)
+
+### Checkpoint: Hoàn tất F-004
+- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [ ] Mọi tiêu chí trong Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
+- [ ] Không log tên nhóm / tài sản / số tiền; manifest không có `INTERNET`; `4.json` đã commit.
+- [ ] Manual trên điện thoại, sáng và tối: toàn bộ vòng đời một nhóm; khôi phục bản sao lưu DB sau khi kiểm; bật lại `stayon` về `false`.
+- [ ] Người dùng duyệt trước khi mở PR.
+
+## Đối chiếu tiêu chí của spec → task
+
+| Tiêu chí của spec | Task |
+|---|---|
+| DB v4, `4.json` commit | T1 |
+| Migration 3 → 4 giữ dữ liệu, 9 nhóm `ACTIVE` có `name_key` | T1 |
+| "+ Nhóm mới" từ S5 → S6 với nhóm mới, cách định giá, đơn vị | T8 (S6 với nhóm tự tạo: T6) |
+| Quay lại S6 → S5; thẻ nhóm sau "Tài sản khác" | T8 |
+| "Bitcoin" → thẻ S4 có tên, chấm `chart.other`, tổng, % | T4, T8 |
+| "tiền gửi" → "Đã có nhóm tên này"; 31 ký tự bị chặn | T7, T8 |
+| S8 liệt kê nhóm, dòng phụ số tài sản và cách định giá | T9 |
+| Đổi tên → S4, S7, S1 hiện tên mới | T10 (hiển thị: T4, T5) |
+| G5 chặn lưu trữ khi còn tài sản đang theo dõi | T11 |
+| Lưu trữ → "Đã lưu trữ (1)", biến khỏi S5, S7 giữ tên, tổng không đổi | T11, T12 |
+| Mở lại tài sản khi nhóm lưu trữ bị chặn | T12 |
+| Tên trùng nhóm lưu trữ → nút "Khôi phục" | T11 |
+| Xoá khi chưa từng có tài sản; nhóm từng có tài sản không có "Xoá" | T11 |
+| Sửa tài sản: danh sách đổi nhóm có nhóm tự tạo | T3, T6 |
+| Vàng 2 mốc không chuyển được sang nhóm tự tạo; 1 mốc chuyển được | T3 |
+| Cổng xanh, độ phủ | Mọi task, checkpoint |
+| Không log, không `INTERNET` | Mọi task (`NoPermissionsManifestTest` đã có) |
+| Kiểm S5, S8, S9 trên máy sáng / tối | Checkpoint Phase 2 và Hoàn tất |
+
+## Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Migration làm mất tài sản thật trên điện thoại | High | Task 1 làm đầu tiên; test migration có dữ liệu; sao lưu DB bằng `run-as` rồi cài đè trước mọi task khác |
+| Room báo lệch schema vì `defaultValue` của cột mới trong entity khác câu `ALTER TABLE` | Med | Chép câu SQL từ `4.json` do Room sinh (như F-002 làm với `2.json`); test migration mở DB bằng Room nên bắt được lệch |
+| `name_key` ghi cứng của nhóm mặc định lệch với `NameNormalizer.key` của tên trong `strings.xml` (ví dụ sửa chuỗi sau này) | Low | Test ở Task 1 so từng khoá với tài nguyên thật; sửa chuỗi thì test đỏ |
+| Phase 1 sửa nhiều file cùng lúc làm vỡ test F-002 | Med | Mở rộng → chuyển dần → thu hẹp (Task 4–6); mỗi task giữ test F-002 xanh, không đổi câu chữ |
+| DB thật trên điện thoại có thể còn ở version 2 (bản cài trước F-005) nên đi qua 2 → 3 → 4 trong một lần mở | Med | Task 1 có test chuỗi 2 → 3 → 4; đọc version DB trên máy trước khi cài đè |
+| Code F-005 / F-006 đọc thẳng `categoryId` (`amountLabelRes`, `"fund"`) | Low | Nhánh `else` đã đúng cho nhóm tự tạo; Task 6 thêm test cho sheet định giá và dòng cập nhật nhanh |
+| Không có bản mẫu cho S8, S9 nên bố cục lệch các màn khác | Low | Dựng lại composable của S1 / S2 / S5; người dùng xem ở checkpoint Phase 2 |
+
+## Open Questions
+
+Không còn. Năm điểm tự điền của spec đã được duyệt ngày 2026-12-06. Thiết kế S8, S9 trên canvas vẫn để ngỏ (spec, Open Questions), không chặn plan.
