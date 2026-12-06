@@ -103,15 +103,18 @@ internal fun MoreSection(
 }
 
 @Composable
-internal fun DiscardDialog(actions: AssetFormActions) {
+internal fun DiscardDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
-        onDismissRequest = actions.onDismissDiscard,
+        onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.discard_changes_title)) },
         confirmButton = {
-            TextButton(onClick = actions.onConfirmDiscard) { Text(stringResource(R.string.discard_changes_confirm)) }
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.discard_changes_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = actions.onDismissDiscard) {
+            TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.discard_changes_keep_editing))
             }
         },

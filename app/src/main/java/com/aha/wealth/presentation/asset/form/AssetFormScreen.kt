@@ -209,5 +209,5 @@ fun AssetFormScreen(
             onDismiss = { pickingDate = false },
         )
     }
-    if (state.showDiscardDialog) DiscardDialog(actions)
+    if (state.showDiscardDialog) DiscardDialog(actions.onConfirmDiscard, actions.onDismissDiscard)
 }

@@ -140,11 +140,15 @@ T7 Biểu đồ (không phụ thuộc task nào; cùng file AssetDetailSections.
 **Description:** Chuyển `StoppedBanner`, `AssetHeader`, `AssetStats`, `StatTile` sang file mới `AssetDetailHeader.kt`, để `AssetDetailScreen.kt` còn dưới 200 dòng và có chỗ cho nút "Cập nhật giá". Đổi `DiscardDialog(actions: AssetFormActions)` thành `DiscardDialog(onConfirm, onDismiss)` để sheet dùng lại (1 chỗ gọi).
 
 **Acceptance criteria:**
-- [ ] Mọi test hiện có xanh, không sửa test nào.
-- [ ] `AssetDetailScreen.kt` < 200 dòng, các file mới < 200 dòng.
+- [x] Mọi test hiện có xanh, không sửa test nào.
+- [x] `AssetDetailScreen.kt` < 200 dòng, các file mới < 200 dòng.
 
 **Verification:**
-- [ ] Cổng như Task 1 (số test không đổi)
+- [x] Cổng như Task 1 (số test không đổi)
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 361 test (không đổi, không sửa test nào); lint 0 lỗi, 4 cảnh báo (như trước).
+- Tách thành hai file thay vì một: `AssetDetailHeader.kt` (dải đã ngừng, đầu trang, dòng định giá) và `AssetDetailStats.kt` (các ô thống kê), để còn chỗ cho nút "Cập nhật giá" ở Task 5. `AssetDetailScreen.kt` còn 100 dòng.
+- `DiscardDialog(onConfirm, onDismiss)`; chỗ gọi duy nhất ở `AssetFormScreen.kt` truyền hai hàm của `AssetFormActions`.
 
 **Blocked by:** None — có thể bắt đầu ngay.
 
