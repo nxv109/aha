@@ -110,7 +110,8 @@ class CategoryLifecycleFlowTest {
         composeRule.onNodeWithText("Quản lý nhóm").performClick()
         waitFor(hasText("Crypto"))
         composeRule.onNodeWithText("Crypto", useUnmergedTree = true).performClick()
-        waitFor(hasText("Sửa nhóm"))
+        // The menu depends on the stored group, which loads after the title shows.
+        waitFor(hasSetTextAction() and hasText("Crypto"), unmerged = false)
     }
 
     private fun menu() = composeRule.onNodeWithContentDescription("Thêm lựa chọn").performClick()

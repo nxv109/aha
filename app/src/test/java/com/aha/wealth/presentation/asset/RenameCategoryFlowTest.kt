@@ -10,8 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextClearance
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.aha.wealth.MainActivity
 import com.aha.wealth.domain.asset.AssetCategoryRepository
 import com.aha.wealth.domain.asset.AssetRepository
@@ -92,8 +91,6 @@ class RenameCategoryFlowTest {
         composeRule.waitForIdle()
     }
 
-    private fun nameField() = composeRule.onNode(hasSetTextAction() and hasText("Tên nhóm"))
-
     @Test
     fun theNewNameReachesTheGroupListThePickerTheAssetListTheDetailAndThePlatformList() {
         composeRule.onNodeWithContentDescription("Thêm tài sản").performClick()
@@ -102,9 +99,9 @@ class RenameCategoryFlowTest {
         waitFor(hasText("1 tài sản · Tổng giá trị"))
         composeRule.onNodeWithText("Tiền điện tử", useUnmergedTree = true).performClick()
 
-        waitFor(hasText("Sửa nhóm"))
-        nameField().performTextClearance()
-        nameField().performTextInput("Crypto")
+        // The title shows before the stored group loads; wait for the filled name field.
+        waitFor(hasSetTextAction() and hasText("Tiền điện tử"), unmerged = false)
+        composeRule.onNode(hasSetTextAction() and hasText("Tiền điện tử")).performTextReplacement("Crypto")
         composeRule.onNodeWithText("Lưu").performClick()
 
         waitFor(hasText("Nhóm tài sản"))
