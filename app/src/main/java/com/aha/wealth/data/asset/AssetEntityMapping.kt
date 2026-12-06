@@ -57,6 +57,7 @@ internal fun ValuationEntity.toDomain() =
         currency = currency,
         source = ValuationSource.valueOf(source),
         createdAt = createdAt,
+        quickUpdateId = quickUpdateId,
     )
 
 internal fun Valuation.toEntity() =
@@ -70,6 +71,7 @@ internal fun Valuation.toEntity() =
         currency = currency,
         source = source.name,
         createdAt = createdAt,
+        quickUpdateId = quickUpdateId,
     )
 
 internal fun AssetWithCurrentValuation.toDomain() = AssetWithValue(asset.toDomain(), current.toDomain())

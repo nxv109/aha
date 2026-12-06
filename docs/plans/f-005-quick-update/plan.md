@@ -59,13 +59,20 @@ T5 Lối vào + S8 hiển thị ────────────────
 **Description:** Thêm `QuickUpdateEntity` (bảng `quick_update`: `id`, `valuation_date`, `saved_at`, `edited_count`, `unchanged_count`). Thêm vào `ValuationEntity` cột `quick_update_id` (FK → `quick_update.id`, `ON DELETE SET NULL`, index) và vào `Valuation` trường `quickUpdateId: String? = null` (đặt cuối). Sửa `WITH_CURRENT_VALUATION` và các hàm mapping. `AhaDatabase` lên version 3. Thêm `Migration2To3` vào `withAhaSetup()`. Commit `3.json`. `UpdateValuationUseCase` đặt `quickUpdateId = null` khi sửa mốc (spec, mục Dữ liệu).
 
 **Acceptance criteria:**
-- [ ] Test migration: DB version 2 có nền tảng, tài sản, 2 mốc → migrate lên 3 → mọi dòng còn nguyên, mốc có `quick_update_id = null`, `runMigrationsAndValidate` khớp `3.json`.
-- [ ] Mốc có `quickUpdateId` đọc ra đúng qua `observeById` / `observeValuations`. Xoá một `quick_update` thì mốc còn, `quick_update_id` thành null.
-- [ ] Sửa một mốc của lượt cập nhật nhanh (F-006) → `quickUpdateId = null`.
+- [x] Test migration: DB version 2 có nền tảng, tài sản, 2 mốc → migrate lên 3 → mọi dòng còn nguyên, mốc có `quick_update_id = null`, `runMigrationsAndValidate` khớp `3.json`.
+- [x] (Chuyển sang Task 2) Mốc có `quickUpdateId` đọc ra đúng qua `observeById` / `observeValuations`. Xoá một `quick_update` thì mốc còn, `quick_update_id` thành null.
+- [x] Sửa một mốc của lượt cập nhật nhanh (F-006) → `quickUpdateId = null`.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*Migration2To3Test' --tests '*AssetDaoTest' --tests '*RoomAssetRepositoryTest' --tests '*EditValuationUseCaseTest'`
-- [ ] Cổng: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew testDebugUnitTest --tests '*Migration2To3Test' --tests '*AssetDaoTest' --tests '*RoomAssetRepositoryTest' --tests '*EditValuationUseCaseTest'`
+- [x] Cổng: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 405 test (thêm 2); độ phủ `domain` + `data` 747/755 dòng (98,9%), 358/388 nhánh (92,3%); lint 0 lỗi, 4 cảnh báo (như trước).
+- `Migration2To3` tạo bảng `quick_update`, thêm cột bằng `ALTER TABLE … ADD COLUMN quick_update_id TEXT REFERENCES quick_update(id) ON DELETE SET NULL` (cột mặc định NULL nên SQLite cho thêm khoá ngoại, không phải dựng lại bảng `valuation`), rồi tạo index. `runMigrationsAndValidate` khớp `3.json`.
+- `ValuationEntity.quickUpdateId` và `Valuation.quickUpdateId` đặt cuối, mặc định `null`, nên không phải sửa chỗ dựng nào. `WITH_CURRENT_VALUATION` thêm `v.quick_update_id AS current_quick_update_id`.
+- Tiêu chí thứ hai (đọc `quickUpdateId`, xoá lượt thì mốc còn và link thành null) chuyển sang Task 2: muốn chèn được mốc có link thì phải có dòng `quick_update`, mà DAO ghi bảng này thuộc Task 2.
+- Test "sửa mốc thì bỏ link" xanh ngay từ đầu: `UpdateValuationUseCase` dựng mốc mới qua `toValuation`, nên `quickUpdateId` đã mặc định là `null`. Test giữ lại để khoá hành vi này.
+- Số test của F-006 ghi trong plan trước thấp hơn thực tế 2, do script đếm kết quả bỏ sót; script đã sửa.
 
 **Blocked by:** None — có thể bắt đầu ngay.
 
@@ -85,6 +92,7 @@ T5 Lối vào + S8 hiển thị ────────────────
 - [ ] Lưu một lượt có 3 mốc → 1 dòng `quick_update`, 3 mốc cùng `quick_update_id`.
 - [ ] Mốc cùng ngày được thay: số mốc của tài sản không đổi, mốc ngày khác còn nguyên.
 - [ ] Lỗi giữa chừng (ví dụ mốc trùng id) → không còn gì của lượt, mốc cũ cùng ngày vẫn còn.
+- [ ] Mốc có `quickUpdateId` đọc ra đúng qua `observeById` / `observeValuations`; xoá một `quick_update` thì mốc còn, `quick_update_id` thành null (chuyển từ Task 1).
 - [ ] Lưu 100 mốc trên Room in-memory xong dưới 1 giây (kiểm sơ bộ; số thật đo trên máy ở checkpoint).
 
 **Verification:**

@@ -37,6 +37,8 @@ data class Valuation(
     val currency: String,
     val source: ValuationSource,
     val createdAt: Long,
+    /** F-005: the quick update that wrote this valuation, or null. */
+    val quickUpdateId: String? = null,
 )
 
 object Currencies {

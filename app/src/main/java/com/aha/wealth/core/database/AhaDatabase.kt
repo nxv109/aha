@@ -8,10 +8,17 @@ import com.aha.wealth.data.asset.AssetEntity
 import com.aha.wealth.data.asset.ValuationEntity
 import com.aha.wealth.data.platform.PlatformDao
 import com.aha.wealth.data.platform.PlatformEntity
+import com.aha.wealth.data.quickupdate.QuickUpdateEntity
 
 @Database(
-    entities = [PlatformEntity::class, AssetCategoryEntity::class, AssetEntity::class, ValuationEntity::class],
-    version = 2,
+    entities = [
+        PlatformEntity::class,
+        AssetCategoryEntity::class,
+        AssetEntity::class,
+        ValuationEntity::class,
+        QuickUpdateEntity::class,
+    ],
+    version = 3,
     exportSchema = true,
 )
 abstract class AhaDatabase : RoomDatabase() {

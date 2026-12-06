@@ -11,7 +11,8 @@ private const val WITH_CURRENT_VALUATION =
     "SELECT a.*, v.id AS current_id, v.asset_id AS current_asset_id, " +
         "v.valuation_date AS current_valuation_date, v.quantity AS current_quantity, " +
         "v.unit_price AS current_unit_price, v.value AS current_value, v.currency AS current_currency, " +
-        "v.source AS current_source, v.created_at AS current_created_at " +
+        "v.source AS current_source, v.created_at AS current_created_at, " +
+        "v.quick_update_id AS current_quick_update_id " +
         "FROM asset a JOIN valuation v ON v.id = (SELECT id FROM valuation WHERE asset_id = a.id " +
         "ORDER BY valuation_date DESC, created_at DESC LIMIT 1)"
 
