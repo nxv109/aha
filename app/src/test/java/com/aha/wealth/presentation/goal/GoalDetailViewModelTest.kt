@@ -95,4 +95,14 @@ class GoalDetailViewModelTest {
                 assertEquals(GoalDetailUiState.Missing, expectMostRecentItem())
             }
         }
+
+    @Test
+    fun aMessageFromTheFormIsShownOnce() {
+        val viewModel = viewModel()
+
+        viewModel.show(GoalDetailMessage.Created("Quỹ khẩn cấp"))
+        assertEquals(GoalDetailMessage.Created("Quỹ khẩn cấp"), viewModel.message.value)
+        viewModel.onMessageShown()
+        assertEquals(null, viewModel.message.value)
+    }
 }

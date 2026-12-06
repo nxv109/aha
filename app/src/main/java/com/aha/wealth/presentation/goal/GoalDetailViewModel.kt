@@ -30,21 +30,25 @@ sealed interface GoalDetailUiState {
     ) : GoalDetailUiState
 }
 
-/** The snackbar after a status change, with the goal's name. */
+/** The snackbar of G-S2: after a status change, after the goal is created and opened here, or after an edit. */
 sealed interface GoalDetailMessage {
-    val name: String
-
     data class Paused(
-        override val name: String,
+        val name: String,
     ) : GoalDetailMessage
 
     data class Completed(
-        override val name: String,
+        val name: String,
     ) : GoalDetailMessage
 
     data class Resumed(
-        override val name: String,
+        val name: String,
     ) : GoalDetailMessage
+
+    data class Created(
+        val name: String,
+    ) : GoalDetailMessage
+
+    data object Saved : GoalDetailMessage
 }
 
 @HiltViewModel
@@ -88,6 +92,11 @@ class GoalDetailViewModel @Inject constructor(
                     GoalStatus.ACTIVE -> GoalDetailMessage.Resumed(name)
                 }
         }
+    }
+
+    /** A message from elsewhere: G-S3 after an edit here, or the navigation after a goal was created. */
+    fun show(message: GoalDetailMessage) {
+        _message.value = message
     }
 
     fun onMessageShown() {

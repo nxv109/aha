@@ -358,9 +358,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - Nối: nút nổi và nút trống của G-S1 mở sheet tạo; tạo xong mở G-S2 của mục tiêu mới, snackbar "Đã tạo mục tiêu {tên}". "Sửa mục tiêu" ở G-S2 mở sheet sửa, "Đã lưu mục tiêu".
 
 **Acceptance criteria:**
-- [ ] Tạo "Quỹ khẩn cấp", 200.000.000, hạn 06/2027 → G-S2, snackbar, dòng hạn "Hạn 06/2027 · còn 6 tháng"; tên "quỹ khẩn cấp" → "Đã có mục tiêu tên này.".
-- [ ] Hộp thoại chọn tháng không có tháng trước tháng hiện tại; ViewModel nhận hạn đã qua (domain trả lỗi) → "Hạn phải từ tháng này trở đi.". Đủ sáu câu lỗi.
-- [ ] Ô số tiền hiện "200.000.000" khi gõ, kể cả khi đang ẩn số tiền (H6). Đóng khi đã sửa → "Bỏ thay đổi?".
+- [x] Tạo "Quỹ khẩn cấp", 200.000.000, hạn 06/2027 → G-S2, snackbar, dòng hạn "Hạn 06/2027 · còn 6 tháng"; tên "quỹ khẩn cấp" → "Đã có mục tiêu tên này.".
+- [x] Hộp thoại chọn tháng không có tháng trước tháng hiện tại; ViewModel nhận hạn đã qua (domain trả lỗi) → "Hạn phải từ tháng này trở đi.". Đủ sáu câu lỗi.
+- [x] Ô số tiền hiện "200.000.000" khi gõ, kể cả khi đang ẩn số tiền (H6). Đóng khi đã sửa → "Bỏ thay đổi?".
 
 **Verification:** cổng đầy đủ.
 
@@ -369,6 +369,8 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched (mới):** `presentation/goal/form/GoalFormSheet.kt`, `GoalFormViewModel.kt`, `MonthYearPickerDialog.kt`; sửa `GoalsScreen.kt`, `GoalDetailScreen.kt`, `strings.xml`. Test: `GoalFormSheetTest`, `GoalFormViewModelTest`, `MonthYearPickerDialogTest`.
 
 **Estimated scope:** M–L.
+
+**Kết quả:** `presentation/goal/form/`: `GoalFormState`, `GoalFormViewModel`, `GoalFormSheet` (+ `GoalFormFields`), `MonthYearPickerDialog`, `GoalFormRoute` (sheet dùng chung cho G-S1 và G-S2). Tạo xong G-S1 mở `goals/{id}` và đặt `savedStateHandle[GoalRoutes.CREATED_NAME]` lên entry mới, G-S2 hiện "Đã tạo mục tiêu {tên}"; sửa xong G-S2 hiện "Đã lưu mục tiêu". Lỗi "Đã có mục tiêu tên này." giữ nguyên khi tên chưa đổi, các lỗi khác cập nhật theo lúc gõ sau lần bấm đầu. `GoalFlowTest` (Hilt, đồng hồ thật, hạn = tháng này + 6) tạo mục tiêu và thử trùng tên; T15 thêm tiếp. Bản mẫu có dòng gợi ý nhịp trong sheet tạo, spec không có nên không làm. 898 test, line 98,9%, branch 92,9%, lint vẫn 8.
 
 #### Task 12: G-S4 phân bổ và G-S5 sửa phân bổ
 

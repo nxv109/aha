@@ -45,17 +45,29 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.domain.goal.GoalStatus
 import com.aha.wealth.domain.goal.GoalSummary
 import com.aha.wealth.presentation.asset.AssetFormat
+import com.aha.wealth.presentation.goal.form.GoalFormRoute
+import com.aha.wealth.presentation.goal.form.GoalFormSaved
+import com.aha.wealth.presentation.goal.form.GoalFormViewModel
 
 @Composable
 fun GoalsRoute(
     onOpenGoal: (String) -> Unit,
-    onCreateGoal: () -> Unit,
+    onCreated: (goalId: String, name: String) -> Unit,
     deletedName: String? = null,
     onDeletedShown: () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
+    formViewModel: GoalFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    GoalsScreen(state, onOpenGoal, onCreateGoal, deletedName = deletedName, onDeletedShown = onDeletedShown)
+    GoalsScreen(
+        state,
+        onOpenGoal,
+        formViewModel::openCreate,
+        deletedName = deletedName,
+        onDeletedShown = onDeletedShown,
+    )
+    // Only creating starts here; editing starts on G-S2.
+    GoalFormRoute(formViewModel) { saved -> if (saved is GoalFormSaved.Created) onCreated(saved.goalId, saved.name) }
 }
 
 /** G-S1: the goals tab. */

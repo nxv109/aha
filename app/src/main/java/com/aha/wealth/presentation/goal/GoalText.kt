@@ -26,7 +26,7 @@ import java.math.BigDecimal
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
-private val monthFormatter = DateTimeFormatter.ofPattern("MM/yyyy")
+internal val monthFormatter = DateTimeFormatter.ofPattern("MM/yyyy")
 
 /** One bar for a goal: what it holds in `primary` (`gain` once enough), full at 100% even past it. */
 @Composable

@@ -371,4 +371,28 @@
     <string name="goal_delete_body">Các phân bổ của mục tiêu này cũng bị xoá. Tài sản và tổng tài sản không đổi.</string>
     <string name="goal_delete_confirm">Xoá</string>
     <string name="goal_deleted_message">Đã xoá mục tiêu %1$s</string>
+    <!-- G-S3 -->
+    <string-array name="goal_suggestions">
+        <item>Quỹ khẩn cấp</item>
+        <item>Nghỉ hưu</item>
+        <item>Tích luỹ dài hạn</item>
+        <item>Mua xe</item>
+    </string-array>
+    <string name="goal_form_name">Tên mục tiêu</string>
+    <string name="goal_form_name_hint">Ví dụ: Nghỉ hưu sớm</string>
+    <string name="goal_form_target">Số tiền mục tiêu</string>
+    <string name="goal_form_month">Hạn (tuỳ chọn)</string>
+    <string name="goal_form_description">Mô tả (tuỳ chọn)</string>
+    <string name="goal_form_save">Lưu</string>
+    <string name="goal_error_name_empty">Đặt tên cho mục tiêu.</string>
+    <string name="goal_error_name_too_long">Tên mục tiêu tối đa 50 ký tự.</string>
+    <string name="goal_error_name_taken">Đã có mục tiêu tên này.</string>
+    <string name="goal_error_target">Nhập số tiền mục tiêu lớn hơn 0.</string>
+    <string name="goal_error_month_past">Hạn phải từ tháng này trở đi.</string>
+    <string name="goal_error_description_too_long">Mô tả tối đa 500 ký tự.</string>
+    <string name="goal_created_message">Đã tạo mục tiêu %1$s</string>
+    <string name="goal_saved_message">Đã lưu mục tiêu</string>
+    <string name="goal_month_picker_title">Chọn hạn</string>
+    <string name="goal_month_clear">Bỏ hạn</string>
+    <string name="goal_month_label">Tháng %1$d</string>
 </resources>

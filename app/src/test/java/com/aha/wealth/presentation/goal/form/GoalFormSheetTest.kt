@@ -1,0 +1,132 @@
+package com.aha.wealth.presentation.goal.form
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.goal.GoalError
+import com.aha.wealth.domain.goal.GoalInput
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.YearMonth
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class GoalFormSheetTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val calls = mutableListOf<String>()
+    private val actions =
+        GoalFormActions(
+            onNameChange = { calls += "name:$it" },
+            onSave = { calls += "save" },
+            onConfirmDiscard = { calls += "discard" },
+        )
+
+    private val empty = GoalInput("", "", null, "")
+
+    private fun form(
+        mode: GoalFormMode = GoalFormMode.Create,
+        draft: GoalInput = empty,
+        errors: Set<GoalError> = emptySet(),
+        showDiscard: Boolean = false,
+    ) = GoalFormState(mode, draft, empty, testToday, errors = errors, showDiscard = showDiscard)
+
+    private fun show(state: GoalFormState) = composeRule.setContent { AhaTheme { GoalFormContent(state, actions) } }
+
+    @Test
+    fun creatingOffersSuggestionsTheFourFieldsAndTheCreateButton() {
+        show(form())
+
+        composeRule.onNode(hasText("Tạo mục tiêu") and isHeading()).assertIsDisplayed()
+        composeRule.onNodeWithText("Quỹ khẩn cấp").assertIsDisplayed()
+        composeRule.onNodeWithText("Tích luỹ dài hạn").assertIsDisplayed()
+        composeRule.onNodeWithText("Mua xe").assertIsDisplayed()
+        composeRule.onNodeWithText("Nghỉ hưu").performClick()
+        composeRule.onNodeWithText("Tên mục tiêu").assertIsDisplayed()
+        composeRule.onNodeWithText("Số tiền mục tiêu").assertIsDisplayed()
+        composeRule.onNodeWithText("Hạn (tuỳ chọn)").assertIsDisplayed()
+        composeRule.onNodeWithText("Mô tả (tuỳ chọn)").performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasText("Tạo mục tiêu") and hasClickAction()).performScrollTo().performClick()
+
+        composeRule.onNodeWithText("Lưu").assertDoesNotExist()
+        assertEquals(listOf("name:Nghỉ hưu", "save"), calls)
+    }
+
+    @Test
+    fun editingHasNoSuggestionsAndSaves() {
+        show(form(GoalFormMode.Edit("emergency", null), GoalInput("Quỹ khẩn cấp", "200000000", null, "")))
+
+        composeRule.onNodeWithText("Sửa mục tiêu").assertIsDisplayed()
+        composeRule.onNodeWithText("Nghỉ hưu").assertDoesNotExist()
+        composeRule.onNodeWithText("Lưu").performScrollTo().performClick()
+        assertEquals(listOf("save"), calls)
+    }
+
+    @Test
+    fun theTypedAmountIsGroupedEvenWhileAmountsAreHidden() {
+        show(form(draft = GoalInput("Quỹ khẩn cấp", "200000000", YearMonth.of(2027, 6), "")))
+
+        composeRule.onNodeWithText("200.000.000").assertIsDisplayed()
+        composeRule.onNodeWithText("06/2027").assertIsDisplayed()
+    }
+
+    @Test
+    fun everyErrorHasItsSentence() {
+        var state by mutableStateOf(
+            form(
+                errors =
+                    setOf(
+                        GoalError.NameTooLong,
+                        GoalError.TargetInvalid,
+                        GoalError.MonthInPast,
+                        GoalError.DescriptionTooLong,
+                    ),
+            ),
+        )
+        composeRule.setContent { AhaTheme { GoalFormContent(state, actions) } }
+
+        composeRule.onNodeWithText("Tên mục tiêu tối đa 50 ký tự.").assertIsDisplayed()
+        composeRule.onNodeWithText("Nhập số tiền mục tiêu lớn hơn 0.").assertIsDisplayed()
+        composeRule.onNodeWithText("Hạn phải từ tháng này trở đi.").assertIsDisplayed()
+        composeRule.onNodeWithText("Mô tả tối đa 500 ký tự.").performScrollTo().assertIsDisplayed()
+
+        state = form(errors = setOf(GoalError.NameEmpty))
+        composeRule.onNodeWithText("Đặt tên cho mục tiêu.").assertIsDisplayed()
+        state = form(errors = setOf(GoalError.NameTaken))
+        composeRule.onNodeWithText("Đã có mục tiêu tên này.").assertIsDisplayed()
+    }
+
+    @Test
+    fun theDeadlineFieldOpensTheMonthPicker() {
+        show(form())
+
+        composeRule.onNodeWithText("Hạn (tuỳ chọn)").performClick()
+
+        composeRule.onNodeWithText("Chọn hạn").assertIsDisplayed()
+        composeRule.onNodeWithText("Bỏ hạn").assertIsDisplayed()
+    }
+
+    @Test
+    fun closingWithChangesAsksToDiscard() {
+        show(form(showDiscard = true))
+
+        composeRule.onNodeWithText("Bỏ thay đổi?").assertIsDisplayed()
+        composeRule.onNodeWithText("Bỏ").performClick()
+        assertEquals(listOf("discard"), calls)
+    }
+}

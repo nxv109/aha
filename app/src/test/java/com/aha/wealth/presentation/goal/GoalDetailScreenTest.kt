@@ -1,5 +1,8 @@
 package com.aha.wealth.presentation.goal
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -194,6 +197,27 @@ class GoalDetailScreenTest {
         composeRule.mainClock.advanceTimeBy(10_000)
         composeRule.waitForIdle()
         assertEquals(listOf("shown"), calls)
+    }
+
+    @Test
+    fun creatingOrEditingTheGoalIsConfirmedInASnackbar() {
+        var message by mutableStateOf<GoalDetailMessage?>(GoalDetailMessage.Created("Quỹ khẩn cấp"))
+        composeRule.setContent {
+            AmountsVisible { GoalDetailScreen(GoalDetailUiState.Loaded(detail()), actions, message = message) }
+        }
+
+        composeRule.onNodeWithText("Đã tạo mục tiêu Quỹ khẩn cấp").assertIsDisplayed()
+        message = GoalDetailMessage.Saved
+        composeRule.onNodeWithText("Đã lưu mục tiêu").assertIsDisplayed()
+    }
+
+    @Test
+    fun editingStartsFromTheMenu() {
+        show(detail())
+
+        composeRule.onNodeWithContentDescription("Thêm thao tác").performClick()
+        composeRule.onNodeWithText("Sửa mục tiêu").performClick()
+        assertEquals(listOf("edit"), calls)
     }
 
     @Test

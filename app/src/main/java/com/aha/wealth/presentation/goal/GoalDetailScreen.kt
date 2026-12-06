@@ -36,6 +36,8 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.domain.goal.GoalDetail
 import com.aha.wealth.domain.goal.GoalStatus
+import com.aha.wealth.presentation.goal.form.GoalFormRoute
+import com.aha.wealth.presentation.goal.form.GoalFormViewModel
 
 data class GoalDetailActions(
     val onBack: () -> Unit = {},
@@ -55,7 +57,10 @@ data class GoalDetailActions(
 fun GoalDetailRoute(
     onBack: () -> Unit,
     onDeleted: (String) -> Unit,
+    createdName: String? = null,
+    onCreatedShown: () -> Unit = {},
     viewModel: GoalDetailViewModel = hiltViewModel(),
+    formViewModel: GoalFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val deleted by viewModel.deletedName.collectAsStateWithLifecycle()
@@ -70,11 +75,20 @@ fun GoalDetailRoute(
             onBack()
         }
     }
+    LaunchedEffect(createdName) {
+        if (createdName != null) {
+            viewModel.show(GoalDetailMessage.Created(createdName))
+            onCreatedShown()
+        }
+    }
     GoalDetailScreen(
         state = state,
         actions =
             GoalDetailActions(
                 onBack = onBack,
+                onEdit = {
+                    (state as? GoalDetailUiState.Loaded)?.let { formViewModel.openEdit(it.detail.summary.goal.id) }
+                },
                 onPause = { viewModel.changeStatus(GoalStatus.PAUSED) },
                 onComplete = { viewModel.changeStatus(GoalStatus.COMPLETED) },
                 onResume = { viewModel.changeStatus(GoalStatus.ACTIVE) },
@@ -86,6 +100,7 @@ fun GoalDetailRoute(
         confirmingDelete = confirmingDelete,
         message = message,
     )
+    GoalFormRoute(formViewModel) { viewModel.show(GoalDetailMessage.Saved) }
 }
 
 /** G-S2: one goal. */
@@ -97,7 +112,7 @@ fun GoalDetailScreen(
     message: GoalDetailMessage? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val messageText = message?.let { stringResource(it.textRes, it.name) }
+    val messageText = message?.text()
     LaunchedEffect(messageText) {
         if (messageText != null) {
             snackbar.showSnackbar(messageText)
@@ -120,13 +135,15 @@ fun GoalDetailScreen(
     }
 }
 
-private val GoalDetailMessage.textRes: Int
-    get() =
-        when (this) {
-            is GoalDetailMessage.Paused -> R.string.goal_paused_message
-            is GoalDetailMessage.Completed -> R.string.goal_completed_message
-            is GoalDetailMessage.Resumed -> R.string.goal_resumed_message
-        }
+@Composable
+private fun GoalDetailMessage.text(): String =
+    when (this) {
+        is GoalDetailMessage.Paused -> stringResource(R.string.goal_paused_message, name)
+        is GoalDetailMessage.Completed -> stringResource(R.string.goal_completed_message, name)
+        is GoalDetailMessage.Resumed -> stringResource(R.string.goal_resumed_message, name)
+        is GoalDetailMessage.Created -> stringResource(R.string.goal_created_message, name)
+        GoalDetailMessage.Saved -> stringResource(R.string.goal_saved_message)
+    }
 
 @Composable
 private fun GoalDetailContent(
