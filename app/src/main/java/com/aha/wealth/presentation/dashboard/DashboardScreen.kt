@@ -17,12 +17,14 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -34,6 +36,8 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.core.designsystem.AmountVisibility
+import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.presentation.stale.StaleSummaryBanner
 
 @Composable
@@ -58,6 +62,7 @@ fun DashboardRoute(
         onOpenQuickUpdate = onOpenQuickUpdate,
         onOpenSettings = onOpenSettings,
         onSelectTab = viewModel::selectTab,
+        onHideAmounts = viewModel::setHideAmounts,
     )
 }
 
@@ -73,10 +78,11 @@ fun DashboardScreen(
     onOpenAssets: () -> Unit = {},
     onOpenQuickUpdate: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onHideAmounts: (Boolean) -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Wordmark(onOpenSettings)
+            Wordmark(onOpenSettings, onHideAmounts)
             when (state) {
                 DashboardUiState.Loading -> {
                     Unit
@@ -109,9 +115,15 @@ fun DashboardScreen(
     }
 }
 
-/** The wordmark, and the gear that opens the settings (F-019) at the end, in every state of S0. */
+/**
+ * The wordmark, then the eye that hides or shows every amount (F-009) and the gear that opens the settings (F-019),
+ * in every state of S0.
+ */
 @Composable
-private fun Wordmark(onOpenSettings: () -> Unit) {
+private fun Wordmark(
+    onOpenSettings: () -> Unit,
+    onHideAmounts: (Boolean) -> Unit,
+) {
     val accent = AhaTheme.extendedColors.accentText
     Row(
         modifier =
@@ -130,9 +142,23 @@ private fun Wordmark(onOpenSettings: () -> Unit) {
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
             modifier = Modifier.weight(1f),
         )
+        HideAmountsButton(onHideAmounts)
         IconButton(onClick = onOpenSettings) {
             Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
         }
+    }
+}
+
+/** Open eye "Ẩn số tiền" while amounts show, crossed eye "Hiện số tiền" while they are hidden; a toggle for TalkBack. */
+@Composable
+private fun HideAmountsButton(onHideAmounts: (Boolean) -> Unit) {
+    val hidden = LocalAmountVisibility.current == AmountVisibility.HIDDEN
+    IconToggleButton(checked = hidden, onCheckedChange = onHideAmounts) {
+        Icon(
+            painter = painterResource(if (hidden) R.drawable.ic_visibility_off else R.drawable.ic_visibility),
+            contentDescription =
+                stringResource(if (hidden) R.string.dashboard_show_amounts else R.string.dashboard_hide_amounts),
+        )
     }
 }
 

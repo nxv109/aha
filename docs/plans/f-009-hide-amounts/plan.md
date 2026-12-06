@@ -124,9 +124,9 @@ T1 và T2 chạy song song được. T4, T5, T6 cũng song song được sau T3,
 **Description:** Thêm `AmountVisibility`, `LocalAmountVisibility` (mặc định `HIDDEN`) và `MaskedAmount.TEXT` ở `core/designsystem`; **chưa** có màn nào đọc chúng. Thêm `AmountsVisible { }` ở `app/src/test/.../testing/`. Bọc nội dung `setContent` của những test màn hình có so khớp số tiền bằng helper này. Không đổi hành vi; mục đích là để T3 bật che mà test cũ không đỏ.
 
 **Acceptance criteria:**
-- [ ] Test: giá trị mặc định của `LocalAmountVisibility` là `HIDDEN`; `MaskedAmount.TEXT` đúng 6 × U+2022, U+00A0, "₫".
-- [ ] Mọi test màn hình có so khớp "₫" đã bọc `AmountsVisible`. Danh sách lấy bằng `grep -rl '₫' app/src/test`, bỏ các test flow chạy `MainActivity` và test thuần không có Compose.
-- [ ] Toàn bộ test cũ xanh, không đổi assertion nào.
+- [x] Test: giá trị mặc định của `LocalAmountVisibility` là `HIDDEN`; `MaskedAmount.TEXT` đúng 6 × U+2022, U+00A0, "₫".
+- [x] Mọi test màn hình có so khớp "₫" đã bọc `AmountsVisible`. Danh sách lấy bằng `grep -rl '₫' app/src/test`, bỏ các test flow chạy `MainActivity` và test thuần không có Compose.
+- [x] Toàn bộ test cũ xanh, không đổi assertion nào.
 
 **Verification:** cổng đầy đủ.
 
@@ -136,8 +136,12 @@ T1 và T2 chạy song song được. T4, T5, T6 cũng song song được sau T3,
 
 **Estimated scope:** M (nhiều file nhưng mỗi file một dòng).
 
+**Kết quả (2026-12-06):** Xong, cổng xanh (708 test).
+- `AmountsVisible { }` gồm luôn `AhaTheme`, nên mỗi test chỉ đổi `AhaTheme {` thành `AmountsVisible {`.
+- Có 12 file test màn hình đã đổi. 10 test flow chạy `MainActivity` và 2 test thuần (`MoneyFormatterTest`, `QuickUpdateChangeTest`) không cần bọc.
+
 ### Checkpoint: Nền
-- [ ] Cổng xanh, DB lên 6, chưa có thay đổi nào người dùng thấy.
+- [x] Cổng xanh, DB lên 6, chưa có thay đổi nào người dùng thấy.
 
 ### Phase 2: Che số tiền
 
@@ -154,11 +158,11 @@ T1 và T2 chạy song song được. T4, T5, T6 cũng song song được sau T3,
 Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, giá vốn ở S7, giá trị mốc) tự che theo trạng thái.
 
 **Acceptance criteria:**
-- [ ] `MoneyText` khi ẩn: hiện "•••••• ₫", mô tả "Số tiền đã ẩn"; khi hiện: số thật; `entered = true`: luôn số thật.
-- [ ] ViewModel: giá trị đầu là `HIDDEN` trước khi repository phát (H2); repository phát `false` → `VISIBLE`.
-- [ ] S0 khi ẩn: không còn chuỗi khớp `\d{1,3}(\.\d{3})+ ₫`; % phân bổ vẫn hiện; dòng D7 thành "▲ +1,6% …"; nút mắt mô tả "Hiện số tiền", trạng thái `toggleable` đúng.
-- [ ] S4, S8, S3 khi ẩn: dòng tài sản "… · 1.000 cổ phiếu · •••••• ₫" (số lượng còn, tiền ẩn).
-- [ ] Form thêm tài sản khi ẩn: giá trị tính từ ô nhập vẫn là số thật.
+- [x] `MoneyText` khi ẩn: hiện "•••••• ₫", mô tả "Số tiền đã ẩn"; khi hiện: số thật; `entered = true`: luôn số thật.
+- [x] ViewModel: giá trị đầu là `HIDDEN` trước khi repository phát (H2); repository phát `false` → `VISIBLE`.
+- [x] S0 khi ẩn: không còn chuỗi khớp `\d{1,3}(\.\d{3})+ ₫`; % phân bổ vẫn hiện; dòng D7 thành "▲ +1,6% …"; nút mắt mô tả "Hiện số tiền", trạng thái `toggleable` đúng.
+- [x] S4, S8, S3 khi ẩn: dòng tài sản "… · 1.000 cổ phiếu · •••••• ₫" (số lượng còn, tiền ẩn).
+- [x] Form thêm tài sản khi ẩn: giá trị tính từ ô nhập vẫn là số thật.
 
 **Verification:** cổng đầy đủ.
 
@@ -167,6 +171,13 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Files likely touched:** `core/designsystem/MoneyText.kt`, `core/designsystem/MoneyFormatting.kt` (mới, hai hàm `remember…`), `presentation/AmountVisibilityViewModel.kt` (mới), `presentation/AhaApp.kt`, `presentation/dashboard/DashboardScreen.kt`, `presentation/dashboard/DashboardViewModel.kt`, `presentation/dashboard/TotalCard.kt`, `presentation/asset/form/AssetQuantityFields.kt`, `presentation/asset/detail/ValuationSheetFields.kt`, `res/values/strings.xml`, `res/drawable/ic_visibility.xml` và `ic_visibility_off.xml` (mới). Test: `MoneyTextTest` (mới), `AmountVisibilityViewModelTest` (mới), `DashboardScreenTest`, `DashboardViewModelTest`, `AssetListScreenTest`.
 
 **Estimated scope:** L. Giữ được trong một phiên vì phần lớn là file nhỏ. Nếu dài thì tách phần icon và nút ra task riêng.
+
+**Kết quả (2026-12-06):** Xong, cổng xanh (723 test); lint không thêm cảnh báo. Các test flow chạy `MainActivity` vẫn xanh, không phải sửa.
+- Test mới: `MoneyTextTest`, `AmountVisibilityViewModelTest`, `DashboardHideAmountsTest` (S0 khi ẩn, nút mắt, vị trí bên trái bánh răng), một ca trong `DashboardViewModelTest`, `AssetListScreenTest` và `AssetFormScreenTest`.
+- `assertNoAmountShown()` (`testing/AmountTextAssertions.kt`) quét mọi chữ và mô tả trên màn theo mẫu `\d{1,3}(\.\d{3})+ ₫`. Các task sau dùng lại.
+- S8 và S3 dùng chung `AssetRow` và `MoneyText` với S4, nên ca S4 phủ cả hai.
+- `changeAmountText(change, money)`: `money` là `null` khi ẩn. Kết quả là "▲ +1,6%", hoặc chỉ "▲" khi không có % (Open Question 2).
+- Nút mắt là `IconToggleButton`, nên trình đọc màn hình đọc được trạng thái bật/tắt.
 
 #### Task 4: S7 và sheet "Cập nhật giá" khi ẩn
 

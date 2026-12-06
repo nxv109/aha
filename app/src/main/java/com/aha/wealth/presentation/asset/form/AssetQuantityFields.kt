@@ -135,7 +135,7 @@ private fun CurrentValueBox(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                MoneyText(amount = value, style = MaterialTheme.typography.titleLarge)
+                MoneyText(amount = value, style = MaterialTheme.typography.titleLarge, entered = true)
             }
         }
     }

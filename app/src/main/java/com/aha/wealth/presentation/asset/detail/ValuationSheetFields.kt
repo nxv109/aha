@@ -150,7 +150,7 @@ private fun NewValueLine(
             style = MaterialTheme.typography.titleMedium,
         )
     } else {
-        MoneyText(amount = value, style = MaterialTheme.typography.titleLarge)
+        MoneyText(amount = value, style = MaterialTheme.typography.titleLarge, entered = true)
     }
 }
 
