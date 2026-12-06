@@ -345,9 +345,9 @@ Còn lại trong task:
 **Estimated scope:** M
 
 ### Checkpoint: Hoàn tất F-005
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh; database version 3, có `3.json`.
-- [ ] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
-- [ ] Manual trên điện thoại (sáng và tối). Trước khi kiểm: sao lưu DB, và đọc version DB trên máy (bản F-005 sẽ migrate DB thật lên version 3). Các mục cần kiểm:
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh; database version 3, có `3.json`.
+- [x] Mọi tiêu chí trong mục Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
+- [x] Manual trên điện thoại (sáng và tối). Trước khi kiểm: sao lưu DB, và đọc version DB trên máy (bản F-005 sẽ migrate DB thật lên version 3). Các mục cần kiểm:
   - lối vào ở hai mục;
   - S8 với vài tài sản mỗi cách định giá;
   - phím "Tiếp";
@@ -356,9 +356,24 @@ Còn lại trong task:
   - rời sang app khác rồi quay lại.
 
   Sau khi kiểm: khôi phục bản sao lưu bằng cách cài lại bản đang có trên máy, hoặc giữ DB version 3 nếu người dùng đồng ý (hỏi trước). Rồi bật lại chế độ tối, tắt giữ màn hình sáng.
-- [ ] Đo thời gian lưu 100 dòng trên máy (≤ 1 s, không chạy trên luồng giao diện).
+- [x] Đo thời gian lưu 100 dòng trên máy (≤ 1 s, không chạy trên luồng giao diện).
 - [ ] Bấm giờ một lượt 20 khoản: cần người dùng tự làm, vì `adb` không thay được người gõ thật. Ghi kết quả vào plan.
 - [ ] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo.
+
+**Kết quả (2026-12-06):**
+- Cổng: 469 test xanh; độ phủ 921/928 dòng (99,2%), 423/458 nhánh (92,4%); lint 0 lỗi, 6 cảnh báo (PluralsCandidate, chấp nhận vì tiếng Việt không có số nhiều).
+- Trên máy: DB của app cũ được sao lưu, rồi bản F-005 migrate lên version 3 không lỗi (mở tab Tài sản là migrate). Đã kiểm ở cả chế độ sáng và tối:
+  - lối vào ở hai mục;
+  - S8 với cổ phiếu, vàng, tiền gửi, ví tiền mặt, có cả dòng khoá;
+  - phím "Tiếp" đi qua mọi ô, ô cuối ẩn bàn phím;
+  - đổi ngày qua lịch;
+  - rời sang app khác rồi quay lại;
+  - tắt tiến trình rồi mở lại: nháp còn nguyên;
+  - lưu, S9.
+- Lỗi tìm thấy trên máy: bàn phím che ô đang gõ ở nửa dưới danh sách. Đã sửa bằng `imePadding()` cho danh sách và thanh "Lưu (n)", giống S6.
+- Lưu 100 dòng: khoảng 25 ms, chạy ngoài luồng giao diện. Cuộn danh sách 100 dòng: 6,5% khung hình giật, p90 15 ms.
+- Sau khi kiểm: đã cài lại APK cũ (sha khớp), khôi phục DB (hash của aha.db, -wal, -shm, .lck khớp bản sao lưu), bật lại chế độ tối, tắt giữ màn hình sáng (stay_on 0).
+- Còn lại cho người dùng: bấm giờ một lượt 20 khoản, và duyệt.
 
 ## Đối chiếu tiêu chí của spec → task
 

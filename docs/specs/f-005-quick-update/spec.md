@@ -188,39 +188,39 @@ sealed interface RowEntry {
 ## Success Criteria
 
 **Dữ liệu**
-- [ ] DB version 3 có bảng `quick_update` và cột `valuation.quick_update_id`; `app/schemas/.../3.json` được commit.
-- [ ] Test migration 2 → 3 xanh: nền tảng, tài sản, mốc có sẵn còn nguyên.
+- [x] DB version 3 có bảng `quick_update` và cột `valuation.quick_update_id`; `app/schemas/.../3.json` được commit.
+- [x] Test migration 2 → 3 xanh: nền tảng, tài sản, mốc có sẵn còn nguyên.
 
 **Mở màn và hiển thị**
-- [ ] Tab Tài sản có nút "Cập nhật nhanh" ở cả hai mục; chạm mở S8.
-- [ ] Không có tài sản đang theo dõi → S8 hiện trạng thái trống, nút "Thêm tài sản" mở S5.
-- [ ] S8 nhóm tài sản theo nền tảng, thẻ xếp như S1; mỗi dòng có "Lần trước: {giá trị} · dd/MM/yyyy"; tài sản đã ngừng không có mặt.
-- [ ] Tài sản có mốc sau ngày cập nhật hiện dòng khoá với ghi chú đúng, không tính vào N.
+- [x] Tab Tài sản có nút "Cập nhật nhanh" ở cả hai mục; chạm mở S8.
+- [x] Không có tài sản đang theo dõi → S8 hiện trạng thái trống, nút "Thêm tài sản" mở S5.
+- [x] S8 nhóm tài sản theo nền tảng, thẻ xếp như S1; mỗi dòng có "Lần trước: {giá trị} · dd/MM/yyyy"; tài sản đã ngừng không có mặt.
+- [x] Tài sản có mốc sau ngày cập nhật hiện dòng khoá với ghi chú đúng, không tính vào N.
 
 **Nhập và đánh dấu**
-- [ ] Sổ tiết kiệm 200.000.000 ₫: gõ 201.000.000 → dòng hiện "▲ +1.000.000 ₫ · +0,5%".
-- [ ] FPT 1.000 × 85.000 ₫: chỉ gõ giá 90.000 → giá trị mới 90.000.000 ₫, số lượng giữ 1.000.
-- [ ] Gõ số làm giá trị đổi hơn 20% → dòng thay đổi ở màu cảnh báo, vẫn lưu được; đổi đúng 20% thì không cảnh báo.
-- [ ] Ví tiền mặt gõ 0 → lưu được; số lượng 0 hoặc giá 0 bị chặn với lỗi đúng.
-- [ ] "Không đổi" xoá số đang gõ và bật trạng thái; chạm lại thì tắt; gõ vào dòng không đổi thì thành đã sửa.
-- [ ] "Các khoản còn lại không đổi" chỉ đánh dấu dòng chưa động tới; bộ đếm thành N/N.
-- [ ] Phím "Tiếp" đi qua mọi ô theo thứ tự trên màn, bỏ qua dòng khoá và dòng không đổi.
-- [ ] Chuyển sang app khác rồi quay lại (và khi Android tắt tiến trình, test bằng khôi phục `SavedStateHandle`) → ngày, số đã gõ, trạng thái dòng còn nguyên.
-- [ ] Thoát khi có thay đổi → hỏi "Bỏ thay đổi?".
+- [x] Sổ tiết kiệm 200.000.000 ₫: gõ 201.000.000 → dòng hiện "▲ +1.000.000 ₫ · +0,5%".
+- [x] FPT 1.000 × 85.000 ₫: chỉ gõ giá 90.000 → giá trị mới 90.000.000 ₫, số lượng giữ 1.000.
+- [x] Gõ số làm giá trị đổi hơn 20% → dòng thay đổi ở màu cảnh báo, vẫn lưu được; đổi đúng 20% thì không cảnh báo.
+- [x] Ví tiền mặt gõ 0 → lưu được; số lượng 0 hoặc giá 0 bị chặn với lỗi đúng.
+- [x] "Không đổi" xoá số đang gõ và bật trạng thái; chạm lại thì tắt; gõ vào dòng không đổi thì thành đã sửa.
+- [x] "Các khoản còn lại không đổi" chỉ đánh dấu dòng chưa động tới; bộ đếm thành N/N.
+- [x] Phím "Tiếp" đi qua mọi ô theo thứ tự trên màn, bỏ qua dòng khoá và dòng không đổi.
+- [x] Chuyển sang app khác rồi quay lại (và khi Android tắt tiến trình, test bằng khôi phục `SavedStateHandle`) → ngày, số đã gõ, trạng thái dòng còn nguyên.
+- [x] Thoát khi có thay đổi → hỏi "Bỏ thay đổi?".
 
 **Lưu**
-- [ ] Nút "Lưu (n)" tắt khi n = 0.
-- [ ] Ba tài sản: một sửa, một không đổi, một bỏ trống → lưu tạo một `quick_update` (1 đã sửa, 1 không đổi) và đúng hai mốc với ngày và nguồn "nhập tay"; tài sản bỏ trống không có mốc mới.
-- [ ] Mốc của dòng không đổi có cùng số lượng, giá, giá trị với mốc trước.
-- [ ] Tài sản đã có mốc hôm nay (ví dụ vừa tạo) → lưu xong vẫn chỉ có một mốc hôm nay, mang giá trị mới.
-- [ ] Ngày cập nhật hôm qua → mốc ghi ngày hôm qua; ngày mai không chọn được.
-- [ ] S9 hiện "Đã cập nhật 2 tài sản", tổng trước → sau và thay đổi đúng; "Xong" về tab Tài sản; S4 và S7 hiện giá trị mới.
-- [ ] Lưu 100 dòng trong ≤ 1 s trên máy tầm trung (NFR Performance), không chạy trên luồng giao diện.
+- [x] Nút "Lưu (n)" tắt khi n = 0.
+- [x] Ba tài sản: một sửa, một không đổi, một bỏ trống → lưu tạo một `quick_update` (1 đã sửa, 1 không đổi) và đúng hai mốc với ngày và nguồn "nhập tay"; tài sản bỏ trống không có mốc mới.
+- [x] Mốc của dòng không đổi có cùng số lượng, giá, giá trị với mốc trước.
+- [x] Tài sản đã có mốc hôm nay (ví dụ vừa tạo) → lưu xong vẫn chỉ có một mốc hôm nay, mang giá trị mới.
+- [x] Ngày cập nhật hôm qua → mốc ghi ngày hôm qua; ngày mai không chọn được.
+- [x] S9 hiện "Đã cập nhật 2 tài sản", tổng trước → sau và thay đổi đúng; "Xong" về tab Tài sản; S4 và S7 hiện giá trị mới.
+- [x] Lưu 100 dòng trong ≤ 1 s trên máy tầm trung (NFR Performance), không chạy trên luồng giao diện.
 
 **Chung**
-- [ ] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Không log số tiền, số lượng, tên tài sản; manifest vẫn không có `INTERNET`.
-- [ ] Đã kiểm trên máy thật ở chế độ sáng và tối (chưa có artboard, bố cục dựng từ theme).
+- [x] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Không log số tiền, số lượng, tên tài sản; manifest vẫn không có `INTERNET`.
+- [x] Đã kiểm trên máy thật ở chế độ sáng và tối (chưa có artboard, bố cục dựng từ theme).
 - [ ] Bấm giờ một lượt 20 khoản trên máy thật, ghi kết quả vào plan (mục tiêu ≤ 3 phút, Assumed).
 
 ## Open Questions

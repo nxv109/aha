@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -126,7 +127,8 @@ private fun QuickUpdateList(
     LaunchedEffect(state.errorFocusRequest) {
         if (state.errorFocusRequest > 0) state.firstErrorField()?.let { focus.requester(it).requestFocus() }
     }
-    Column(modifier = Modifier.fillMaxSize()) {
+    // Like S6: the list and "Lưu (n)" sit above the keyboard, so the field being typed in stays in view.
+    Column(modifier = Modifier.fillMaxSize().imePadding()) {
         // A plain scrolling column keeps every field composed, so "Tiếp" can reach a card off screen.
         Column(
             modifier =
