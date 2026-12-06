@@ -61,6 +61,16 @@ class EditValuationUseCaseTest {
         }
 
     @Test
+    fun editingAQuickUpdateValuationUnlinksItFromThatQuickUpdate() =
+        runTest {
+            val assets = repository(fpt, older.copy(quickUpdateId = "q1"), latest)
+
+            update(assets)("older", input())
+
+            assertEquals(null, assets.getValuation("older")?.quickUpdateId)
+        }
+
+    @Test
     fun movingAValuationOntoAnotherValuationsDayIsRefused() =
         runTest {
             val assets = repository()

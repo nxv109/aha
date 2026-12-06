@@ -5,6 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import com.aha.wealth.data.quickupdate.QuickUpdateEntity
 
 @Entity(
     tableName = "valuation",
@@ -15,8 +16,14 @@ import androidx.room3.PrimaryKey
             childColumns = ["asset_id"],
             onDelete = ForeignKey.CASCADE,
         ),
+        ForeignKey(
+            entity = QuickUpdateEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["quick_update_id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
-    indices = [Index(value = ["asset_id", "valuation_date"])],
+    indices = [Index(value = ["asset_id", "valuation_date"]), Index(value = ["quick_update_id"])],
 )
 data class ValuationEntity(
     @PrimaryKey val id: String,
@@ -28,4 +35,6 @@ data class ValuationEntity(
     val currency: String,
     val source: String,
     @ColumnInfo(name = "created_at") val createdAt: Long,
+    /** F-005: the quick update that wrote this valuation; null for valuations added or edited one by one. */
+    @ColumnInfo(name = "quick_update_id") val quickUpdateId: String? = null,
 )

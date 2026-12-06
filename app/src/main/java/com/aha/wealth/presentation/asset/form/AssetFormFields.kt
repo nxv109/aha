@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import com.aha.wealth.R
@@ -49,6 +51,8 @@ internal fun AssetTextField(
     numeric: NumericInput? = null,
     suffix: String? = null,
     singleLine: Boolean = true,
+    imeAction: ImeAction = ImeAction.Default,
+    onImeAction: (() -> Unit)? = null,
 ) {
     val suffixText =
         suffix ?: if (numeric == NumericInput.AMOUNT) stringResource(R.string.asset_form_currency_symbol) else null
@@ -61,7 +65,10 @@ internal fun AssetTextField(
         isError = error != null,
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
-        keyboardOptions = KeyboardOptions(keyboardType = numeric?.keyboardType ?: KeyboardType.Text),
+        keyboardOptions =
+            KeyboardOptions(keyboardType = numeric?.keyboardType ?: KeyboardType.Text, imeAction = imeAction),
+        keyboardActions =
+            onImeAction?.let { action -> KeyboardActions(onAny = { action() }) } ?: KeyboardActions.Default,
         visualTransformation = if (numeric != null) AmountVisualTransformation else VisualTransformation.None,
         shape = RoundedCornerShape(AhaRadius.input),
         supportingText = { SupportingLine(error, maxCount?.let { PlatformValidation.charCount(value) to it }) },

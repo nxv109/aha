@@ -199,4 +199,29 @@
     <string name="valuation_chart_label_value">Giá trị</string>
     <string name="valuation_chart_description_unit">Biểu đồ giá 1 %1$s từ %2$s đến %3$s, từ %4$s đến %5$s</string>
     <string name="valuation_chart_description_value">Biểu đồ giá trị từ %1$s đến %2$s, từ %3$s đến %4$s</string>
+    <string name="assets_tab_title">Tài sản</string>
+    <string name="quick_update_open">Cập nhật nhanh</string>
+    <string name="quick_update_title">Cập nhật nhanh</string>
+    <string name="quick_update_date">Ngày cập nhật: %1$s</string>
+    <string name="quick_update_source">Nguồn: nhập tay</string>
+    <string name="quick_update_last">Lần trước: %1$s · %2$s</string>
+    <string name="quick_update_last_quantity">Lần trước: %1$s · %2$s · %3$s %4$s × %5$s</string>
+    <string name="quick_update_locked">Đã có mốc ngày %1$s, sau ngày cập nhật</string>
+    <string name="quick_update_empty_title">Chưa có tài sản nào đang theo dõi</string>
+    <string name="quick_update_empty_body">Thêm tài sản để cập nhật giá trị mỗi tháng tại đây.</string>
+    <string name="quick_update_progress">Đã xong %1$d/%2$d</string>
+    <string name="quick_update_card_progress">%1$d/%2$d xong</string>
+    <string name="quick_update_unchanged">Không đổi</string>
+    <string name="quick_update_unchanged_row">Không đổi · %1$s</string>
+    <string name="quick_update_new_value">= %1$s</string>
+    <string name="quick_update_quantity">Số lượng (%1$s)</string>
+    <string name="quick_update_rest_unchanged">Các khoản còn lại không đổi</string>
+    <string name="quick_update_save">Lưu (%1$d)</string>
+    <string name="quick_update_error_price">Giá phải lớn hơn 0.</string>
+    <string name="quick_update_pick_date">Chọn ngày cập nhật</string>
+    <string name="quick_update_saved_title">Đã cập nhật %1$d tài sản</string>
+    <string name="quick_update_saved_counts">%1$d đã sửa · %2$d không đổi · ngày %3$s</string>
+    <string name="quick_update_saved_total">Tổng tài sản</string>
+    <string name="quick_update_saved_totals">%1$s → %2$s</string>
+    <string name="quick_update_done">Xong</string>
 </resources>

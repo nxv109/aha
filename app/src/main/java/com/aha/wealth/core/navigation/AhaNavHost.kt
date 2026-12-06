@@ -16,6 +16,7 @@ import com.aha.wealth.presentation.asset.form.AssetFormRoute
 import com.aha.wealth.presentation.assets.AssetsTabScreen
 import com.aha.wealth.presentation.platform.detail.PlatformDetailRoute
 import com.aha.wealth.presentation.platform.form.PlatformFormRoute
+import com.aha.wealth.presentation.quickupdate.QuickUpdateRoute
 
 @Composable
 fun AhaNavHost(
@@ -34,6 +35,13 @@ fun AhaNavHost(
                 onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
                 onAddAsset = { navController.navigate(AssetRoutes.ADD) },
                 onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
+                onQuickUpdate = { navController.navigate(QuickUpdateRoutes.QUICK_UPDATE) },
+            )
+        }
+        composable(QuickUpdateRoutes.QUICK_UPDATE) {
+            QuickUpdateRoute(
+                onClose = { navController.popBackStack() },
+                onAddAsset = { navController.navigate(AssetRoutes.ADD) },
             )
         }
         composable(AssetRoutes.ADD) {

@@ -1,7 +1,9 @@
 package com.aha.wealth.domain.asset
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 
@@ -82,5 +84,24 @@ class ValuationRulesTest {
     fun theChangeIsTheNewValueMinusTheComparedOne() {
         assertEquals(BigDecimal("5000000"), ValuationRules.change(BigDecimal("90000000"), BigDecimal("85000000")))
         assertEquals(BigDecimal("-1"), ValuationRules.change(BigDecimal("0"), BigDecimal("1")))
+    }
+
+    @Test
+    fun aMoveOfExactlyTwentyPercentIsNotBigButOneOfTwentyPointZeroOneIs() {
+        assertFalse(ValuationRules.isBigJump(BigDecimal("240000000"), BigDecimal("200000000")))
+        assertFalse(ValuationRules.isBigJump(BigDecimal("160000000"), BigDecimal("200000000")))
+        assertTrue(ValuationRules.isBigJump(BigDecimal("240020000"), BigDecimal("200000000")))
+        assertTrue(ValuationRules.isBigJump(BigDecimal("159980000"), BigDecimal("200000000")))
+        assertFalse(ValuationRules.isBigJump(BigDecimal("5000000"), BigDecimal.ZERO))
+    }
+
+    @Test
+    fun theChangePercentHasOneDecimalRoundedHalfUpAndIsMissingWhenTheComparedValueIsZero() {
+        assertEquals(BigDecimal("0.5"), ValuationRules.changePercent(BigDecimal("201000000"), BigDecimal("200000000")))
+        assertEquals(BigDecimal("-0.5"), ValuationRules.changePercent(BigDecimal("199000000"), BigDecimal("200000000")))
+        assertEquals(BigDecimal("33.3"), ValuationRules.changePercent(BigDecimal("400"), BigDecimal("300")))
+        assertEquals(BigDecimal("0.1"), ValuationRules.changePercent(BigDecimal("100050"), BigDecimal("100000")))
+        assertEquals(BigDecimal("0.0"), ValuationRules.changePercent(BigDecimal("100"), BigDecimal("100")))
+        assertNull(ValuationRules.changePercent(BigDecimal("5000000"), BigDecimal.ZERO))
     }
 }
