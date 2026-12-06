@@ -6,6 +6,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -82,5 +83,22 @@ class AhaNavigationTest {
         tab("Lịch sử").assertIsSelected()
         tab("Mục tiêu").assertIsNotSelected()
         composeRule.onNodeWithText("Sắp có").assertIsDisplayed()
+    }
+
+    @Test
+    fun quickUpdateOpensFromBothSectionsOfTheAssetsTabAndClosesBack() {
+        tab("Tài sản").performClick()
+
+        composeRule.onNode(hasText("Cập nhật nhanh") and hasClickAction()).performClick()
+        waitFor("Chưa có tài sản nào đang theo dõi")
+        composeRule.onNodeWithContentDescription("Đóng").performClick()
+        waitFor("Chưa có tài sản nào")
+
+        composeRule.onNodeWithText("Nền tảng").performClick()
+        composeRule.onNode(hasText("Cập nhật nhanh") and hasClickAction()).performClick()
+        waitFor("Chưa có tài sản nào đang theo dõi")
+        composeRule.onNodeWithContentDescription("Đóng").performClick()
+        waitFor("Nền tảng")
+        tab("Tài sản").assertIsSelected()
     }
 }

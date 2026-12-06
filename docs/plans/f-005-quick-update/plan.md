@@ -203,14 +203,21 @@ T5 Lối vào + S8 hiển thị ────────────────
   - trạng thái trống có nút "Thêm tài sản" → S5.
 
 **Acceptance criteria:**
-- [ ] Tab Tài sản có nút "Cập nhật nhanh" ở mục Tài sản và mục Nền tảng; chạm mở S8; nút đóng quay lại.
-- [ ] S8 nhóm theo nền tảng, thẻ đúng thứ tự. Dòng có "Lần trước: {giá trị} · dd/MM/yyyy" (`QUANTITY_PRICE` thêm "· {số lượng} {đơn vị} × {giá}"). Tài sản đã ngừng không có mặt.
-- [ ] Dòng khoá hiện "Đã có mốc ngày dd/MM/yyyy, sau ngày cập nhật", không có ô nhập.
-- [ ] Không có tài sản đang theo dõi → "Chưa có tài sản nào đang theo dõi" và nút "Thêm tài sản" mở S5.
+- [x] Tab Tài sản có nút "Cập nhật nhanh" ở mục Tài sản và mục Nền tảng; chạm mở S8; nút đóng quay lại.
+- [x] S8 nhóm theo nền tảng, thẻ đúng thứ tự. Dòng có "Lần trước: {giá trị} · dd/MM/yyyy" (`QUANTITY_PRICE` thêm "· {số lượng} {đơn vị} × {giá}"). Tài sản đã ngừng không có mặt.
+- [x] Dòng khoá hiện "Đã có mốc ngày dd/MM/yyyy, sau ngày cập nhật", không có ô nhập.
+- [x] Không có tài sản đang theo dõi → "Chưa có tài sản nào đang theo dõi" và nút "Thêm tài sản" mở S5.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*QuickUpdate*' --tests '*AssetsTab*'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*QuickUpdate*' --tests '*AssetsTab*'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 441 test (thêm 7); độ phủ `domain` + `data` 920/928 dòng (99,1%), 422/458 nhánh (92,1%); lint 0 lỗi, 4 cảnh báo (như trước).
+- Tab Tài sản có thanh trên: tiêu đề "Tài sản" và nút tonal "Cập nhật nhanh" (biểu tượng bút + chữ, kích thước theo `ButtonDefaults`), nằm trên hàng chọn mục nên có ở cả hai mục. Route `quick-update` mở `QuickUpdateRoute`; nút đóng và "Thêm tài sản" (→ S5) đi qua `navController`.
+- Thẻ nền tảng dùng lại `SectionCard` của S7 (`AhaRadius.card`, màu `surface`), để T6 gắn "n/N xong" vào chỗ `trailing`.
+- Dòng khoá vẫn hiện "Lần trước: …" và thêm ghi chú U3. Không có token độ mờ, nên "mờ đi" làm bằng màu chữ phụ của theme (`onSurfaceVariant`) cho tên tài sản, không đặt alpha tự chọn.
+- File UI tách sẵn: `QuickUpdateScreen.kt` (khung, đầu màn, trống) và `QuickUpdateCards.kt` (thẻ, dòng).
+- Màn chưa xem trên máy thật; checkpoint cuối sẽ xem cả sáng lẫn tối.
 
 **Blocked by:** Task 4
 

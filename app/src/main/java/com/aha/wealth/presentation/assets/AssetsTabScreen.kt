@@ -2,13 +2,21 @@ package com.aha.wealth.presentation.assets
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -41,11 +49,13 @@ fun AssetsTabScreen(
     onAddAsset: () -> Unit,
     onOpenAsset: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onQuickUpdate: () -> Unit = {},
 ) {
     var section by rememberSaveable { mutableStateOf(AssetsSection.ASSETS) }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+            AssetsTabTopBar(onQuickUpdate)
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 AssetsSection.entries.forEachIndexed { index, item ->
                     SegmentedButton(
@@ -81,6 +91,26 @@ fun AssetsTabScreen(
             ) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.asset_add))
             }
+        }
+    }
+}
+
+/** F-005: the tab's title and the way into the quick update, on both sections. */
+@Composable
+private fun AssetsTabTopBar(onQuickUpdate: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = AhaSpace.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.assets_tab_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.weight(1f),
+        )
+        FilledTonalButton(onClick = onQuickUpdate) {
+            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.quick_update_open))
         }
     }
 }
