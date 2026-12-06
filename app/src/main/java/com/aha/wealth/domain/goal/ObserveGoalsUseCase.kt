@@ -4,6 +4,7 @@ import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.common.DefaultDispatcher
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.SharePercent
+import com.aha.wealth.domain.goal.allocation.AllocatedAsset
 import com.aha.wealth.domain.goal.allocation.GoalProgress
 import com.aha.wealth.domain.goal.allocation.PaceHint
 import com.aha.wealth.domain.goal.allocation.Progress
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import java.math.BigDecimal
 import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import javax.inject.Inject
@@ -24,7 +26,23 @@ data class GoalSummary(
     val progress: Progress,
     val pace: PaceHint?,
     val monthsLeft: Int?,
-)
+) {
+    companion object {
+        fun of(
+            goal: Goal,
+            assets: List<AllocatedAsset>,
+            today: LocalDate,
+        ): GoalSummary {
+            val progress = GoalProgress.of(goal.targetAmount, assets)
+            return GoalSummary(
+                goal = goal,
+                progress = progress,
+                pace = PaceHint.of(goal, progress, today),
+                monthsLeft = goal.targetMonth?.let { GoalDeadline.monthsLeft(it, YearMonth.from(today)) },
+            )
+        }
+    }
+}
 
 data class GoalsOverview(
     val total: BigDecimal,
@@ -51,15 +69,7 @@ class ObserveGoalsUseCase @Inject constructor(
             // Read at each emission, so a new month shows on the next one.
             val today = Instant.ofEpochMilli(clock.nowMillis()).atZone(zoneId).toLocalDate()
             val summaries =
-                goalList.associateWith { goal ->
-                    val progress = GoalProgress.of(goal.targetAmount, allocatedAssetsOf(goal.id, allocations, overview))
-                    GoalSummary(
-                        goal = goal,
-                        progress = progress,
-                        pace = PaceHint.of(goal, progress, today),
-                        monthsLeft = goal.targetMonth?.let { GoalDeadline.monthsLeft(it, YearMonth.from(today)) },
-                    )
-                }
+                goalList.associateWith { GoalSummary.of(it, allocatedAssetsOf(it.id, allocations, overview), today) }
             val held = summaries.values.fold(BigDecimal.ZERO) { sum, it -> sum + it.progress.held }
 
             fun of(status: GoalStatus) = goalList.filter { it.status == status }

@@ -279,8 +279,8 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - `ObserveAssetAllocationsUseCase(assetId): Flow<AssetAllocations>`: các mục tiêu đang có phân bổ từ tài sản (tên, trạng thái, %, số tiền), phần còn trống (%, số tiền), danh sách mục tiêu `ACTIVE` cho G-S6.
 
 **Acceptance criteria:**
-- [ ] G-S2 của bộ mẫu: hai dòng (A 120tr trước B 50tr), lịch sử điểm cuối 170tr; xoá A (A7) → còn một dòng; xoá mục tiêu → phát `null`.
-- [ ] S7 của A: "Quỹ khẩn cấp" 60% 120tr, còn trống 40% 80tr; tài sản chưa phân bổ → danh sách rỗng, còn trống 100%.
+- [x] G-S2 của bộ mẫu: hai dòng (A 120tr trước B 50tr), lịch sử điểm cuối 170tr; xoá A (A7) → còn một dòng; xoá mục tiêu → phát `null`.
+- [x] S7 của A: "Quỹ khẩn cấp" 60% 120tr, còn trống 40% 80tr; tài sản chưa phân bổ → danh sách rỗng, còn trống 100%.
 
 **Verification:** cổng đầy đủ.
 
@@ -290,8 +290,13 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 
 **Estimated scope:** M.
 
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 854 test; độ phủ 98,8% dòng, 92,6% nhánh; lint 7 cảnh báo có sẵn.
+- `GoalSummary.of(goal, assets, today)` gom M7–M9 và số tháng còn lại, dùng chung cho G-S1 và G-S2.
+- `AssetAllocations.editableGoals` cho G-S6: mục tiêu `ACTIVE` theo M12, rồi các mục tiêu khác đang có phân bổ từ tài sản (mới đổi trạng thái trước).
+- Xoá tài sản trong repository giả phát hai lần (tài sản rồi mốc), nên test đọc lần phát cuối (`expectMostRecentItem`).
+
 ### Checkpoint: Domain
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh. Mọi quy tắc M1–M13 có unit test.
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh. Mọi quy tắc M1–M13 có unit test.
 
 ### Phase 3: Tab Mục tiêu
 
