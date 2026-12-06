@@ -1,0 +1,105 @@
+package com.aha.wealth.presentation.dashboard
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.asset.AssetGroup
+import com.aha.wealth.domain.asset.AssetListItem
+import com.aha.wealth.domain.asset.defaultCategory
+import com.aha.wealth.domain.dashboard.Dashboard
+import com.aha.wealth.domain.dashboard.DashboardSample
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.math.BigDecimal
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class DashboardScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var addClicks = 0
+
+    private val dashboard =
+        Dashboard(
+            total = BigDecimal("315000000"),
+            lastValuationDate = DashboardSample.day(5),
+            byCategory =
+                listOf(
+                    AssetGroup(
+                        defaultCategory("deposit"),
+                        listOf(
+                            AssetListItem(DashboardSample.saving, DashboardSample.valuations.first(), "Vietcombank"),
+                        ),
+                        BigDecimal("200000000"),
+                        BigDecimal("63.5"),
+                    ),
+                ),
+            byPlatform = emptyList(),
+            hasStoppedOnly = false,
+        )
+
+    private fun show(state: DashboardUiState) {
+        composeRule.setContent {
+            AhaTheme { DashboardScreen(state = state, onAddAsset = { addClicks++ }) }
+        }
+    }
+
+    @Test
+    fun theTotalCardShowsTheTotalAndItsLatestDateUnderTheWordmark() {
+        show(DashboardUiState.Content(dashboard))
+
+        composeRule.onNodeWithText("aha.").assertIsDisplayed()
+        composeRule.onNodeWithText("Tổng tài sản").assertIsDisplayed()
+        composeRule.onNodeWithText("315.000.000\u00A0₫").assertIsDisplayed()
+        composeRule.onNodeWithText("Cập nhật 05/12/2026").assertIsDisplayed()
+        composeRule.onNodeWithText("Tài sản ròng").assertDoesNotExist()
+        composeRule.onNodeWithText("Tổng nợ").assertDoesNotExist()
+    }
+
+    @Test
+    fun theAddButtonFloatsOverTheContentAndOpensTheAssetForm() {
+        show(DashboardUiState.Content(dashboard))
+
+        composeRule.onNodeWithContentDescription("Thêm tài sản").performClick()
+
+        assertEquals(1, addClicks)
+    }
+
+    @Test
+    fun noAssetAsksForTheFirstOneWithoutTheFloatingButton() {
+        show(DashboardUiState.Empty(stoppedOnly = false))
+
+        composeRule.onNodeWithText("Chưa có tài sản nào").assertIsDisplayed()
+        composeRule.onNodeWithText("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn.").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Thêm tài sản").assertDoesNotExist()
+        composeRule.onNodeWithText("Tổng tài sản").assertDoesNotExist()
+        composeRule.onNodeWithText("Thêm tài sản đầu tiên").performClick()
+        assertEquals(1, addClicks)
+    }
+
+    @Test
+    fun onlyStoppedAssetsHaveTheirOwnTitle() {
+        show(DashboardUiState.Empty(stoppedOnly = true))
+
+        composeRule.onNodeWithText("Chưa có tài sản đang theo dõi").assertIsDisplayed()
+        composeRule.onNodeWithText("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn.").assertIsDisplayed()
+    }
+
+    @Test
+    fun loadingShowsNothingYet() {
+        show(DashboardUiState.Loading)
+
+        assertEquals(0, composeRule.onAllNodes(hasText("Chưa có", substring = true)).fetchSemanticsNodes().size)
+        composeRule.onNodeWithText("Tổng tài sản").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Thêm tài sản").assertDoesNotExist()
+    }
+}

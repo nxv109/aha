@@ -1,0 +1,108 @@
+package com.aha.wealth.presentation.dashboard
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaSize
+import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.dashboard.Dashboard
+
+@Composable
+fun DashboardRoute(
+    onAddAsset: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DashboardViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    DashboardScreen(state = state, onAddAsset = onAddAsset, modifier = modifier)
+}
+
+/** S0 of F-007: the wordmark, then the total card, or the empty state when no asset is tracked. */
+@Composable
+fun DashboardScreen(
+    state: DashboardUiState,
+    onAddAsset: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Wordmark()
+            when (state) {
+                DashboardUiState.Loading -> Unit
+                is DashboardUiState.Empty -> DashboardEmpty(state.stoppedOnly, onAddAsset)
+                is DashboardUiState.Content -> DashboardContent(state.dashboard)
+            }
+        }
+        if (state is DashboardUiState.Content) {
+            FloatingActionButton(
+                onClick = onAddAsset,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(AhaSpace.lg),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.asset_add))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Wordmark() {
+    val accent = AhaTheme.extendedColors.accentText
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = AhaSize.touchTarget)
+                .padding(horizontal = AhaSpace.screenPadding),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text =
+                buildAnnotatedString {
+                    append(stringResource(R.string.dashboard_wordmark))
+                    withStyle(SpanStyle(color = accent)) { append(".") }
+                },
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+        )
+    }
+}
+
+@Composable
+private fun DashboardContent(dashboard: Dashboard) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.sm),
+        verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
+    ) {
+        TotalCard(dashboard)
+        Spacer(Modifier.heightIn(min = AhaSize.fab + AhaSpace.xl))
+    }
+}

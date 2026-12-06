@@ -16,6 +16,7 @@ import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
 import com.aha.wealth.presentation.asset.form.AssetEditRoute
 import com.aha.wealth.presentation.asset.form.AssetFormRoute
 import com.aha.wealth.presentation.assets.AssetsTabScreen
+import com.aha.wealth.presentation.dashboard.DashboardRoute
 import com.aha.wealth.presentation.platform.detail.PlatformDetailRoute
 import com.aha.wealth.presentation.platform.form.PlatformFormRoute
 import com.aha.wealth.presentation.quickupdate.QuickUpdateRoute
@@ -30,7 +31,9 @@ fun AhaNavHost(
         startDestination = TopLevelDestination.OVERVIEW.route,
         modifier = modifier,
     ) {
-        composable(TopLevelDestination.OVERVIEW.route) { ComingSoonScreen() }
+        composable(TopLevelDestination.OVERVIEW.route) {
+            DashboardRoute(onAddAsset = { navController.navigate(AssetRoutes.ADD) })
+        }
         composable(TopLevelDestination.ASSETS.route) {
             AssetsTabScreen(
                 onAddPlatform = { navController.navigate(PlatformRoutes.ADD) },

@@ -162,12 +162,12 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 - Cắm S0 vào `OVERVIEW`.
 
 **Acceptance criteria:**
-- [ ] ViewModel: không phát `Empty` trước dữ liệu đầu tiên. Đi từ `Loading` sang `Content` / `Empty` đúng.
-- [ ] UI:
+- [x] ViewModel: không phát `Empty` trước dữ liệu đầu tiên. Đi từ `Loading` sang `Content` / `Empty` đúng.
+- [x] UI:
   - Trống: "Chưa có tài sản nào" / "Thêm tài sản đầu tiên để thấy tổng tài sản của bạn.", không có nút nổi.
   - Chỉ còn tài sản đã ngừng: "Chưa có tài sản đang theo dõi".
   - Có dữ liệu: "Tổng tài sản", số tiền, "Cập nhật 05/12/2026", không có chữ "Tài sản ròng".
-- [ ] Luồng Hilt: S0 trống → "Thêm tài sản đầu tiên" → S5 → lưu → S7 → quay lại về S0 có tổng mới. Trong `AhaNavigationTest`, chỗ kiểm tab Tổng quan (dòng 51) được sửa.
+- [x] Luồng Hilt: S0 trống → "Thêm tài sản đầu tiên" → S5 → lưu → S7 → quay lại về S0 có tổng mới. Trong `AhaNavigationTest`, chỗ kiểm tab Tổng quan (dòng 51) được sửa.
 
 **Verification:** cổng đầy đủ.
 
@@ -177,9 +177,11 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 
 **Estimated scope:** M
 
+**Kết quả (2026-12-06):** `DashboardViewModel` (`Loading` / `Empty(stoppedOnly)` / `Content`), `DashboardScreen` với chữ "aha." (dấu chấm `accentText`), `TotalCard` (`AmountHero`, "Cập nhật dd/MM/yyyy"), `DashboardEmpty` và nút nổi. Tab Tổng quan mở S0 thay "Sắp có"; `AhaNavigationTest` kiểm S0 trống thay chữ "Sắp có". Lưu ý cho test: `MoneyFormatter` dùng NBSP trước "₫", nên test ghi ` ₫`. Cổng xanh, 602 test, độ phủ dòng 99,1 %, nhánh 94,1 %.
+
 ### Checkpoint: Nền (sau Task 1–4)
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Query plan đạt, hoặc người dùng đã quyết về index.
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Query plan đạt, hoặc người dùng đã quyết về index.
 
 ### Phase 2: Dòng thay đổi D7
 
