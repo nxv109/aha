@@ -70,7 +70,7 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 
 **Verification:**
 - [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
-- [ ] Manual: sao lưu DB và APK đang có trên điện thoại (`run-as`), đọc version DB trên máy, cài **đè** bản này, mở tab Tài sản: tài sản và nền tảng còn nguyên, không crash; DB version 4. Kiểm xong thì khôi phục bản sao lưu, trừ khi người dùng đồng ý giữ.
+- [x] Manual: sao lưu DB và APK đang có trên điện thoại (`run-as`), đọc version DB trên máy, cài **đè** bản này, mở tab Tài sản: tài sản và nền tảng còn nguyên, không crash; DB version 4. Kiểm xong thì khôi phục bản sao lưu, trừ khi người dùng đồng ý giữ.
 
 **Blocked by:** None — có thể bắt đầu ngay.
 
@@ -228,6 +228,7 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 ### Checkpoint: Phase 1
 - [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
 - [ ] Manual: cài đè trên điện thoại, đi lại toàn bộ luồng F-002 (thêm, sửa đổi nhóm, ngừng, mở lại), một lần cập nhật giá (F-006) và một lượt cập nhật nhanh (F-005): không có gì thay đổi so với trước.
+  - Ở checkpoint cuối đã làm trên máy: thêm, ngừng, mở lại; mở sheet cập nhật giá và màn cập nhật nhanh (hiện đúng) nhưng chưa bấm lưu ở hai màn đó, và chưa thử sửa tài sản đổi nhóm trên máy (có test `UpdateAssetUseCaseTest`, `EditAssetFlowTest`). Còn để ngỏ.
 - [x] Người dùng xem trước khi sang Phase 2: bỏ qua theo lệnh "duyệt, chạy hết".
 
 **Kết quả (2026-12-06):** Cổng sau Task 6: 498 test, 98,9% dòng, 94,2% nhánh, lint 0 lỗi. Phần kiểm trên điện thoại gộp vào checkpoint "Hoàn tất F-004": một lần sao lưu DB, cài đè và khôi phục cho cả migration lẫn các luồng cũ, thay vì hai vòng.
@@ -273,7 +274,7 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 
 **Verification:**
 - [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
-- [ ] Manual: điện thoại, tạo nhóm từ S5 và thêm một tài sản vào nhóm (chế độ sáng và tối).
+- [x] Manual: điện thoại, tạo nhóm từ S5 và thêm một tài sản vào nhóm (chế độ sáng và tối).
 
 **Blocked by:** Task 6, Task 7
 
@@ -336,7 +337,7 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 
 ### Checkpoint: Phase 2
 - [x] Cổng xanh; độ phủ đạt.
-- [ ] Manual: điện thoại, sáng và tối: tạo nhóm từ S5 và từ S8, thêm tài sản, đổi tên; ghi lại những chỗ bố cục lệch S1 / S2 (không có bản mẫu).
+- [x] Manual: điện thoại, sáng và tối: tạo nhóm từ S5 và từ S8, thêm tài sản, đổi tên; ghi lại những chỗ bố cục lệch S1 / S2 (không có bản mẫu).
 - [ ] Người dùng xem S5, S8, S9 trước khi sang Phase 3.
 
 **Kết quả (Checkpoint Phase 2):** cổng xanh sau Task 10 (545 test, line 99,0 %, branch 94,0 %). Người dùng duyệt chạy hết ("duyệt, chạy hết"), nên không dừng ở đây: kiểm trên máy và phần xem S5 / S8 / S9 dời đến checkpoint cuối.
@@ -390,11 +391,13 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Kết quả (Task 12):** G9: `ReopenAssetUseCase` nhận thêm `AssetCategoryRepository`, kiểm theo thứ tự nền tảng → nhóm → tên trùng, trả `AssetActionResult.CategoryArchived(name)`; S7 hiện "Nhóm «X» đang được lưu trữ. Hãy khôi phục nhóm trước." với nút "Đã hiểu". G8: `AssetEditRules.categoriesFor` giữ nhóm hiện tại dù đã lưu trữ và bỏ các nhóm lưu trữ khác; `AssetValidation` (tạo) và `AssetEditRules.validate` (sửa, trừ nhóm hiện tại) trả `AssetError.CategoryUnavailable`. S5 đã bỏ nhóm lưu trữ từ Task 6 (`CategoryPickerViewModelTest` có nhóm lưu trữ). Lệch plan: plan không nói S6 hiện gì khi bị chặn; để khỏi bấm Lưu mà không thấy gì, S6 hiện "Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác." dưới dòng nhóm (`AssetField.CATEGORY`, câu chữ mới). Test mới: `ArchivedCategoryFlowTest` (3), thêm 2 test mở lại, 1 test tạo, 3 test sửa / danh sách đổi nhóm, 1 test view model, 2 test màn hình. Kèm commit riêng làm chắc hai test luồng S9 (chờ form nạp xong). Gate xanh: 580 test, line 99,0 %, branch 93,6 %; lint vẫn 6 cảnh báo cũ.
 
 ### Checkpoint: Hoàn tất F-004
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Mọi tiêu chí trong Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
-- [ ] Không log tên nhóm / tài sản / số tiền; manifest không có `INTERNET`; `4.json` đã commit.
-- [ ] Manual trên điện thoại, sáng và tối: toàn bộ vòng đời một nhóm; khôi phục bản sao lưu DB sau khi kiểm; bật lại `stayon` về `false`.
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Mọi tiêu chí trong Success Criteria của spec đã đánh dấu (bảng đối chiếu dưới).
+- [x] Không log tên nhóm / tài sản / số tiền; manifest không có `INTERNET`; `4.json` đã commit.
+- [x] Manual trên điện thoại, sáng và tối: toàn bộ vòng đời một nhóm; khôi phục bản sao lưu DB sau khi kiểm; bật lại `stayon` về `false`.
 - [ ] Người dùng duyệt trước khi mở PR.
+
+**Kết quả (Checkpoint Hoàn tất):** cổng xanh (581 test, line 99,0 %, branch 93,6 %; lint 6 cảnh báo cũ); không có `Log` / `println` trong các file `main` đã đổi; manifest không có `INTERNET`; `4.json` đã commit. Thêm một test bảo vệ: S7 của tài sản trong nhóm đã lưu trữ vẫn hiện tên nhóm. Kiểm trên điện thoại (2026-12-06): sao lưu APK và DB trước; DB trên máy đang ở version 2 (2 nền tảng, chưa có tài sản), cài bản F-004 đè lên và mở tab Tài sản thì DB lên version 4, 2 nền tảng còn nguyên, 9 nhóm mặc định `ACTIVE` với `name_key` đúng. Chạy ở chế độ sáng: S5 có "Quản lý nhóm" và "+ Nhóm mới", S8 trống, tạo "Crypto" (Số lượng × giá) từ S8, tạo nhóm từ S5 ở chế độ chọn → S6 "Giá trị hiện tại", quay lại về S5; thêm BTC → S4 "Crypto · 1", 100,0 %; đổi tên "Coin" → S8, S5, S4, S1 ("1 tài sản · Coin"). Chế độ tối: S5, S8, menu S9 (chỉ "Lưu trữ", không "Xoá"), hộp thoại chặn G5; xoá nhóm chưa có tài sản; ngừng BTC rồi lưu trữ "Coin" → S8 "Đã lưu trữ (1)", biến khỏi S5; mở lại BTC bị chặn với câu G9; tạo "coin" → lỗi G3 + "Khôi phục" → S6 với "Coin"; mở lại BTC được; sheet định giá (F-006) và cập nhật nhanh (F-005) hiện đúng với tài sản nhóm tự tạo. Không thấy bố cục lệch S1 / S2. Sau khi kiểm: cài lại APK cũ (hash `ecff5937…` khớp), trả `aha.db`, `-wal`, `-shm` về bản sao lưu (hash khớp từng file), bật lại chế độ tối, `stayon` về `false`. Câu chữ S8 / S9 vẫn do Claude viết, chờ bản mẫu trên canvas (spec, Open Questions).
 
 ## Đối chiếu tiêu chí của spec → task
 

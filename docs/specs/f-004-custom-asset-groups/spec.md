@@ -204,32 +204,32 @@ fun AssetCategory.label(): String =
 ## Success Criteria
 
 **Dữ liệu**
-- [ ] DB version 4; `app/schemas/.../4.json` được commit.
-- [ ] Test migration 3 → 4 xanh: nền tảng, tài sản, mốc có sẵn còn nguyên; 9 nhóm mặc định `ACTIVE` với `name_key` đúng.
+- [x] DB version 4; `app/schemas/.../4.json` được commit.
+- [x] Test migration 3 → 4 xanh: nền tảng, tài sản, mốc có sẵn còn nguyên; 9 nhóm mặc định `ACTIVE` với `name_key` đúng.
 
 **Tạo nhóm**
-- [ ] Từ S4, chạm "Thêm tài sản" → S5 → "+ Nhóm mới" → nhập "Tiền điện tử", chọn "Số lượng × giá" → Lưu → mở S6 với "Loại: Tiền điện tử", cách định giá "Số lượng × giá", đơn vị "đơn vị".
-- [ ] Từ S6 đó bấm quay lại → về S5 (không qua S9); S5 có thẻ "Tiền điện tử" sau "Tài sản khác".
-- [ ] Thêm "Bitcoin" ở nhóm đó → S4 có thẻ "Tiền điện tử · 1" với chấm màu `chart.other`, tổng và %.
-- [ ] Tạo nhóm "tiền gửi" → "Đã có nhóm tên này". Tên 31 ký tự bị chặn với "Tên tối đa 30 ký tự".
+- [x] Từ S4, chạm "Thêm tài sản" → S5 → "+ Nhóm mới" → nhập "Tiền điện tử", chọn "Số lượng × giá" → Lưu → mở S6 với "Loại: Tiền điện tử", cách định giá "Số lượng × giá", đơn vị "đơn vị".
+- [x] Từ S6 đó bấm quay lại → về S5 (không qua S9); S5 có thẻ "Tiền điện tử" sau "Tài sản khác".
+- [x] Thêm "Bitcoin" ở nhóm đó → S4 có thẻ "Tiền điện tử · 1" với chấm màu `chart.other`, tổng và %.
+- [x] Tạo nhóm "tiền gửi" → "Đã có nhóm tên này". Tên 31 ký tự bị chặn với "Tên tối đa 30 ký tự".
 
 **Đổi tên, lưu trữ, khôi phục, xoá**
-- [ ] S5 → "Quản lý nhóm" → S8 liệt kê "Tiền điện tử", dòng phụ "1 tài sản · Số lượng × giá".
-- [ ] Đổi tên thành "Crypto" → S4, S7 của Bitcoin và dòng nền tảng ở S1 hiện "Crypto".
-- [ ] Lưu trữ "Crypto" khi Bitcoin còn theo dõi → hộp thoại "Còn 1 tài sản đang theo dõi...".
-- [ ] Ngừng theo dõi Bitcoin rồi lưu trữ "Crypto" → nhóm vào "Đã lưu trữ (1)" ở S8, biến khỏi S5; S7 của Bitcoin vẫn hiện "Crypto"; tổng tài sản không đổi so với trước khi lưu trữ.
-- [ ] Mở lại Bitcoin khi "Crypto" đang lưu trữ → "Nhóm «Crypto» đang được lưu trữ. Hãy khôi phục nhóm trước."
-- [ ] Tạo nhóm mới tên "crypto" → "Nhóm «Crypto» đang được lưu trữ" + "Khôi phục"; chạm → nhóm trở lại S5.
-- [ ] Nhóm "Bảo hiểm" chưa từng có tài sản có "Xoá"; xoá xong biến khỏi S8 và S5. "Crypto" (từng có Bitcoin) không có "Xoá".
+- [x] S5 → "Quản lý nhóm" → S8 liệt kê "Tiền điện tử", dòng phụ "1 tài sản · Số lượng × giá".
+- [x] Đổi tên thành "Crypto" → S4, S7 của Bitcoin và dòng nền tảng ở S1 hiện "Crypto".
+- [x] Lưu trữ "Crypto" khi Bitcoin còn theo dõi → hộp thoại "Còn 1 tài sản đang theo dõi...".
+- [x] Ngừng theo dõi Bitcoin rồi lưu trữ "Crypto" → nhóm vào "Đã lưu trữ (1)" ở S8, biến khỏi S5; S7 của Bitcoin vẫn hiện "Crypto"; tổng tài sản không đổi so với trước khi lưu trữ.
+- [x] Mở lại Bitcoin khi "Crypto" đang lưu trữ → "Nhóm «Crypto» đang được lưu trữ. Hãy khôi phục nhóm trước."
+- [x] Tạo nhóm mới tên "crypto" → "Nhóm «Crypto» đang được lưu trữ" + "Khôi phục"; chạm → nhóm trở lại S5.
+- [x] Nhóm "Bảo hiểm" chưa từng có tài sản có "Xoá"; xoá xong biến khỏi S8 và S5. "Crypto" (từng có Bitcoin) không có "Xoá".
 
 **Sửa tài sản**
-- [ ] Sửa "Sổ tiết kiệm 12 tháng" (Tiền gửi, Tổng giá trị) → danh sách đổi nhóm có các nhóm tự tạo đang hoạt động.
-- [ ] Tài sản vàng (chỉ) có 2 mốc → không chuyển được sang nhóm tự tạo; có 1 mốc → chuyển được và đơn vị thành "đơn vị".
+- [x] Sửa "Sổ tiết kiệm 12 tháng" (Tiền gửi, Tổng giá trị) → danh sách đổi nhóm có các nhóm tự tạo đang hoạt động.
+- [x] Tài sản vàng (chỉ) có 2 mốc → không chuyển được sang nhóm tự tạo; có 1 mốc → chuyển được và đơn vị thành "đơn vị".
 
 **Chung**
-- [ ] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Không log tên nhóm, tên tài sản, số tiền; manifest vẫn không có `INTERNET`.
-- [ ] Đã kiểm S5, S8, S9 trên máy thật ở chế độ sáng và tối (không có bản mẫu, và bản mẫu HTML không phải ảnh).
+- [x] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Không log tên nhóm, tên tài sản, số tiền; manifest vẫn không có `INTERNET`.
+- [x] Đã kiểm S5, S8, S9 trên máy thật ở chế độ sáng và tối (không có bản mẫu, và bản mẫu HTML không phải ảnh).
 
 ## Open Questions
 
