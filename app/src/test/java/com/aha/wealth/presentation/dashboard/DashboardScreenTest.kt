@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -21,6 +22,8 @@ import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.DashboardSample
 import com.aha.wealth.domain.dashboard.TotalChange
+import com.aha.wealth.domain.history.HistoryPeriod
+import com.aha.wealth.domain.history.WealthHistorySample
 import com.aha.wealth.domain.stale.StaleSummary
 import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
@@ -66,6 +69,7 @@ class DashboardScreenTest {
     private var totalClicks = 0
     private var quickUpdateClicks = 0
     private var settingsClicks = 0
+    private val pickedPeriods = mutableListOf<HistoryPeriod>()
 
     private fun show(state: DashboardUiState) {
         composeRule.setContent {
@@ -79,6 +83,7 @@ class DashboardScreenTest {
                     onOpenAssets = { totalClicks++ },
                     onOpenQuickUpdate = { quickUpdateClicks++ },
                     onOpenSettings = { settingsClicks++ },
+                    onSelectPeriod = { pickedPeriods += it },
                 )
             }
         }
@@ -307,5 +312,26 @@ class DashboardScreenTest {
         assertEquals(0, composeRule.onAllNodes(hasText("Chưa có", substring = true)).fetchSemanticsNodes().size)
         composeRule.onNodeWithText("Tổng tài sản").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Thêm tài sản").assertDoesNotExist()
+    }
+
+    @Test
+    fun theHistoryCardSitsBetweenTheTotalAndTheAllocationAndPicksAPeriod() {
+        // F-010: under the total card (and F-008's banner), above "Phân bổ tài sản".
+        show(DashboardUiState.Content(dashboard, history = WealthHistorySample.expected))
+
+        val total = composeRule.onNodeWithText("Tổng tài sản").getUnclippedBoundsInRoot()
+        val history = composeRule.onNodeWithText("Biến động tổng tài sản").getUnclippedBoundsInRoot()
+        val allocation = composeRule.onNodeWithText("Phân bổ tài sản").getUnclippedBoundsInRoot()
+        assertTrue(total.bottom <= history.top && history.bottom <= allocation.top)
+
+        composeRule.onNodeWithText("Tất cả").performScrollTo().performClick()
+        assertEquals(listOf(HistoryPeriod.ALL), pickedPeriods)
+    }
+
+    @Test
+    fun theEmptyStateHasNoHistoryCard() {
+        show(DashboardUiState.Empty(stoppedOnly = false))
+
+        composeRule.onNodeWithText("Biến động tổng tài sản").assertDoesNotExist()
     }
 }

@@ -38,6 +38,7 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
+import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.presentation.stale.StaleSummaryBanner
 
 @Composable
@@ -62,11 +63,12 @@ fun DashboardRoute(
         onOpenQuickUpdate = onOpenQuickUpdate,
         onOpenSettings = onOpenSettings,
         onSelectTab = viewModel::selectTab,
+        onSelectPeriod = viewModel::selectPeriod,
         onHideAmounts = viewModel::setHideAmounts,
     )
 }
 
-/** S0 of F-007: the wordmark, then the total card, or the empty state when no asset is tracked. */
+/** S0 of F-007: the wordmark, then the total, history (F-010) and allocation cards, or the empty state. */
 @Composable
 fun DashboardScreen(
     state: DashboardUiState,
@@ -79,6 +81,7 @@ fun DashboardScreen(
     onOpenQuickUpdate: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onHideAmounts: (Boolean) -> Unit = {},
+    onSelectPeriod: (HistoryPeriod) -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -100,6 +103,7 @@ fun DashboardScreen(
                         onOpenPlatform,
                         onOpenAssets,
                         onOpenQuickUpdate,
+                        onSelectPeriod,
                     )
                 }
             }
@@ -170,6 +174,7 @@ private fun DashboardContent(
     onOpenPlatform: (String) -> Unit,
     onOpenAssets: () -> Unit,
     onOpenQuickUpdate: () -> Unit,
+    onSelectPeriod: (HistoryPeriod) -> Unit,
 ) {
     Column(
         modifier =
@@ -181,6 +186,7 @@ private fun DashboardContent(
     ) {
         TotalCard(state.dashboard, onClick = onOpenAssets)
         state.dashboard.stale?.let { StaleSummaryBanner(it, onClick = onOpenQuickUpdate) }
+        WealthHistoryCard(state.history, state.period, onSelectPeriod)
         AllocationCard(state.dashboard, state.tab, onSelectTab, onOpenCategory, onOpenPlatform)
         Spacer(Modifier.heightIn(min = AhaSize.fab + AhaSpace.xl))
     }

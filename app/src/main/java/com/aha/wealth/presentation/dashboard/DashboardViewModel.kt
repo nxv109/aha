@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
+import com.aha.wealth.domain.history.HistoryPeriod
+import com.aha.wealth.domain.history.MonthlyPoint
+import com.aha.wealth.domain.history.ObserveWealthHistoryUseCase
 import com.aha.wealth.domain.settings.AppSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +28,9 @@ sealed interface DashboardUiState {
     data class Content(
         val dashboard: Dashboard,
         val tab: AllocationTab = AllocationTab.CATEGORY,
+        /** F-010: the monthly totals, and the period the history card shows. */
+        val history: List<MonthlyPoint> = emptyList(),
+        val period: HistoryPeriod = HistoryPeriod.DEFAULT,
     ) : DashboardUiState
 }
 
@@ -35,14 +41,20 @@ enum class AllocationTab { CATEGORY, PLATFORM }
 class DashboardViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     observeDashboard: ObserveDashboardUseCase,
+    observeHistory: ObserveWealthHistoryUseCase,
     private val settings: AppSettingsRepository,
 ) : ViewModel() {
     val uiState: StateFlow<DashboardUiState> =
-        combine(observeDashboard(), savedStateHandle.getStateFlow(TAB_KEY, AllocationTab.CATEGORY)) { dashboard, tab ->
+        combine(
+            observeDashboard(),
+            savedStateHandle.getStateFlow(TAB_KEY, AllocationTab.CATEGORY),
+            observeHistory(),
+            savedStateHandle.getStateFlow(PERIOD_KEY, HistoryPeriod.DEFAULT),
+        ) { dashboard, tab, history, period ->
             if (dashboard.isEmpty) {
                 DashboardUiState.Empty(dashboard.hasStoppedOnly)
             } else {
-                DashboardUiState.Content(dashboard, tab)
+                DashboardUiState.Content(dashboard, tab, history, period)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState.Loading)
 
@@ -55,7 +67,13 @@ class DashboardViewModel @Inject constructor(
         savedStateHandle[TAB_KEY] = tab
     }
 
+    /** F-010: kept while S0 is left and come back to, not when the app is reopened. */
+    fun selectPeriod(period: HistoryPeriod) {
+        savedStateHandle[PERIOD_KEY] = period
+    }
+
     private companion object {
         const val TAB_KEY = "allocationTab"
+        const val PERIOD_KEY = "historyPeriod"
     }
 }
