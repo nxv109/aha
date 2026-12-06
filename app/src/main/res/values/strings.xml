@@ -413,4 +413,16 @@
     <string name="allocation_remove">Gỡ phân bổ</string>
     <string name="goal_allocated_message">Đã phân bổ %1$d%% %2$s vào %3$s</string>
     <string name="goal_unallocated_message">Đã gỡ phân bổ</string>
+    <!-- S7 allocation card, G-S6 -->
+    <string name="asset_allocation_title">Phân bổ vào mục tiêu</string>
+    <string name="asset_allocation_edit">Sửa</string>
+    <string name="asset_allocation_none">Chưa phân bổ vào mục tiêu nào.</string>
+    <string name="asset_allocation_unallocated">Chưa phân bổ</string>
+    <string name="goal_label_paused">%1$s · Tạm dừng</string>
+    <string name="goal_label_completed">%1$s · Đã xong</string>
+    <string name="asset_allocations_title">Phân bổ %1$s</string>
+    <string name="asset_allocations_total">Đã phân bổ %1$d%% · Còn trống %2$d%%</string>
+    <string name="asset_allocations_over" formatted="false">Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.</string>
+    <string name="asset_allocations_empty">Chưa có mục tiêu nào.</string>
+    <string name="allocation_saved_message">Đã lưu phân bổ</string>
 </resources>

@@ -22,7 +22,15 @@ object GoalRoutes {
     fun detail(goalId: String) = "goals/$goalId"
 }
 
-internal fun NavGraphBuilder.goalGraph(navController: NavHostController) {
+/**
+ * [openForm] true: G-S1 opens G-S3 on arrival, then calls [onFormOpened]. It is read while composing, not when the
+ * graph is built, so a request made from another tab is seen.
+ */
+internal fun NavGraphBuilder.goalGraph(
+    navController: NavHostController,
+    openForm: () -> Boolean,
+    onFormOpened: () -> Unit,
+) {
     composable(TopLevelDestination.GOALS.route) { entry ->
         val deleted by entry.savedStateHandle.getStateFlow<String?>(GoalRoutes.DELETED_NAME, null).collectAsState()
         GoalsRoute(
@@ -33,6 +41,8 @@ internal fun NavGraphBuilder.goalGraph(navController: NavHostController) {
             },
             deletedName = deleted,
             onDeletedShown = { entry.savedStateHandle.remove<String>(GoalRoutes.DELETED_NAME) },
+            openForm = openForm(),
+            onFormOpened = onFormOpened,
         )
     }
     composable(GoalRoutes.DETAIL) { entry ->

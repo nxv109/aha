@@ -55,10 +55,18 @@ fun GoalsRoute(
     onCreated: (goalId: String, name: String) -> Unit,
     deletedName: String? = null,
     onDeletedShown: () -> Unit = {},
+    openForm: Boolean = false,
+    onFormOpened: () -> Unit = {},
     viewModel: GoalsViewModel = hiltViewModel(),
     formViewModel: GoalFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(openForm) {
+        if (openForm) {
+            formViewModel.openCreate()
+            onFormOpened()
+        }
+    }
     GoalsScreen(
         state,
         onOpenGoal,

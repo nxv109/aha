@@ -407,9 +407,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - `AhaNavHost`: `onOpenGoal` cho S7; "Tạo mục tiêu" đặt `openGoalForm = true` rồi `navigateToTopLevel(GOALS)`; G-S1 mở G-S3 và báo đã xử lý.
 
 **Acceptance criteria:**
-- [ ] S7 của A: "Quỹ khẩn cấp 60%", "Chưa phân bổ 40%"; "Sửa" → G-S6; gõ 70 vào "Mua xe" → "Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.", "Lưu" mờ; sửa hợp lệ → "Đã lưu phân bổ".
-- [ ] Chưa có mục tiêu → "Chưa có mục tiêu nào." + "Tạo mục tiêu" → tab Mục tiêu với sheet tạo đang mở.
-- [ ] Các test S7 có sẵn (`AssetDetailScreenTest`, `AssetDetailFlowTest`…) vẫn xanh; `AssetDetailScreen.kt` dưới 200 dòng.
+- [x] S7 của A: "Quỹ khẩn cấp 60%", "Chưa phân bổ 40%"; "Sửa" → G-S6; gõ 70 vào "Mua xe" → "Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.", "Lưu" mờ; sửa hợp lệ → "Đã lưu phân bổ".
+- [x] Chưa có mục tiêu → "Chưa có mục tiêu nào." + "Tạo mục tiêu" → tab Mục tiêu với sheet tạo đang mở.
+- [x] Các test S7 có sẵn (`AssetDetailScreenTest`, `AssetDetailFlowTest`…) vẫn xanh; `AssetDetailScreen.kt` dưới 200 dòng.
 
 **Verification:** cổng đầy đủ.
 
@@ -418,6 +418,8 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched:** `presentation/asset/detail/AssetAllocationCard.kt`, `AssetAllocationsSheet.kt`, `AssetAllocationsViewModel.kt` (mới); `AssetDetailScreen.kt`, `core/navigation/AhaNavHost.kt` / `GoalNavigation.kt`, `strings.xml`. Test: `AssetAllocationCardTest`, `AssetAllocationsSheetTest`, `AssetAllocationsViewModelTest`.
 
 **Estimated scope:** L ở giới hạn trên; tách card và sheet thành hai task nếu vượt.
+
+**Kết quả:** S7 có thẻ "Phân bổ vào mục tiêu" (`AssetAllocationCard`, thanh hai phần chỉ trang trí, dòng mỗi mục tiêu kèm "· Tạm dừng" / "· Đã xong", dòng "Chưa phân bổ" luôn có). G-S6: `AssetAllocationsSheet` + `AssetAllocationsViewModel` (tài sản đã ngừng: ô không nhận số lớn hơn phần đang có). `AssetDetailRoute` tách khỏi `AssetDetailScreen.kt` (137 dòng), màn nhận thẻ qua slot `allocationCard`; `SectionCard` thêm slot `action` cho nút "Sửa". "Tạo mục tiêu" ở G-S6 đặt `openGoalForm` rồi chuyển tab; `goalGraph` đọc yêu cầu bằng lambda `openForm()` lúc compose (đọc lúc dựng graph thì tab Mục tiêu không thấy thay đổi). `AssetDetailScreenTest.anUnknownAssetGoesBack` truyền thêm `AssetAllocationsViewModel`. `GoalFlowTest` thêm hai luồng từ S7. 935 test, line 98,9%, branch 93,1%, lint vẫn 8.
 
 #### Task 14: Tab "Mục tiêu" trong thẻ Phân bổ ở S0
 

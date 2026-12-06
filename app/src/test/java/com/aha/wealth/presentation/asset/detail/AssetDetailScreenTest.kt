@@ -21,6 +21,7 @@ import com.aha.wealth.domain.asset.DeleteValuationUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetDetailUseCase
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.ReopenAssetUseCase
 import com.aha.wealth.domain.asset.StopTrackingAssetUseCase
 import com.aha.wealth.domain.asset.UpdateValuationUseCase
@@ -32,9 +33,13 @@ import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.testZone
+import com.aha.wealth.domain.goal.InMemoryGoalRepository
+import com.aha.wealth.domain.goal.ObserveAssetAllocationsUseCase
+import com.aha.wealth.domain.goal.allocation.SetAssetAllocationsUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.testing.AmountsVisible
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -408,6 +413,22 @@ class AssetDetailScreenTest {
                 fixedAssetClock,
                 testZone,
             )
+        val allocationsViewModel =
+            AssetAllocationsViewModel(
+                handle,
+                ObserveAssetAllocationsUseCase(
+                    InMemoryGoalRepository(),
+                    ObserveAssetsUseCase(
+                        assets,
+                        InMemoryPlatformRepository(),
+                        InMemoryAssetCategoryRepository(),
+                        fixedAssetClock,
+                        testZone,
+                    ),
+                    Dispatchers.Unconfined,
+                ),
+                SetAssetAllocationsUseCase(InMemoryGoalRepository(), assets, fixedAssetClock),
+            )
 
         composeRule.setContent {
             AmountsVisible {
@@ -417,6 +438,7 @@ class AssetDetailScreenTest {
                     onEdit = {},
                     viewModel = viewModel,
                     sheetViewModel = sheetViewModel,
+                    allocationsViewModel = allocationsViewModel,
                 )
             }
         }

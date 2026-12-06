@@ -32,6 +32,8 @@ fun AhaNavHost(
     modifier: Modifier = Modifier,
 ) {
     var assetsSection by rememberSaveable { mutableStateOf(AssetsSection.ASSETS) }
+    // F-011: "Tạo mục tiêu" on G-S6 opens the goals tab with G-S3 open.
+    var openGoalForm by rememberSaveable { mutableStateOf(false) }
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.OVERVIEW.route,
@@ -129,6 +131,11 @@ fun AhaNavHost(
                 onBack = { navController.popBackStack() },
                 onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
                 onEdit = { navController.navigate(AssetRoutes.edit(it)) },
+                onOpenGoal = { navController.navigate(GoalRoutes.detail(it)) },
+                onCreateGoal = {
+                    openGoalForm = true
+                    navController.navigateToTopLevel(TopLevelDestination.GOALS)
+                },
             )
         }
         composable(AssetRoutes.EDIT) { entry ->
@@ -141,7 +148,7 @@ fun AhaNavHost(
                 onPickedPlatformHandled = { entry.savedStateHandle.remove<String>(PlatformRoutes.PICKED_ID) },
             )
         }
-        goalGraph(navController)
+        goalGraph(navController, openForm = { openGoalForm }, onFormOpened = { openGoalForm = false })
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
         composable(
             PlatformRoutes.ADD_PATTERN,
