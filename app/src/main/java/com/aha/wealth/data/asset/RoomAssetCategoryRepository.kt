@@ -1,5 +1,6 @@
 package com.aha.wealth.data.asset
 
+import com.aha.wealth.core.common.NameNormalizer
 import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetCategoryRepository
 import com.aha.wealth.domain.asset.AssetCategoryStatus
@@ -15,7 +16,28 @@ class RoomAssetCategoryRepository @Inject constructor(
     override fun observeAll(): Flow<List<AssetCategory>> = dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun get(id: String): AssetCategory? = dao.getById(id)?.toDomain()
+
+    override suspend fun findByNameKey(nameKey: String): AssetCategory? = dao.findByNameKey(nameKey)?.toDomain()
+
+    override suspend fun maxSortOrder(): Int = dao.maxSortOrder() ?: 0
+
+    override suspend fun insert(category: AssetCategory) = dao.insert(category.toEntity())
 }
+
+/** Only custom groups are written; their key comes from the name the owner typed. */
+internal fun AssetCategory.toEntity() =
+    AssetCategoryEntity(
+        id = id,
+        isDefault = isDefault,
+        name = name,
+        defaultMethod = defaultMethod.name,
+        sortOrder = sortOrder,
+        nameKey = NameNormalizer.key(name.orEmpty()),
+        status = status.name,
+        archivedAt = archivedAt,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+    )
 
 /** A default group takes its units from the code; a custom group gets "đơn vị" (F-004). */
 internal fun AssetCategoryEntity.toDomain() =

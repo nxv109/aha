@@ -1,8 +1,11 @@
 package com.aha.wealth.domain.asset
 
+import com.aha.wealth.core.common.NameNormalizer
+import com.aha.wealth.core.database.DefaultCategorySeed
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 class InMemoryAssetCategoryRepository(
     initial: List<AssetCategory> = DefaultAssetCategories.all,
@@ -14,6 +17,21 @@ class InMemoryAssetCategoryRepository(
     override fun observeAll(): Flow<List<AssetCategory>> = flow.map { list -> list.sortedBy { it.sortOrder } }
 
     override suspend fun get(id: String): AssetCategory? = flow.value.firstOrNull { it.id == id }
+
+    override suspend fun findByNameKey(nameKey: String): AssetCategory? =
+        flow.value.firstOrNull { keyOf(it) == nameKey }
+
+    override suspend fun maxSortOrder(): Int = flow.value.maxOfOrNull { it.sortOrder } ?: 0
+
+    override suspend fun insert(category: AssetCategory) = flow.update { it + category }
+
+    /** Like the database: a default group's key is that of its Vietnamese label. */
+    private fun keyOf(category: AssetCategory): String =
+        if (category.isDefault) {
+            DefaultCategorySeed.rows.first { it.id == category.id }.nameKey
+        } else {
+            NameNormalizer.key(category.name.orEmpty())
+        }
 }
 
 fun defaultCategory(id: String): AssetCategory = checkNotNull(DefaultAssetCategories.byId(id))
@@ -33,4 +51,5 @@ fun customCategory(
     name = name,
     status = status,
     sortOrder = sortOrder,
+    archivedAt = if (status == AssetCategoryStatus.ARCHIVED) 1L else null,
 )

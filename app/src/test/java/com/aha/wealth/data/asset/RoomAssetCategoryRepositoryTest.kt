@@ -89,4 +89,27 @@ class RoomAssetCategoryRepositoryTest {
             assertEquals(listOf(AssetUnit.CHI, AssetUnit.LUONG, AssetUnit.GRAM), repository.get("gold")?.units)
             assertNull(repository.get("missing"))
         }
+
+    @Test
+    fun anInsertedGroupIsFoundByTheKeyOfItsNameAndRaisesTheLastSortOrder() =
+        runTest {
+            assertEquals(9, repository.maxSortOrder())
+            val crypto =
+                AssetCategory(
+                    "c1",
+                    ValuationMethod.TOTAL_VALUE,
+                    listOf(AssetUnit.UNIT),
+                    isDefault = false,
+                    name = "Tiền điện tử",
+                    sortOrder = 100,
+                    createdAt = 5L,
+                    updatedAt = 5L,
+                )
+
+            repository.insert(crypto)
+
+            assertEquals(crypto, repository.findByNameKey("tiền điện tử"))
+            assertEquals("deposit", repository.findByNameKey("tiền gửi")?.id)
+            assertEquals(100, repository.maxSortOrder())
+        }
 }

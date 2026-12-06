@@ -239,12 +239,12 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `CategoryValidation` (tên 1–30 sau `NameNormalizer.displayName`), `CategoryResult` / `CategoryError` (`NameEmpty`, `NameTooLong`, `NameTaken`, `NameArchived(id, name)`), `CreateCategoryUseCase` (UUID, `sortOrder = max(100, max hiện có + 1)`, `nameKey`, thời điểm qua `Clock`). Repository thêm `findByNameKey`, `insert`.
 
 **Acceptance criteria:**
-- [ ] G1: tên 30 lưu được, 31 bị chặn, trống / chỉ khoảng trắng bị chặn.
-- [ ] G2: "tiền gửi" và " TIỀN GỬI " trùng nhóm mặc định → `NameTaken`; trùng nhóm tự tạo đang hoạt động → `NameTaken`. G3: trùng nhóm lưu trữ → `NameArchived` có id và tên.
-- [ ] Nhóm đầu tiên có `sortOrder = 100`, nhóm sau 101.
+- [x] G1: tên 30 lưu được, 31 bị chặn, trống / chỉ khoảng trắng bị chặn.
+- [x] G2: "tiền gửi" và " TIỀN GỬI " trùng nhóm mặc định → `NameTaken`; trùng nhóm tự tạo đang hoạt động → `NameTaken`. G3: trùng nhóm lưu trữ → `NameArchived` có id và tên.
+- [x] Nhóm đầu tiên có `sortOrder = 100`, nhóm sau 101.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 2
 
@@ -254,6 +254,13 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `CategoryValidationTest`, `CreateCategoryUseCaseTest` (mới)
 
 **Estimated scope:** M
+
+**Kết quả:**
+- `CategoryValidation.nameError` (G1, 1–30 ký tự sau khi chuẩn hoá). `CategoryInput`, `CategoryResult`, `CategoryError` gồm `NameEmpty`, `NameTooLong`, `NameTaken`, `NameArchived(id, name)`, và `NotFound`, `NotEditable` để dành cho Task 10. `asNameConflict()` chọn giữa G2 và G3.
+- `CreateCategoryUseCase`: chuẩn hoá tên, chặn trùng bằng `findByNameKey`, `sortOrder = max(100, max hiện có + 1)`, thời điểm lấy qua `Clock`.
+- Repository thêm `findByNameKey`, `maxSortOrder`, `insert`. Room ghi `name_key` bằng `NameNormalizer.key(name)`. Repository giả dùng khoá của `DefaultCategorySeed` cho nhóm mặc định, giống DB.
+- Test: `CategoryValidationTest`, `CreateCategoryUseCaseTest` (5 test, đỏ vì assertion trước khi có thân hàm), thêm/tìm/`maxSortOrder` ở Room.
+- Cổng: 505 test, 98,7% dòng, 93,6% nhánh.
 
 #### Task 8: Tạo nhóm từ S5 (S9 chế độ chọn → S6)
 
