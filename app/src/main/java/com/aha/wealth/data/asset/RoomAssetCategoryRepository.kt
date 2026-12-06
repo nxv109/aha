@@ -22,6 +22,8 @@ class RoomAssetCategoryRepository @Inject constructor(
     override suspend fun maxSortOrder(): Int = dao.maxSortOrder() ?: 0
 
     override suspend fun insert(category: AssetCategory) = dao.insert(category.toEntity())
+
+    override suspend fun update(category: AssetCategory) = dao.update(category.toEntity())
 }
 
 /** Only custom groups are written; their key comes from the name the owner typed. */

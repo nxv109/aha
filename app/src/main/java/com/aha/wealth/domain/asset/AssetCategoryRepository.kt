@@ -15,4 +15,6 @@ interface AssetCategoryRepository {
     suspend fun maxSortOrder(): Int
 
     suspend fun insert(category: AssetCategory)
+
+    suspend fun update(category: AssetCategory)
 }

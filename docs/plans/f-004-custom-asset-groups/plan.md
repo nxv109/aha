@@ -316,12 +316,12 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `UpdateCategoryUseCase` (G1–G3 trừ trùng chính nó; nhóm mặc định → lỗi; đổi `defaultMethod` không đụng tài sản). S9 chế độ sửa: tiêu đề "Sửa nhóm", điền sẵn, lưu xong quay lại S8. Chạm dòng ở S8 → S9 sửa.
 
 **Acceptance criteria:**
-- [ ] Đổi "Tiền điện tử" thành "Crypto" → S8, S5, S4, S7 của Bitcoin và dòng phụ S1 hiện "Crypto".
-- [ ] Đổi hoa thường của chính tên mình lưu được; trùng nhóm khác bị chặn.
-- [ ] Đổi cách định giá mặc định → tài sản có sẵn giữ nguyên cách định giá; tài sản mới trong nhóm mặc định theo cách mới.
+- [x] Đổi "Tiền điện tử" thành "Crypto" → S8, S5, S4, S7 của Bitcoin và dòng phụ S1 hiện "Crypto".
+- [x] Đổi hoa thường của chính tên mình lưu được; trùng nhóm khác bị chặn.
+- [x] Đổi cách định giá mặc định → tài sản có sẵn giữ nguyên cách định giá; tài sản mới trong nhóm mặc định theo cách mới.
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** Task 9
 
@@ -332,10 +332,14 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 
 **Estimated scope:** M
 
+**Kết quả (Task 10):** `UpdateCategoryUseCase` áp G1–G3 trừ trùng chính nó, chặn nhóm mặc định (`NotEditable`) và nhóm không còn (`NotFound`); chỉ đổi `name`, `defaultMethod`, `updatedAt`. Use case không nhận `AssetRepository`, nên tài sản có sẵn giữ cách định giá của mình; tài sản mới lấy `defaultMethod` của nhóm như Task 7. `AssetCategoryRepository.update` ghi lại `name_key` theo tên mới. S9 chế độ sửa (`category/{id}/edit`): tiêu đề "Sửa nhóm", điền sẵn, lưu xong quay lại S8; nhóm mặc định hoặc không còn thì rời form. Test mới: `UpdateCategoryUseCaseTest` (5), `RenameCategoryFlowTest` (1: S8, S5, S4, S7, S1 đều hiện "Crypto"), thêm 4 test view model, 1 test màn hình, 1 test repository. Gate xanh: 545 test, line 99,0 %, branch 94,0 %.
+
 ### Checkpoint: Phase 2
-- [ ] Cổng xanh; độ phủ đạt.
+- [x] Cổng xanh; độ phủ đạt.
 - [ ] Manual: điện thoại, sáng và tối: tạo nhóm từ S5 và từ S8, thêm tài sản, đổi tên; ghi lại những chỗ bố cục lệch S1 / S2 (không có bản mẫu).
 - [ ] Người dùng xem S5, S8, S9 trước khi sang Phase 3.
+
+**Kết quả (Checkpoint Phase 2):** cổng xanh sau Task 10 (545 test, line 99,0 %, branch 94,0 %). Người dùng duyệt chạy hết ("duyệt, chạy hết"), nên không dừng ở đây: kiểm trên máy và phần xem S5 / S8 / S9 dời đến checkpoint cuối.
 
 ### Phase 3: Vòng đời nhóm
 

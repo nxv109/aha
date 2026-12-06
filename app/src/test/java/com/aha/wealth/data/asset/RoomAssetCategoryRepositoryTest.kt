@@ -112,4 +112,28 @@ class RoomAssetCategoryRepositoryTest {
             assertEquals("deposit", repository.findByNameKey("tiền gửi")?.id)
             assertEquals(100, repository.maxSortOrder())
         }
+
+    @Test
+    fun anUpdatedGroupIsStoredWithTheKeyOfItsNewName() =
+        runTest {
+            val crypto =
+                AssetCategory(
+                    "c1",
+                    ValuationMethod.TOTAL_VALUE,
+                    listOf(AssetUnit.UNIT),
+                    isDefault = false,
+                    name = "Tiền điện tử",
+                    sortOrder = 100,
+                    createdAt = 5L,
+                    updatedAt = 5L,
+                )
+            repository.insert(crypto)
+            val renamed = crypto.copy(name = "Crypto", defaultMethod = ValuationMethod.QUANTITY_PRICE, updatedAt = 8L)
+
+            repository.update(renamed)
+
+            assertEquals(renamed, repository.get("c1"))
+            assertEquals("c1", repository.findByNameKey("crypto")?.id)
+            assertNull(repository.findByNameKey("tiền điện tử"))
+        }
 }

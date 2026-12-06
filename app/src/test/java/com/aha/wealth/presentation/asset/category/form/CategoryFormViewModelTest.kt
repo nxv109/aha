@@ -1,11 +1,15 @@
 package com.aha.wealth.presentation.asset.category.form
 
+import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.common.IdGenerator
+import com.aha.wealth.core.navigation.CategoryRoutes
 import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.CategoryError
 import com.aha.wealth.domain.asset.CreateCategoryUseCase
+import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
+import com.aha.wealth.domain.asset.UpdateCategoryUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
@@ -30,8 +34,17 @@ class CategoryFormViewModelTest {
             override fun newId() = "id-new"
         }
 
-    private fun viewModel(repository: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository()) =
-        CategoryFormViewModel(CreateCategoryUseCase(repository, ids, clock))
+    private fun viewModel(
+        repository: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
+        editingId: String? = null,
+    ) = CategoryFormViewModel(
+        SavedStateHandle(listOfNotNull(editingId?.let { CategoryRoutes.ARG_ID to it }).toMap()),
+        CreateCategoryUseCase(repository, ids, clock),
+        UpdateCategoryUseCase(repository, clock),
+        repository,
+    )
+
+    private val crypto = customCategory("c1", "Tiền điện tử", ValuationMethod.QUANTITY_PRICE)
 
     private val CategoryFormViewModel.state get() = uiState.value
 
@@ -135,5 +148,48 @@ class CategoryFormViewModelTest {
         typed.requestExit()
         typed.confirmDiscard()
         assertTrue(typed.state.exitRequested)
+    }
+
+    @Test
+    fun editingPrefillsTheStoredGroupWithNoChanges() {
+        val state = viewModel(InMemoryAssetCategoryRepository(listOf(crypto)), editingId = "c1").state
+
+        assertTrue(state.isEditing)
+        assertFalse(state.isLoading)
+        assertEquals("Tiền điện tử", state.name)
+        assertEquals(ValuationMethod.QUANTITY_PRICE, state.method)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
+    fun editingSavesThroughUpdateAndKeepsTheId() {
+        val repository = InMemoryAssetCategoryRepository(DefaultAssetCategories.all + crypto)
+        val viewModel = viewModel(repository, editingId = "c1")
+
+        viewModel.onNameChange("Crypto")
+        viewModel.onMethodChange(ValuationMethod.TOTAL_VALUE)
+        viewModel.save()
+
+        assertEquals("c1", viewModel.state.savedCategoryId)
+        assertEquals(
+            crypto.copy(name = "Crypto", defaultMethod = ValuationMethod.TOTAL_VALUE, updatedAt = 100L),
+            repository.categories.last(),
+        )
+    }
+
+    @Test
+    fun editingToAnotherGroupsNameIsTaken() {
+        val viewModel = viewModel(InMemoryAssetCategoryRepository(DefaultAssetCategories.all + crypto), "c1")
+
+        viewModel.onNameChange("Vàng")
+        viewModel.save()
+
+        assertEquals(CategoryError.NameTaken, viewModel.state.nameError)
+    }
+
+    @Test
+    fun aDefaultOrMissingGroupCannotBeOpenedForEditing() {
+        assertTrue(viewModel(editingId = "gold").state.exitRequested)
+        assertTrue(viewModel(editingId = "missing").state.exitRequested)
     }
 }

@@ -113,4 +113,12 @@ class CategoryFormScreenTest {
 
         assertEquals(listOf("keep", "discard"), calls)
     }
+
+    @Test
+    fun editingShowsItsOwnTitle() {
+        show(CategoryFormUiState(name = "Tiền điện tử", isEditing = true))
+
+        composeRule.onNodeWithText("Sửa nhóm").assertIsDisplayed()
+        composeRule.onNodeWithText("Nhóm mới").assertDoesNotExist()
+    }
 }

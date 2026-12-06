@@ -25,6 +25,9 @@ class InMemoryAssetCategoryRepository(
 
     override suspend fun insert(category: AssetCategory) = flow.update { it + category }
 
+    override suspend fun update(category: AssetCategory) =
+        flow.update { list -> list.map { if (it.id == category.id) category else it } }
+
     /** Like the database: a default group's key is that of its Vietnamese label. */
     private fun keyOf(category: AssetCategory): String =
         if (category.isDefault) {

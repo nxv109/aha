@@ -58,8 +58,13 @@ fun AhaNavHost(
             CategoryListRoute(
                 onBack = { navController.popBackStack() },
                 onAddCategory = { navController.navigate(CategoryRoutes.NEW) },
-                // S9 edit arrives with G4 (Task 10).
-                onOpenCategory = {},
+                onOpenCategory = { navController.navigate(CategoryRoutes.edit(it)) },
+            )
+        }
+        composable(CategoryRoutes.EDIT) {
+            CategoryFormRoute(
+                onSaved = { navController.popBackStack() },
+                onExit = { navController.popBackStack() },
             )
         }
         composable(
