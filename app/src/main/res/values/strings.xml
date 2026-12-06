@@ -315,4 +315,120 @@
     <string name="quick_update_saved_total">Tổng tài sản</string>
     <string name="quick_update_saved_totals">%1$s → %2$s</string>
     <string name="quick_update_done">Xong</string>
+    <!-- F-011: goals -->
+    <string name="goal_create">Tạo mục tiêu</string>
+    <string name="goals_empty_title">Chưa có mục tiêu nào</string>
+    <string name="goals_empty_body">Tạo mục tiêu như quỹ khẩn cấp hay học phí cho con, rồi gán một phần tài sản vào để theo dõi tiến độ.</string>
+    <string name="goals_empty_action">Tạo mục tiêu đầu tiên</string>
+    <string name="goals_summary_label">Đã phân bổ cho mục tiêu</string>
+    <string name="goals_summary_share">%1$s%% tổng tài sản</string>
+    <string name="goals_summary_unallocated">Chưa phân bổ %1$s trên tổng %2$s. Phân bổ không làm tăng tổng tài sản.</string>
+    <string name="goals_paused_section">Tạm dừng · %1$d</string>
+    <string name="goals_completed_section">Đã hoàn thành · %1$d</string>
+    <string name="goals_paused_since">Tạm dừng từ %1$s</string>
+    <string name="goals_completed_on">Hoàn thành %1$s</string>
+    <string name="goal_percent">%1$d%%</string>
+    <string name="goal_progress_description">%1$d%% hoàn thành</string>
+    <string name="goal_held_of_target">%1$s / %2$s</string>
+    <string name="goal_missing">Còn thiếu %1$s</string>
+    <string name="goal_enough">Đã đủ số tiền</string>
+    <string name="goal_pace">Cần thêm khoảng %1$s mỗi tháng để kịp hạn.</string>
+    <string name="goal_overdue_hint">Đã quá hạn. Cân nhắc dời hạn hoặc giảm số tiền mục tiêu.</string>
+    <string name="goal_deadline_none">Không đặt hạn</string>
+    <string name="goal_deadline_left">Hạn %1$s · còn %2$s</string>
+    <string name="goal_deadline_this_month">Hạn %1$s · tháng này</string>
+    <string name="goal_deadline_overdue">Hạn %1$s · đã quá hạn</string>
+    <string name="goal_years">%1$d năm</string>
+    <string name="goal_months">%1$d tháng</string>
+    <string name="goal_detail_back">Quay lại danh sách mục tiêu</string>
+    <string name="goal_more">Thêm thao tác</string>
+    <string name="goal_edit">Sửa mục tiêu</string>
+    <string name="goal_pause">Tạm dừng</string>
+    <string name="goal_complete">Đánh dấu hoàn thành</string>
+    <string name="goal_resume_menu">Tiếp tục theo đuổi</string>
+    <string name="goal_delete">Xoá mục tiêu</string>
+    <string name="goal_paused_title">Đang tạm dừng.</string>
+    <string name="goal_paused_note">Không hiện gợi ý tiến độ cho mục tiêu này.</string>
+    <string name="goal_completed_title">Đã hoàn thành.</string>
+    <string name="goal_completed_note">Phần phân bổ vẫn giữ. Gỡ phân bổ nếu muốn dùng cho mục tiêu khác.</string>
+    <string name="goal_resume">Tiếp tục</string>
+    <string name="goal_of_target">trên mục tiêu %1$s · %2$d%%</string>
+    <string name="goal_history_title">Lịch sử tiến độ</string>
+    <string name="goal_history_subtitle">6 tháng gần nhất</string>
+    <string name="goal_history_note">Tính theo phân bổ hiện tại.</string>
+    <string name="goal_history_description">Lịch sử tiến độ %1$d tháng, từ %2$d%% đến %3$d%%</string>
+    <string name="goal_assets_title">Tài sản đã phân bổ</string>
+    <string name="goal_assets_count">%1$d tài sản</string>
+    <string name="goal_asset_share">%1$d%% giá trị tài sản</string>
+    <string name="goal_asset_share_stopped">%1$d%% · Đã ngừng theo dõi</string>
+    <string name="goal_assets_empty">Chưa có tài sản nào được phân bổ cho mục tiêu này.</string>
+    <string name="goal_allocate_more">Phân bổ thêm tài sản</string>
+    <string name="goal_footer">Mỗi phần giá trị của một tài sản chỉ được tính cho một mục tiêu, nên tổng các mục tiêu không bao giờ vượt tổng tài sản.</string>
+    <string name="goal_paused_message">Đã tạm dừng %1$s</string>
+    <string name="goal_completed_message">Chúc mừng! Đã hoàn thành %1$s</string>
+    <string name="goal_resumed_message">Đã tiếp tục %1$s</string>
+    <string name="goal_delete_title">Xoá mục tiêu %1$s?</string>
+    <string name="goal_delete_body">Các phân bổ của mục tiêu này cũng bị xoá. Tài sản và tổng tài sản không đổi.</string>
+    <string name="goal_delete_confirm">Xoá</string>
+    <string name="goal_deleted_message">Đã xoá mục tiêu %1$s</string>
+    <!-- G-S3 -->
+    <string-array name="goal_suggestions">
+        <item>Quỹ khẩn cấp</item>
+        <item>Nghỉ hưu</item>
+        <item>Tích luỹ dài hạn</item>
+        <item>Mua xe</item>
+    </string-array>
+    <string name="goal_form_name">Tên mục tiêu</string>
+    <string name="goal_form_name_hint">Ví dụ: Nghỉ hưu sớm</string>
+    <string name="goal_form_target">Số tiền mục tiêu</string>
+    <string name="goal_form_month">Hạn (tuỳ chọn)</string>
+    <string name="goal_form_description">Mô tả (tuỳ chọn)</string>
+    <string name="goal_form_save">Lưu</string>
+    <string name="goal_error_name_empty">Đặt tên cho mục tiêu.</string>
+    <string name="goal_error_name_too_long">Tên mục tiêu tối đa 50 ký tự.</string>
+    <string name="goal_error_name_taken">Đã có mục tiêu tên này.</string>
+    <string name="goal_error_target">Nhập số tiền mục tiêu lớn hơn 0.</string>
+    <string name="goal_error_month_past">Hạn phải từ tháng này trở đi.</string>
+    <string name="goal_error_description_too_long">Mô tả tối đa 500 ký tự.</string>
+    <string name="goal_created_message">Đã tạo mục tiêu %1$s</string>
+    <string name="goal_saved_message">Đã lưu mục tiêu</string>
+    <string name="goal_month_picker_title">Chọn hạn</string>
+    <string name="goal_month_clear">Bỏ hạn</string>
+    <string name="goal_month_label">Tháng %1$d</string>
+    <!-- G-S4, G-S5 -->
+    <string name="allocate_title">Phân bổ vào %1$s</string>
+    <string name="allocate_intro">Chỉ phần còn trống của mỗi tài sản mới chọn được.</string>
+    <string name="allocate_row">%1$s · Còn trống %2$d%% · ≈ %3$s</string>
+    <string name="allocate_empty">Không còn tài sản nào có phần chưa phân bổ.</string>
+    <string name="allocate_percent">Phần trăm phân bổ</string>
+    <string name="allocate_percent_suffix">%</string>
+    <string name="allocate_approx">≈ %1$s</string>
+    <string name="allocate_action">Phân bổ</string>
+    <string name="allocate_error_asset">Chọn một tài sản.</string>
+    <string name="allocate_error_whole">Nhập số nguyên từ 1 đến 100.</string>
+    <string name="allocate_error_exceeds">Tài sản này chỉ còn %1$d%% chưa phân bổ.</string>
+    <string name="allocation_free_more">Còn trống thêm %1$d%%</string>
+    <string name="allocation_stopped_note">Tài sản đã ngừng theo dõi, chỉ giảm hoặc gỡ được.</string>
+    <string name="allocation_save">Lưu</string>
+    <string name="allocation_remove">Gỡ phân bổ</string>
+    <string name="goal_allocated_message">Đã phân bổ %1$d%% %2$s vào %3$s</string>
+    <string name="goal_unallocated_message">Đã gỡ phân bổ</string>
+    <!-- S7 allocation card, G-S6 -->
+    <string name="asset_allocation_title">Phân bổ vào mục tiêu</string>
+    <string name="asset_allocation_edit">Sửa</string>
+    <string name="asset_allocation_none">Chưa phân bổ vào mục tiêu nào.</string>
+    <string name="asset_allocation_unallocated">Chưa phân bổ</string>
+    <string name="goal_label_paused">%1$s · Tạm dừng</string>
+    <string name="goal_label_completed">%1$s · Đã xong</string>
+    <string name="asset_allocations_title">Phân bổ %1$s</string>
+    <string name="asset_allocations_total">Đã phân bổ %1$d%% · Còn trống %2$d%%</string>
+    <string name="asset_allocations_over" formatted="false">Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.</string>
+    <string name="asset_allocations_empty">Chưa có mục tiêu nào.</string>
+    <string name="allocation_saved_message">Đã lưu phân bổ</string>
+    <!-- S0 goal tab -->
+    <string name="dashboard_tab_goal">Mục tiêu</string>
+    <string name="dashboard_goal_summary">Đạt %1$d%% · mục tiêu %2$s</string>
+    <string name="dashboard_goal_unallocated">Chưa phân bổ</string>
+    <string name="dashboard_goal_unallocated_summary">Chưa gắn với mục tiêu nào</string>
+    <string name="dashboard_goal_hint">Gán tài sản vào mục tiêu ở tab Mục tiêu.</string>
 </resources>

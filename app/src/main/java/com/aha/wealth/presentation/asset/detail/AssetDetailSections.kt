@@ -100,6 +100,7 @@ private fun InfoRow(
 internal fun SectionCard(
     title: String,
     trailing: String? = null,
+    action: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     Surface(
@@ -125,6 +126,7 @@ internal fun SectionCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                action?.invoke()
             }
             content()
         }

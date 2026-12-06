@@ -29,12 +29,16 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.ShareListItem
 import com.aha.wealth.domain.asset.AssetGroup
 import com.aha.wealth.domain.dashboard.Dashboard
+import com.aha.wealth.domain.goal.GoalShares
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.categoryColor
 import com.aha.wealth.presentation.asset.label
 import com.aha.wealth.presentation.platform.list.PlatformRow
 
-/** "Phân bổ tài sản": the Nhóm | Nền tảng switch, then the bar and group rows, or the platform rows. */
+/**
+ * "Phân bổ tài sản": the Nhóm | Nền tảng | Mục tiêu switch, then the bar and group rows, the platform rows or the goal
+ * rows (F-011).
+ */
 @Composable
 internal fun AllocationCard(
     dashboard: Dashboard,
@@ -42,6 +46,8 @@ internal fun AllocationCard(
     onSelectTab: (AllocationTab) -> Unit,
     onOpenCategory: (String) -> Unit,
     onOpenPlatform: (String) -> Unit,
+    goalShares: GoalShares?,
+    onOpenGoal: (String) -> Unit,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -61,6 +67,7 @@ internal fun AllocationCard(
             when (tab) {
                 AllocationTab.CATEGORY -> CategoryShares(dashboard, onOpenCategory)
                 AllocationTab.PLATFORM -> PlatformShares(dashboard, onOpenPlatform)
+                AllocationTab.GOAL -> goalShares?.let { GoalShareRows(it, onOpenGoal) }
             }
         }
     }
@@ -88,6 +95,7 @@ private val AllocationTab.labelRes: Int
         when (this) {
             AllocationTab.CATEGORY -> R.string.dashboard_tab_category
             AllocationTab.PLATFORM -> R.string.dashboard_tab_platform
+            AllocationTab.GOAL -> R.string.dashboard_tab_goal
         }
 
 @Composable

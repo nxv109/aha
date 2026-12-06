@@ -71,12 +71,13 @@ class AhaNavigationTest {
     }
 
     @Test
-    fun goalsAndHistoryTabs_showComingSoon() {
+    fun goalsTabShowsTheGoalsAndHistoryTabShowsComingSoon() {
         tab("Tài sản").performClick()
         tab("Mục tiêu").performClick()
 
         tab("Mục tiêu").assertIsSelected()
-        composeRule.onNodeWithText("Sắp có").assertIsDisplayed()
+        waitFor("Chưa có mục tiêu nào")
+        composeRule.onNodeWithText("Sắp có").assertDoesNotExist()
         composeRule.onNodeWithText("Nền tảng").assertDoesNotExist()
 
         tab("Lịch sử").performClick()

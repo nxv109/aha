@@ -2,6 +2,7 @@ package com.aha.wealth.core.designsystem
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -65,5 +66,22 @@ class ShareListItemTest {
         assertTrue(amount.top >= summary.bottom)
         assertEquals(summary.left, amount.left)
         assertTrue(bounds("63,5%").top >= amount.bottom)
+    }
+
+    @Test
+    fun aRowWithoutAnActionCannotBeTapped() {
+        composeRule.setContent {
+            AmountsVisible {
+                ShareListItem(
+                    headline = "Chưa phân bổ",
+                    summary = "Chưa gắn với mục tiêu nào",
+                    amount = BigDecimal("165000000"),
+                    share = "49,3%",
+                    onClick = null,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Chưa phân bổ").assertHasNoClickAction()
     }
 }

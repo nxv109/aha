@@ -3,6 +3,7 @@
 | Revision | Date | Change |
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1, F-011, F-012, luồng §4.5, glossary "Mục tiêu", "Phân bổ"), PRD (§5.4, §5.5, FR-06), bản mẫu `Goals.dc.html` (+ `GoalsDetail`, `GoalsCreate`), `AssetDetail.dc.html`, `Main.dc.html`, `AddAsset.dc.html` bước 3, và vòng hỏi đáp đợt C (G1–G13, chủ sản phẩm chấp nhận cả 13 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm các điểm tự điền |
+| 2 | 2026-12-06 | Cập nhật theo code sau F-007 → F-010: database version 6 → 7; M10 dùng `AssetTimeline` của F-010; tab S0 thêm vào `AllocationTab`; ô số tiền dùng `AmountVisualTransformation`; cách mở G-S3 từ G-S6 theo `assetsSection` của `AhaNavHost`; ghi rõ số tiền nào bị che theo H4–H6 của F-009; tiêu chí "hạn 11/2026" chuyển xuống domain vì bộ chọn tháng không cho chọn tháng đã qua. Không đổi quy tắc nghiệp vụ |
 
 ## Objective
 
@@ -29,7 +30,7 @@
 
 ## Dữ liệu
 
-Database lên version kế tiếp lúc làm, có migration, file schema và test migration. Nếu cùng đợt với F-008 / F-019 thì gộp một lần đổi version. Hai bảng mới tự nằm trong file backup (F-017).
+Database lên version 7 (`AHA_DATABASE_VERSION` đang là 6, sau F-009), có `Migration6To7`, file `app/schemas/.../7.json` và test migration. Nếu F-019 hay F-013 đổi schema trước khi F-011 merge thì lấy version kế tiếp lúc đó. Hai bảng mới tự nằm trong file backup (F-017).
 
 ### `goal`
 
@@ -51,7 +52,7 @@ Database lên version kế tiếp lúc làm, có migration, file schema và test
 | Cột | Kiểu | Quy tắc |
 |---|---|---|
 | `goal_id` | TEXT | FK → `goal.id`, `ON DELETE CASCADE` |
-| `asset_id` | TEXT | FK → `asset.id`, `ON DELETE CASCADE` (xoá tài sản theo A7 của F-002 xoá luôn phân bổ) |
+| `asset_id` | TEXT | FK → `asset.id`, `ON DELETE CASCADE` (xoá tài sản theo A7 của F-002 là `DELETE FROM asset`, nên xoá luôn phân bổ, như `valuation` đang làm) |
 | `percent` | INTEGER | 1–100 |
 | `created_at`, `updated_at` | INTEGER | Epoch ms |
 
@@ -70,7 +71,7 @@ Khoá chính `(goal_id, asset_id)`; index trên `asset_id`. Không lưu số ti�
 | M7 | **Số tiền của một phân bổ** = `percent` / 100 × giá trị hiện tại (A8) nếu tài sản `TRACKED`, 0 nếu `STOPPED`. **Đã có** của mục tiêu = Σ số tiền các phân bổ, làm tròn half-up đến đồng **sau khi cộng**. |
 | M8 | **% hoàn thành** = ⌊đã có ÷ đích × 100⌋, được vượt 100. **Còn thiếu** = đích − đã có khi dương; không dương thì "Đã đủ số tiền". |
 | M9 | **Gợi ý nhịp** (chỉ `ACTIVE`, có hạn, chưa đủ): số tháng còn lại = (tháng hạn − tháng hiện tại) + 1, tính cả tháng hạn. Hạn ≥ tháng hiện tại → "Cần thêm khoảng {x} mỗi tháng để kịp hạn.", x = còn thiếu ÷ số tháng còn lại, làm tròn **lên** đến nghìn đồng. Hạn < tháng hiện tại → "Đã quá hạn. Cân nhắc dời hạn hoặc giảm số tiền mục tiêu." |
-| M10 | **Lịch sử tiến độ:** 6 tháng gần nhất (tháng hiện tại và 5 tháng trước), mỗi tháng một điểm = Σ(`percent` **hiện tại** / 100 × giá trị của tài sản tại cuối tháng theo W2–W4 của F-010), làm tròn như M7. Tháng hiện tại là hôm nay, nên điểm cuối = đã có (M7). Tháng trước mốc định giá sớm nhất của các tài sản đã phân bổ thì không có cột. |
+| M10 | **Lịch sử tiến độ:** 6 tháng gần nhất (tháng hiện tại và 5 tháng trước), mỗi tháng một điểm = Σ(`percent` **hiện tại** / 100 × giá trị của tài sản tại cuối tháng theo W2–W4 của F-010), làm tròn như M7. Giá trị và việc có tính tài sản hay không lấy từ `AssetTimeline.valueAt` / `countedAt` (`domain/asset`), không viết lại. Tháng hiện tại là hôm nay, nên điểm cuối = đã có (M7). Tháng trước mốc định giá sớm nhất của các tài sản đã phân bổ thì không có cột. |
 | M11 | **Phân bổ không đổi tổng tài sản:** không phép tính nào của F-007, F-010 đọc `goal_allocation`. **Chưa phân bổ** (S0, G-S1) = tổng tài sản − Σ đã có của mọi mục tiêu, không âm (chặn ở 0 nếu làm tròn làm lệch vài đồng). |
 | M12 | **Thứ tự:** mục tiêu `ACTIVE` theo hạn tăng dần, không có hạn xuống cuối, cùng hạn theo tên (`Collator` tiếng Việt). `PAUSED` / `COMPLETED` theo `status_changed_at` mới nhất trước. Tab Mục tiêu ở S0: theo đã có giảm dần, bằng nhau theo tên. |
 | M13 | Mọi tổng hợp chạy trong `domain`, trên dispatcher nền (`@DefaultDispatcher`), là `Flow`: giá trị tài sản đổi, ngừng / mở lại / xoá tài sản, sửa phân bổ thì mọi màn liên quan tự cập nhật. |
@@ -78,6 +79,8 @@ Khoá chính `(goal_id, asset_id)`; index trên `asset_id`. Không lưu số ti�
 ## Màn hình
 
 Câu chữ lấy từ bản mẫu khi có, đổi theo các quyết định ở Open Questions; "Tài khoản" của bản mẫu đổi thành "Nền tảng". Màu, chữ, khoảng cách lấy từ theme (`CLAUDE.md`). Thẻ truyền `AhaRadius.card`, ô nhập truyền `AhaRadius.input`, sheet là `ModalBottomSheet` màu `surface`. Mọi số tiền qua `MoneyText` / `rememberMoneyFormatter()` (F-009).
+
+**Ẩn số tiền (H4–H6 của F-009):** khi đang ẩn, che đã có, đích, còn thiếu, số tiền trong gợi ý nhịp, "Chưa phân bổ {y} trên tổng {z}", số tiền từng phân bổ (G-S2, S7, S0), "≈ {x}" trong dòng tài sản của G-S4. Không che: mọi %, tên, ngày, số tài sản, chiều cao cột lịch sử. Không che ô đang nhập và số tính thẳng từ ô nhập trong cùng sheet: ô "Số tiền mục tiêu" (G-S3), "≈ {số tiền}" dưới ô % (G-S4, G-S5).
 
 **Thanh tiến độ** (dùng ở G-S1, G-S2): `LinearProgressIndicator` rộng hết hàng, phần đã có màu `primary` (đủ đích thì `gain`), phần còn lại `surfaceVariant`, đầy ở 100% kể cả khi vượt. Trình đọc màn hình đọc "{x}% hoàn thành".
 
@@ -108,7 +111,7 @@ Câu chữ lấy từ bản mẫu khi có, đổi theo các quyết định ở 
 
 **G-S3 — Sheet "Tạo mục tiêu" / "Sửa mục tiêu".** Bản mẫu: `GoalsCreate.dc.html`.
 - Chỉ khi tạo: chip gợi ý "Quỹ khẩn cấp", "Nghỉ hưu", "Tích luỹ dài hạn", "Mua xe" (chạm điền vào ô tên).
-- "Tên mục tiêu" (gợi ý "Ví dụ: Nghỉ hưu sớm") · "Số tiền mục tiêu" (ô số tiền dùng lại của S6, dấu chấm hàng nghìn, bàn phím số) · "Hạn (tuỳ chọn)": chạm mở hộp thoại chọn tháng và năm (hai danh sách cuộn, không cho chọn tháng đã qua theo M2), có nút "Bỏ hạn" · "Mô tả (tuỳ chọn)", nhiều dòng.
+- "Tên mục tiêu" (gợi ý "Ví dụ: Nghỉ hưu sớm") · "Số tiền mục tiêu" (ô số tiền như S6: `AmountVisualTransformation` ở `presentation/asset/form`, dấu chấm hàng nghìn, bàn phím số) · "Hạn (tuỳ chọn)": chạm mở hộp thoại chọn tháng và năm (hai danh sách cuộn, không cho chọn tháng đã qua theo M2), có nút "Bỏ hạn" · "Mô tả (tuỳ chọn)", nhiều dòng.
 - Lỗi (kiểm khi bấm, sau lần đầu cập nhật khi sửa): "Đặt tên cho mục tiêu." · "Tên mục tiêu tối đa 50 ký tự." · "Đã có mục tiêu tên này." · "Nhập số tiền mục tiêu lớn hơn 0." · "Hạn phải từ tháng này trở đi." · "Mô tả tối đa 500 ký tự."
 - Nút "Tạo mục tiêu" / "Lưu". Tạo xong: sheet đóng, mở G-S2 của mục tiêu mới, snackbar "Đã tạo mục tiêu {tên}". Sửa xong: snackbar "Đã lưu mục tiêu".
 - Đóng khi đã sửa → "Bỏ thay đổi?" (Bỏ / Tiếp tục sửa), như S6.
@@ -140,13 +143,13 @@ Câu chữ lấy từ bản mẫu khi có, đổi theo các quyết định ở 
 - "Lưu" ghi mọi thay đổi trong một transaction (0 = gỡ) → snackbar "Đã lưu phân bổ".
 
 **S0 — Tab "Mục tiêu" trong thẻ Phân bổ tài sản (F-007).** Bản mẫu: tab "Mục tiêu" trong `Main.dc.html`.
-- Nút chuyển thành ba tab "Nhóm" | "Nền tảng" | "Mục tiêu".
+- Nút chuyển thành ba tab "Nhóm" | "Nền tảng" | "Mục tiêu": thêm `AllocationTab.GOAL` vào `SingleChoiceSegmentedButtonRow` đang có của `AllocationCard`.
 - Không có thanh chia phần (như tab Nền tảng).
 - Mỗi mục tiêu có đã có > 0 (mọi trạng thái), theo M12: tên; dòng phụ "Đạt {x}% · mục tiêu {đích}"; bên phải đã có và "{x,x}%" trên tổng tài sản; mũi tên. Chạm → G-S2.
 - Dòng cuối "Chưa phân bổ", dòng phụ "Chưa gắn với mục tiêu nào", số tiền (M11) và %; không chạm được, không có mũi tên.
 - Chưa mục tiêu nào có phân bổ: chỉ có dòng "Chưa phân bổ" (100,0%) và dòng gợi ý "Gán tài sản vào mục tiêu ở tab Mục tiêu."
 
-**Điều hướng:** tab Mục tiêu (`goals`) hiện G-S1. G-S2: `goals/{goalId}`, mở từ G-S1, S7 và S0. Nút "Tạo mục tiêu" của G-S6 chuyển sang tab Mục tiêu kèm yêu cầu mở G-S3 (cùng cách F-007 mở mục "Tài sản" của tab Tài sản).
+**Điều hướng:** tab Mục tiêu (`goals`) hiện G-S1. G-S2: `goals/{goalId}`, mở từ G-S1, S7 và S0. Nút "Tạo mục tiêu" của G-S6 chuyển sang tab Mục tiêu kèm yêu cầu mở G-S3, cùng cách F-007 mở mục "Tài sản": một biến `rememberSaveable` trong `AhaNavHost` (như `assetsSection`) rồi `navigateToTopLevel(GOALS)`; G-S1 mở sheet và báo đã xử lý.
 
 ## Tech Stack
 
@@ -170,11 +173,11 @@ app/src/main/java/com/aha/wealth/
                                    GoalRepository
   domain/goal/allocation/        → Allocation, AllocationRules (M5, M6), AllocateUseCase, UpdateAllocationUseCase,
                                    SetAssetAllocationsUseCase (G-S6), GoalProgress (M7, M8), PaceHint (M9),
-                                   GoalHistory (M10, dùng WealthHistory của F-010)
+                                   GoalHistory (M10, dùng AssetTimeline của F-010)
   domain/goal/                   → ObserveGoalsUseCase (G-S1), ObserveGoalDetailUseCase (G-S2), ObserveAssetAllocationsUseCase (S7),
                                    ObserveGoalSharesUseCase (tab S0, M11)
   data/goal/                     → GoalEntity, GoalAllocationEntity, GoalDao, RoomGoalRepository, GoalDataModule
-  core/database/                 → AhaDatabase thêm hai entity, migration, schema
+  core/database/                 → AhaDatabase thêm hai entity, Migration6To7, schema 7.json
   core/navigation/               → route goals/{goalId}; GOALS cắm G-S1 thay ComingSoonScreen
   presentation/goal/             → GoalsScreen (G-S1), GoalDetailScreen (G-S2), GoalFormSheet (G-S3), AllocateSheet (G-S4),
                                    EditAllocationSheet (G-S5), GoalProgressBar, GoalHistoryChart, MonthYearPickerDialog, ViewModel
@@ -228,7 +231,8 @@ Dữ liệu mẫu (hôm nay 05/12/2026, dựng trong test): Sổ tiết kiệm A
 **Mục tiêu**
 - [ ] Tab Mục tiêu khi chưa có mục tiêu → "Chưa có mục tiêu nào" và "Tạo mục tiêu đầu tiên".
 - [ ] Tạo "Quỹ khẩn cấp", 200.000.000 ₫, hạn 06/2027 → mở G-S2, snackbar "Đã tạo mục tiêu Quỹ khẩn cấp", dòng hạn "Hạn 06/2027 · còn 6 tháng".
-- [ ] Tạo mục tiêu tên "quỹ khẩn cấp" → "Đã có mục tiêu tên này."; hạn 11/2026 → "Hạn phải từ tháng này trở đi."
+- [ ] Tạo mục tiêu tên "quỹ khẩn cấp" → "Đã có mục tiêu tên này.".
+- [ ] Hộp thoại chọn tháng không có 11/2026 trở về trước. `CreateGoalUseCase` với hạn 11/2026 → lỗi hạn, màn hiện "Hạn phải từ tháng này trở đi." (test domain + ViewModel, vì bộ chọn không cho chọn tháng đã qua).
 
 **Phân bổ và tiến độ**
 - [ ] Phân bổ 60% Sổ tiết kiệm A và 100% Quỹ mở B → G-S2 hiện đã có 170.000.000 ₫, "trên mục tiêu 200.000.000 ₫ · 85%", "Còn thiếu 30.000.000 ₫", "Cần thêm khoảng 4.286.000 ₫ mỗi tháng để kịp hạn."
@@ -248,8 +252,9 @@ Dữ liệu mẫu (hôm nay 05/12/2026, dựng trong test): Sổ tiết kiệm A
 - [ ] G-S1 thẻ tóm tắt "Đã phân bổ cho mục tiêu 50,7% tổng tài sản", "Chưa phân bổ 165.000.000 ₫ trên tổng 335.000.000 ₫…".
 
 **Chung**
+- [ ] Bật ẩn số tiền → G-S2 hiện "•••••• ₫" ở đã có, đích, còn thiếu, gợi ý nhịp và từng phân bổ; % hoàn thành vẫn hiện; ô "Số tiền mục tiêu" khi sửa vẫn hiện số thật.
 - [ ] Lịch sử tiến độ có tối đa 6 cột, cột cuối khớp % hiện tại, ghi chú "Tính theo phân bổ hiện tại."
-- [ ] Database lên version mới, có migration, schema và test migration; file backup (F-017) mang theo mục tiêu và phân bổ.
+- [ ] Database lên version 7, có migration, schema và test migration; file backup (F-017) mang theo mục tiêu và phân bổ.
 - [ ] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
 - [ ] Đã kiểm trên máy thật ở chế độ sáng và tối (bản mẫu là HTML; G-S5, G-S6, hộp thoại chọn tháng không có bản mẫu).
 

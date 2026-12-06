@@ -166,6 +166,7 @@ Thang bội số 4dp.
 | | | | `size.bottomNavHeight` | 80dp |
 | | | | `size.chartHeight` | 100dp (biểu đồ đường lịch sử định giá) |
 | | | | `size.trendChartHeight` | 140dp (biểu đồ biến động tổng tài sản ở Tổng quan) |
+| | | | `size.progressBarHeight` | 8dp (thanh tiến độ mục tiêu) |
 | | | | `size.chartDot` | 6dp (chấm mỗi mốc, có viền `surface` rộng `size.chartStroke`) |
 
 **Độ nổi:** ưu tiên phân lớp bằng màu nền (`background` → `surface` → `surfaceContainer`) thay vì đổ bóng. `level0` 0dp (mặc định cho thẻ), `level1` 1dp, `level2` 3dp (FAB, bottom sheet), `level3` 6dp (dialog).

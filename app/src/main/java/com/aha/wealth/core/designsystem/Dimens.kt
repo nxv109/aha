@@ -44,5 +44,6 @@ object AhaSize {
     val chartSegmentGap: Dp = 2.dp
     val chartHeight: Dp = 100.dp
     val trendChartHeight: Dp = 140.dp
+    val progressBarHeight: Dp = 8.dp
     val chartDot: Dp = 6.dp
 }

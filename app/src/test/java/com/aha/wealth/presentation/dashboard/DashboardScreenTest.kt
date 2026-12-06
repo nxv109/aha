@@ -22,6 +22,10 @@ import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.DashboardSample
 import com.aha.wealth.domain.dashboard.TotalChange
+import com.aha.wealth.domain.goal.GoalShare
+import com.aha.wealth.domain.goal.GoalShares
+import com.aha.wealth.domain.goal.allocation.Progress
+import com.aha.wealth.domain.goal.storedGoal
 import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.domain.history.WealthHistorySample
 import com.aha.wealth.domain.stale.StaleSummary
@@ -65,6 +69,7 @@ class DashboardScreenTest {
 
     private val openedCategories = mutableListOf<String>()
     private val pickedTabs = mutableListOf<AllocationTab>()
+    private val openedGoals = mutableListOf<String>()
     private val openedPlatforms = mutableListOf<String>()
     private var totalClicks = 0
     private var quickUpdateClicks = 0
@@ -84,6 +89,7 @@ class DashboardScreenTest {
                     onOpenQuickUpdate = { quickUpdateClicks++ },
                     onOpenSettings = { settingsClicks++ },
                     onSelectPeriod = { pickedPeriods += it },
+                    onOpenGoal = { openedGoals += it },
                 )
             }
         }
@@ -169,7 +175,7 @@ class DashboardScreenTest {
         composeRule.onNodeWithText("Phân bổ tài sản").performScrollTo().assertIsDisplayed()
         composeRule.onNode(hasText("Nhóm") and isSelectable()).assertIsSelected()
         composeRule.onNode(hasText("Nền tảng") and isSelectable()).assertIsNotSelected()
-        assertEquals(2, composeRule.onAllNodes(isSelectable()).fetchSemanticsNodes().size)
+        assertEquals(3, composeRule.onAllNodes(isSelectable()).fetchSemanticsNodes().size)
         val rows =
             composeRule
                 .onAllNodes(hasClickAction() and hasText("tài sản", substring = true) and !hasText("Tổng tài sản"))
@@ -202,6 +208,31 @@ class DashboardScreenTest {
         composeRule.onNode(hasText("Nền tảng") and isSelectable()).performClick()
 
         assertEquals(listOf("gold"), openedCategories)
+        assertEquals(listOf(AllocationTab.PLATFORM), pickedTabs)
+    }
+
+    @Test
+    fun theGoalTabListsTheGoalsAndOpensOne() {
+        val shares =
+            GoalShares(
+                listOf(
+                    GoalShare(
+                        storedGoal(),
+                        Progress(BigDecimal("170000000"), 85, BigDecimal("30000000")),
+                        BigDecimal("54.0"),
+                    ),
+                ),
+                BigDecimal("145000000"),
+                BigDecimal("46.0"),
+            )
+        show(DashboardUiState.Content(DashboardSample.dashboard(), AllocationTab.GOAL, goalShares = shares))
+
+        composeRule.onNode(hasText("Mục tiêu") and isSelectable()).assertIsSelected()
+        composeRule.onNodeWithTag("allocation_bar").assertDoesNotExist()
+        composeRule.onNodeWithText("Quỹ khẩn cấp").performScrollTo().performClick()
+        composeRule.onNode(hasText("Nền tảng") and isSelectable()).performClick()
+
+        assertEquals(listOf("emergency"), openedGoals)
         assertEquals(listOf(AllocationTab.PLATFORM), pickedTabs)
     }
 
