@@ -184,8 +184,8 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 - `InMemoryGoalRepository` (test) cho các test domain và ViewModel sau.
 
 **Acceptance criteria:**
-- [ ] `RoomGoalRepositoryTest`: ghi rồi đọc lại đủ trường (kể cả `targetMonth = null`, mô tả `null`); `delete` xoá cả phân bổ; `replaceAssetAllocations` với 0 thì gỡ.
-- [ ] Hilt dựng được graph: một test Hilt có sẵn (ví dụ `DashboardFlowTest`) vẫn xanh.
+- [x] `RoomGoalRepositoryTest`: ghi rồi đọc lại đủ trường (kể cả `targetMonth = null`, mô tả `null`); `delete` xoá cả phân bổ; `replaceAssetAllocations` với 0 thì gỡ.
+- [x] Hilt dựng được graph: một test Hilt có sẵn (ví dụ `DashboardFlowTest`) vẫn xanh.
 
 **Verification:** cổng đầy đủ.
 
@@ -195,8 +195,13 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 
 **Estimated scope:** M.
 
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 820 test; độ phủ 98,5% dòng, 93,9% nhánh; lint 7 cảnh báo có sẵn. Các test luồng Hilt có sẵn vẫn xanh với `GoalDataModule`.
+- Test repository xanh ngay vì viết cùng code. Đã thử bỏ phần giữ `created_at`: 2 test đỏ, rồi trả lại.
+- `GoalAllocation` của domain không mang thời điểm; `RoomGoalRepository` giữ `created_at` cũ khi đổi %, và giữ `updated_at` cũ khi `replaceAssetAllocations` không đổi % của dòng đó.
+- `InMemoryGoalRepository` không xoá phân bổ khi xoá tài sản (không biết bảng tài sản): use case đọc phải bỏ qua phân bổ trỏ tới tài sản không còn (T7, T8).
+
 ### Checkpoint: Nền
-- [ ] Cổng xanh; database version 7; chưa có thay đổi nào người dùng thấy.
+- [x] Cổng xanh; database version 7; chưa có thay đổi nào người dùng thấy.
 
 ### Phase 2: Use case
 
