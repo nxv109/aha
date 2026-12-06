@@ -228,6 +228,7 @@
     "chartStroke": { "$value": "2dp" },
     "chartSegmentGap": { "$value": "2dp" },
     "chartHeight": { "$value": "100dp" },
+    "trendChartHeight": { "$value": "140dp" },
     "chartDot": { "$value": "6dp" }
   },
   "motion": {

@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.asset.detail
 
+import com.aha.wealth.core.designsystem.ChartPoint
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import java.math.BigDecimal
@@ -8,17 +9,12 @@ import java.time.LocalDate
 
 /** The history chart of S7: points in 0..1 (x by date, y by value), and the ends for the screen reader. */
 data class ValuationChartModel(
-    val points: List<Point>,
+    val points: List<ChartPoint>,
     val firstDate: LocalDate,
     val lastDate: LocalDate,
     val firstValue: BigDecimal,
     val lastValue: BigDecimal,
 ) {
-    data class Point(
-        val x: Float,
-        val y: Float,
-    )
-
     companion object {
         private const val MIDDLE = 0.5f
 
@@ -45,7 +41,7 @@ data class ValuationChartModel(
             val range = values.max() - min
             val points =
                 sorted.zip(values) { valuation, value ->
-                    Point(
+                    ChartPoint(
                         x =
                             if (days ==
                                 0L
