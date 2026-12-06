@@ -168,10 +168,10 @@ Cổng xanh, 658 test, độ phủ dòng 99,1 %, nhánh 94,2 %, lint 6 cảnh b�
 - Cập nhật 9 chỗ dựng use case trong test (đồng hồ cố định ở `testToday`).
 
 **Acceptance criteria:**
-- [ ] Use case trên dữ liệu mẫu của spec (hôm nay 05/12/2026): chỉ "Quỹ trái phiếu D" có `staleDays = 38`; "Trái phiếu E" (46 ngày, ngưỡng 365) và hai tài sản còn lại là `null`.
-- [ ] Đổi ngưỡng của nhóm trong repository giả thì lần phát kế tiếp tính lại (S5); thêm mốc mới hơn thì hết cũ, thêm mốc cũ hơn thì không đổi (S3).
-- [ ] UI: dòng S4 có "Số liệu cũ 38 ngày" nằm trong nhãn gộp của dòng; dòng không cũ không có. S8 và S3 dùng chung `AssetRow` (một test cho mỗi màn).
-- [ ] Test F-002 / F-007 hiện có vẫn xanh.
+- [x] Use case trên dữ liệu mẫu của spec (hôm nay 05/12/2026): chỉ "Quỹ trái phiếu D" có `staleDays = 38`; "Trái phiếu E" (46 ngày, ngưỡng 365) và hai tài sản còn lại là `null`.
+- [x] Đổi ngưỡng của nhóm trong repository giả thì lần phát kế tiếp tính lại (S5); thêm mốc mới hơn thì hết cũ, thêm mốc cũ hơn thì không đổi (S3).
+- [x] UI: dòng S4 có "Số liệu cũ 38 ngày" nằm trong nhãn gộp của dòng; dòng không cũ không có. S8 và S3 dùng chung `AssetRow` (một test cho mỗi màn).
+- [x] Test F-002 / F-007 hiện có vẫn xanh.
 
 **Verification:** cổng đầy đủ.
 
@@ -180,6 +180,14 @@ Cổng xanh, 658 test, độ phủ dòng 99,1 %, nhánh 94,2 %, lint 6 cảnh b�
 **Files likely touched:** `domain/asset/ObserveAssetsUseCase.kt`, `presentation/stale/StaleBadge.kt` (mới), `presentation/asset/list/AssetGroupCard.kt`, `res/values/strings.xml`. Test: `ObserveAssetsUseCaseTest`, `AssetListScreenTest`, `CategoryAssetsScreenTest`, `PlatformDetailScreenTest`, và các test dựng `ObserveAssetsUseCase`.
 
 **Estimated scope:** M
+
+**Kết quả (2026-12-06):**
+- `ObserveAssetsUseCase` nhận `Clock`, `ZoneId`; "hôm nay" lấy ở mỗi lần phát. `AssetListItem.staleDays` tính bằng `StaleRule` theo ngưỡng của nhóm; nhóm không có trong danh sách dùng `AssetCategory.unknown` (35).
+- `StaleBadge` (`presentation/stale`): icon `Warning` cỡ `AhaSize.iconSm` và chữ "Số liệu cũ {N} ngày" `labelMedium` đậm vừa (12sp như bản mẫu), màu `warning`. Nằm dưới dòng phụ của `AssetRow`, nên S4, S8, S3 cùng có, và nằm trong nhãn gộp của dòng.
+- Test use case trên dữ liệu mẫu của spec (hôm nay 05/12/2026): chỉ "Quỹ trái phiếu D" có 38; hạ ngưỡng Trái phiếu thì "Trái phiếu E" có 46; mốc cũ hơn không đổi, mốc mới hơn xoá dấu; tài sản đã ngừng không có dấu.
+- 7 file test khác dựng `ObserveAssetsUseCase` được thêm `fixedAssetClock`, `testZone`.
+
+Cổng xanh, 665 test, độ phủ dòng 99,1 %, nhánh 94,3 %, lint 6 cảnh báo như trước.
 
 #### Task 4: Dấu trên dòng của màn cập nhật nhanh
 

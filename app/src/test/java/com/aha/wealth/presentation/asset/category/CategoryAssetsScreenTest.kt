@@ -1,6 +1,8 @@
 package com.aha.wealth.presentation.asset.category
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -60,6 +62,16 @@ class CategoryAssetsScreenTest {
         composeRule.onNodeWithText("Đã ngừng theo dõi", substring = true).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Thêm tài sản").assertDoesNotExist()
         assertEquals(listOf("sav"), opened)
+    }
+
+    @Test
+    fun aStaleAssetOfTheGroupReadsItsAge() {
+        val stale = deposit.copy(items = deposit.items.map { it.copy(staleDays = 38) })
+        show(CategoryAssetsUiState.Loaded(stale.category, stale))
+
+        composeRule
+            .onNode(hasClickAction() and hasText("Sổ tiết kiệm 12 tháng") and hasText("Số liệu cũ 38 ngày"))
+            .assertExists()
     }
 
     @Test

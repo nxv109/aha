@@ -9,8 +9,10 @@ import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.ArchivePlatformUseCase
 import com.aha.wealth.domain.platform.DeletePlatformUseCase
 import com.aha.wealth.domain.platform.FakePlatformUsageReader
@@ -56,7 +58,7 @@ class PlatformDetailViewModelTest {
     ) = PlatformDetailViewModel(
         SavedStateHandle(mapOf(PlatformRoutes.ARG_ID to "m")),
         ObservePlatformDetailUseCase(repository, reader),
-        ObserveAssetsUseCase(assets, repository, InMemoryAssetCategoryRepository()),
+        ObserveAssetsUseCase(assets, repository, InMemoryAssetCategoryRepository(), fixedAssetClock, testZone),
         ArchivePlatformUseCase(repository, reader, clock),
         RestorePlatformUseCase(repository, clock),
         DeletePlatformUseCase(repository, reader),

@@ -6,6 +6,7 @@ import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testNow
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample.day
@@ -42,6 +43,8 @@ class TotalChangeTest {
                     assetRepository,
                     platforms,
                     InMemoryAssetCategoryRepository(DefaultAssetCategories.all),
+                    fixedAssetClock,
+                    testZone,
                 ),
                 platforms,
                 ObserveChangeBaselineUseCase(quickUpdateRepository, assetRepository, testZone),

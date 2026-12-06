@@ -2,6 +2,8 @@ package com.aha.wealth.presentation.platform.detail
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -130,6 +132,18 @@ class PlatformDetailScreenTest {
         composeRule.onNodeWithText("Tổng giá trị").assertIsDisplayed()
         composeRule.onNodeWithText("0 ₫").assertIsDisplayed()
         composeRule.onNodeWithText("Chưa có tài sản").assertIsDisplayed()
+    }
+
+    @Test
+    fun aStaleAssetOfThePlatformReadsItsAge() {
+        val stale = assetItem("a", "Ví chính", "2000000").copy(staleDays = 40)
+        val group = AssetGroup(defaultCategory("cash"), listOf(stale), BigDecimal("2000000"), BigDecimal("100.0"))
+        show(loaded().copy(assets = AssetOverview(1, BigDecimal("2000000"), listOf(group), emptyList())))
+
+        composeRule
+            .onNode(hasClickAction() and hasText("Ví chính") and hasText("Số liệu cũ 40 ngày"))
+            .performScrollTo()
+            .assertExists()
     }
 
     @Test

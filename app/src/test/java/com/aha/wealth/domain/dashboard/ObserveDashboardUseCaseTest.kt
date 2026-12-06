@@ -7,6 +7,7 @@ import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample.day
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
@@ -38,7 +39,7 @@ class ObserveDashboardUseCaseTest {
         val platformRepository = InMemoryPlatformRepository(platforms)
         val useCase =
             ObserveDashboardUseCase(
-                ObserveAssetsUseCase(assetRepository, platformRepository, categories),
+                ObserveAssetsUseCase(assetRepository, platformRepository, categories, fixedAssetClock, testZone),
                 platformRepository,
                 ObserveChangeBaselineUseCase(InMemoryQuickUpdateRepository(assetRepository), assetRepository, testZone),
                 StandardTestDispatcher(testScheduler),

@@ -79,6 +79,7 @@
     <string name="asset_row_platform_quantity">%1$s · %2$s %3$s</string>
     <string name="asset_stopped_header">Đã ngừng theo dõi (%1$d)</string>
     <string name="asset_stopped_on">Đã ngừng %1$s</string>
+    <string name="stale_badge" tools:ignore="PluralsCandidate">Số liệu cũ %1$d ngày</string>
     <string name="asset_category_cash">Tiền mặt</string>
     <string name="asset_category_deposit">Tiền gửi</string>
     <string name="asset_category_gold">Vàng</string>

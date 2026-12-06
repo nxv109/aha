@@ -33,6 +33,7 @@ import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.categoryColor
 import com.aha.wealth.presentation.asset.label
 import com.aha.wealth.presentation.asset.labelRes
+import com.aha.wealth.presentation.stale.StaleBadge
 
 private val transparentRow
     @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
@@ -95,6 +96,7 @@ internal fun AssetRow(
             Column {
                 Text(details)
                 if (stoppedAt != null) Text(stringResource(R.string.asset_stopped_on, AssetFormat.dateOf(stoppedAt)))
+                item.staleDays?.let { StaleBadge(it) }
             }
         },
         trailingContent = { MoneyText(amount = item.current.value, style = MaterialTheme.typography.bodyLarge) },
