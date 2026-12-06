@@ -135,11 +135,11 @@ Cổng xanh, 650 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh b�
 **Description:** `StaleRule.staleDays(status, currentDate, thresholdDays, today)` và `StaleSummary(count, value, percent)` với `StaleSummary.of(items, total)`. Hàm `of` trả `null` khi `n = 0`, và % là 0,0 khi tổng bằng 0.
 
 **Acceptance criteria:**
-- [ ] Unit test các trường hợp sau:
+- [x] Unit test các trường hợp sau:
   - S2 ở biên: tuổi 35 / 36 với ngưỡng 35; 365 / 366 với ngưỡng 365;
   - `STOPPED` không bao giờ cũ;
   - mốc hôm nay có tuổi 0.
-- [ ] S4: 60.000.000 / 1.318.500.000 → 4,6%; tổng 0 → 0,0; không có tài sản cũ → `null`.
+- [x] S4: 60.000.000 / 1.318.500.000 → 4,6%; tổng 0 → 0,0; không có tài sản cũ → `null`.
 
 **Verification:** cổng đầy đủ.
 
@@ -149,8 +149,14 @@ Cổng xanh, 650 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh b�
 
 **Estimated scope:** S
 
+**Kết quả (2026-12-06):**
+- `StaleRule.ageDays(currentDate, today)` (S1) và `StaleRule.staleDays(status, currentDate, thresholdDays, today)` (S2): chỉ tài sản `TRACKED` có tuổi lớn hơn ngưỡng mới cũ.
+- `StaleSummary.of(staleValues, total)` (S4) nhận giá trị hiện tại của các tài sản cũ: không có thì `null`; % qua `SharePercent`, tổng bằng 0 thì 0,0.
+
+Cổng xanh, 658 test, độ phủ dòng 99,1 %, nhánh 94,2 %, lint 6 cảnh báo như trước.
+
 ### Checkpoint: Nền (sau Task 1–2)
-- [ ] Cổng xanh, độ phủ `domain` + `data` đạt.
+- [x] Cổng xanh, độ phủ `domain` + `data` đạt (sau Task 2: 658 test, dòng 99,1 %, nhánh 94,2 %).
 
 ### Phase 2: Dấu và dải
 
