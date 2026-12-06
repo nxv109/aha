@@ -86,11 +86,11 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 **Description:** Chuyển thân của `RoomPlatformUsageReader.holdingsOf` thành `PlatformHoldings.of(assets: List<AssetWithValue>, categories: Map<String, AssetCategory>)` (companion trong `domain/platform`). `RoomPlatformUsageReader` gọi hàm này. Hành vi không đổi.
 
 **Acceptance criteria:**
-- [ ] Unit test `PlatformHoldings.of` kiểm ba trường hợp:
+- [x] Unit test `PlatformHoldings.of` kiểm ba trường hợp:
   - hai nhóm khác giá trị;
   - hai nhóm bằng giá trị thì xếp theo `sortOrder` (Cổ phiếu trước ETF);
   - nhóm không có trong map thì là `AssetCategory.unknown`; danh sách rỗng cho tổng 0, 0 tài sản.
-- [ ] `RoomPlatformUsageReaderTest`, `PlatformListScreenTest` xanh mà không phải sửa.
+- [x] `RoomPlatformUsageReaderTest`, `PlatformListScreenTest` xanh mà không phải sửa.
 
 **Verification:** cổng đầy đủ (`spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`).
 
@@ -99,6 +99,8 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 **Files likely touched:** `domain/platform/PlatformUsageReader.kt`, `data/asset/RoomPlatformUsageReader.kt`, `test/.../domain/platform/PlatformHoldingsTest.kt` (mới).
 
 **Estimated scope:** S
+
+**Kết quả (2026-12-06):** `PlatformHoldings.of(assets, categories)` nằm trong `domain/platform`, `RoomPlatformUsageReader` gọi nó. 3 test mới; cổng xanh, 584 test, độ phủ dòng 99,0 %, nhánh 93,8 %, lint 6 cảnh báo như trước.
 
 #### Task 2: Domain dashboard (D1–D6) và `@DefaultDispatcher`
 
