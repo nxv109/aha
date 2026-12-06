@@ -36,6 +36,7 @@ fun AhaNavHost(
             DashboardRoute(
                 onAddAsset = { navController.navigate(AssetRoutes.ADD) },
                 onOpenCategory = { navController.navigate(AssetRoutes.category(it)) },
+                onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
             )
         }
         composable(TopLevelDestination.ASSETS.route) {

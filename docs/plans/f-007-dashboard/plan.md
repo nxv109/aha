@@ -105,7 +105,7 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 #### Task 2: Domain dashboard (D1–D6) và `@DefaultDispatcher`
 
 **Description:** Thêm các phần sau, theo D1–D6 (chưa có D7):
-- `Dashboard`: `total`, `lastValuationDate: LocalDate?`, `byCategory: List<AssetGroup>`, `byPlatform: List<PlatformShare>`, `isEmpty`, `hasStoppedOnly`.
+- `Dashboard`: `total`, `lastValuationDate: LocalDate?`, `byCategory: List<AssetGroup>`, `byPlatform: List<PlatformListItem>` (Task 10 bỏ `PlatformShare` để dùng lại dòng S1), `isEmpty`, `hasStoppedOnly`.
 - `PlatformShare`: `platform`, `holdings`, `sharePercent`.
 - `ObserveDashboardUseCase`.
 - Qualifier `@DefaultDispatcher` và provider trong `CoreModule`.
@@ -349,13 +349,13 @@ Cổng xanh, 634 test.
 **Description:** Tab Nền tảng dùng `PlatformRow(showChevron = true)`, không có thanh chia phần. Chạm một dòng thì mở S3.
 
 **Acceptance criteria:**
-- [ ] UI:
+- [x] UI:
   - Vietcombank "1 tài sản · Tiền gửi" 63,5%;
   - TCBS 100.000.000 ₫ "2 tài sản · Cổ phiếu, ETF" 31,7%;
   - Két nhà 4,8%;
   - không có thanh chia phần; đúng hai tab.
-- [ ] S1 không đổi: `PlatformListScreenTest` xanh.
-- [ ] Luồng Hilt: S0 → tab Nền tảng → "TCBS" → S3 → quay lại, tab vẫn là Nền tảng.
+- [x] S1 không đổi: `PlatformListScreenTest` xanh.
+- [x] Luồng Hilt: S0 → tab Nền tảng → "TCBS" → S3 → quay lại, tab vẫn là Nền tảng.
 
 **Verification:** cổng đầy đủ.
 
@@ -364,6 +364,14 @@ Cổng xanh, 634 test.
 **Files likely touched:** `presentation/platform/list/PlatformRow.kt`, `presentation/dashboard/AllocationCard.kt`, `AhaNavHost.kt`. Test: Screen, flow.
 
 **Estimated scope:** S
+
+**Kết quả (2026-12-06):**
+- Tab Nền tảng dùng lại `PlatformRow` của S1 với tham số mới `showChevron = true`, không có thanh chia phần. Chạm một dòng thì mở S3 (`PlatformRoutes.detail`).
+- `Dashboard.byPlatform` giờ là `List<PlatformListItem>`, kiểu S1 đang dùng; `PlatformShare` bị bỏ vì trùng với kiểu này.
+- S1 không đổi: `PlatformListScreenTest` vẫn xanh vì `showChevron` mặc định là `false`.
+- Test luồng: S0 → tab Nền tảng → "TCBS" → S3 → quay lại, tab vẫn là Nền tảng.
+
+Cổng xanh, 636 test, độ phủ dòng 99,1 %, nhánh 94,1 %, lint 6 cảnh báo như trước.
 
 #### Task 11: Chạm tổng tài sản → tab Tài sản, mục "Tài sản"
 

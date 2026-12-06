@@ -58,6 +58,7 @@ class DashboardScreenTest {
 
     private val openedCategories = mutableListOf<String>()
     private val pickedTabs = mutableListOf<AllocationTab>()
+    private val openedPlatforms = mutableListOf<String>()
 
     private fun show(state: DashboardUiState) {
         composeRule.setContent {
@@ -67,6 +68,7 @@ class DashboardScreenTest {
                     onAddAsset = { addClicks++ },
                     onOpenCategory = { openedCategories += it },
                     onSelectTab = { pickedTabs += it },
+                    onOpenPlatform = { openedPlatforms += it },
                 )
             }
         }
@@ -173,6 +175,29 @@ class DashboardScreenTest {
 
         assertEquals(listOf("gold"), openedCategories)
         assertEquals(listOf(AllocationTab.PLATFORM), pickedTabs)
+    }
+
+    @Test
+    fun thePlatformTabListsEachPlatformWithItsGroupsAndNoBar() {
+        show(DashboardUiState.Content(DashboardSample.dashboard(), AllocationTab.PLATFORM))
+
+        composeRule.onNode(hasText("Nền tảng") and isSelectable()).assertIsSelected()
+        composeRule.onNodeWithTag("allocation_bar").assertDoesNotExist()
+        val rows =
+            composeRule
+                .onAllNodes(hasClickAction() and hasText("tài sản", substring = true))
+                .fetchSemanticsNodes()
+                .map { node -> node.config[SemanticsProperties.Text].joinToString(" | ") }
+        assertEquals(
+            listOf(
+                "Vietcombank | 1 tài sản · Tiền gửi | 200.000.000\u00A0₫ | 63,5%",
+                "TCBS | 2 tài sản · Cổ phiếu, ETF | 100.000.000\u00A0₫ | 31,7%",
+                "Két nhà | 1 tài sản · Vàng | 15.000.000\u00A0₫ | 4,8%",
+            ),
+            rows,
+        )
+        composeRule.onNode(hasClickAction() and hasText("TCBS")).performScrollTo().performClick()
+        assertEquals(listOf("tcbs"), openedPlatforms)
     }
 
     @Test

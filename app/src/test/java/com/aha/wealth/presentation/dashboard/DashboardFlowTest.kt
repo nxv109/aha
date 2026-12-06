@@ -165,4 +165,35 @@ class DashboardFlowTest {
         waitFor(hasText("Phân bổ tài sản"))
         composeRule.onNode(hasText("Nhóm") and isSelectable()).assertIsSelected()
     }
+
+    @Test
+    fun aPlatformRowOpensItsDetailAndBackKeepsThePlatformTab() {
+        runBlocking {
+            assets.create(
+                storedAsset("sav", "Sổ tiết kiệm 12 tháng", platformId = "vcb")
+                    .copy(categoryId = "deposit", valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null),
+                Valuation(
+                    "sav-v",
+                    "sav",
+                    today,
+                    null,
+                    null,
+                    BigDecimal("200000000"),
+                    "VND",
+                    ValuationSource.MANUAL,
+                    1L,
+                ),
+            )
+        }
+        waitFor(hasText("Phân bổ tài sản"))
+        composeRule.onNode(hasText("Nền tảng") and isSelectable()).performScrollTo().performClick()
+        composeRule.onNode(hasClickAction() and hasText("Vietcombank")).performScrollTo().performClick()
+
+        waitFor(hasText("Ngân hàng"))
+        composeRule.onNodeWithText("Phân bổ tài sản").assertDoesNotExist()
+
+        pressBack()
+        waitFor(hasText("Phân bổ tài sản"))
+        composeRule.onNode(hasText("Nền tảng") and isSelectable()).assertIsSelected()
+    }
 }

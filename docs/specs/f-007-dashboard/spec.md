@@ -111,7 +111,7 @@ Thêm vào cấu trúc của spec F-001 và F-002:
 ```
 app/src/main/java/com/aha/wealth/
   core/common/                     → Qualifier @DefaultDispatcher và provider Dispatchers.Default trong CoreModule (D6)
-  domain/dashboard/                → Dashboard, PlatformShare, TotalChange, ObserveDashboardUseCase (D1–D7)
+  domain/dashboard/                → Dashboard, TotalChange, ObserveDashboardUseCase (D1–D7); dòng nền tảng dùng lại PlatformListItem
   data/asset/, data/quickupdate/   → hai truy vấn đọc của D7 (giá trị tại ngày t, lượt cập nhật nhanh gần nhất)
   presentation/dashboard/          → DashboardScreen, DashboardViewModel, AllocationCard, AllocationBar, DashboardEmpty
   presentation/asset/category/     → CategoryAssetsScreen, CategoryAssetsViewModel (S8), cạnh CategoryPickerScreen

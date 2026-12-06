@@ -7,6 +7,7 @@ import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.SharePercent
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformHoldings
+import com.aha.wealth.domain.platform.PlatformListItem
 import com.aha.wealth.domain.platform.PlatformRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -17,8 +18,8 @@ import java.util.Locale
 import javax.inject.Inject
 
 /** D4: largest value first; equal values by Vietnamese name order. */
-private val largestFirstThenName: Comparator<PlatformShare> =
-    compareByDescending<PlatformShare> { it.holdings.totalValue }
+private val largestFirstThenName: Comparator<PlatformListItem> =
+    compareByDescending<PlatformListItem> { it.holdings.totalValue }
         .thenBy(Collator.getInstance(Locale.forLanguageTag("vi-VN"))) { it.platform.name }
 
 /** D1–D7 of F-007, from the same overview the asset list shows, so S0 and S4 never disagree. */
@@ -43,7 +44,7 @@ class ObserveDashboardUseCase @Inject constructor(
     private fun platformSharesOf(
         overview: AssetOverview,
         platformList: List<Platform>,
-    ): List<PlatformShare> {
+    ): List<PlatformListItem> {
         val categories = overview.groups.associate { it.categoryId to it.category }
         val byId = platformList.associateBy { it.id }
         return overview.tracked
@@ -52,7 +53,7 @@ class ObserveDashboardUseCase @Inject constructor(
             .mapNotNull { (platformId, assets) ->
                 byId[platformId]?.let { platform ->
                     val holdings = PlatformHoldings.of(assets, categories)
-                    PlatformShare(platform, holdings, SharePercent.of(holdings.totalValue, overview.total))
+                    PlatformListItem(platform, holdings, SharePercent.of(holdings.totalValue, overview.total))
                 }
             }.sortedWith(largestFirstThenName)
     }

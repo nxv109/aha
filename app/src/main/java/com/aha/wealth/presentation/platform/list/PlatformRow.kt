@@ -1,8 +1,11 @@
 package com.aha.wealth.presentation.platform.list
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
@@ -17,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.platform.PlatformHoldings
 import com.aha.wealth.domain.platform.PlatformListItem
@@ -32,6 +36,7 @@ private val transparentRow
 internal fun PlatformRow(
     item: PlatformListItem,
     onClick: () -> Unit,
+    showChevron: Boolean = false,
 ) {
     val platform = item.platform
     ListItem(
@@ -43,13 +48,25 @@ internal fun PlatformRow(
         headlineContent = { Text(platform.name) },
         supportingContent = { Text(holdingsSummary(item.holdings)) },
         trailingContent = {
-            Column(horizontalAlignment = Alignment.End) {
-                MoneyText(amount = item.holdings.totalValue, style = MaterialTheme.typography.bodyLarge)
-                item.sharePercent?.let {
-                    Text(
-                        text = stringResource(R.string.asset_share_percent, AssetFormat.percent(it)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            ) {
+                Column(horizontalAlignment = Alignment.End) {
+                    MoneyText(amount = item.holdings.totalValue, style = MaterialTheme.typography.bodyLarge)
+                    item.sharePercent?.let {
+                        Text(
+                            text = stringResource(R.string.asset_share_percent, AssetFormat.percent(it)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (showChevron) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

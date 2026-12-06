@@ -41,6 +41,7 @@ import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.categoryColor
 import com.aha.wealth.presentation.asset.label
+import com.aha.wealth.presentation.platform.list.PlatformRow
 
 /** "Phân bổ tài sản": the Nhóm | Nền tảng switch, then the bar and group rows, or the platform rows. */
 @Composable
@@ -49,6 +50,7 @@ internal fun AllocationCard(
     tab: AllocationTab,
     onSelectTab: (AllocationTab) -> Unit,
     onOpenCategory: (String) -> Unit,
+    onOpenPlatform: (String) -> Unit,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -67,7 +69,7 @@ internal fun AllocationCard(
             TabSwitch(tab, onSelectTab)
             when (tab) {
                 AllocationTab.CATEGORY -> CategoryShares(dashboard, onOpenCategory)
-                AllocationTab.PLATFORM -> Unit
+                AllocationTab.PLATFORM -> PlatformShares(dashboard, onOpenPlatform)
             }
         }
     }
@@ -114,6 +116,20 @@ private fun CategoryShares(
         dashboard.byCategory.forEach { group ->
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             CategoryRow(group, onClick = { onOpenCategory(group.categoryId) })
+        }
+    }
+}
+
+/** No bar here: colours belong to groups, not platforms. */
+@Composable
+private fun PlatformShares(
+    dashboard: Dashboard,
+    onOpenPlatform: (String) -> Unit,
+) {
+    Column {
+        dashboard.byPlatform.forEach { item ->
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            PlatformRow(item, onClick = { onOpenPlatform(item.platform.id) }, showChevron = true)
         }
     }
 }

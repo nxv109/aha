@@ -37,6 +37,7 @@ fun DashboardRoute(
     onAddAsset: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenCategory: (String) -> Unit = {},
+    onOpenPlatform: (String) -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -45,6 +46,7 @@ fun DashboardRoute(
         onAddAsset = onAddAsset,
         modifier = modifier,
         onOpenCategory = onOpenCategory,
+        onOpenPlatform = onOpenPlatform,
         onSelectTab = viewModel::selectTab,
     )
 }
@@ -57,6 +59,7 @@ fun DashboardScreen(
     modifier: Modifier = Modifier,
     onOpenCategory: (String) -> Unit = {},
     onSelectTab: (AllocationTab) -> Unit = {},
+    onOpenPlatform: (String) -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -64,7 +67,7 @@ fun DashboardScreen(
             when (state) {
                 DashboardUiState.Loading -> Unit
                 is DashboardUiState.Empty -> DashboardEmpty(state.stoppedOnly, onAddAsset)
-                is DashboardUiState.Content -> DashboardContent(state, onSelectTab, onOpenCategory)
+                is DashboardUiState.Content -> DashboardContent(state, onSelectTab, onOpenCategory, onOpenPlatform)
             }
         }
         if (state is DashboardUiState.Content) {
@@ -105,6 +108,7 @@ private fun DashboardContent(
     state: DashboardUiState.Content,
     onSelectTab: (AllocationTab) -> Unit,
     onOpenCategory: (String) -> Unit,
+    onOpenPlatform: (String) -> Unit,
 ) {
     Column(
         modifier =
@@ -115,7 +119,7 @@ private fun DashboardContent(
         verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
     ) {
         TotalCard(state.dashboard)
-        AllocationCard(state.dashboard, state.tab, onSelectTab, onOpenCategory)
+        AllocationCard(state.dashboard, state.tab, onSelectTab, onOpenCategory, onOpenPlatform)
         Spacer(Modifier.heightIn(min = AhaSize.fab + AhaSpace.xl))
     }
 }
