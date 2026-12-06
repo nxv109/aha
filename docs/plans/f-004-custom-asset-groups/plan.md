@@ -226,9 +226,11 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Cổng: 498 test, 98,9% dòng, 94,2% nhánh, lint 0 lỗi.
 
 ### Checkpoint: Phase 1
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
 - [ ] Manual: cài đè trên điện thoại, đi lại toàn bộ luồng F-002 (thêm, sửa đổi nhóm, ngừng, mở lại), một lần cập nhật giá (F-006) và một lượt cập nhật nhanh (F-005): không có gì thay đổi so với trước.
-- [ ] Người dùng xem trước khi sang Phase 2.
+- [x] Người dùng xem trước khi sang Phase 2: bỏ qua theo lệnh "duyệt, chạy hết".
+
+**Kết quả (2026-12-06):** Cổng sau Task 6: 498 test, 98,9% dòng, 94,2% nhánh, lint 0 lỗi. Phần kiểm trên điện thoại gộp vào checkpoint "Hoàn tất F-004": một lần sao lưu DB, cài đè và khôi phục cho cả migration lẫn các luồng cũ, thay vì hai vòng.
 
 ### Phase 2: Tạo và quản lý nhóm
 
