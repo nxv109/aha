@@ -242,7 +242,7 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
   - số tiền đi qua `MoneyText`.
 
 **Acceptance criteria:**
-- [ ] Unit test, trên dữ liệu mẫu của spec:
+- [x] Unit test, trên dữ liệu mẫu của spec:
   - có thay đổi +5.000.000 và 1,6;
   - chưa có lượt nào thì `null`;
   - ngừng theo dõi FPT ngày 06/12 thì −80.000.000 và −25,8;
@@ -250,8 +250,8 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
   - tài sản chưa có mốc ≤ `b` thì không có trong `B`;
   - `B` = 0 thì không có `%`; không có tài sản nào ở `b` thì `null`;
   - thay đổi bằng 0.
-- [ ] UI: hiện đủ bốn dạng (tăng, giảm, không đổi, không có dòng) với đúng chữ. Không có chữ "lãi" hay "trong 30 ngày".
-- [ ] Luồng Hilt: có tài sản → tab Tài sản → Cập nhật nhanh → sửa một khoản → lưu → về S0 thấy dòng thay đổi của lượt đó.
+- [x] UI: hiện đủ bốn dạng (tăng, giảm, không đổi, không có dòng) với đúng chữ. Không có chữ "lãi" hay "trong 30 ngày".
+- [x] Luồng Hilt: có tài sản → tab Tài sản → Cập nhật nhanh → sửa một khoản → lưu → về S0 thấy dòng thay đổi của lượt đó.
 
 **Verification:** cổng đầy đủ.
 
@@ -261,8 +261,18 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 
 **Estimated scope:** M
 
+**Kết quả (2026-12-06):** D7 tách làm hai phần:
+- `ObserveChangeBaselineUseCase` cho tổng so sánh `B` tại ngày `b`, theo W3 / W4, với ngày ngừng tính theo `ZoneId` của máy.
+- `TotalChange.between(total, baseline)` lấy D1 trừ đi `B`.
+
+`ObserveDashboardUseCase` ghép thêm phần này vào `Dashboard.change`. Plan ghi tên `ObserveTotalChangeUseCase`; khi làm, tên đổi thành `ObserveChangeBaselineUseCase` vì use case này chỉ cho mốc so sánh.
+
+`TotalCard` hiện dòng thay đổi bằng một `Text` duy nhất, tô màu `gain` / `loss` cho phần số. Số tiền định dạng bằng `MoneyFormatter`, giống dòng thay đổi của F-005, không qua `MoneyText`; F-009 phải che cả hai chỗ này.
+
+Test: 9 test domain, 5 test UI và 1 test luồng (cập nhật nhanh từ tab Tài sản rồi về Tổng quan thấy "▲ +10.000.000 ₫ (+5,0%) …"). Cổng xanh, 621 test, độ phủ dòng 99,1 %, nhánh 94,1 %.
+
 ### Checkpoint: Dòng thay đổi (sau Task 5–7)
-- [ ] Cổng xanh, độ phủ đạt; query plan của cả hai truy vấn đạt.
+- [x] Cổng xanh, độ phủ đạt; query plan của cả hai truy vấn đạt.
 
 ### Phase 3: Phân bổ và điều hướng
 

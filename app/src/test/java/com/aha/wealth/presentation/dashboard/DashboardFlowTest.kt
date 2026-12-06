@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -12,9 +13,16 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.aha.wealth.MainActivity
+import com.aha.wealth.domain.asset.AssetRepository
+import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.ValuationSource
+import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.platform.PlatformRepository
+import com.aha.wealth.presentation.asset.AssetFormat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -25,6 +33,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.math.BigDecimal
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltAndroidTest
@@ -38,6 +48,10 @@ class DashboardFlowTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Inject lateinit var platforms: PlatformRepository
+
+    @Inject lateinit var assets: AssetRepository
+
+    private val today = LocalDate.now()
 
     private val tabRole = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
 
@@ -79,5 +93,42 @@ class DashboardFlowTest {
         waitFor(hasText("Tổng tài sản"))
         composeRule.onNodeWithText("200.000.000\u00A0₫", useUnmergedTree = true).assertExists()
         composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).assertIsSelected()
+    }
+
+    @Test
+    fun aQuickUpdateFromTheAssetsTabBringsTheChangeLineToTheOverview() {
+        runBlocking {
+            assets.create(
+                storedAsset("sav", "Sổ tiết kiệm", platformId = "vcb")
+                    .copy(categoryId = "deposit", valuationMethod = ValuationMethod.TOTAL_VALUE, unit = null),
+                Valuation(
+                    "sav-v",
+                    "sav",
+                    today.minusDays(30),
+                    null,
+                    null,
+                    BigDecimal("200000000"),
+                    "VND",
+                    ValuationSource.MANUAL,
+                    1L,
+                ),
+            )
+        }
+        waitFor(hasText("Tổng tài sản"))
+        composeRule.onNodeWithText("so với trước lần cập nhật nhanh", substring = true).assertDoesNotExist()
+
+        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
+        waitFor(hasText("Sổ tiết kiệm"))
+        composeRule.onNode(hasText("Cập nhật nhanh") and hasClickAction()).performClick()
+        waitFor(hasText("Ngày cập nhật: ${AssetFormat.date(today)}"))
+        composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextReplacement("210000000")
+        composeRule.onNodeWithText("Lưu (1)").performClick()
+        waitFor(hasText("Đã cập nhật 1 tài sản"))
+        composeRule.onNodeWithText("Xong").performClick()
+
+        composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).performClick()
+        val line = "▲ +10.000.000\u00A0₫ (+5,0%) so với trước lần cập nhật nhanh ${AssetFormat.date(today)}"
+        waitFor(hasText(line))
+        composeRule.onNodeWithText("210.000.000\u00A0₫", useUnmergedTree = true).assertExists()
     }
 }

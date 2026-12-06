@@ -5,9 +5,12 @@ import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample
+import com.aha.wealth.domain.dashboard.ObserveChangeBaselineUseCase
 import com.aha.wealth.domain.dashboard.ObserveDashboardUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -23,7 +26,10 @@ class DashboardViewModelTest {
         val platforms = InMemoryPlatformRepository(DashboardSample.platforms)
         val observeAssets =
             ObserveAssetsUseCase(assets, platforms, InMemoryAssetCategoryRepository(DefaultAssetCategories.all))
-        return DashboardViewModel(ObserveDashboardUseCase(observeAssets, platforms, mainDispatcherRule.dispatcher))
+        val baseline = ObserveChangeBaselineUseCase(InMemoryQuickUpdateRepository(assets), assets, testZone)
+        return DashboardViewModel(
+            ObserveDashboardUseCase(observeAssets, platforms, baseline, mainDispatcherRule.dispatcher),
+        )
     }
 
     @Test

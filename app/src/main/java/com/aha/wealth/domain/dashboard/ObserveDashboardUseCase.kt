@@ -21,20 +21,22 @@ private val largestFirstThenName: Comparator<PlatformShare> =
     compareByDescending<PlatformShare> { it.holdings.totalValue }
         .thenBy(Collator.getInstance(Locale.forLanguageTag("vi-VN"))) { it.platform.name }
 
-/** D1–D6 of F-007, from the same overview the asset list shows, so S0 and S4 never disagree. */
+/** D1–D7 of F-007, from the same overview the asset list shows, so S0 and S4 never disagree. */
 class ObserveDashboardUseCase @Inject constructor(
     private val observeAssets: ObserveAssetsUseCase,
     private val platforms: PlatformRepository,
+    private val observeBaseline: ObserveChangeBaselineUseCase,
     @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
     operator fun invoke(): Flow<Dashboard> =
-        combine(observeAssets(), platforms.observeAll()) { overview, platformList ->
+        combine(observeAssets(), platforms.observeAll(), observeBaseline()) { overview, platformList, baseline ->
             Dashboard(
                 total = overview.total,
                 lastValuationDate = overview.tracked.maxOfOrNull { it.current.valuationDate },
                 byCategory = overview.groups,
                 byPlatform = platformSharesOf(overview, platformList),
                 hasStoppedOnly = overview.trackedCount == 0 && overview.stopped.isNotEmpty(),
+                change = baseline?.let { TotalChange.between(overview.total, it) },
             )
         }.flowOn(dispatcher)
 

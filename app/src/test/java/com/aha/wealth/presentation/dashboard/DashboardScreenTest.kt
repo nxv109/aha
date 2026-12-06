@@ -12,6 +12,7 @@ import com.aha.wealth.domain.asset.AssetListItem
 import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.dashboard.Dashboard
 import com.aha.wealth.domain.dashboard.DashboardSample
+import com.aha.wealth.domain.dashboard.TotalChange
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,6 +28,7 @@ class DashboardScreenTest {
     val composeRule = createComposeRule()
 
     private var addClicks = 0
+    private val day5 = DashboardSample.day(5)
 
     private val dashboard =
         Dashboard(
@@ -63,6 +65,54 @@ class DashboardScreenTest {
         composeRule.onNodeWithText("Cập nhật 05/12/2026").assertIsDisplayed()
         composeRule.onNodeWithText("Tài sản ròng").assertDoesNotExist()
         composeRule.onNodeWithText("Tổng nợ").assertDoesNotExist()
+    }
+
+    @Test
+    fun aRiseSinceTheQuickUpdateShowsItsAmountPercentAndDay() {
+        show(
+            DashboardUiState.Content(
+                dashboard.copy(change = TotalChange(BigDecimal("5000000"), BigDecimal("1.6"), day5)),
+            ),
+        )
+
+        composeRule
+            .onNodeWithText("▲ +5.000.000\u00A0₫ (+1,6%) so với trước lần cập nhật nhanh 05/12/2026")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("trong 30 ngày", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("lãi", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aFallShowsItsMinusSignAndAZeroTotalThenHasNoPercent() {
+        show(
+            DashboardUiState.Content(
+                dashboard.copy(change = TotalChange(BigDecimal("-80000000"), BigDecimal("-25.8"), day5)),
+            ),
+        )
+        composeRule
+            .onNodeWithText("▼ −80.000.000\u00A0₫ (−25,8%) so với trước lần cập nhật nhanh 05/12/2026")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun aRiseFromZeroHasNoPercent() {
+        show(DashboardUiState.Content(dashboard.copy(change = TotalChange(BigDecimal("100"), null, day5))))
+
+        composeRule.onNodeWithText("▲ +100\u00A0₫ so với trước lần cập nhật nhanh 05/12/2026").assertIsDisplayed()
+    }
+
+    @Test
+    fun nothingMovedSaysSo() {
+        show(DashboardUiState.Content(dashboard.copy(change = TotalChange(BigDecimal.ZERO, BigDecimal("0.0"), day5))))
+
+        composeRule.onNodeWithText("Không đổi so với trước lần cập nhật nhanh 05/12/2026").assertIsDisplayed()
+    }
+
+    @Test
+    fun noQuickUpdateYetHasNoChangeLine() {
+        show(DashboardUiState.Content(dashboard))
+
+        composeRule.onNodeWithText("so với trước lần cập nhật nhanh", substring = true).assertDoesNotExist()
     }
 
     @Test

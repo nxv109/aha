@@ -7,11 +7,13 @@ import com.aha.wealth.domain.asset.InMemoryAssetRepository
 import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.dashboard.DashboardSample.day
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
+import com.aha.wealth.domain.quickupdate.InMemoryQuickUpdateRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -38,6 +40,7 @@ class ObserveDashboardUseCaseTest {
             ObserveDashboardUseCase(
                 ObserveAssetsUseCase(assetRepository, platformRepository, categories),
                 platformRepository,
+                ObserveChangeBaselineUseCase(InMemoryQuickUpdateRepository(assetRepository), assetRepository, testZone),
                 StandardTestDispatcher(testScheduler),
             )
         return useCase().first()
