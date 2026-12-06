@@ -231,9 +231,9 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Description:** `AllocateUseCase(goalId, assetId, percent)` (G-S4), `UpdateAllocationUseCase(goalId, assetId, percent)` (G-S5; 0 hoặc "Gỡ" là xoá), `SetAssetAllocationsUseCase(assetId, Map<goalId, percent>)` (G-S6, một transaction). Kiểm bằng `AllocationRules` trên dữ liệu đọc lúc ghi. Kết quả `AllocationResult { Saved; Invalid(error); Missing }`.
 
 **Acceptance criteria:**
-- [ ] Phân bổ 50% khi tài sản chỉ còn 40% → `Exceeds(40)`, không ghi; mục tiêu không `ACTIVE` → không nhận phân bổ mới từ `AllocateUseCase`.
-- [ ] Tài sản `STOPPED`: `UpdateAllocationUseCase` giảm được, tăng bị chặn; `AllocateUseCase` bị chặn.
-- [ ] `SetAssetAllocationsUseCase` Σ 101 → không ghi gì; hợp lệ → ghi hết, 0 thì gỡ.
+- [x] Phân bổ 50% khi tài sản chỉ còn 40% → `Exceeds(40)`, không ghi; mục tiêu không `ACTIVE` → không nhận phân bổ mới từ `AllocateUseCase`.
+- [x] Tài sản `STOPPED`: `UpdateAllocationUseCase` giảm được, tăng bị chặn; `AllocateUseCase` bị chặn.
+- [x] `SetAssetAllocationsUseCase` Σ 101 → không ghi gì; hợp lệ → ghi hết, 0 thì gỡ.
 
 **Verification:** cổng đầy đủ.
 
@@ -242,6 +242,11 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Files likely touched (mới):** `domain/goal/allocation/AllocationResult.kt`, `AllocateUseCase.kt`, `UpdateAllocationUseCase.kt`, `SetAssetAllocationsUseCase.kt`. Test: một file test cho mỗi use case.
 
 **Estimated scope:** M.
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 841 test; độ phủ 98,7% dòng, 92,8% nhánh; lint 7 cảnh báo có sẵn.
+- `AllocationError` có thêm `TotalExceeds` (G-S6, tổng > 100) và `GoalNotActive` (phân bổ mới vào mục tiêu không `ACTIVE`).
+- Gỡ phân bổ là `UpdateAllocationUseCase.remove(goalId, assetId)`, không kiểm M5, M6.
+- G-S6: phân bổ mới vào mục tiêu không `ACTIVE` báo `GoalNotActive` trước `StoppedCannotGrow`; phân bổ đã có của mục tiêu tạm dừng vẫn tăng được (M6 chỉ chặn phân bổ mới).
 
 #### Task 7: Use case đọc cho G-S1 và tab S0
 

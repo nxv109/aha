@@ -13,6 +13,12 @@ sealed interface AllocationError {
     ) : AllocationError
 
     data object StoppedCannotGrow : AllocationError
+
+    /** G-S6: the shares typed for one asset add up to more than 100. */
+    data object TotalExceeds : AllocationError
+
+    /** Only an active goal takes a new allocation (M6). */
+    data object GoalNotActive : AllocationError
 }
 
 /** M5 and M6: whole percents, at most 100 per asset across every goal, a stopped asset only shrinks. */
