@@ -1,0 +1,139 @@
+package com.aha.wealth.presentation.asset.category.form
+
+import com.aha.wealth.core.common.Clock
+import com.aha.wealth.core.common.IdGenerator
+import com.aha.wealth.domain.asset.AssetCategoryStatus
+import com.aha.wealth.domain.asset.CategoryError
+import com.aha.wealth.domain.asset.CreateCategoryUseCase
+import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.customCategory
+import com.aha.wealth.domain.asset.defaultCategory
+import com.aha.wealth.testing.MainDispatcherRule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class CategoryFormViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val clock =
+        object : Clock {
+            override fun nowMillis() = 100L
+        }
+    private val ids =
+        object : IdGenerator {
+            override fun newId() = "id-new"
+        }
+
+    private fun viewModel(repository: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository()) =
+        CategoryFormViewModel(CreateCategoryUseCase(repository, ids, clock))
+
+    private val CategoryFormViewModel.state get() = uiState.value
+
+    @Test
+    fun aNewGroupStartsEmptyWithTotalValueAndNoChanges() {
+        val state = viewModel().state
+
+        assertEquals("", state.name)
+        assertEquals(ValuationMethod.TOTAL_VALUE, state.method)
+        assertEquals(0, state.nameCount)
+        assertFalse(state.isEditing)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
+    fun savingStoresTheGroupWithTheChosenMethodAndGivesItsId() {
+        val repository = InMemoryAssetCategoryRepository()
+        val viewModel = viewModel(repository)
+
+        viewModel.onNameChange("  Tiền   điện tử ")
+        viewModel.onMethodChange(ValuationMethod.QUANTITY_PRICE)
+        viewModel.save()
+
+        assertEquals("id-new", viewModel.state.savedCategoryId)
+        val saved = repository.categories.last()
+        assertEquals("Tiền điện tử", saved.name)
+        assertEquals(ValuationMethod.QUANTITY_PRICE, saved.defaultMethod)
+        assertEquals(AssetCategoryStatus.ACTIVE, saved.status)
+        assertFalse(saved.isDefault)
+    }
+
+    @Test
+    fun anEmptyNameIsCheckedOnSaveAndThenFollowsTheTyping() {
+        val viewModel = viewModel()
+
+        viewModel.onNameChange(" ")
+        assertNull(viewModel.state.nameError)
+
+        viewModel.save()
+        assertEquals(CategoryError.NameEmpty, viewModel.state.nameError)
+
+        viewModel.onNameChange("B")
+        assertNull(viewModel.state.nameError)
+
+        viewModel.onNameChange("")
+        assertEquals(CategoryError.NameEmpty, viewModel.state.nameError)
+        assertNull(viewModel.state.savedCategoryId)
+    }
+
+    @Test
+    fun aNameOver30CharactersIsTooLongAndShorteningItClearsTheError() {
+        val viewModel = viewModel()
+
+        viewModel.onNameChange("a".repeat(31))
+        viewModel.save()
+        assertEquals(CategoryError.NameTooLong, viewModel.state.nameError)
+        assertEquals(31, viewModel.state.nameCount)
+
+        viewModel.onNameChange("a".repeat(30))
+        assertNull(viewModel.state.nameError)
+    }
+
+    @Test
+    fun theNameOfADefaultGroupIsTakenUntilTheNameChanges() {
+        val viewModel = viewModel()
+
+        viewModel.onNameChange("tiền gửi")
+        viewModel.save()
+        assertEquals(CategoryError.NameTaken, viewModel.state.nameError)
+        assertNull(viewModel.state.savedCategoryId)
+
+        viewModel.onNameChange("tiền gửi online")
+        assertNull(viewModel.state.nameError)
+    }
+
+    @Test
+    fun theNameOfAnArchivedGroupPointsAtThatGroup() {
+        val archived = customCategory("c1", "Bảo hiểm", status = AssetCategoryStatus.ARCHIVED)
+        val viewModel = viewModel(InMemoryAssetCategoryRepository(listOf(defaultCategory("cash"), archived)))
+
+        viewModel.onNameChange("BẢO HIỂM")
+        viewModel.save()
+
+        assertEquals(CategoryError.NameArchived("c1", "Bảo hiểm"), viewModel.state.nameError)
+    }
+
+    @Test
+    fun leavingWithoutChangesExitsAndWithChangesAsksFirst() {
+        val untouched = viewModel()
+        untouched.requestExit()
+        assertTrue(untouched.state.exitRequested)
+
+        val typed = viewModel()
+        typed.onMethodChange(ValuationMethod.QUANTITY_PRICE)
+        typed.requestExit()
+        assertTrue(typed.state.showDiscardDialog)
+        assertFalse(typed.state.exitRequested)
+
+        typed.dismissDiscard()
+        assertFalse(typed.state.showDiscardDialog)
+        typed.requestExit()
+        typed.confirmDiscard()
+        assertTrue(typed.state.exitRequested)
+    }
+}

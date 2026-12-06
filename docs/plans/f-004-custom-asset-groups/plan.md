@@ -267,12 +267,12 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 **Description:** `CategoryRoutes` (`category/manage`, `category/new`, `category/new?pick=true`, `category/{id}/edit`). `CategoryFormScreen` + `CategoryFormViewModel` ở chế độ thêm: tên (`x/30`), cách định giá mặc định, lỗi dưới ô tên theo spec, "Bỏ thay đổi?". S5 thêm thẻ nét đứt "+ Nhóm mới" → S9 chế độ chọn; lưu xong mở S6 với nhóm mới, S9 rời khỏi back stack. Nút "Khôi phục" của G3 chưa làm (Task 11): lỗi G3 hiện chữ, chưa có nút.
 
 **Acceptance criteria:**
-- [ ] S5 → "+ Nhóm mới" → "Tiền điện tử", "Số lượng × giá" → Lưu → S6 "Loại: Tiền điện tử", cách "Số lượng × giá", đơn vị "đơn vị"; quay lại từ S6 về S5, S5 có thẻ "Tiền điện tử" sau "Tài sản khác".
-- [ ] Lưu "Bitcoin" ở nhóm đó → S4 có thẻ "Tiền điện tử · 1", chấm `chart.other`.
-- [ ] "tiền gửi" → "Đã có nhóm tên này"; tên 31 ký tự → "Tên tối đa 30 ký tự"; trống → "Nhập tên nhóm".
+- [x] S5 → "+ Nhóm mới" → "Tiền điện tử", "Số lượng × giá" → Lưu → S6 "Loại: Tiền điện tử", cách "Số lượng × giá", đơn vị "đơn vị"; quay lại từ S6 về S5, S5 có thẻ "Tiền điện tử" sau "Tài sản khác".
+- [x] Lưu "Bitcoin" ở nhóm đó → S4 có thẻ "Tiền điện tử · 1", chấm `chart.other`.
+- [x] "tiền gửi" → "Đã có nhóm tên này"; tên 31 ký tự → "Tên tối đa 30 ký tự"; trống → "Nhập tên nhóm".
 
 **Verification:**
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 - [ ] Manual: điện thoại, tạo nhóm từ S5 và thêm một tài sản vào nhóm (chế độ sáng và tối).
 
 **Blocked by:** Task 6, Task 7
@@ -284,6 +284,8 @@ Song song được: **T3 ∥ T4 ∥ T5 ∥ T7** sau T2 (không chung file, trừ
 - Test: `CategoryFormViewModelTest`, `CategoryFormScreenTest`, `CreateCategoryFlowTest` (mới)
 
 **Estimated scope:** M
+
+**Kết quả (Task 8):** S9 (`CategoryFormScreen`, `CategoryFormViewModel`) ở chế độ thêm; S5 có nút nét đứt "+ Nhóm mới" cuối lưới, mở `category/new?pick=true`; lưu xong mở S6 với nhóm mới và S9 rời khỏi back stack. Sau lần bấm Lưu đầu tiên, lỗi trống / quá 30 ký tự cập nhật ngay khi gõ; lỗi trùng tên (G2/G3) xoá khi sửa và kiểm lại khi lưu. `CountedTextField` nhận `errorMessage` và `placeholder` để S2 và S9 dùng chung. Test mới: `CategoryFormViewModelTest` (7), `CategoryFormScreenTest` (5), `CreateCategoryFlowTest` (2), thêm 1 test S5. Gate xanh: 520 test, line 98,7 %, branch 93,8 %. Kiểm trên máy để đến checkpoint cuối.
 
 #### Task 9: S8 Nhóm tài sản và tạo nhóm từ S8
 

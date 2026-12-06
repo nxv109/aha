@@ -1,6 +1,7 @@
 package com.aha.wealth.presentation.asset.category
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -11,6 +12,7 @@ import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.customCategory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,10 +27,18 @@ class CategoryPickerScreenTest {
 
     private val picked = mutableListOf<String>()
     private var closes = 0
+    private var adds = 0
 
     private fun show(categories: List<AssetCategory> = DefaultAssetCategories.all) =
         composeRule.setContent {
-            AhaTheme { CategoryPickerScreen(categories, onPick = { picked += it }, onClose = { closes++ }) }
+            AhaTheme {
+                CategoryPickerScreen(
+                    categories,
+                    onPick = { picked += it },
+                    onClose = { closes++ },
+                    onAddCategory = { adds++ },
+                )
+            }
         }
 
     @Test
@@ -73,5 +83,19 @@ class CategoryPickerScreenTest {
         composeRule.onNodeWithText("Bảo hiểm", useUnmergedTree = true).performClick()
 
         assertEquals(listOf("c1"), picked)
+    }
+
+    @Test
+    fun theDashedNewGroupCardClosesTheGridAndOpensTheGroupForm() {
+        show()
+
+        composeRule.onNodeWithText("Nhóm mới", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        val lastCard = composeRule.onNodeWithText("Tài sản khác", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val newGroup = composeRule.onNodeWithText("Nhóm mới", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue(newGroup.top > lastCard.bottom)
+        composeRule.onNodeWithText("Nhóm mới", useUnmergedTree = true).performClick()
+
+        assertEquals(1, adds)
+        assertEquals(emptyList<String>(), picked)
     }
 }

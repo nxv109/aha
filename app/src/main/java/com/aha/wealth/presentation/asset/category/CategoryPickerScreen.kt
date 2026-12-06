@@ -36,15 +36,17 @@ import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.presentation.asset.categoryColor
 import com.aha.wealth.presentation.asset.label
+import com.aha.wealth.presentation.platform.list.DashedAddButton
 
 @Composable
 fun CategoryPickerRoute(
     onPick: (categoryId: String) -> Unit,
     onClose: () -> Unit,
+    onAddCategory: () -> Unit,
     viewModel: CategoryPickerViewModel = hiltViewModel(),
 ) {
     val categories by viewModel.categories.collectAsStateWithLifecycle()
-    CategoryPickerScreen(categories = categories, onPick = onPick, onClose = onClose)
+    CategoryPickerScreen(categories = categories, onPick = onPick, onClose = onClose, onAddCategory = onAddCategory)
 }
 
 @Composable
@@ -52,6 +54,7 @@ fun CategoryPickerScreen(
     categories: List<AssetCategory>,
     onPick: (categoryId: String) -> Unit,
     onClose: () -> Unit,
+    onAddCategory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -89,6 +92,7 @@ fun CategoryPickerScreen(
                     if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
+            DashedAddButton(text = stringResource(R.string.category_new), onClick = onAddCategory)
         }
     }
 }
