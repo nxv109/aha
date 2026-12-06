@@ -58,16 +58,38 @@ object ValuationRules {
         newValue: BigDecimal,
         compared: BigDecimal,
     ): Int? {
-        if (compared.signum() == 0) return null
-        val change = newValue.divide(compared, 4, RoundingMode.HALF_UP) - BigDecimal.ONE
-        if (change.abs() <= bigJumpLimit) return null
-        return change.movePointRight(2).setScale(0, RoundingMode.HALF_UP).toInt()
+        if (!isBigJump(newValue, compared)) return null
+        return ratioChange(newValue, compared).movePointRight(2).setScale(0, RoundingMode.HALF_UP).toInt()
     }
 
     fun change(
         newValue: BigDecimal,
         compared: BigDecimal,
     ): BigDecimal = newValue - compared
+
+    /** V5 and F-005 U11: [newValue] moves more than 20% from [compared]; never when [compared] is 0. */
+    fun isBigJump(
+        newValue: BigDecimal,
+        compared: BigDecimal,
+    ): Boolean = compared.signum() != 0 && ratioChange(newValue, compared).abs() > bigJumpLimit
+
+    /** F-005 U11: the change as a percent of [compared] with one decimal, half-up; null when [compared] is 0. */
+    fun changePercent(
+        newValue: BigDecimal,
+        compared: BigDecimal,
+    ): BigDecimal? =
+        if (compared.signum() ==
+            0
+        ) {
+            null
+        } else {
+            change(newValue, compared).movePointRight(2).divide(compared, 1, RoundingMode.HALF_UP)
+        }
+
+    private fun ratioChange(
+        newValue: BigDecimal,
+        compared: BigDecimal,
+    ): BigDecimal = newValue.divide(compared, 4, RoundingMode.HALF_UP) - BigDecimal.ONE
 
     internal fun quantity(input: ValuationInput): BigDecimal =
         checkNotNull(DecimalInput.parse(input.quantity)).normalized()

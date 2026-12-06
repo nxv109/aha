@@ -123,14 +123,20 @@ T5 Lối vào + S8 hiển thị ────────────────
 - `QuickUpdateRules`: `ValuationInput` của một dòng (U5, U6 điền phần trống từ mốc hiện tại), lỗi qua `ValuationRules.validate`, giá trị mới, thay đổi và % (U11).
 
 **Acceptance criteria:**
-- [ ] U3: mốc mới nhất sau ngày → khoá; cùng ngày hoặc trước ngày → không khoá. Đổi ngày làm dòng thành khoá thì dòng mất số đã gõ.
-- [ ] U5: số tiền 0 hợp lệ; −1 và số lẻ bị chặn. U6: chỉ gõ giá → số lượng lấy từ mốc hiện tại, và ngược lại; 6 chữ số thập phân được, 7 bị chặn; giá trị làm tròn half-up.
-- [ ] U7, U8: "Không đổi" xoá số và bật; chạm lại thì tắt; gõ vào dòng không đổi thì thành đã sửa. "Các khoản còn lại không đổi" chỉ đổi dòng chưa động tới và không khoá.
-- [ ] U11: 200.000.000 → 201.000.000 cho +1.000.000 và +0,5%; giá trị hiện tại 0 thì không có %; đổi đúng 20% không cảnh báo, 20,01% có. `bigJump` của F-006 vẫn qua mọi test cũ.
+- [x] U3: mốc mới nhất sau ngày → khoá; cùng ngày hoặc trước ngày → không khoá. Đổi ngày làm dòng thành khoá thì dòng mất số đã gõ.
+- [x] U5: số tiền 0 hợp lệ; −1 và số lẻ bị chặn. U6: chỉ gõ giá → số lượng lấy từ mốc hiện tại, và ngược lại; 6 chữ số thập phân được, 7 bị chặn; giá trị làm tròn half-up.
+- [x] U7, U8: "Không đổi" xoá số và bật; chạm lại thì tắt; gõ vào dòng không đổi thì thành đã sửa. "Các khoản còn lại không đổi" chỉ đổi dòng chưa động tới và không khoá.
+- [x] U11: 200.000.000 → 201.000.000 cho +1.000.000 và +0,5%; giá trị hiện tại 0 thì không có %; đổi đúng 20% không cảnh báo, 20,01% có. `bigJump` của F-006 vẫn qua mọi test cũ.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests '*QuickUpdateDraftTest' --tests '*QuickUpdateRulesTest' --tests '*ValuationRulesTest'`
-- [ ] Cổng như Task 1
+- [x] `./gradlew testDebugUnitTest --tests '*QuickUpdateDraftTest' --tests '*QuickUpdateRulesTest' --tests '*ValuationRulesTest'`
+- [x] Cổng như Task 1
+
+**Kết quả (2026-12-06):** Xong. Cổng xanh: 425 test (thêm 16); độ phủ `domain` + `data` 832/840 dòng (99,0%), 396/430 nhánh (92,1%); lint 0 lỗi, 4 cảnh báo (như trước).
+- `isBigJump` giữ đúng cách tính của V5 (chia lấy 4 chữ số, half-up, so với 0,20), nên `bigJump` của F-006 gọi lại nó mà không đổi kết quả nào; mọi test F-006 cũ vẫn xanh.
+- `QuickUpdateDraft` chỉ giữ ngày và trạng thái các dòng đã động tới (map theo id tài sản); dòng chưa động tới không có trong map. Các hàm nhận danh sách dòng khi cần biết dòng nào khoá. Gõ vào dòng khoá hoặc bấm "Không đổi" trên dòng khoá không làm gì.
+- Xoá hết số trong một dòng đã sửa thì dòng về chưa động tới (U4: "đã sửa" là có số trong ít nhất một ô).
+- Ô trống của dòng số lượng × giá lấy số của mốc hiện tại, viết lại theo cách người dùng gõ ("," là dấu thập phân), vì `DecimalInput.parse` coi "." là dấu nghìn.
 
 **Blocked by:** Task 1 (dùng `Valuation` mới). Không phụ thuộc Task 2.
 
