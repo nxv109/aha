@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,11 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.aha.wealth.R
-import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.domain.transaction.TransactionHistory
 import com.aha.wealth.domain.transaction.TransactionPeriod
@@ -45,7 +41,10 @@ data class HistoryActions(
     val onClearAsset: () -> Unit = {},
 )
 
-/** H-S1: the transaction history tab. [canceled]: a cancel just went through, for "Đã huỷ giao dịch". */
+/**
+ * H-S1: the "Giao dịch" section of the history tab, under [HistoryTab]'s title and switch. [canceled]: a cancel just
+ * went through, for "Đã huỷ giao dịch".
+ */
 @Composable
 fun HistoryScreen(
     state: HistoryUiState,
@@ -69,16 +68,6 @@ fun HistoryScreen(
             Modifier.fillMaxSize().padding(horizontal = AhaSpace.screenPadding),
             verticalArrangement = Arrangement.spacedBy(AhaSpace.md),
         ) {
-            Text(
-                stringResource(R.string.tab_history),
-                style = MaterialTheme.typography.titleLarge,
-                modifier =
-                    Modifier
-                        .heightIn(
-                            min = AhaSize.touchTarget,
-                        ).padding(top = AhaSpace.md)
-                        .semantics { heading() },
-            )
             val loaded = state as? HistoryUiState.Loaded ?: return@Column
             if (!loaded.history.hasAny) {
                 NoTransactions()

@@ -174,9 +174,9 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - `HistoryRoute` dựng `HistoryTab`.
 
 **Acceptance criteria:**
-- [ ] Nút chuyển hiện cả khi chưa có giao dịch; mặc định "Giao dịch"; phần đang chọn giữ qua `SavedStateHandle` (test ViewModel tạo lại với cùng handle).
-- [ ] "Báo cáo" có dòng lưu ý: "Đây là số liệu quản lý để bạn tự theo dõi, không phải báo cáo hiệu suất đầu tư. Số liệu chỉ đúng khi bạn ghi đủ các lần nạp và rút."
-- [ ] Test H-S1 cũ vẫn xanh; tiêu đề "Lịch sử" kiểm ở `HistoryTab`.
+- [x] Nút chuyển hiện cả khi chưa có giao dịch; mặc định "Giao dịch"; phần đang chọn giữ qua `SavedStateHandle` (test ViewModel tạo lại với cùng handle).
+- [x] "Báo cáo" có dòng lưu ý: "Đây là số liệu quản lý để bạn tự theo dõi, không phải báo cáo hiệu suất đầu tư. Số liệu chỉ đúng khi bạn ghi đủ các lần nạp và rút."
+- [x] Test H-S1 cũ vẫn xanh; tiêu đề "Lịch sử" kiểm ở `HistoryTab`.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.*"`; cổng đầy đủ.
 
@@ -192,6 +192,11 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - Test: `HistoryViewModelTest.kt`, `HistoryScreenTest.kt`, `HistoryTabTest.kt` (mới)
 
 **Estimated scope:** M.
+
+**Ghi chú khi làm (2026-12-07):**
+- `HistorySection` khai báo trong `HistoryTab.kt`. `HistoryTab` nhận hai slot (`transactions`, `reports`) nên test được không cần ViewModel.
+- Nút chuyển không có mô tả nhóm cho trình đọc màn hình (spec không có câu chữ); hai nút có nhãn và trạng thái chọn riêng.
+- Cổng xanh: 1149 test, line 98,8%, branch 92,3%, lint 7.
 
 #### Task 4: Thẻ "Dòng tiền nạp và rút"
 
