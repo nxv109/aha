@@ -224,9 +224,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - `CancelTransactionUseCase(id)`: T9. `CANCELED`, `canceled_at`, trả lại `cost_delta` (chặn ở 0).
 
 **Acceptance criteria:**
-- [ ] Sửa phí của giao dịch mua thành 0 → giá vốn 89.000.000; mốc định giá không đổi.
-- [ ] Huỷ giao dịch mua → giá vốn về 80.000.000; giá trị hiện tại không đổi; huỷ lần hai không đổi gì.
-- [ ] Giá vốn đã bị sửa tay nhỏ hơn phần cần trả lại → chặn ở 0.
+- [x] Sửa phí của giao dịch mua thành 0 → giá vốn 89.000.000; mốc định giá không đổi.
+- [x] Huỷ giao dịch mua → giá vốn về 80.000.000; giá trị hiện tại không đổi; huỷ lần hai không đổi gì.
+- [x] Giá vốn đã bị sửa tay nhỏ hơn phần cần trả lại → chặn ở 0.
 
 **Verification:** cổng đầy đủ.
 
@@ -235,6 +235,8 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `domain/transaction/UpdateTransactionUseCase.kt`, `CancelTransactionUseCase.kt` (mới). Test: hai test tương ứng.
 
 **Estimated scope:** S.
+
+**Kết quả:** `UpdateTransactionUseCase` trả lại `cost_delta` cũ (chặn ở 0) rồi tính lại T6 trên giá vốn đó với mốc hiện tại; giữ `id`, `created_at`, không gợi ý T7; tài sản đã ngừng vẫn sửa được; chuyển nội bộ giữ được đích đã ngừng, đổi đích thì đích phải đang theo dõi. `CancelTransactionUseCase` đặt `CANCELED`, `canceled_at`, trả lại giá vốn. Thêm `TransactionResult.AlreadyCanceled` (sửa giao dịch đã huỷ, huỷ lần hai). Phần kiểm loại / đích và dựng giao dịch từ input dùng chung ở `TransactionDraft.kt` (ghi mới cũng dùng). 12 test; cổng xanh (1.014 test, line 98,6%, branch 92,4%, lint 7).
 
 #### Task 7: A7 tính cả giao dịch
 

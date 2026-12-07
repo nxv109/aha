@@ -13,4 +13,7 @@ sealed interface TransactionResult {
 
     /** The asset or the transaction no longer exists. */
     data object NotFound : TransactionResult
+
+    /** T8, T9: a canceled transaction is neither edited nor canceled again. */
+    data object AlreadyCanceled : TransactionResult
 }
