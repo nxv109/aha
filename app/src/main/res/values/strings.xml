@@ -533,5 +533,10 @@
     <string name="transaction_cancel_body">Báo cáo dòng tiền và giá vốn sẽ tính lại. Giá trị hiện tại của tài sản không đổi. Giao dịch vẫn hiện trong lịch sử với nhãn \"Đã huỷ\".</string>
     <string name="transaction_cancel_keep">Giữ lại</string>
     <string name="transaction_canceled_message">Đã huỷ giao dịch</string>
+    <string name="transaction_history_asset_chip">Tài sản: %1$s</string>
+    <string name="transaction_history_asset_chip_remove">Bỏ lọc tài sản</string>
+    <string name="asset_transactions_title">Giao dịch</string>
+    <string name="asset_transactions_see_all">Xem tất cả</string>
+    <string name="asset_transactions_none">Chưa có giao dịch nào.</string>
     <string name="transaction_canceled_banner">Giao dịch đã huỷ, không còn tính vào báo cáo và giá vốn.</string>
 </resources>

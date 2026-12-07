@@ -5,12 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -82,3 +86,23 @@ private val TransactionPeriod.labelRes: Int
             TransactionPeriod.THIS_YEAR -> R.string.transaction_period_this_year
             TransactionPeriod.ALL -> R.string.transaction_period_all
         }
+
+/** "Tài sản: {tên}" from S7's "Xem tất cả", with its remove button. */
+@Composable
+internal fun AssetChip(
+    name: String,
+    onClear: () -> Unit,
+) {
+    InputChip(
+        selected = true,
+        onClick = onClear,
+        label = { Text(stringResource(R.string.transaction_history_asset_chip, name)) },
+        trailingIcon = {
+            Icon(
+                Icons.Filled.Close,
+                contentDescription = stringResource(R.string.transaction_history_asset_chip_remove),
+                modifier = Modifier.size(InputChipDefaults.IconSize),
+            )
+        },
+    )
+}

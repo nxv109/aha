@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.history
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -37,6 +38,7 @@ class HistoryScreenTest {
     private val searches = mutableListOf<String>()
     private val edited = mutableListOf<String>()
     private var canceledShown = 0
+    private var assetCleared = 0
     private val periods = mutableListOf<TransactionPeriod>()
     private var cleared = 0
 
@@ -47,6 +49,7 @@ class HistoryScreenTest {
             onClearAll = { cleared++ },
             onEdit = { edited += it },
             onCanceledShown = { canceledShown++ },
+            onClearAsset = { assetCleared++ },
         )
 
     private val december =
@@ -212,5 +215,23 @@ class HistoryScreenTest {
 
         composeRule.onNodeWithText("Đã huỷ giao dịch").assertIsDisplayed()
         composeRule.waitUntil(timeoutMillis = 10_000) { canceledShown == 1 }
+    }
+
+    @Test
+    fun anAssetChipNamesTheAssetAndCanBeRemoved() {
+        val query = TransactionQuery(period = TransactionPeriod.ALL, assetId = "vcb-cash")
+        show(
+            HistoryUiState.Loaded(
+                TransactionHistory(listOf(december), emptyList(), true),
+                query,
+                "Tài khoản Vietcombank",
+            ),
+        )
+
+        composeRule.onNodeWithText("Tài sản: Tài khoản Vietcombank").assertIsDisplayed()
+        composeRule.onNodeWithText("Tất cả").assertIsSelected()
+        composeRule.onNodeWithContentDescription("Bỏ lọc tài sản").performClick()
+
+        assertEquals(1, assetCleared)
     }
 }

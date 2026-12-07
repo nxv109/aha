@@ -20,8 +20,6 @@ import com.aha.wealth.presentation.asset.form.AssetFormRoute
 import com.aha.wealth.presentation.assets.AssetsSection
 import com.aha.wealth.presentation.assets.AssetsTabScreen
 import com.aha.wealth.presentation.dashboard.DashboardRoute
-import com.aha.wealth.presentation.platform.detail.PlatformDetailRoute
-import com.aha.wealth.presentation.platform.form.PlatformFormRoute
 import com.aha.wealth.presentation.quickupdate.QuickUpdateRoute
 
 @Composable
@@ -32,6 +30,8 @@ fun AhaNavHost(
     var assetsSection by rememberSaveable { mutableStateOf(AssetsSection.ASSETS) }
     // F-011: "Tạo mục tiêu" on G-S6 opens the goals tab with G-S3 open.
     var openGoalForm by rememberSaveable { mutableStateOf(false) }
+    // F-013: "Xem tất cả" on S7 opens the history tab on that asset.
+    var historyAssetId by rememberSaveable { mutableStateOf<String?>(null) }
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.OVERVIEW.route,
@@ -133,10 +133,17 @@ fun AhaNavHost(
                 onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
             )
         }
-        assetDetail(navController) {
-            openGoalForm = true
-            navController.navigateToTopLevel(TopLevelDestination.GOALS)
-        }
+        assetDetail(
+            navController,
+            onCreateGoal = {
+                openGoalForm = true
+                navController.navigateToTopLevel(TopLevelDestination.GOALS)
+            },
+            onSeeAllTransactions = {
+                historyAssetId = it
+                navController.navigateToTopLevel(TopLevelDestination.HISTORY)
+            },
+        )
         composable(AssetRoutes.EDIT) { entry ->
             val picked by entry.savedStateHandle.getStateFlow<String?>(PlatformRoutes.PICKED_ID, null).collectAsState()
             AssetEditRoute(
@@ -149,43 +156,8 @@ fun AhaNavHost(
         }
         goalGraph(navController, openForm = { openGoalForm }, onFormOpened = { openGoalForm = false })
         transactionGraph(navController)
-        historyGraph(navController)
-        composable(
-            PlatformRoutes.ADD_PATTERN,
-            arguments = listOf(navArgument(PlatformRoutes.ARG_PICK) { defaultValue = false }),
-        ) { entry ->
-            val handBack: (String) -> Unit =
-                if (entry.arguments?.getBoolean(PlatformRoutes.ARG_PICK) == true) {
-                    { id -> navController.handBackPickedPlatform(id) }
-                } else {
-                    { id -> navController.openDetailInstead(PlatformRoutes.ADD_PATTERN, id) }
-                }
-            PlatformFormRoute(onSaved = handBack, onRestored = handBack, onExit = { navController.popBackStack() })
-        }
-        composable(PlatformRoutes.DETAIL) {
-            PlatformDetailRoute(
-                onBack = { navController.popBackStack() },
-                onEdit = { navController.navigate(PlatformRoutes.edit(it)) },
-                onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
-            )
-        }
-        composable(PlatformRoutes.EDIT) {
-            PlatformFormRoute(
-                onSaved = { navController.popBackStack() },
-                onRestored = { id -> navController.openDetailInstead(PlatformRoutes.EDIT, id) },
-                onExit = { navController.popBackStack() },
-            )
-        }
+        historyGraph(navController, showAssetId = { historyAssetId }, onAssetShown = { historyAssetId = null })
+        platformGraph(navController)
         settingsGraph(navController)
     }
 }
-
-private fun NavHostController.handBackPickedPlatform(platformId: String) {
-    previousBackStackEntry?.savedStateHandle?.set(PlatformRoutes.PICKED_ID, platformId)
-    popBackStack()
-}
-
-private fun NavHostController.openDetailInstead(
-    formRoute: String,
-    platformId: String,
-) = navigate(PlatformRoutes.detail(platformId)) { popUpTo(formRoute) { inclusive = true } }

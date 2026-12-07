@@ -20,6 +20,7 @@ import com.aha.wealth.domain.transaction.testTransaction
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -59,6 +60,7 @@ class HistoryViewModelTest {
                 mainDispatcherRule.dispatcher,
             ),
             CancelTransactionUseCase(assets, transactions, fixedAssetClock),
+            assets,
         )
 
     private fun HistoryUiState.ids() =
@@ -154,6 +156,28 @@ class HistoryViewModelTest {
 
                 viewModel.onCanceledShown()
                 assertEquals(false, viewModel.canceled.value)
+            }
+        }
+
+    @Test
+    fun seeingAllOfAnAssetShowsItsChipOverEveryPeriod() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                skipItems(2)
+                viewModel.showAsset("fpt")
+                advanceUntilIdle()
+                val fpt = expectMostRecentItem() as HistoryUiState.Loaded
+                assertEquals(TransactionQuery(period = TransactionPeriod.ALL, assetId = "fpt"), fpt.query)
+                assertEquals("FPT", fpt.assetName)
+                assertEquals(listOf("buy"), fpt.ids())
+
+                viewModel.clearAsset()
+                advanceUntilIdle()
+                val all = expectMostRecentItem() as HistoryUiState.Loaded
+                assertEquals(TransactionQuery(period = TransactionPeriod.ALL), all.query)
+                assertEquals(null, all.assetName)
+                assertEquals(listOf("deposit", "buy", "old"), all.ids())
             }
         }
 }

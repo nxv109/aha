@@ -59,6 +59,9 @@ fun AssetDetailScreen(
     onAllocationsSavedShown: () -> Unit = {},
     followUpMessage: FollowUpMessage? = null,
     onFollowUpMessageShown: () -> Unit = {},
+    transactionsCard: @Composable () -> Unit = {},
+    transactionCanceled: Boolean = false,
+    onTransactionCanceledShown: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val text = message?.let { messageText(it) }
@@ -82,6 +85,13 @@ fun AssetDetailScreen(
             onAllocationsSavedShown()
         }
     }
+    val canceledText = stringResource(R.string.transaction_canceled_message)
+    LaunchedEffect(transactionCanceled) {
+        if (transactionCanceled) {
+            snackbar.showSnackbar(canceledText)
+            onTransactionCanceledShown()
+        }
+    }
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             AhaTopAppBar(
@@ -90,7 +100,7 @@ fun AssetDetailScreen(
                 actions = { if (state is AssetDetailUiState.Loaded) AssetDetailMenu(state.detail, actions) },
             )
             if (state is AssetDetailUiState.Loaded) {
-                AssetDetailContent(state.detail, actions, allocationCard)
+                AssetDetailContent(state.detail, actions, allocationCard, transactionsCard)
                 AssetDetailDialogHost(dialog, state.detail, actions)
             }
         }
@@ -124,6 +134,7 @@ private fun AssetDetailContent(
     detail: AssetDetail,
     actions: AssetDetailActions,
     allocationCard: @Composable () -> Unit,
+    transactionsCard: @Composable () -> Unit,
 ) {
     Column(
         modifier =
@@ -141,6 +152,7 @@ private fun AssetDetailContent(
         }
         AssetStats(detail)
         ValuationHistory(detail, actions.onOpenValuation)
+        transactionsCard()
         allocationCard()
         AssetInfo(detail, actions.onOpenPlatform)
     }

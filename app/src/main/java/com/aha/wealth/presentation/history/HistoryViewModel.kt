@@ -2,6 +2,7 @@ package com.aha.wealth.presentation.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.transaction.CancelTransactionUseCase
 import com.aha.wealth.domain.transaction.ObserveTransactionsUseCase
 import com.aha.wealth.domain.transaction.TransactionHistory
@@ -13,11 +14,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -31,6 +35,8 @@ sealed interface HistoryUiState {
     data class Loaded(
         val history: TransactionHistory,
         val query: TransactionQuery,
+        /** The name on the "Tài sản: {tên}" chip, while [TransactionQuery.assetId] is set. */
+        val assetName: String? = null,
     ) : HistoryUiState
 }
 
@@ -40,6 +46,7 @@ sealed interface HistoryUiState {
 class HistoryViewModel @Inject constructor(
     private val observeTransactions: ObserveTransactionsUseCase,
     private val cancelTransaction: CancelTransactionUseCase,
+    private val assets: AssetRepository,
 ) : ViewModel() {
     private val _search = MutableStateFlow("")
 
@@ -51,8 +58,11 @@ class HistoryViewModel @Inject constructor(
 
     val uiState: StateFlow<HistoryUiState> =
         query
-            .flatMapLatest { asked -> observeTransactions(asked).map { HistoryUiState.Loaded(it, asked) } }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState.Loading)
+            .flatMapLatest { asked ->
+                combine(observeTransactions(asked), assetName(asked.assetId)) { history, name ->
+                    HistoryUiState.Loaded(history, asked, name)
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistoryUiState.Loading)
 
     fun onSearchChange(text: String) {
         _search.value = text
@@ -72,6 +82,18 @@ class HistoryViewModel @Inject constructor(
 
     /** The filter sheet's "Đặt lại": type and platform only; the search, period and asset chip stay. */
     fun resetFilters() = query.update { it.copy(type = null, platformId = null) }
+
+    /** S7's "Xem tất cả": the asset's transactions over every period, with its chip. */
+    fun showAsset(assetId: String) {
+        pendingSearch?.cancel()
+        _search.value = ""
+        query.value = TransactionQuery(period = TransactionPeriod.ALL, assetId = assetId)
+    }
+
+    fun clearAsset() = query.update { it.copy(assetId = null) }
+
+    private fun assetName(assetId: String?): Flow<String?> =
+        assetId?.let { id -> assets.observeById(id).map { it?.asset?.name } } ?: flowOf(null)
 
     private val _canceled = MutableStateFlow(false)
 

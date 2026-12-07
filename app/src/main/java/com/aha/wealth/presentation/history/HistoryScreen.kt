@@ -42,6 +42,7 @@ data class HistoryActions(
     val onEdit: (transactionId: String) -> Unit = {},
     val onCancel: (transactionId: String) -> Unit = {},
     val onCanceledShown: () -> Unit = {},
+    val onClearAsset: () -> Unit = {},
 )
 
 /** H-S1: the transaction history tab. [canceled]: a cancel just went through, for "Đã huỷ giao dịch". */
@@ -84,6 +85,7 @@ fun HistoryScreen(
                 return@Column
             }
             SearchAndFilter(search, loaded.query.filterCount, actions.onSearchChange) { filterOpen = true }
+            loaded.assetName?.let { AssetChip(it, actions.onClearAsset) }
             PeriodChips(loaded.query.period, actions.onPeriodChange)
             if (loaded.history.months.isEmpty()) {
                 NoMatch(actions.onClearAll)

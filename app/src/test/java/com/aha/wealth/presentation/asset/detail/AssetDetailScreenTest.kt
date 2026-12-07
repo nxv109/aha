@@ -37,7 +37,9 @@ import com.aha.wealth.domain.goal.InMemoryGoalRepository
 import com.aha.wealth.domain.goal.ObserveAssetAllocationsUseCase
 import com.aha.wealth.domain.goal.allocation.SetAssetAllocationsUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.transaction.CancelTransactionUseCase
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
+import com.aha.wealth.domain.transaction.ObserveTransactionsUseCase
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.transaction.FollowUpMessage
@@ -153,10 +155,17 @@ class AssetDetailScreenTest {
         state: AssetDetailUiState,
         dialog: AssetDetailDialog? = null,
         followUpMessage: FollowUpMessage? = null,
+        transactionCanceled: Boolean = false,
     ) {
         composeRule.setContent {
             AmountsVisible {
-                AssetDetailScreen(state = state, actions = actions, dialog = dialog, followUpMessage = followUpMessage)
+                AssetDetailScreen(
+                    state = state,
+                    actions = actions,
+                    dialog = dialog,
+                    followUpMessage = followUpMessage,
+                    transactionCanceled = transactionCanceled,
+                )
             }
         }
     }
@@ -387,6 +396,13 @@ class AssetDetailScreenTest {
     }
 
     @Test
+    fun aTransactionCanceledFromTheCardIsAnnounced() {
+        show(AssetDetailUiState.Loaded(fptDetail), transactionCanceled = true)
+
+        composeRule.onNodeWithText("Đã huỷ giao dịch").assertIsDisplayed()
+    }
+
+    @Test
     fun stoppingATotalValueAssetHasNoQuantityLine() {
         show(AssetDetailUiState.Loaded(singleValuation), AssetDetailDialog.ConfirmStop)
 
@@ -471,6 +487,20 @@ class AssetDetailScreenTest {
                 assets,
                 AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
             )
+        val transactionsViewModel =
+            AssetTransactionsViewModel(
+                handle,
+                ObserveTransactionsUseCase(
+                    InMemoryTransactionRepository(assets),
+                    assets,
+                    InMemoryPlatformRepository(),
+                    InMemoryAssetCategoryRepository(),
+                    fixedAssetClock,
+                    testZone,
+                    Dispatchers.Unconfined,
+                ),
+                CancelTransactionUseCase(assets, InMemoryTransactionRepository(assets), fixedAssetClock),
+            )
         val allocationsViewModel =
             AssetAllocationsViewModel(
                 handle,
@@ -498,6 +528,7 @@ class AssetDetailScreenTest {
                     sheetViewModel = sheetViewModel,
                     allocationsViewModel = allocationsViewModel,
                     followUpViewModel = followUpViewModel,
+                    transactionsViewModel = transactionsViewModel,
                 )
             }
         }

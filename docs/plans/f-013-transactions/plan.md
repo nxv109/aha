@@ -432,9 +432,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Description:** Thẻ "Giao dịch" với 5 giao dịch mới nhất của tài sản (kể cả vai trò đích), dòng như H-S1 (`TransactionRow`), "Xem tất cả" chuyển sang tab Lịch sử kèm chip "Tài sản: {tên}" (biến `rememberSaveable` trong `AhaNavHost`, như `openGoalForm`). Chưa có → "Chưa có giao dịch nào.".
 
 **Acceptance criteria:**
-- [ ] Bảy giao dịch → thẻ hiện 5 mới nhất; chạm dòng mở sheet chi tiết.
-- [ ] "Xem tất cả" → tab Lịch sử chọn, chip "Tài sản: FPT"; bỏ chip → mọi giao dịch.
-- [ ] Tài sản chưa có giao dịch: thẻ vẫn hiện với "Chưa có giao dịch nào.".
+- [x] Bảy giao dịch → thẻ hiện 5 mới nhất; chạm dòng mở sheet chi tiết.
+- [x] "Xem tất cả" → tab Lịch sử chọn, chip "Tài sản: FPT"; bỏ chip → mọi giao dịch.
+- [x] Tài sản chưa có giao dịch: thẻ vẫn hiện với "Chưa có giao dịch nào.".
 
 **Verification:** cổng đầy đủ.
 
@@ -443,6 +443,14 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `presentation/asset/detail/AssetTransactionsCard.kt` (mới), `AssetDetailRoute.kt`, `AssetDetailScreen.kt`, `core/navigation/AhaNavHost.kt`, `TransactionNavigation.kt`. Test: `AssetDetailScreenTest`, `HistoryViewModelTest`.
 
 **Estimated scope:** M. Nếu `AhaNavHost.kt` vượt 200 dòng thì chuyển các route nền tảng sang `platformGraph` trong cùng task.
+
+**Ghi chú khi làm (2026-12-07):**
+- Cổng xanh: 1102 test, line 98,8%, branch 92,5%, lint 7. Test mới: `AssetTransactionsViewModelTest` (2), `AssetTransactionsCardTest` (2); thêm 1 test vào `HistoryViewModelTest`, `HistoryScreenTest` và `AssetDetailScreenTest`.
+- Thẻ có ViewModel riêng `AssetTransactionsViewModel` (như thẻ phân bổ F-011): 5 dòng của `latestForAsset`, sheet chi tiết dùng chung với H-S1, huỷ ngay trên S7 kèm snackbar "Đã huỷ giao dịch".
+- Giả định cần xác nhận: "Xem tất cả" đặt kỳ "Tất cả" và xoá ô tìm, để không hiện ít dòng hơn thẻ S7. Tên trên chip lấy từ kho tài sản.
+- Chưa có giao dịch: thẻ chỉ có câu "Chưa có giao dịch nào.", không có "Xem tất cả".
+- `AhaNavHost.kt` chạm 200 dòng nên chuyển các route nền tảng sang `platformGraph` trong `PlatformRoutes.kt`, logic giữ nguyên.
+- Luồng S7 → "Xem tất cả" → tab Lịch sử chưa có test đầu-cuối; để T18.
 
 ### Checkpoint: Lịch sử
 - [ ] Cổng xanh; H-S1 và thẻ S7 dùng được từ đầu đến cuối.

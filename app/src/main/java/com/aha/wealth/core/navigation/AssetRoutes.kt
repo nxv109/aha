@@ -27,10 +27,14 @@ object AssetRoutes {
     fun category(categoryId: String) = "asset/category/$categoryId"
 }
 
-/** S7; [onCreateGoal] opens G-S3 on the goals tab (F-011). A transaction TX-S1 records comes back as its id (F-013). */
+/**
+ * S7; [onCreateGoal] opens G-S3 on the goals tab (F-011). A transaction TX-S1 records comes back as its id, and
+ * [onSeeAllTransactions] opens the history tab on the asset (F-013).
+ */
 internal fun NavGraphBuilder.assetDetail(
     navController: NavHostController,
     onCreateGoal: () -> Unit,
+    onSeeAllTransactions: (assetId: String) -> Unit,
 ) {
     composable(AssetRoutes.DETAIL) { entry ->
         val recorded by entry.savedStateHandle
@@ -47,6 +51,8 @@ internal fun NavGraphBuilder.assetDetail(
             onRecordTransaction = { navController.navigate(TransactionRoutes.new(it)) },
             recordedTransactionId = recorded,
             onRecordedHandled = { entry.savedStateHandle.remove<String>(TransactionRoutes.RECORDED_ID) },
+            onEditTransaction = { navController.navigate(TransactionRoutes.edit(it)) },
+            onSeeAllTransactions = onSeeAllTransactions,
         )
     }
 }
