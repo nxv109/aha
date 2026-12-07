@@ -1,5 +1,12 @@
 package com.aha.wealth.core.navigation
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.composable
+import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
+
 object AssetRoutes {
     const val ADD = "asset/new"
     const val ARG_ID = "assetId"
@@ -18,4 +25,28 @@ object AssetRoutes {
     fun form(categoryId: String) = "asset/new/$categoryId"
 
     fun category(categoryId: String) = "asset/category/$categoryId"
+}
+
+/** S7; [onCreateGoal] opens G-S3 on the goals tab (F-011). A transaction TX-S1 records comes back as its id (F-013). */
+internal fun NavGraphBuilder.assetDetail(
+    navController: NavHostController,
+    onCreateGoal: () -> Unit,
+) {
+    composable(AssetRoutes.DETAIL) { entry ->
+        val recorded by entry.savedStateHandle
+            .getStateFlow<String?>(
+                TransactionRoutes.RECORDED_ID,
+                null,
+            ).collectAsState()
+        AssetDetailRoute(
+            onBack = { navController.popBackStack() },
+            onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
+            onEdit = { navController.navigate(AssetRoutes.edit(it)) },
+            onOpenGoal = { navController.navigate(GoalRoutes.detail(it)) },
+            onCreateGoal = onCreateGoal,
+            onRecordTransaction = { navController.navigate(TransactionRoutes.new(it)) },
+            recordedTransactionId = recorded,
+            onRecordedHandled = { entry.savedStateHandle.remove<String>(TransactionRoutes.RECORDED_ID) },
+        )
+    }
 }

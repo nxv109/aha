@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.transaction
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.DecimalInput
 import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.transaction.AssetTransaction
 import com.aha.wealth.domain.transaction.CashFlow
 import com.aha.wealth.domain.transaction.CashFlowClassifier
 import com.aha.wealth.domain.transaction.CostBasisEffect
@@ -31,7 +32,7 @@ data class TransactionTarget(
 
 /** What TX-S1 hands back once saved: the snackbar's words and, for a new transaction, T7's suggestion. */
 data class TransactionSaved(
-    val type: TransactionType,
+    val transaction: AssetTransaction,
     val asset: Asset,
     val edited: Boolean,
     val followUp: FollowUpValuation?,

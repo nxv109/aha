@@ -478,4 +478,12 @@
     <string name="transaction_error_target">Chọn tài sản nhận.</string>
     <string name="transaction_error_date">Ngày giao dịch không được sau hôm nay</string>
     <string name="transaction_error_note">Ghi chú tối đa 500 ký tự.</string>
+    <string name="transaction_recorded">Đã ghi %1$s · %2$s</string>
+    <string name="follow_up_quantity_title">Cập nhật số lượng thành %1$s %2$s?</string>
+    <string name="follow_up_quantity_text">Aha sẽ thêm mốc định giá ngày %1$s: %2$s × %3$s = %4$s.</string>
+    <string name="follow_up_value_title">Cập nhật giá trị thành %1$s?</string>
+    <string name="follow_up_value_text">Aha sẽ thêm mốc định giá ngày %1$s.</string>
+    <string name="follow_up_decline">Không</string>
+    <string name="follow_up_update">Cập nhật</string>
+    <string name="asset_stop_confirm_sell">Nếu đã bán, hãy ghi giao dịch Bán trước để giá vốn và dòng tiền được tính đúng.</string>
 </resources>

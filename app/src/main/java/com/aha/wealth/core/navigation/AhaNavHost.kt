@@ -16,7 +16,6 @@ import com.aha.wealth.presentation.asset.category.CategoryAssetsRoute
 import com.aha.wealth.presentation.asset.category.CategoryPickerRoute
 import com.aha.wealth.presentation.asset.category.form.CategoryFormRoute
 import com.aha.wealth.presentation.asset.category.manage.CategoryListRoute
-import com.aha.wealth.presentation.asset.detail.AssetDetailRoute
 import com.aha.wealth.presentation.asset.form.AssetEditRoute
 import com.aha.wealth.presentation.asset.form.AssetFormRoute
 import com.aha.wealth.presentation.assets.AssetsSection
@@ -127,17 +126,9 @@ fun AhaNavHost(
                 onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
             )
         }
-        composable(AssetRoutes.DETAIL) {
-            AssetDetailRoute(
-                onBack = { navController.popBackStack() },
-                onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
-                onEdit = { navController.navigate(AssetRoutes.edit(it)) },
-                onOpenGoal = { navController.navigate(GoalRoutes.detail(it)) },
-                onCreateGoal = {
-                    openGoalForm = true
-                    navController.navigateToTopLevel(TopLevelDestination.GOALS)
-                },
-            )
+        assetDetail(navController) {
+            openGoalForm = true
+            navController.navigateToTopLevel(TopLevelDestination.GOALS)
         }
         composable(AssetRoutes.EDIT) { entry ->
             val picked by entry.savedStateHandle.getStateFlow<String?>(PlatformRoutes.PICKED_ID, null).collectAsState()

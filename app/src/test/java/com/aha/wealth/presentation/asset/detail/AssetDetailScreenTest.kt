@@ -38,7 +38,10 @@ import com.aha.wealth.domain.goal.ObserveAssetAllocationsUseCase
 import com.aha.wealth.domain.goal.allocation.SetAssetAllocationsUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
+import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.presentation.asset.AssetFormat
+import com.aha.wealth.presentation.transaction.FollowUpMessage
+import com.aha.wealth.presentation.transaction.TransactionFollowUpViewModel
 import com.aha.wealth.testing.AmountsVisible
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -72,6 +75,7 @@ class AssetDetailScreenTest {
             onDelete = { calls += "delete" },
             onConfirmDelete = { calls += "confirmDelete" },
             onDismissDialog = { calls += "dismiss" },
+            onRecordTransaction = { calls += "record" },
         )
     private val createdAt = 1_764_979_200_000L
 
@@ -148,9 +152,12 @@ class AssetDetailScreenTest {
     private fun show(
         state: AssetDetailUiState,
         dialog: AssetDetailDialog? = null,
+        followUpMessage: FollowUpMessage? = null,
     ) {
         composeRule.setContent {
-            AmountsVisible { AssetDetailScreen(state = state, actions = actions, dialog = dialog) }
+            AmountsVisible {
+                AssetDetailScreen(state = state, actions = actions, dialog = dialog, followUpMessage = followUpMessage)
+            }
         }
     }
 
@@ -340,10 +347,43 @@ class AssetDetailScreenTest {
                 "Tài sản sẽ không còn tính vào tổng tài sản. Lịch sử định giá vẫn được giữ, có thể mở lại bất cứ lúc nào.",
             ).assertIsDisplayed()
         composeRule.onNodeWithText("Bạn vẫn đang có 1.000 cổ phiếu.").assertIsDisplayed()
+        composeRule
+            .onNodeWithText("Nếu đã bán, hãy ghi giao dịch Bán trước để giá vốn và dòng tiền được tính đúng.")
+            .assertIsDisplayed()
         composeRule.onNodeWithText("Huỷ").performClick()
         composeRule.onNodeWithText("Ngừng theo dõi").performClick()
 
         assertEquals(listOf("dismiss", "confirmStop"), calls)
+    }
+
+    @Test
+    fun aTrackedAssetRecordsATransactionFromTheButtonOrTheMenu() {
+        show(AssetDetailUiState.Loaded(fptDetail))
+
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
+        openMenu()
+        composeRule.onAllNodesWithText("Ghi giao dịch")[1].performClick()
+
+        assertEquals(listOf("record", "record"), calls)
+    }
+
+    @Test
+    fun aStoppedAssetRecordsNoTransaction() {
+        show(AssetDetailUiState.Loaded(fptDetail.copy(asset = fpt.copy(status = AssetStatus.STOPPED, stoppedAt = 9L))))
+
+        openMenu()
+
+        assertEquals(0, count("Ghi giao dịch"))
+    }
+
+    @Test
+    fun aRecordedTransactionIsAnnounced() {
+        show(
+            AssetDetailUiState.Loaded(fptDetail),
+            followUpMessage = FollowUpMessage.Recorded(TransactionType.BUY, "FPT"),
+        )
+
+        composeRule.onNodeWithText("Đã ghi Mua · FPT").assertIsDisplayed()
     }
 
     @Test
@@ -425,6 +465,12 @@ class AssetDetailScreenTest {
                 fixedAssetClock,
                 testZone,
             )
+        val followUpViewModel =
+            TransactionFollowUpViewModel(
+                InMemoryTransactionRepository(assets),
+                assets,
+                AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
+            )
         val allocationsViewModel =
             AssetAllocationsViewModel(
                 handle,
@@ -451,6 +497,7 @@ class AssetDetailScreenTest {
                     viewModel = viewModel,
                     sheetViewModel = sheetViewModel,
                     allocationsViewModel = allocationsViewModel,
+                    followUpViewModel = followUpViewModel,
                 )
             }
         }

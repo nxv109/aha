@@ -133,6 +133,7 @@ class RecordTransactionViewModelTest {
         assertEquals(
             TransactionType.SELL,
             viewModel.state.value.saved
+                ?.transaction
                 ?.type,
         )
         assertEquals(1, transactions.transactions.size)
@@ -162,7 +163,7 @@ class RecordTransactionViewModelTest {
         viewModel.save()
 
         val saved = viewModel.state.value.saved!!
-        assertEquals(TransactionType.BUY to "fpt", saved.type to saved.asset.id)
+        assertEquals(TransactionType.BUY to "fpt", saved.transaction.type to saved.asset.id)
         assertEquals(false, saved.edited)
         assertEquals(FollowUpValuation.Quantity(BigDecimal("1100"), BigDecimal("90000"), testToday), saved.followUp)
         assertEquals("Mua thêm", transactions.transactions.single().note)

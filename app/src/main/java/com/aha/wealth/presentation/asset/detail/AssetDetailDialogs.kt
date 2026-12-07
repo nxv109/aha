@@ -75,6 +75,8 @@ private fun StopText(detail: AssetDetail) {
                     stringResource(unit.labelRes),
                 ),
             )
+            // F-013: a sale recorded first keeps the cost basis and the cash flow right.
+            if (quantity.signum() > 0) Text(stringResource(R.string.asset_stop_confirm_sell))
         }
     }
 }

@@ -322,9 +322,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - S7: hàng nút chia đôi "Cập nhật giá" / "Cập nhật giá trị" và "Ghi giao dịch" (viền), chỉ `TRACKED`; mục menu "Ghi giao dịch"; dòng thêm ở hộp thoại ngừng theo dõi khi `QUANTITY_PRICE` còn số lượng > 0; snackbar sau khi ghi.
 
 **Acceptance criteria:**
-- [ ] Lưu Mua 100 → "Cập nhật số lượng thành 1.100 cổ phiếu?" / "Aha sẽ thêm mốc định giá ngày …: 1.100 × 90.000 ₫ = 99.000.000 ₫." → "Cập nhật" → S7 hiện 99.000.000 ₫; "Không" → vẫn 85.000.000 ₫.
-- [ ] Nạp 10tr vào Quỹ mở B → "Cập nhật giá trị thành 60.000.000 ₫?". Giao dịch ngày trước mốc, hoặc sửa giao dịch → không có hộp thoại.
-- [ ] Tài sản đã ngừng: không có nút và mục menu "Ghi giao dịch".
+- [x] Lưu Mua 100 → "Cập nhật số lượng thành 1.100 cổ phiếu?" / "Aha sẽ thêm mốc định giá ngày …: 1.100 × 90.000 ₫ = 99.000.000 ₫." → "Cập nhật" → S7 hiện 99.000.000 ₫; "Không" → vẫn 85.000.000 ₫.
+- [x] Nạp 10tr vào Quỹ mở B → "Cập nhật giá trị thành 60.000.000 ₫?". Giao dịch ngày trước mốc, hoặc sửa giao dịch → không có hộp thoại.
+- [x] Tài sản đã ngừng: không có nút và mục menu "Ghi giao dịch".
 
 **Verification:** cổng đầy đủ.
 
@@ -333,6 +333,14 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `presentation/transaction/FollowUpDialog.kt` (mới), `presentation/asset/detail/AssetDetailHeader.kt`, `AssetDetailMenu.kt`, `AssetDetailDialogs.kt`, `AssetDetailRoute.kt`, `core/navigation/AhaNavHost.kt` (nối route), `res/values/strings.xml`. Test: `AssetDetailScreenTest`, `RecordTransactionViewModelTest`.
 
 **Estimated scope:** M.
+
+**Kết quả:**
+- TX-S1 lưu giao dịch mới thì đặt `TransactionRoutes.RECORDED_ID` lên màn trước rồi quay lại (sửa thì không đặt, nên không có hộp thoại). `TransactionSaved` mang cả giao dịch thay vì chỉ loại.
+- `TransactionFollowUpViewModel` đọc giao dịch, báo "Đã ghi {loại} · {tài sản}", tính gợi ý bằng `FollowUpValuation.of` (cùng quy tắc với use case), "Cập nhật" gọi `AddValuationUseCase` rồi báo "Đã lưu giá trị … ngày …"; "Không" không thêm gì.
+- `FollowUpDialog`: hai dạng câu chữ theo spec.
+- S7: hàng nút chia đôi "Cập nhật giá / giá trị" + "Ghi giao dịch" (viền), mục menu "Ghi giao dịch", chỉ khi `TRACKED`; hộp thoại ngừng theo dõi thêm câu "Nếu đã bán…" khi số lượng > 0; snackbar của giao dịch.
+- Điểm đến S7 chuyển từ `AhaNavHost.kt` sang `assetDetail(...)` trong `AssetRoutes.kt` để `AhaNavHost.kt` không vượt 200 dòng (184).
+- 11 test mới (ViewModel 6, hộp thoại 2, S7 3) và 1 dòng kiểm thêm ở test ngừng theo dõi. Cổng xanh (1.064 test, line 98,7%, branch 92,5%, lint 7).
 
 #### Task 11: Chọn tài sản và sheet "Thêm mới" ở S0
 

@@ -5,8 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aha.wealth.presentation.transaction.FollowUpDialog
+import com.aha.wealth.presentation.transaction.TransactionFollowUpViewModel
 
-/** S7 with its view models: the valuation sheet (S8, S9) and the allocation card with G-S6 (F-011). */
+/**
+ * S7 with its view models: the valuation sheet (S8, S9), the allocation card with G-S6 (F-011), and what follows a
+ * transaction TX-S1 just recorded, [recordedTransactionId] (F-013).
+ */
 @Composable
 fun AssetDetailRoute(
     onBack: () -> Unit,
@@ -14,10 +19,21 @@ fun AssetDetailRoute(
     onEdit: (assetId: String) -> Unit,
     onOpenGoal: (goalId: String) -> Unit = {},
     onCreateGoal: () -> Unit = {},
+    onRecordTransaction: (assetId: String) -> Unit = {},
+    recordedTransactionId: String? = null,
+    onRecordedHandled: () -> Unit = {},
     viewModel: AssetDetailViewModel = hiltViewModel(),
     sheetViewModel: ValuationSheetViewModel = hiltViewModel(),
     allocationsViewModel: AssetAllocationsViewModel = hiltViewModel(),
+    followUpViewModel: TransactionFollowUpViewModel = hiltViewModel(),
 ) {
+    val followUp by followUpViewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(recordedTransactionId) {
+        recordedTransactionId?.let {
+            followUpViewModel.onRecorded(it)
+            onRecordedHandled()
+        }
+    }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val dialog by viewModel.dialog.collectAsStateWithLifecycle()
     val sheet by sheetViewModel.sheet.collectAsStateWithLifecycle()
@@ -44,6 +60,7 @@ fun AssetDetailRoute(
                 onDismissDialog = viewModel::dismissDialog,
                 onUpdateValue = sheetViewModel::openAdd,
                 onOpenValuation = sheetViewModel::openEdit,
+                onRecordTransaction = { detail?.let { onRecordTransaction(it.asset.id) } },
             ),
         message = message,
         onMessageShown = sheetViewModel::onMessageShown,
@@ -76,7 +93,10 @@ fun AssetDetailRoute(
         },
         allocationsSaved = allocationsSaved,
         onAllocationsSavedShown = allocationsViewModel::onSavedShown,
+        followUpMessage = followUp.message,
+        onFollowUpMessageShown = followUpViewModel::onMessageShown,
     )
+    followUp.offer?.let { FollowUpDialog(it, followUpViewModel::confirm, followUpViewModel::dismiss) }
     val open = allocationSheet
     if (detail != null && open != null) {
         AssetAllocationsSheet(

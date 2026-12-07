@@ -122,7 +122,7 @@ class RecordTransactionViewModel @Inject constructor(
             when (result) {
                 is TransactionResult.Saved -> {
                     val saved =
-                        TransactionSaved(result.transaction.type, chosen.asset, edited = state.isEdit, result.followUp)
+                        TransactionSaved(result.transaction, chosen.asset, edited = state.isEdit, result.followUp)
                     _state.update { it.copy(saving = false, saved = saved) }
                 }
 
