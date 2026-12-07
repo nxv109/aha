@@ -41,6 +41,7 @@ class CategoryDaoTest {
             createdAt = 5L,
             updatedAt = 6L,
             staleAfterDays = 35,
+            countsAsInvestment = true,
         )
 
     private suspend fun addAsset(

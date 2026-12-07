@@ -16,9 +16,11 @@ import com.aha.wealth.data.quickupdate.QuickUpdateDao
 import com.aha.wealth.data.quickupdate.QuickUpdateEntity
 import com.aha.wealth.data.settings.AppSettingDao
 import com.aha.wealth.data.settings.AppSettingEntity
+import com.aha.wealth.data.transaction.TransactionDao
+import com.aha.wealth.data.transaction.TransactionEntity
 
 /** The schema version, also shown as "Cấu trúc dữ liệu" in the settings. */
-const val AHA_DATABASE_VERSION = 7
+const val AHA_DATABASE_VERSION = 8
 
 @Database(
     entities = [
@@ -30,6 +32,7 @@ const val AHA_DATABASE_VERSION = 7
         AppSettingEntity::class,
         GoalEntity::class,
         GoalAllocationEntity::class,
+        TransactionEntity::class,
     ],
     version = AHA_DATABASE_VERSION,
     exportSchema = true,
@@ -46,4 +49,6 @@ abstract class AhaDatabase : RoomDatabase() {
     abstract fun appSettingDao(): AppSettingDao
 
     abstract fun goalDao(): GoalDao
+
+    abstract fun transactionDao(): TransactionDao
 }

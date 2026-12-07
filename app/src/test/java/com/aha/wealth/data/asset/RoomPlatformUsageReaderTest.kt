@@ -147,6 +147,7 @@ class RoomPlatformUsageReaderTest {
                     1L,
                     1L,
                     35,
+                    true,
                 ),
             )
             add("btc", "vcb", "c1", "100")

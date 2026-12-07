@@ -141,9 +141,9 @@ Lúc chạy cổng, `GoalAcceptanceFlowTest.deletingTheGoalFreesItsAssets` đỏ
 - `Migration7To8`: thêm cột (`cash` = 0, nhóm khác = 1), tạo bảng và index; `AHA_DATABASE_VERSION = 8`; `8.json`.
 
 **Acceptance criteria:**
-- [ ] `Migration7To8Test`: dữ liệu cũ còn nguyên; `cash` = 0, tám nhóm mặc định khác và nhóm tự tạo = 1; bảng mới khớp `8.json` (`runMigrationsAndValidate`).
-- [ ] DAO: ghi giao dịch và giá vốn trong một transaction (lỗi giữa chừng thì không còn gì); xoá tài sản có giao dịch bị FK chặn, cả khi tài sản là đích.
-- [ ] Truy vấn theo kỳ dùng index `(transaction_date)` (`EXPLAIN QUERY PLAN`).
+- [x] `Migration7To8Test`: dữ liệu cũ còn nguyên; `cash` = 0, tám nhóm mặc định khác và nhóm tự tạo = 1; bảng mới khớp `8.json` (`runMigrationsAndValidate`).
+- [x] DAO: ghi giao dịch và giá vốn trong một transaction (lỗi giữa chừng thì không còn gì); xoá tài sản có giao dịch bị FK chặn, cả khi tài sản là đích.
+- [x] Truy vấn theo kỳ dùng index `(transaction_date)` (`EXPLAIN QUERY PLAN`).
 
 **Verification:** cổng đầy đủ.
 
@@ -152,6 +152,14 @@ Lúc chạy cổng, `GoalAcceptanceFlowTest.deletingTheGoalFreesItsAssets` đỏ
 **Files likely touched:** `data/asset/AssetCategoryEntity.kt` (+ mapping), `domain/asset/AssetCategory.kt`, `core/database/DefaultCategorySeed.kt`, `data/transaction/TransactionEntity.kt`, `TransactionDao.kt` (mới), `core/database/AhaDatabase.kt`, `Migration7To8.kt` (mới), `AhaDatabaseSetup.kt`, `app/schemas/.../8.json`. Test: `Migration7To8Test`, `TransactionDaoTest`.
 
 **Estimated scope:** L (nhiều file nhưng mỗi file đổi vài dòng, như T3 của F-011).
+
+**Kết quả:** database version 8.
+- `asset_category.counts_as_investment`: `AssetCategory.countsAsInvestment` mặc định `id != "cash"` (`AssetCategory.CASH_ID`). Seed ghi `cash` = 0; migration thêm cột mặc định 1 rồi đặt `cash` = 0.
+- `TransactionEntity` có FK `RESTRICT` ở `asset_id` và `counter_asset_id`, cùng ba index. `TransactionDao` có `observeAll`, `observeSince`, `observeForAsset` (nguồn hoặc đích), `get`, `hasAny`, `insertWithCostBasis`, `updateWithCostBasis`. Hai hàm ghi chạy trong `@Transaction`, ghi giá vốn trước nên lỗi FK làm cả hai không được ghi.
+- `Migration7To8` viết SQL từ `8.json`; `Migration7To8Test` có 2 test, `TransactionDaoTest` có 5 test, trong đó có test `EXPLAIN QUERY PLAN` dùng `index_asset_transaction_transaction_date`.
+- Sửa test cho khớp: ba test tạo `AssetCategoryEntity` bằng tay thêm tham số mới; `DashboardFlowTest` đổi "v7" thành "v8" ("Cấu trúc dữ liệu" ở Cài đặt).
+
+Cổng xanh: 985 test, line 98,7%, branch 93,0%, lint 7.
 
 #### Task 4: Repository giao dịch
 

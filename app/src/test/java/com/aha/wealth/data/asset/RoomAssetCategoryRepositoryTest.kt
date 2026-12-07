@@ -37,7 +37,7 @@ class RoomAssetCategoryRepositoryTest {
         id: String,
         method: String,
         sortOrder: Int,
-    ) = AssetCategoryEntity(id, false, "Nhóm $id", method, sortOrder, "nhóm $id", "ARCHIVED", 7L, 5L, 6L, 90)
+    ) = AssetCategoryEntity(id, false, "Nhóm $id", method, sortOrder, "nhóm $id", "ARCHIVED", 7L, 5L, 6L, 90, true)
 
     @Test
     fun theNineDefaultGroupsKeepTheirUnitsAndMethods() =
@@ -51,6 +51,7 @@ class RoomAssetCategoryRepositoryTest {
             assertEquals((1..9).toList(), groups.map { it.sortOrder })
             assertEquals(List(9) { true to null }, groups.map { it.isDefault to it.name })
             assertEquals(listOf(35, 35, 35, 35, 35, 35, 365, 365, 35), groups.map { it.staleAfterDays })
+            assertEquals(listOf(false) + List(8) { true }, groups.map { it.countsAsInvestment })
         }
 
     @Test
