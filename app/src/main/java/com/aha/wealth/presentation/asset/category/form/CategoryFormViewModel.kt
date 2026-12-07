@@ -56,6 +56,8 @@ class CategoryFormViewModel @Inject constructor(
                     method = category.defaultMethod,
                     initialName = name,
                     initialMethod = category.defaultMethod,
+                    countsAsInvestment = category.countsAsInvestment,
+                    initialCountsAsInvestment = category.countsAsInvestment,
                     status = category.status,
                     canDelete = canDelete,
                 )
@@ -74,12 +76,14 @@ class CategoryFormViewModel @Inject constructor(
 
     fun onMethodChange(method: ValuationMethod) = state.update { it.copy(method = method) }
 
+    fun onCountsAsInvestmentChange(on: Boolean) = state.update { it.copy(countsAsInvestment = on) }
+
     fun save() {
         val current = state.value
         if (current.isSaving || current.isLoading) return
         state.update { it.copy(isSaving = true, attempted = true) }
         viewModelScope.launch {
-            val input = CategoryInput(current.name, current.method)
+            val input = CategoryInput(current.name, current.method, current.countsAsInvestment)
             val result = editingId?.let { updateCategory(it, input) } ?: createCategory(input)
             state.update {
                 when (result) {

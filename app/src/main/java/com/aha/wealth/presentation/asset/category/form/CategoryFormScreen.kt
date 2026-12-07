@@ -43,8 +43,9 @@ import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.presentation.asset.form.FieldLabel
 import com.aha.wealth.presentation.asset.labelRes
 import com.aha.wealth.presentation.platform.form.CountedTextField
+import com.aha.wealth.presentation.transaction.SwitchLine
 
-/** S9: a custom group's name and default valuation method. */
+/** S9: a custom group's name, default valuation method and whether it counts as invested money (F-013). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryFormScreen(
@@ -57,6 +58,7 @@ fun CategoryFormScreen(
     onDismissDiscard: () -> Unit,
     modifier: Modifier = Modifier,
     lifecycle: CategoryLifecycleActions = CategoryLifecycleActions(),
+    onCountsAsInvestmentChange: (Boolean) -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     Scaffold(
@@ -100,6 +102,13 @@ fun CategoryFormScreen(
             }
             Spacer(Modifier.height(AhaSpace.lg))
             DefaultMethodField(method = state.method, onMethodChange = onMethodChange)
+            Spacer(Modifier.height(AhaSpace.lg))
+            SwitchLine(
+                label = stringResource(R.string.category_counts_as_investment),
+                hint = stringResource(R.string.category_counts_as_investment_hint),
+                checked = state.countsAsInvestment,
+                onCheckedChange = onCountsAsInvestmentChange,
+            )
             Spacer(Modifier.height(AhaSpace.xl))
             Button(
                 onClick = onSave,
@@ -165,6 +174,7 @@ fun CategoryFormRoute(
         onBack = viewModel::requestExit,
         onConfirmDiscard = viewModel::confirmDiscard,
         onDismissDiscard = viewModel::dismissDiscard,
+        onCountsAsInvestmentChange = viewModel::onCountsAsInvestmentChange,
         lifecycle =
             CategoryLifecycleActions(
                 onArchive = viewModel::requestArchive,

@@ -93,6 +93,33 @@ class CategoryFormViewModelTest {
     }
 
     @Test
+    fun aNewGroupCountsAsInvestmentAndTurningItOffIsSavedAndIsAChange() {
+        val repository = InMemoryAssetCategoryRepository()
+        val viewModel = viewModel(repository)
+        assertTrue(viewModel.state.countsAsInvestment)
+
+        viewModel.onCountsAsInvestmentChange(false)
+        assertTrue(viewModel.state.hasChanges)
+        viewModel.onNameChange("Ví điện tử")
+        viewModel.save()
+
+        assertFalse(repository.categories.last().countsAsInvestment)
+    }
+
+    @Test
+    fun editingShowsAndSavesTheStoredSwitch() {
+        val repository = InMemoryAssetCategoryRepository(listOf(crypto.copy(countsAsInvestment = false)))
+        val viewModel = viewModel(repository, editingId = "c1")
+        assertFalse(viewModel.state.countsAsInvestment)
+        assertFalse(viewModel.state.hasChanges)
+
+        viewModel.onCountsAsInvestmentChange(true)
+        viewModel.save()
+
+        assertTrue(repository.categories.last().countsAsInvestment)
+    }
+
+    @Test
     fun anEmptyNameIsCheckedOnSaveAndThenFollowsTheTyping() {
         val viewModel = viewModel()
 

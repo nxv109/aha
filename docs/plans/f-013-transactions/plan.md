@@ -465,9 +465,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - Sửa spec F-004 (thêm công tắc vào S9), ghi revision.
 
 **Acceptance criteria:**
-- [ ] Tạo nhóm mới: công tắc bật; tắt rồi lưu → `countsAsInvestment = false`; mở sửa thì công tắc đúng giá trị.
-- [ ] Đổi công tắc của một nhóm → phân loại các giao dịch cũ ở H-S1 đổi theo (T5, tự điền 4).
-- [ ] Test có sẵn của S9 vẫn xanh sau prefactor.
+- [x] Tạo nhóm mới: công tắc bật; tắt rồi lưu → `countsAsInvestment = false`; mở sửa thì công tắc đúng giá trị.
+- [x] Đổi công tắc của một nhóm → phân loại các giao dịch cũ ở H-S1 đổi theo (T5, tự điền 4).
+- [x] Test có sẵn của S9 vẫn xanh sau prefactor.
 
 **Verification:** cổng đầy đủ.
 
@@ -476,6 +476,13 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `presentation/asset/category/form/CategoryFormViewModel.kt`, `CategoryFormLifecycle.kt` (mới, prefactor), `CategoryFormScreen.kt`, `domain/asset/CategoryResult.kt` (`CategoryInput`), `CreateCategoryUseCase.kt`, `UpdateCategoryUseCase.kt`, `docs/specs/f-004-custom-asset-groups/spec.md`, `res/values/strings.xml`. Test: `CategoryFormViewModelTest`, `CategoryFormScreenTest`, test use case nhóm.
 
 **Estimated scope:** L (prefactor + tính năng). Nếu vượt 5 file code thì tách prefactor thành task riêng.
+
+**Ghi chú khi làm (2026-12-07):**
+- Hai commit: prefactor `b5a3d0f` chuyển `CategoryFormUiState` / `CategoryFormDialog` sang `CategoryFormState.kt` và `CategoryLifecycle` sang file riêng (không đổi hành vi, 1102 test xanh), rồi commit tính năng.
+- Cổng xanh: 1108 test, line 98,8%, branch 92,5%, lint 7. Test mới: 1 test ở `CreateCategoryUseCaseTest`, 1 ở `UpdateCategoryUseCaseTest`, 2 ở `CategoryFormViewModelTest`, 2 ở `CategoryFormScreenTest`.
+- Tiêu chí thứ hai đã có test từ T8 (`ObserveTransactionsUseCaseTest.aTransferNamesBothAssetsAndCountsByTheirCurrentGroups`): đổi `countsAsInvestment` của nhóm thì dòng chuyển nội bộ đổi từ nạp sang không tính.
+- Đổi công tắc cũng tính là có thay đổi ("Bỏ thay đổi?" khi đóng). `SwitchLine` của TX-S1 đổi từ `private` sang `internal` để S9 dùng lại.
+- Spec F-004 lên rev 3.
 
 #### Task 16: F-022 trong domain
 

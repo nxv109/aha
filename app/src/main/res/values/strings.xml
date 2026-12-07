@@ -209,6 +209,8 @@
     <string name="category_name_hint">Ví dụ: Tiền điện tử</string>
     <string name="category_field_method">Cách định giá mặc định</string>
     <string name="category_method_hint">Áp dụng khi thêm tài sản mới vào nhóm.</string>
+    <string name="category_counts_as_investment">Tính vào phần đầu tư</string>
+    <string name="category_counts_as_investment_hint">Tắt cho tiền mặt, tài khoản thanh toán, ví. Dùng để phân loại nạp / rút.</string>
     <string name="category_save">Lưu</string>
     <string name="category_error_name_empty">Nhập tên nhóm</string>
     <string name="category_error_name_too_long">Tên tối đa %1$d ký tự</string>

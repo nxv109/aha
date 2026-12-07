@@ -35,6 +35,18 @@ class CreateCategoryUseCaseTest {
         }
 
     @Test
+    fun aNewGroupCountsAsInvestmentUnlessTheOwnerSaysOtherwise() =
+        runTest {
+            val repository = InMemoryAssetCategoryRepository()
+            val create = useCase(repository)
+
+            create(CategoryInput("Bảo hiểm", ValuationMethod.TOTAL_VALUE))
+            create(CategoryInput("Ví điện tử", ValuationMethod.TOTAL_VALUE, countsAsInvestment = false))
+
+            assertEquals(listOf(true, false), repository.categories.drop(9).map { it.countsAsInvestment })
+        }
+
+    @Test
     fun eachLaterGroupComesAfterTheLastOne() =
         runTest {
             val repository = InMemoryAssetCategoryRepository()

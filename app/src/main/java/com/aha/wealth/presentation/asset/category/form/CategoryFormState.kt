@@ -10,6 +10,9 @@ data class CategoryFormUiState(
     val method: ValuationMethod = ValuationMethod.TOTAL_VALUE,
     val initialName: String = "",
     val initialMethod: ValuationMethod = ValuationMethod.TOTAL_VALUE,
+    /** F-013: "Tính vào phần đầu tư", on for a new group. */
+    val countsAsInvestment: Boolean = true,
+    val initialCountsAsInvestment: Boolean = true,
     val nameError: CategoryError? = null,
     /** After the first save attempt, errors follow the typing (S9). */
     val attempted: Boolean = false,
@@ -25,7 +28,8 @@ data class CategoryFormUiState(
     val dialog: CategoryFormDialog? = null,
 ) {
     val nameCount: Int get() = PlatformValidation.charCount(name)
-    val hasChanges: Boolean get() = name != initialName || method != initialMethod
+    val hasChanges: Boolean
+        get() = name != initialName || method != initialMethod || countsAsInvestment != initialCountsAsInvestment
 }
 
 sealed interface CategoryFormDialog {

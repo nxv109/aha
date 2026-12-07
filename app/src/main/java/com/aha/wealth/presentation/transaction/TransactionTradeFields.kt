@@ -117,7 +117,7 @@ private fun TradeSum(state: RecordTransactionState) {
 }
 
 @Composable
-private fun SwitchLine(
+internal fun SwitchLine(
     label: String,
     hint: String,
     checked: Boolean,

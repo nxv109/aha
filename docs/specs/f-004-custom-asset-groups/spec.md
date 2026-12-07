@@ -4,6 +4,7 @@
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1), spec F-002 và vòng hỏi đáp F-004 (11 câu, chủ sản phẩm chấp nhận cả 11 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm năm điểm tự điền |
 | 2 | 2026-12-06 | Thứ tự làm chốt F-006 → F-005 → F-004: F-005 lấy DB version 3, F-004 lên version 4 (migration 3 → 4) |
+| 3 | 2026-12-07 | F-013: S9 thêm công tắc "Tính vào phần đầu tư" (cột `counts_as_investment`, xem spec F-013) |
 
 ## Objective
 
@@ -111,6 +112,7 @@ Màu, chữ, khoảng cách lấy từ theme (`CLAUDE.md`). Thẻ và ô nhập 
 **S9 — Thêm / sửa nhóm (mới, màn toàn trang).**
 - Thanh trên: nút đóng, tiêu đề "Nhóm mới" hoặc "Sửa nhóm"; khi sửa có menu "Thêm lựa chọn".
 - Trường: **Tên nhóm** (bộ đếm `x/30`, gợi ý "Ví dụ: Tiền điện tử"); **Cách định giá mặc định**: "Tổng giá trị" | "Số lượng × giá", mặc định "Tổng giá trị", dòng phụ "Áp dụng khi thêm tài sản mới vào nhóm."
+- Công tắc **Tính vào phần đầu tư**, dòng phụ "Tắt cho tiền mặt, tài khoản thanh toán, ví. Dùng để phân loại nạp / rút.", mặc định bật; khi sửa hiện giá trị đã lưu. Đổi công tắc thì phân loại nạp / rút của mọi giao dịch cũ trong nhóm đổi theo (F-013 T5). Đổi công tắc cũng tính là có thay đổi khi đóng form.
 - Nhóm đã lưu trữ: dải "Đã lưu trữ." ở đầu form.
 - Nút "Lưu": kiểm tra khi bấm; sau lần bấm đầu, lỗi cập nhật ngay khi sửa. Lỗi dưới ô tên:
   - Tên trống → "Nhập tên nhóm"

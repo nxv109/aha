@@ -3,6 +3,8 @@ package com.aha.wealth.domain.asset
 data class CategoryInput(
     val name: String,
     val defaultMethod: ValuationMethod,
+    /** F-013: S9's "Tính vào phần đầu tư", on for a new group. */
+    val countsAsInvestment: Boolean = true,
 )
 
 sealed interface CategoryResult {
