@@ -119,9 +119,9 @@ Lúc chạy cổng, `GoalAcceptanceFlowTest.deletingTheGoalFreesItsAssets` đỏ
 - `core/common/TextSearch.fold`.
 
 **Acceptance criteria:**
-- [ ] T5: đủ các nhánh, gồm chuyển tiền mặt → quỹ (nạp), quỹ → tiền mặt (rút), quỹ → quỹ (không tính), Mua có / không "Tiền mới từ ngoài vào", giao dịch `CANCELED` (không tính).
-- [ ] T6: Mua +9.013.500; bán 200 của 1.100 với giá vốn 89.013.500 → −16.184.273; nạp +10.000.000; rút tỉ lệ; giá trị 0 → −số tiền; chặn để giá vốn không âm; chưa có giá vốn → `null`; chuyển nội bộ, lãi, cổ tức, phí, khác → 0.
-- [ ] T7: ngày giao dịch trước mốc → `null`; Mua 100 khi mốc 1.000 → 1.100; Bán làm X ≤ 0 → `null`; Nạp 10tr khi 50tr → 60tr; Rút làm Y < 0 → `null`. `TextSearch.fold("Quỹ mở Đông")` = `"quy mo dong"`.
+- [x] T5: đủ các nhánh, gồm chuyển tiền mặt → quỹ (nạp), quỹ → tiền mặt (rút), quỹ → quỹ (không tính), Mua có / không "Tiền mới từ ngoài vào", giao dịch `CANCELED` (không tính).
+- [x] T6: Mua +9.013.500; bán 200 của 1.100 với giá vốn 89.013.500 → −16.184.273; nạp +10.000.000; rút tỉ lệ; giá trị 0 → −số tiền; chặn để giá vốn không âm; chưa có giá vốn → `null`; chuyển nội bộ, lãi, cổ tức, phí, khác → 0.
+- [x] T7: ngày giao dịch trước mốc → `null`; Mua 100 khi mốc 1.000 → 1.100; Bán làm X ≤ 0 → `null`; Nạp 10tr khi 50tr → 60tr; Rút làm Y < 0 → `null`. `TextSearch.fold("Quỹ mở Đông")` = `"quy mo dong"`.
 
 **Verification:** test domain như T1, rồi cổng đầy đủ.
 
@@ -130,6 +130,8 @@ Lúc chạy cổng, `GoalAcceptanceFlowTest.deletingTheGoalFreesItsAssets` đỏ
 **Files likely touched:** `domain/transaction/CashFlowClassifier.kt`, `CostBasisEffect.kt`, `FollowUpValuation.kt`, `core/common/TextSearch.kt` (mới). Test: `CashFlowClassifierTest`, `CostBasisEffectTest`, `FollowUpValuationTest`, `TextSearchTest`.
 
 **Estimated scope:** M.
+
+**Kết quả:** `CashFlowClassifier` (`CashFlow { IN, OUT, NONE }`, T5), `CostBasisEffect` (`CostSnapshot`, `delta` theo T6, `revert` trả lại `cost_delta` và chặn ở 0 cho T8, T9), `FollowUpValuation` (`Quantity` / `Value`, T7), `core/common/TextSearch` (`fold`, `matches`). Fixture test `testTransaction(...)` ở `TransactionTestData.kt`. Bán 200 của 1.100 với giá vốn 89.013.500 ra −16.184.273, đúng spec. Cổng xanh: 978 test, line 98,8%, branch 93,0%, lint 7.
 
 #### Task 3: Schema version 8
 
