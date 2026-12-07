@@ -4,7 +4,7 @@ import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.common.NameNormalizer
 import javax.inject.Inject
 
-/** G4: a custom group's name and default method; the assets already in it keep theirs. */
+/** G4: a custom group's name, default method and F-013 investment switch; the assets already in it keep their method. */
 class UpdateCategoryUseCase @Inject constructor(
     private val repository: AssetCategoryRepository,
     private val clock: Clock,
@@ -23,7 +23,12 @@ class UpdateCategoryUseCase @Inject constructor(
             ?.let { return CategoryResult.Invalid(it.asNameConflict()) }
 
         repository.update(
-            category.copy(name = name, defaultMethod = input.defaultMethod, updatedAt = clock.nowMillis()),
+            category.copy(
+                name = name,
+                defaultMethod = input.defaultMethod,
+                countsAsInvestment = input.countsAsInvestment,
+                updatedAt = clock.nowMillis(),
+            ),
         )
         return CategoryResult.Saved(categoryId)
     }

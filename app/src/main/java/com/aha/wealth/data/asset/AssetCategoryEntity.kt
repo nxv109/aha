@@ -20,4 +20,6 @@ data class AssetCategoryEntity(
     @ColumnInfo(name = "updated_at", defaultValue = "0") val updatedAt: Long,
     // Migration 4 → 5 adds the column with 35, then sets the yearly groups (F-008).
     @ColumnInfo(name = "stale_after_days", defaultValue = "35") val staleAfterDays: Int,
+    // Migration 7 → 8 adds the column with 1, then sets "cash" to 0 (F-013).
+    @ColumnInfo(name = "counts_as_investment", defaultValue = "1") val countsAsInvestment: Boolean,
 )

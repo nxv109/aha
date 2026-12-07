@@ -23,6 +23,7 @@ import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -62,7 +63,14 @@ class ValuationSheetViewModelTest {
     private fun viewModel(assets: InMemoryAssetRepository) =
         ValuationSheetViewModel(
             SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
-            ObserveAssetDetailUseCase(assets, platforms, InMemoryAssetCategoryRepository(), fixedAssetClock, testZone),
+            ObserveAssetDetailUseCase(
+                assets,
+                platforms,
+                InMemoryAssetCategoryRepository(),
+                InMemoryTransactionRepository(assets),
+                fixedAssetClock,
+                testZone,
+            ),
             AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
             UpdateValuationUseCase(assets, fixedAssetClock, testZone),
             DeleteValuationUseCase(assets),

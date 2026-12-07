@@ -19,9 +19,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -40,35 +46,7 @@ import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.presentation.stale.StaleSummaryBanner
-
-@Composable
-fun DashboardRoute(
-    onAddAsset: () -> Unit,
-    modifier: Modifier = Modifier,
-    onOpenCategory: (String) -> Unit = {},
-    onOpenPlatform: (String) -> Unit = {},
-    onOpenAssets: () -> Unit = {},
-    onOpenQuickUpdate: () -> Unit = {},
-    onOpenSettings: () -> Unit = {},
-    onOpenGoal: (String) -> Unit = {},
-    viewModel: DashboardViewModel = hiltViewModel(),
-) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    DashboardScreen(
-        state = state,
-        onAddAsset = onAddAsset,
-        modifier = modifier,
-        onOpenCategory = onOpenCategory,
-        onOpenPlatform = onOpenPlatform,
-        onOpenAssets = onOpenAssets,
-        onOpenQuickUpdate = onOpenQuickUpdate,
-        onOpenSettings = onOpenSettings,
-        onSelectTab = viewModel::selectTab,
-        onSelectPeriod = viewModel::selectPeriod,
-        onHideAmounts = viewModel::setHideAmounts,
-        onOpenGoal = onOpenGoal,
-    )
-}
+import com.aha.wealth.presentation.transaction.TransactionFollowUp
 
 /** S0 of F-007: the wordmark, then the total, history (F-010) and allocation cards, or the empty state. */
 @Composable
@@ -85,7 +63,10 @@ fun DashboardScreen(
     onHideAmounts: (Boolean) -> Unit = {},
     onSelectPeriod: (HistoryPeriod) -> Unit = {},
     onOpenGoal: (String) -> Unit = {},
+    onRecordTransaction: () -> Unit = {},
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    var adding by rememberSaveable { mutableStateOf(false) }
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             Wordmark(onOpenSettings, onHideAmounts)
@@ -114,12 +95,26 @@ fun DashboardScreen(
         }
         if (state is DashboardUiState.Content) {
             FloatingActionButton(
-                onClick = onAddAsset,
+                onClick = { adding = true },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(AhaSpace.lg),
             ) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.asset_add))
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_new))
             }
         }
+        SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+    if (adding) {
+        AddNewSheet(
+            onAddAsset = {
+                adding = false
+                onAddAsset()
+            },
+            onRecordTransaction = {
+                adding = false
+                onRecordTransaction()
+            },
+            onDismiss = { adding = false },
+        )
     }
 }
 

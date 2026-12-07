@@ -1,6 +1,10 @@
 package com.aha.wealth.domain.asset
 
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.transaction.AssetTransaction
+import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
+import com.aha.wealth.domain.transaction.TransactionType
+import com.aha.wealth.domain.transaction.testTransaction
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -37,13 +41,29 @@ class ObserveAssetDetailUseCaseTest {
     private suspend fun detailOf(
         asset: Asset,
         vararg valuations: Valuation,
-    ) = ObserveAssetDetailUseCase(
-        InMemoryAssetRepository(listOf(asset), valuations.toList()),
-        platforms,
-        categories,
-        fixedAssetClock,
-        testZone,
-    )("fpt").first()
+        transactions: List<AssetTransaction> = emptyList(),
+    ): AssetDetail? {
+        val assets = InMemoryAssetRepository(listOf(asset), valuations.toList())
+        return ObserveAssetDetailUseCase(
+            assets,
+            platforms,
+            categories,
+            InMemoryTransactionRepository(assets, transactions),
+            fixedAssetClock,
+            testZone,
+        )("fpt").first()
+    }
+
+    @Test
+    fun theDetailKnowsWhetherTheAssetHasATransactionAsSourceOrTarget() =
+        runTest {
+            val one = valuation("a", 0, "1000", "85000000")
+            val asTarget = testTransaction(TransactionType.TRANSFER, "1", assetId = "cash", counterAssetId = "fpt")
+
+            assertEquals(false, detailOf(fpt, one)!!.hasTransactions)
+            assertEquals(true, detailOf(fpt, one, transactions = listOf(asTarget))!!.hasTransactions)
+            assertEquals(false, detailOf(fpt, one, transactions = listOf(asTarget))!!.canDelete)
+        }
 
     @Test
     fun theDetailCarriesThePlatformNameAndEveryValuationNewestFirst() =
@@ -79,11 +99,13 @@ class ObserveAssetDetailUseCaseTest {
     @Test
     fun anUnknownAssetGivesNoDetail() =
         runTest {
+            val assets = InMemoryAssetRepository()
             assertNull(
                 ObserveAssetDetailUseCase(
-                    InMemoryAssetRepository(),
+                    assets,
                     platforms,
                     categories,
+                    InMemoryTransactionRepository(assets),
                     fixedAssetClock,
                     testZone,
                 )("fpt").first(),
@@ -106,14 +128,16 @@ class ObserveAssetDetailUseCaseTest {
     fun anAssetOfAnArchivedGroupStillNamesItsGroup() =
         runTest {
             val stoppedBtc = fpt.copy(id = "fpt", categoryId = "c2", status = AssetStatus.STOPPED)
+            val assets = InMemoryAssetRepository(listOf(stoppedBtc), listOf(valuation("a", 0, "1000", "85000000")))
             val detail =
                 ObserveAssetDetailUseCase(
-                    InMemoryAssetRepository(listOf(stoppedBtc), listOf(valuation("a", 0, "1000", "85000000"))),
+                    assets,
                     platforms,
                     InMemoryAssetCategoryRepository(
                         DefaultAssetCategories.all +
                             customCategory("c2", "Crypto", status = AssetCategoryStatus.ARCHIVED),
                     ),
+                    InMemoryTransactionRepository(assets),
                     fixedAssetClock,
                     testZone,
                 )("fpt").first()

@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.common.NameNormalizer
 import com.aha.wealth.core.navigation.CategoryRoutes
-import com.aha.wealth.domain.asset.ArchiveCategoryUseCase
 import com.aha.wealth.domain.asset.AssetCategoryRepository
 import com.aha.wealth.domain.asset.AssetCategoryStatus
 import com.aha.wealth.domain.asset.CategoryActionResult
@@ -14,11 +13,8 @@ import com.aha.wealth.domain.asset.CategoryInput
 import com.aha.wealth.domain.asset.CategoryResult
 import com.aha.wealth.domain.asset.CategoryValidation
 import com.aha.wealth.domain.asset.CreateCategoryUseCase
-import com.aha.wealth.domain.asset.DeleteCategoryUseCase
-import com.aha.wealth.domain.asset.RestoreCategoryUseCase
 import com.aha.wealth.domain.asset.UpdateCategoryUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
-import com.aha.wealth.domain.platform.PlatformValidation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,47 +22,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-data class CategoryFormUiState(
-    val name: String = "",
-    val method: ValuationMethod = ValuationMethod.TOTAL_VALUE,
-    val initialName: String = "",
-    val initialMethod: ValuationMethod = ValuationMethod.TOTAL_VALUE,
-    val nameError: CategoryError? = null,
-    /** After the first save attempt, errors follow the typing (S9). */
-    val attempted: Boolean = false,
-    val isEditing: Boolean = false,
-    val isLoading: Boolean = false,
-    val isSaving: Boolean = false,
-    val showDiscardDialog: Boolean = false,
-    val savedCategoryId: String? = null,
-    val exitRequested: Boolean = false,
-    val status: AssetCategoryStatus = AssetCategoryStatus.ACTIVE,
-    /** G7: only a group that never held an asset offers "Xoá". */
-    val canDelete: Boolean = false,
-    val dialog: CategoryFormDialog? = null,
-) {
-    val nameCount: Int get() = PlatformValidation.charCount(name)
-    val hasChanges: Boolean get() = name != initialName || method != initialMethod
-}
-
-sealed interface CategoryFormDialog {
-    data object ConfirmArchive : CategoryFormDialog
-
-    data object ConfirmDelete : CategoryFormDialog
-
-    /** G5: tracked assets keep the group from being archived. */
-    data class ArchiveBlocked(
-        val trackedCount: Int,
-    ) : CategoryFormDialog
-}
-
-/** G5–G7 together, so S9 takes one dependency for the group's lifecycle. */
-class CategoryLifecycle @Inject constructor(
-    val archive: ArchiveCategoryUseCase,
-    val restore: RestoreCategoryUseCase,
-    val delete: DeleteCategoryUseCase,
-)
 
 /** S9: adds a custom group (F-004 G1–G3) or edits one (G4). */
 @HiltViewModel
@@ -101,6 +56,8 @@ class CategoryFormViewModel @Inject constructor(
                     method = category.defaultMethod,
                     initialName = name,
                     initialMethod = category.defaultMethod,
+                    countsAsInvestment = category.countsAsInvestment,
+                    initialCountsAsInvestment = category.countsAsInvestment,
                     status = category.status,
                     canDelete = canDelete,
                 )
@@ -119,12 +76,14 @@ class CategoryFormViewModel @Inject constructor(
 
     fun onMethodChange(method: ValuationMethod) = state.update { it.copy(method = method) }
 
+    fun onCountsAsInvestmentChange(on: Boolean) = state.update { it.copy(countsAsInvestment = on) }
+
     fun save() {
         val current = state.value
         if (current.isSaving || current.isLoading) return
         state.update { it.copy(isSaving = true, attempted = true) }
         viewModelScope.launch {
-            val input = CategoryInput(current.name, current.method)
+            val input = CategoryInput(current.name, current.method, current.countsAsInvestment)
             val result = editingId?.let { updateCategory(it, input) } ?: createCategory(input)
             state.update {
                 when (result) {

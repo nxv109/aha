@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.input.ImeAction
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.testToday
+import com.aha.wealth.domain.quickupdate.BigSwing
 import com.aha.wealth.domain.quickupdate.Progress
 import com.aha.wealth.domain.quickupdate.QuickUpdateRow
 import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
@@ -354,6 +355,27 @@ class QuickUpdateScreenTest {
         composeRule.onNodeWithText("▲ +1.000.000\u00A0₫ · +0,4%").assertExists()
         composeRule.onNodeWithText("Xong").performClick()
         assertEquals(1, closeClicks)
+    }
+
+    @Test
+    fun aBigSwingIsAskedBelowTheTotal() {
+        val swing =
+            BigSwing(
+                "fund-b",
+                "Quỹ mở B",
+                BigDecimal("50000000"),
+                BigDecimal("70000000"),
+                BigDecimal("20000000"),
+                BigDecimal("40.0"),
+            )
+        show(
+            QuickUpdateUiState.Saved(
+                QuickUpdateSummary(testToday, 1, 0, BigDecimal("50000000"), BigDecimal("70000000"), listOf(swing)),
+            ),
+        )
+
+        composeRule.onNodeWithText("Giá trị thay đổi lớn").assertExists()
+        composeRule.onNodeWithText("Ghi nạp 20.000.000\u00A0₫").assertExists()
     }
 
     @Test

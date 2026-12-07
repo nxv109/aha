@@ -5,9 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -43,12 +46,33 @@ class CategoryFormScreenTest {
                     onBack = { calls += "back" },
                     onConfirmDiscard = { calls += "discard" },
                     onDismissDiscard = { calls += "keep" },
+                    onCountsAsInvestmentChange = { calls += "invest:$it" },
                 )
             }
         }
     }
 
     private fun nameField() = composeRule.onNode(hasSetTextAction() and hasText("Tên nhóm"))
+
+    @Test
+    fun theInvestmentSwitchIsOnForANewGroupAndTurnsOff() {
+        show()
+
+        composeRule
+            .onNodeWithText(
+                "Tắt cho tiền mặt, tài khoản thanh toán, ví. Dùng để phân loại nạp / rút.",
+            ).assertIsDisplayed()
+        composeRule.onNode(hasText("Tính vào phần đầu tư") and isToggleable()).assertIsOn().performClick()
+
+        assertEquals(listOf("invest:false"), calls)
+    }
+
+    @Test
+    fun aGroupOutOfTheInvestedMoneyShowsTheSwitchOff() {
+        show(CategoryFormUiState(countsAsInvestment = false))
+
+        composeRule.onNode(hasText("Tính vào phần đầu tư") and isToggleable()).assertIsOff()
+    }
 
     @Test
     fun aNewGroupShowsItsFieldsHintAndCounter() {

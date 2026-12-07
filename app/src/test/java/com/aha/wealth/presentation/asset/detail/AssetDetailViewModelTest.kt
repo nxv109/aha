@@ -23,6 +23,9 @@ import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
+import com.aha.wealth.domain.transaction.TransactionType
+import com.aha.wealth.domain.transaction.testTransaction
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -41,12 +44,13 @@ class AssetDetailViewModelTest {
     private fun viewModel(
         assets: InMemoryAssetRepository,
         categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
+        transactions: InMemoryTransactionRepository = InMemoryTransactionRepository(assets),
     ) = AssetDetailViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_ID to "fpt")),
-        ObserveAssetDetailUseCase(assets, platforms, categories, fixedAssetClock, testZone),
+        ObserveAssetDetailUseCase(assets, platforms, categories, transactions, fixedAssetClock, testZone),
         StopTrackingAssetUseCase(assets, fixedAssetClock),
         ReopenAssetUseCase(assets, platforms, categories, fixedAssetClock),
-        DeleteAssetUseCase(assets),
+        DeleteAssetUseCase(assets, transactions),
     )
 
     private fun valuation(id: String) =
@@ -123,6 +127,18 @@ class AssetDetailViewModelTest {
         viewModel.confirmDelete()
         assertNull(viewModel.dialog.value)
         assertEquals(emptyList<Asset>(), assets.assets)
+    }
+
+    @Test
+    fun anAssetWithOneValuationAndATransactionIsNotDeleted() {
+        val assets = repository(storedAsset("fpt", "FPT"))
+        val bought = testTransaction(TransactionType.BUY, "9000000", quantity = "100", unitPrice = "90000")
+        val viewModel = viewModel(assets, transactions = InMemoryTransactionRepository(assets, listOf(bought)))
+
+        viewModel.requestDelete()
+        viewModel.confirmDelete()
+
+        assertEquals(1, assets.assets.size)
     }
 
     @Test

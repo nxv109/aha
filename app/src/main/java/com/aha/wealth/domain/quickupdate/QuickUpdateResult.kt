@@ -12,6 +12,8 @@ data class QuickUpdateSummary(
     val unchangedCount: Int,
     val totalBefore: BigDecimal,
     val totalAfter: BigDecimal,
+    /** F-022: the rows S9 asks to record as a deposit or a withdrawal. */
+    val swings: List<BigSwing> = emptyList(),
 ) {
     val savedCount: Int get() = editedCount + unchangedCount
     val change: BigDecimal get() = ValuationRules.change(totalAfter, totalBefore)

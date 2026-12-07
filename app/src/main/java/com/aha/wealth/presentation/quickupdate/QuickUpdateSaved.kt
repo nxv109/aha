@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,14 +27,16 @@ import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.presentation.asset.AssetFormat
 
-/** S9: what the quick update wrote and how the total of tracked assets moved (U12). */
+/** S9: what the quick update wrote, how the total of tracked assets moved (U12), and its big swings (F-022). */
 @Composable
 internal fun SavedSummary(
     summary: QuickUpdateSummary,
     onDone: () -> Unit,
+    swingStatuses: Map<String, SwingStatus> = emptyMap(),
+    swingActions: BigSwingActions = BigSwingActions(),
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(AhaSpace.screenPadding),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(AhaSpace.screenPadding),
         verticalArrangement = Arrangement.spacedBy(AhaSpace.lg),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
@@ -54,6 +58,7 @@ internal fun SavedSummary(
             )
         }
         TotalCard(summary)
+        BigSwingCard(summary.swings, swingStatuses, swingActions)
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(AhaSize.buttonHeight)) {
             Text(stringResource(R.string.quick_update_done))
         }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -140,11 +141,19 @@ private fun valuationLine(detail: AssetDetail): String {
 internal fun updateValueLabel(method: ValuationMethod): Int =
     if (method == ValuationMethod.QUANTITY_PRICE) R.string.valuation_update_price else R.string.valuation_update_value
 
-/** S8 entry point, under the valuation line of a tracked asset. */
+/** S8 and TX-S1 entry points, side by side under the valuation line of a tracked asset (F-013). */
 @Composable
-internal fun UpdateValueButton(
+internal fun ValuationActions(
     method: ValuationMethod,
-    onClick: () -> Unit,
+    onUpdateValue: () -> Unit,
+    onRecordTransaction: () -> Unit,
 ) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) { Text(stringResource(updateValueLabel(method))) }
+    Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
+        Button(onClick = onUpdateValue, modifier = Modifier.weight(1f)) {
+            Text(stringResource(updateValueLabel(method)))
+        }
+        OutlinedButton(onClick = onRecordTransaction, modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.transaction_new_title))
+        }
+    }
 }

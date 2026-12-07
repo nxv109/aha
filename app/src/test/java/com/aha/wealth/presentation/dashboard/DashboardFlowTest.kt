@@ -336,7 +336,8 @@ class DashboardFlowTest {
         addTheSample()
         waitFor(hasText("315.000.000\u00A0₫"))
 
-        composeRule.onNodeWithContentDescription("Thêm tài sản").performClick()
+        composeRule.onNodeWithContentDescription("Thêm mới").performClick()
+        composeRule.onNodeWithText("Thêm tài sản").performClick()
         waitFor(hasText("Chọn loại tài sản"))
         composeRule.onNodeWithText("Tiền gửi", useUnmergedTree = true).performClick()
         waitFor(hasText("Vietcombank"))
@@ -389,7 +390,7 @@ class DashboardFlowTest {
 
         waitFor(hasText("Cấu trúc dữ liệu"))
         composeRule.onNode(hasText("Phiên bản") and hasText("0.1.0")).assertExists()
-        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v7")).assertExists()
+        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v8")).assertExists()
         composeRule.onNode(hasText("Tổng quan") and tabRole).assertDoesNotExist()
         composeRule.onNode(hasText("Ngưỡng số liệu cũ") and hasClickAction()).performClick()
         waitFor(hasText("Tài sản chưa có mốc định giá mới quá số ngày này sẽ được đánh dấu số liệu cũ."))

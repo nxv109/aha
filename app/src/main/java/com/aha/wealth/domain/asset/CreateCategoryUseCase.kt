@@ -29,6 +29,7 @@ class CreateCategoryUseCase @Inject constructor(
                 archivedAt = null,
                 createdAt = now,
                 updatedAt = now,
+                countsAsInvestment = input.countsAsInvestment,
             )
         repository.insert(category)
         return CategoryResult.Saved(category.id)

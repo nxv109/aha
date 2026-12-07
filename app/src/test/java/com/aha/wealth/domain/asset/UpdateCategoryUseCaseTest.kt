@@ -28,6 +28,16 @@ class UpdateCategoryUseCaseTest {
         }
 
     @Test
+    fun theOwnerCanTakeAGroupOutOfTheInvestedMoney() =
+        runTest {
+            val repository = repository()
+
+            update(repository)("c1", CategoryInput("Crypto", ValuationMethod.TOTAL_VALUE, countsAsInvestment = false))
+
+            assertEquals(false, repository.get("c1")?.countsAsInvestment)
+        }
+
+    @Test
     fun aGroupMayKeepItsOwnNameInAnotherCase() =
         runTest {
             val repository = repository()

@@ -1,0 +1,44 @@
+package com.aha.wealth.presentation.asset.category.form
+
+import com.aha.wealth.domain.asset.AssetCategoryStatus
+import com.aha.wealth.domain.asset.CategoryError
+import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.platform.PlatformValidation
+
+data class CategoryFormUiState(
+    val name: String = "",
+    val method: ValuationMethod = ValuationMethod.TOTAL_VALUE,
+    val initialName: String = "",
+    val initialMethod: ValuationMethod = ValuationMethod.TOTAL_VALUE,
+    /** F-013: "Tính vào phần đầu tư", on for a new group. */
+    val countsAsInvestment: Boolean = true,
+    val initialCountsAsInvestment: Boolean = true,
+    val nameError: CategoryError? = null,
+    /** After the first save attempt, errors follow the typing (S9). */
+    val attempted: Boolean = false,
+    val isEditing: Boolean = false,
+    val isLoading: Boolean = false,
+    val isSaving: Boolean = false,
+    val showDiscardDialog: Boolean = false,
+    val savedCategoryId: String? = null,
+    val exitRequested: Boolean = false,
+    val status: AssetCategoryStatus = AssetCategoryStatus.ACTIVE,
+    /** G7: only a group that never held an asset offers "Xoá". */
+    val canDelete: Boolean = false,
+    val dialog: CategoryFormDialog? = null,
+) {
+    val nameCount: Int get() = PlatformValidation.charCount(name)
+    val hasChanges: Boolean
+        get() = name != initialName || method != initialMethod || countsAsInvestment != initialCountsAsInvestment
+}
+
+sealed interface CategoryFormDialog {
+    data object ConfirmArchive : CategoryFormDialog
+
+    data object ConfirmDelete : CategoryFormDialog
+
+    /** G5: tracked assets keep the group from being archived. */
+    data class ArchiveBlocked(
+        val trackedCount: Int,
+    ) : CategoryFormDialog
+}

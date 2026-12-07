@@ -48,6 +48,7 @@ internal fun AssetCategory.toEntity() =
         createdAt = createdAt,
         updatedAt = updatedAt,
         staleAfterDays = staleAfterDays,
+        countsAsInvestment = countsAsInvestment,
     )
 
 /** A default group takes its units from the code; a custom group gets "đơn vị" (F-004). */
@@ -69,4 +70,5 @@ internal fun AssetCategoryEntity.toDomain() =
         createdAt = createdAt,
         updatedAt = updatedAt,
         staleAfterDays = staleAfterDays,
+        countsAsInvestment = countsAsInvestment,
     )

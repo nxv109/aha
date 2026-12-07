@@ -4,6 +4,7 @@ import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.common.NameNormalizer
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.domain.transaction.TransactionRepository
 import javax.inject.Inject
 
 sealed interface AssetActionResult {
@@ -76,10 +77,11 @@ class ReopenAssetUseCase @Inject constructor(
 /** A7: an asset entered by mistake goes for good, but only while it has its first valuation alone. */
 class DeleteAssetUseCase @Inject constructor(
     private val assets: AssetRepository,
+    private val transactions: TransactionRepository,
 ) {
     suspend operator fun invoke(assetId: String): AssetActionResult {
         if (assets.get(assetId) == null) return AssetActionResult.NotFound
-        if (assets.valuationCount(assetId) != 1) return AssetActionResult.HasHistory
+        if (assets.valuationCount(assetId) != 1 || transactions.hasAny(assetId)) return AssetActionResult.HasHistory
         assets.delete(assetId)
         return AssetActionResult.Done
     }

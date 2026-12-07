@@ -26,6 +26,8 @@ import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.stale.StaleBanner
+import com.aha.wealth.presentation.transaction.FollowUpMessage
+import com.aha.wealth.presentation.transaction.followUpMessageText
 
 class AssetDetailActions(
     val onBack: () -> Unit,
@@ -39,6 +41,7 @@ class AssetDetailActions(
     val onDismissDialog: () -> Unit,
     val onUpdateValue: () -> Unit = {},
     val onOpenValuation: (valuationId: String) -> Unit = {},
+    val onRecordTransaction: () -> Unit = {},
 )
 
 @Composable
@@ -54,6 +57,11 @@ fun AssetDetailScreen(
     allocationCard: @Composable () -> Unit = {},
     allocationsSaved: Boolean = false,
     onAllocationsSavedShown: () -> Unit = {},
+    followUpMessage: FollowUpMessage? = null,
+    onFollowUpMessageShown: () -> Unit = {},
+    transactionsCard: @Composable () -> Unit = {},
+    transactionCanceled: Boolean = false,
+    onTransactionCanceledShown: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val text = message?.let { messageText(it) }
@@ -63,11 +71,25 @@ fun AssetDetailScreen(
             onMessageShown()
         }
     }
+    val followUpText = followUpMessage?.let { followUpMessageText(it) }
+    LaunchedEffect(followUpMessage) {
+        if (followUpText != null) {
+            snackbar.showSnackbar(followUpText)
+            onFollowUpMessageShown()
+        }
+    }
     val savedText = stringResource(R.string.allocation_saved_message)
     LaunchedEffect(allocationsSaved) {
         if (allocationsSaved) {
             snackbar.showSnackbar(savedText)
             onAllocationsSavedShown()
+        }
+    }
+    val canceledText = stringResource(R.string.transaction_canceled_message)
+    LaunchedEffect(transactionCanceled) {
+        if (transactionCanceled) {
+            snackbar.showSnackbar(canceledText)
+            onTransactionCanceledShown()
         }
     }
     Box(modifier = modifier.fillMaxSize()) {
@@ -78,7 +100,7 @@ fun AssetDetailScreen(
                 actions = { if (state is AssetDetailUiState.Loaded) AssetDetailMenu(state.detail, actions) },
             )
             if (state is AssetDetailUiState.Loaded) {
-                AssetDetailContent(state.detail, actions, allocationCard)
+                AssetDetailContent(state.detail, actions, allocationCard, transactionsCard)
                 AssetDetailDialogHost(dialog, state.detail, actions)
             }
         }
@@ -112,6 +134,7 @@ private fun AssetDetailContent(
     detail: AssetDetail,
     actions: AssetDetailActions,
     allocationCard: @Composable () -> Unit,
+    transactionsCard: @Composable () -> Unit,
 ) {
     Column(
         modifier =
@@ -124,13 +147,12 @@ private fun AssetDetailContent(
         if (detail.asset.status == AssetStatus.STOPPED) StoppedBanner(actions.onReopen)
         AssetHeader(detail)
         detail.staleDays?.let { StaleBanner(it) }
-        if (detail.asset.status ==
-            AssetStatus.TRACKED
-        ) {
-            UpdateValueButton(detail.asset.valuationMethod, actions.onUpdateValue)
+        if (detail.asset.status == AssetStatus.TRACKED) {
+            ValuationActions(detail.asset.valuationMethod, actions.onUpdateValue, actions.onRecordTransaction)
         }
         AssetStats(detail)
         ValuationHistory(detail, actions.onOpenValuation)
+        transactionsCard()
         allocationCard()
         AssetInfo(detail, actions.onOpenPlatform)
     }

@@ -3,8 +3,10 @@ package com.aha.wealth.domain.asset
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.stale.StaleRule
+import com.aha.wealth.domain.transaction.TransactionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
@@ -20,15 +22,18 @@ data class AssetDetail(
     val category: AssetCategory,
     /** F-008: the age in days of a tracked asset whose newest valuation is older than its group's threshold. */
     val staleDays: Int? = null,
+    /** A7 of F-013: whether the asset has a transaction, as source or as target. */
+    val hasTransactions: Boolean = false,
 ) {
-    /** A7: only an asset that still has its first valuation alone may be deleted. */
-    val canDelete: Boolean get() = valuations.size == 1
+    /** A7: only an asset that still has its first valuation alone, and no transaction, may be deleted. */
+    val canDelete: Boolean get() = valuations.size == 1 && !hasTransactions
 }
 
 class ObserveAssetDetailUseCase @Inject constructor(
     private val assets: AssetRepository,
     private val platforms: PlatformRepository,
     private val categories: AssetCategoryRepository,
+    private val transactions: TransactionRepository,
     private val clock: Clock,
     private val zoneId: ZoneId,
 ) {
@@ -38,7 +43,8 @@ class ObserveAssetDetailUseCase @Inject constructor(
             assets.observeValuations(assetId),
             platforms.observeAll(),
             categories.observeAll(),
-        ) { row, valuations, platformList, groups ->
+            transactions.observeForAsset(assetId).map { it.isNotEmpty() },
+        ) { row, valuations, platformList, groups, hasTransactions ->
             row?.let {
                 val category =
                     groups.firstOrNull { g -> g.id == it.asset.categoryId }
@@ -54,6 +60,7 @@ class ObserveAssetDetailUseCase @Inject constructor(
                     category = category,
                     staleDays =
                         StaleRule.staleDays(it.asset.status, it.current.valuationDate, category.staleAfterDays, today),
+                    hasTransactions = hasTransactions,
                 )
             }
         }
