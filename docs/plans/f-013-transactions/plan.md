@@ -1,0 +1,510 @@
+# Implementation Plan: F-013 — Ghi giao dịch (kèm F-022 hỏi nạp/rút khi biến động lớn)
+
+**Trạng thái:** Đã duyệt 2026-12-07, chọn theo đề xuất ở cả 3 Open Questions. Đang làm theo `/nxv:build auto`.
+
+Spec: [`docs/specs/f-013-transactions/spec.md`](../../specs/f-013-transactions/spec.md) (rev 1, đã duyệt 2026-12-06) · Spec liên quan: [`f-002`](../../specs/f-002-asset-management/spec.md) (S7, A5, A7), [`f-004`](../../specs/f-004-custom-asset-groups/spec.md) (S9 nhóm), [`f-005`](../../specs/f-005-quick-update/spec.md) (S9, U11), [`f-006`](../../specs/f-006-valuations/spec.md) (`AddValuationUseCase`, V1, V2), [`f-007`](../../specs/f-007-dashboard/spec.md) (S0), [`f-009`](../../specs/f-009-hide-amounts/spec.md) (ẩn số tiền) · Plan trước: [`f-011`](../f-011-goals/plan.md)
+
+## Overview
+
+Giao dịch là nhật ký tuỳ chọn: ghi không đổi giá trị hiện tại hay tổng tài sản (D-1, T1), chỉ đổi giá vốn (T6) và có thể gợi ý thêm mốc định giá bằng một chạm (T7).
+
+- **Màn mới:** TX-S1 ghi / sửa giao dịch (toàn trang), sheet chọn tài sản, H-S1 lịch sử giao dịch thay màn "Sắp có" ở tab Lịch sử, sheet lọc, sheet chi tiết.
+- **Thêm vào màn có sẵn:**
+  - S7: hàng nút "Ghi giao dịch", mục menu, thẻ "Giao dịch", dòng thêm ở hộp thoại ngừng theo dõi; "Xoá" ẩn khi tài sản có giao dịch.
+  - S0: nút nổi "Thêm mới" mở sheet hai lựa chọn.
+  - S9 của F-005: thẻ "Giá trị thay đổi lớn" (F-022).
+  - S9 của F-004: công tắc "Tính vào phần đầu tư".
+- **Database:** version 7 → 8, cột `asset_category.counts_as_investment` và bảng `asset_transaction`, trong một migration.
+
+Thứ tự làm:
+1. Phép tính thuần trong `domain` và schema mới (làm song song được).
+2. Repository.
+3. Use case ghi, sửa, huỷ; A7; use case đọc.
+4. TX-S1 và lối vào từ S7, S0.
+5. H-S1 và thẻ ở S7.
+6. Công tắc nhóm, F-022.
+7. Luồng nghiệm thu.
+
+## Hiện trạng repo (đã kiểm 2026-12-07 trên `feat/f-013-transactions` 361c333)
+
+**Dữ liệu**
+- `AHA_DATABASE_VERSION = 7` (`AhaDatabase.kt:21`), schema `1.json`…`7.json`. Migration là `object MigrationXToY` viết SQL thẳng, đăng ký trong `AhaDatabaseSetup.kt`. Test mẫu: `Migration6To7Test.kt`.
+- Nhóm mặc định được seed bằng `DefaultCategorySeed.kt` (`Row("cash", "TOTAL_VALUE", "tiền mặt")`, …). Nhóm mặc định không sửa được: `UpdateCategoryUseCase` trả `CategoryError.NotEditable` (G4), nên `counts_as_investment` của chín nhóm mặc định cố định theo seed.
+- `valuation.valuation_date` là `INTEGER` epoch day; số tiền lưu `TEXT`. `asset.cost_basis` là `TEXT?`, `Asset.costBasis: BigDecimal?`.
+- `valuation.quick_update_id` có sẵn; `QuickUpdate.valuationDate` là ngày của lượt cập nhật.
+
+**Domain**
+- `AddValuationUseCase(assetId, ValuationInput): ValuationResult` (F-006): chặn tài sản đã ngừng, kiểm V1, thay mốc cùng ngày (V2). Dùng cho "Cập nhật" ở T7.
+- `DeleteAssetUseCase` chỉ kiểm `valuationCount == 1` (A7); `AssetDetail.canDelete` = `valuations.size == 1` (`ObserveAssetDetailUseCase.kt:25`). Cả hai phải thêm điều kiện "chưa có giao dịch".
+- `NameNormalizer.key` chỉ chữ thường, **giữ dấu**. Chưa có hàm bỏ dấu: `TextSearch.fold` là mới (`core/common`).
+- `DecimalInput.parse(text)` có sẵn. `ValuationRules.isBigJump(new, compared)` là U11 (> 20%).
+- `SaveQuickUpdateUseCase` trả `QuickUpdateSummary(date, editedCount, unchangedCount, totalBefore, totalAfter)`, không có từng dòng. `QuickUpdateSummary(` có 6 chỗ dùng (`grep -rln "QuickUpdateSummary(" app/src`).
+
+**Giao diện**
+- `AhaNavHost.kt` **192 dòng**; tab Lịch sử là `composable(HISTORY.route) { ComingSoonScreen() }` (`:153`), chỗ dùng duy nhất của `ComingSoonScreen`. `goalGraph` (`GoalNavigation.kt`) là mẫu tách route ra file riêng; `openGoalForm` / `assetsSection` là mẫu yêu cầu xuyên tab.
+- `DashboardScreen.kt` 171 dòng, nút nổi gọi `onAddAsset` (`:116`).
+- S7: `AssetDetailHeader.kt` 150 dòng (`UpdateValueButton` chiếm cả hàng), `AssetDetailMenu.kt` 56, `AssetDetailDialogs.kt` 111 (hộp thoại ngừng theo dõi có `asset_stop_confirm_holding`), `AssetDetailScreen.kt` 137, `AssetDetailRoute.kt` 97.
+- S9 của F-005: `QuickUpdateSaved.kt` 93 dòng; `QuickUpdateViewModel.kt` **188 dòng**.
+- S9 của F-004: `CategoryFormScreen.kt` 179 dòng, `CategoryFormViewModel.kt` **226 dòng** (đã vượt 200 trước F-013).
+- `ValuationDatePicker(date, today, onPick, onDismiss)` (`presentation/asset/form`) chặn ngày sau hôm nay; dùng lại cho TX-S1.
+- `AhaTheme.extendedColors.warning` có sẵn (cảnh báo bán vượt). Chỉ có `material-icons-core`: biểu tượng loại vẽ bằng ký tự trong vòng tròn như bản mẫu (`History.dc.html:223`: M, B, +, −, ⇄, %, %, ₫); "Khác" dùng "…".
+
+**Test**
+- Robolectric trong `app/src/test`. Có sẵn: `InMemoryAssetRepository`, `InMemoryAssetCategoryRepository`, `AssetTestData.kt` (`testToday = 2026-12-06`, `fixedAssetClock`, `sequentialIds()`), `MainDispatcherRule`, `AmountsVisible { }`, `assertNoAmountShown()`.
+- Test luồng: `GoalAcceptanceFlowTest` + `GoalFlowSample` là mẫu gần nhất (Hilt, DB và đồng hồ thật).
+- Kover: `domain` + `data`, ≥ 90% dòng, ≥ 80% nhánh.
+
+**Backup (F-017):** chưa làm. Xem Open Questions.
+
+## Architecture Decisions
+
+- **Ghi giao dịch và đổi giá vốn trong một transaction Room:** `TransactionRepository.record(tx, newCostBasis)` / `update(...)` / `cancel(...)` gọi một `@Transaction` của DAO, cập nhật `asset.cost_basis` cùng lúc. Use case tính `cost_delta` (T6) trước, repository chỉ ghi.
+- **`cost_delta` lưu sẵn, phân loại dòng tiền tính lúc đọc:** giá vốn cần trả lại đúng phần đã cộng (T8, T9); dòng tiền theo `counts_as_investment` hiện tại (T5, tự điền 4) nên không lưu.
+- **Gợi ý T7 là kết quả của use case:** `RecordTransactionUseCase` trả `Saved(tx, followUp: FollowUpValuation?)`. Màn chỉ hiện hộp thoại; "Cập nhật" gọi `AddValuationUseCase`. Không use case nào tự tạo mốc (T1).
+- **F-022 nằm ở domain:** `SaveQuickUpdateUseCase` thêm `swings: List<BigSwing>` vào `QuickUpdateSummary` (chỉ dòng đã sửa, `TOTAL_VALUE`, nhóm đầu tư, U11). `RecordSwingAsCashFlowUseCase` ghi `DEPOSIT` / `WITHDRAW` qua cùng đường ghi với T6, không trả gợi ý T7.
+- **Route giao dịch và lịch sử ra file riêng:** `core/navigation/TransactionNavigation.kt` (`TransactionRoutes`, `transactionGraph`, `historyGraph`), như `GoalNavigation.kt`, để `AhaNavHost.kt` không vượt 200 dòng.
+- **Tìm không dấu dùng chung:** `TextSearch.fold` (NFD, bỏ dấu, `đ` → `d`, chữ thường) cho sheet chọn tài sản và H-S1; F-015 dùng lại.
+- **Mỗi file code dưới 200 dòng:** TX-S1 tách state / ViewModel / các phần màn; H-S1 tách màn / dòng / sheet lọc / sheet chi tiết.
+
+## Sơ đồ phụ thuộc
+
+```
+T1 Mô hình + T2/T4 ──┬── T2 Dòng tiền, giá vốn, gợi ý ──┬── T5 Ghi ── T6 Sửa, huỷ ──────────┬── T16 F-022 domain ── T17 S9 thẻ
+                     │                                   │    │                               │
+T3 Schema v8 ────────┴── T4 Repository ──────────────────┤    ├── T9 TX-S1 ──┬── T10 T7 + S7 lối vào ──┐
+                              │                          │    │              └── T11 Chọn tài sản + S0  │
+                              ├── T7 A7                  │    │                                        │
+                              │                          └── T8 Đọc lịch sử ── T12 H-S1 ── T13 Lọc, chi tiết, huỷ
+                              │                                     └────────────────── T14 Thẻ S7 + "Xem tất cả" ─┘
+                              └── T15 Công tắc nhóm (cần T3)                                         T18 Nghiệm thu (sau tất cả)
+```
+
+## Task List
+
+### Phase 1: Nền
+
+#### Task 1: Mô hình giao dịch, loại theo tài sản, kiểm khi lưu
+
+**Description:**
+- `domain/transaction/`: `TransactionType` (9 loại), `TransactionStatus`, `AssetTransaction` (các trường của bảng), `TransactionInput` (chuỗi người dùng nhập: loại, ngày, số lượng, giá, phí, số tiền, đích, công tắc, ghi chú), `TransactionError` (`sealed`, một lỗi cho mỗi câu ở TX-S1).
+- `TransactionRules`:
+  - `allowedTypes(asset, category)` theo T2.
+  - `validate(input, asset, today)` theo T4, trả `Set<TransactionError>`.
+  - `amount(...)` (Mua: q × p + phí; Bán: q × p − phí; loại khác: số tiền).
+  - `sellsMoreThanHeld(input, currentQuantity)`: chỉ cảnh báo.
+
+**Acceptance criteria:**
+- [ ] T2: bảng loại × cách định giá × đầu tư. FPT (`QUANTITY_PRICE`) → Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác. Quỹ mở B (`TOTAL_VALUE`, đầu tư) thêm Nạp, Rút, Chuyển nội bộ. Vietcombank (tiền mặt) không có Nạp / Rút, có Chuyển nội bộ.
+- [ ] T4 ở biên: 6 chữ số thập phân được, 7 bị chặn; giá 0, phí âm, phí > tiền bán, ngày mai, thiếu đích, ghi chú 501 ký tự đều báo đúng lỗi. Bán 2.000 khi mốc có 1.100: hợp lệ, có cảnh báo.
+- [ ] Mua 100 × 90.000 + phí 13.500 = 9.013.500.
+
+**Verification:** `./gradlew testDebugUnitTest --tests 'com.aha.wealth.domain.transaction.*'`, rồi cổng đầy đủ.
+
+**Blocked by:** None — can start now.
+
+**Files likely touched:** `domain/transaction/AssetTransaction.kt`, `TransactionInput.kt`, `TransactionRules.kt` (mới). Test: `TransactionRulesTest`.
+
+**Estimated scope:** S.
+
+#### Task 2: Phân loại dòng tiền, giá vốn, gợi ý mốc
+
+**Description:**
+- `CashFlowClassifier.of(tx, sourceInvests, targetInvests)`: T5, trả `CashFlow { IN, OUT, NONE }` và số tiền.
+- `CostBasisEffect.delta(...)`: T6, như đoạn code mẫu của spec, `divide(…, MathContext.DECIMAL128)`, chặn không âm, half-up đến đồng.
+- `FollowUpValuation.of(tx, current)`: T7, trả `Quantity(x, price, date)` / `Value(y, date)` / `null`.
+- `core/common/TextSearch.fold`.
+
+**Acceptance criteria:**
+- [ ] T5: đủ các nhánh, gồm chuyển tiền mặt → quỹ (nạp), quỹ → tiền mặt (rút), quỹ → quỹ (không tính), Mua có / không "Tiền mới từ ngoài vào", giao dịch `CANCELED` (không tính).
+- [ ] T6: Mua +9.013.500; bán 200 của 1.100 với giá vốn 89.013.500 → −16.184.273; nạp +10.000.000; rút tỉ lệ; giá trị 0 → −số tiền; chặn để giá vốn không âm; chưa có giá vốn → `null`; chuyển nội bộ, lãi, cổ tức, phí, khác → 0.
+- [ ] T7: ngày giao dịch trước mốc → `null`; Mua 100 khi mốc 1.000 → 1.100; Bán làm X ≤ 0 → `null`; Nạp 10tr khi 50tr → 60tr; Rút làm Y < 0 → `null`. `TextSearch.fold("Quỹ mở Đông")` = `"quy mo dong"`.
+
+**Verification:** test domain như T1, rồi cổng đầy đủ.
+
+**Blocked by:** T1.
+
+**Files likely touched:** `domain/transaction/CashFlowClassifier.kt`, `CostBasisEffect.kt`, `FollowUpValuation.kt`, `core/common/TextSearch.kt` (mới). Test: `CashFlowClassifierTest`, `CostBasisEffectTest`, `FollowUpValuationTest`, `TextSearchTest`.
+
+**Estimated scope:** M.
+
+#### Task 3: Schema version 8
+
+**Description:**
+- `AssetCategoryEntity` thêm `counts_as_investment`; `AssetCategory.countsAsInvestment` (mặc định `true`) và mapping; seed: `cash` = `false`.
+- `TransactionEntity` (bảng `asset_transaction`, FK `RESTRICT` tới `asset` cho `asset_id` và `counter_asset_id`, ba index) và `TransactionDao` (đọc trả `Flow`, ghi kèm cập nhật `asset.cost_basis` trong `@Transaction`).
+- `Migration7To8`: thêm cột (`cash` = 0, nhóm khác = 1), tạo bảng và index; `AHA_DATABASE_VERSION = 8`; `8.json`.
+
+**Acceptance criteria:**
+- [ ] `Migration7To8Test`: dữ liệu cũ còn nguyên; `cash` = 0, tám nhóm mặc định khác và nhóm tự tạo = 1; bảng mới khớp `8.json` (`runMigrationsAndValidate`).
+- [ ] DAO: ghi giao dịch và giá vốn trong một transaction (lỗi giữa chừng thì không còn gì); xoá tài sản có giao dịch bị FK chặn, cả khi tài sản là đích.
+- [ ] Truy vấn theo kỳ dùng index `(transaction_date)` (`EXPLAIN QUERY PLAN`).
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** None — can start now.
+
+**Files likely touched:** `data/asset/AssetCategoryEntity.kt` (+ mapping), `domain/asset/AssetCategory.kt`, `core/database/DefaultCategorySeed.kt`, `data/transaction/TransactionEntity.kt`, `TransactionDao.kt` (mới), `core/database/AhaDatabase.kt`, `Migration7To8.kt` (mới), `AhaDatabaseSetup.kt`, `app/schemas/.../8.json`. Test: `Migration7To8Test`, `TransactionDaoTest`.
+
+**Estimated scope:** L (nhiều file nhưng mỗi file đổi vài dòng, như T3 của F-011).
+
+#### Task 4: Repository giao dịch
+
+**Description:**
+- `domain/transaction/TransactionRepository`: `observeAll()`, `observeForAsset(assetId)`, `get(id)`, `hasAny(assetId)` (nguồn hoặc đích), `record(tx, assetCostBasis)`, `update(tx, assetCostBasis)`, `cancel(id, canceledAt, assetCostBasis)`.
+- `RoomTransactionRepository`, mapping entity ↔ domain, `TransactionDataModule`.
+- Test: `InMemoryTransactionRepository` cho test domain về sau.
+
+**Acceptance criteria:**
+- [ ] Ghi, sửa, huỷ đổi `asset.cost_basis` cùng lúc; `observeAll` phát lại sau mỗi lần ghi.
+- [ ] `hasAny` đúng cho tài sản nguồn, tài sản đích, tài sản không có giao dịch.
+- [ ] Số tiền, số lượng (6 chữ số thập phân) và ngày đi qua DB không đổi.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T1, T3.
+
+**Files likely touched:** `domain/transaction/TransactionRepository.kt`, `data/transaction/RoomTransactionRepository.kt`, `TransactionEntityMapping.kt`, `TransactionDataModule.kt` (mới). Test: `RoomTransactionRepositoryTest`, `InMemoryTransactionRepository` (test fixture).
+
+**Estimated scope:** M.
+
+### Checkpoint: Nền
+- [ ] Cổng xanh, database version 8, test migration xanh.
+
+### Phase 2: Use case
+
+#### Task 5: Ghi giao dịch
+
+**Description:** `RecordTransactionUseCase(assetId, input)`:
+- Kiểm T2, T3 (nguồn và đích `TRACKED`), T4.
+- Tính `amount`, `cost_delta` (T6) theo mốc hiện tại.
+- Ghi qua repository trong một transaction.
+- Trả `Saved(tx, followUp)` với gợi ý T7 / `Invalid(errors)` / `NotFound`.
+
+**Acceptance criteria:**
+- [ ] Mua FPT 100 × 90.000, phí 13.500 → giá vốn 89.013.500, gợi ý "1.100"; mốc định giá và giá trị hiện tại không đổi (T1).
+- [ ] Tài sản đã ngừng, hoặc đích đã ngừng → bị chặn; loại không hợp với tài sản → bị chặn.
+- [ ] Giao dịch ngày 30/11 (mốc 01/12) → không có gợi ý; tài sản chưa có giá vốn → `cost_delta = null`, giá vốn vẫn `null`.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T2, T4.
+
+**Files likely touched:** `domain/transaction/RecordTransactionUseCase.kt`, `TransactionResult.kt` (mới). Test: `RecordTransactionUseCaseTest`.
+
+**Estimated scope:** S.
+
+#### Task 6: Sửa và huỷ giao dịch
+
+**Description:**
+- `UpdateTransactionUseCase(id, input)`: T8. Trả lại `cost_delta` cũ, tính lại T6 trên giá vốn đã trả lại, ghi `cost_delta` mới; không gợi ý T7; tài sản nguồn không đổi; giao dịch `CANCELED` → bị chặn. Tài sản đã ngừng vẫn sửa được (T3).
+- `CancelTransactionUseCase(id)`: T9. `CANCELED`, `canceled_at`, trả lại `cost_delta` (chặn ở 0).
+
+**Acceptance criteria:**
+- [ ] Sửa phí của giao dịch mua thành 0 → giá vốn 89.000.000; mốc định giá không đổi.
+- [ ] Huỷ giao dịch mua → giá vốn về 80.000.000; giá trị hiện tại không đổi; huỷ lần hai không đổi gì.
+- [ ] Giá vốn đã bị sửa tay nhỏ hơn phần cần trả lại → chặn ở 0.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T5.
+
+**Files likely touched:** `domain/transaction/UpdateTransactionUseCase.kt`, `CancelTransactionUseCase.kt` (mới). Test: hai test tương ứng.
+
+**Estimated scope:** S.
+
+#### Task 7: A7 tính cả giao dịch
+
+**Description:** `DeleteAssetUseCase` trả `HasHistory` khi `transactions.hasAny(assetId)`; `AssetDetail.canDelete` thêm điều kiện chưa có giao dịch (`ObserveAssetDetailUseCase` kết hợp thêm luồng giao dịch của tài sản).
+
+**Acceptance criteria:**
+- [ ] Tài sản một mốc, có giao dịch (nguồn hoặc đích) → không xoá được, menu S7 không có "Xoá".
+- [ ] Tài sản một mốc, chưa có giao dịch → như cũ.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T4.
+
+**Files likely touched:** `domain/asset/AssetLifecycleUseCases.kt`, `ObserveAssetDetailUseCase.kt`. Test: `AssetLifecycleUseCaseTest`, `ObserveAssetDetailUseCaseTest`, `AssetDetailViewModelTest`, `AssetDetailScreenTest` (thêm repository giả vào constructor).
+
+**Estimated scope:** S. Đổi constructor của `ObserveAssetDetailUseCase` chạm 7 chỗ (`grep -rn "ObserveAssetDetailUseCase(" app/src`).
+
+#### Task 8: Đọc lịch sử giao dịch
+
+**Description:** `ObserveTransactionsUseCase(query)`:
+- Kết hợp giao dịch, tài sản (tên, nền tảng, nhóm) và nhóm (`counts_as_investment`).
+- Lọc theo kỳ (tính lùi từ hôm nay), loại, nền tảng, tài sản (nguồn hoặc đích), tìm không dấu trên tên tài sản và ghi chú.
+- Nhóm theo tháng (mới nhất trước; trong tháng theo ngày rồi `created_at`), tổng Nạp / Rút mỗi tháng theo T5, dấu của từng dòng.
+- Thêm danh sách nền tảng có giao dịch (sheet lọc) và `latestForAsset(assetId, 5)` cho thẻ S7.
+- Chạy trên `@DefaultDispatcher`, là `Flow` (T11).
+
+**Acceptance criteria:**
+- [ ] Bộ mẫu: "Tháng 12/2026", Nạp / Rút đúng; giao dịch đã huỷ hiện nhưng không cộng vào tổng.
+- [ ] "fpt" và "quy mo" ra đúng dòng; lọc loại "Mua" chỉ còn giao dịch mua; kỳ "3 tháng" từ ngày 1 của tháng cách đây hai tháng.
+- [ ] Chuyển nội bộ hiện "nguồn → đích" và nằm trong lịch sử của cả hai tài sản.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T2, T4.
+
+**Files likely touched:** `domain/transaction/ObserveTransactionsUseCase.kt`, `TransactionQuery.kt`, `TransactionHistory.kt` (nhóm tháng, dòng) (mới). Test: `ObserveTransactionsUseCaseTest`.
+
+**Estimated scope:** M.
+
+### Checkpoint: Domain và dữ liệu
+- [ ] Cổng xanh; độ phủ `domain` + `data` không giảm.
+
+### Phase 3: Ghi giao dịch trên màn hình
+
+#### Task 9: TX-S1 ghi và sửa giao dịch
+
+**Description:**
+- `core/navigation/TransactionNavigation.kt`: `TransactionRoutes` (`transaction/new?assetId=`, `transaction/{id}/edit`), `transactionGraph`. Màn toàn trang, ẩn thanh điều hướng dưới.
+- `RecordTransactionViewModel`: state, chip theo T2, dòng tính, dòng giá vốn, cảnh báo bán vượt, dòng phân loại chuyển nội bộ, lỗi sau lần bấm đầu, lưu qua T5 / T6, "Bỏ thay đổi?".
+- `RecordTransactionScreen` và các phần: tài sản (khoá khi có `assetId` hoặc khi sửa), chip loại, ngày (`ValuationDatePicker`), trường theo loại (ô số tiền dùng `AmountVisualTransformation`), ghi chú, chân trang, "Lưu giao dịch".
+- Lưu xong đóng màn và đưa kết quả về màn trước (snackbar "Đã ghi {loại} · {tài sản}" / "Đã lưu giao dịch" nối ở T10).
+
+**Acceptance criteria:**
+- [ ] Từ FPT: đúng sáu chip; Mua 100 × 90.000, phí 13.500 → "100 × 90.000 ₫ + phí 13.500 ₫ = 9.013.500 ₫", "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫". Tài sản chưa có giá vốn → câu "Tài sản chưa có giá vốn…".
+- [ ] Bán 2.000 → dòng `warning` "Số lượng bán lớn hơn số đang có (1.100 cổ phiếu)."; vẫn lưu được. Bấm lưu khi trống → các lỗi đúng câu chữ.
+- [ ] Sửa: tài sản khoá, trường điền sẵn, tiêu đề "Sửa giao dịch"; đóng khi đã nhập → "Bỏ thay đổi?".
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T5, T6.
+
+**Files likely touched:** `core/navigation/TransactionNavigation.kt` (mới), `presentation/transaction/RecordTransactionState.kt`, `RecordTransactionViewModel.kt`, `RecordTransactionScreen.kt`, `TransactionFields.kt` (chip, trường theo loại) (mới), `res/values/strings.xml`. Test: `RecordTransactionViewModelTest`, `RecordTransactionScreenTest`.
+
+**Estimated scope:** L. Nếu vượt 5 file code thì tách phần sửa giao dịch (route `edit`, nạp dữ liệu cũ) thành task riêng ngay sau.
+
+#### Task 10: Gợi ý T7 và lối vào từ S7
+
+**Description:**
+- Hộp thoại T7 sau khi lưu giao dịch mới (hai dạng câu chữ), "Cập nhật" gọi `AddValuationUseCase`, snackbar "Đã lưu giá trị {giá trị} ngày dd/MM/yyyy".
+- S7: hàng nút chia đôi "Cập nhật giá" / "Cập nhật giá trị" và "Ghi giao dịch" (viền), chỉ `TRACKED`; mục menu "Ghi giao dịch"; dòng thêm ở hộp thoại ngừng theo dõi khi `QUANTITY_PRICE` còn số lượng > 0; snackbar sau khi ghi.
+
+**Acceptance criteria:**
+- [ ] Lưu Mua 100 → "Cập nhật số lượng thành 1.100 cổ phiếu?" / "Aha sẽ thêm mốc định giá ngày …: 1.100 × 90.000 ₫ = 99.000.000 ₫." → "Cập nhật" → S7 hiện 99.000.000 ₫; "Không" → vẫn 85.000.000 ₫.
+- [ ] Nạp 10tr vào Quỹ mở B → "Cập nhật giá trị thành 60.000.000 ₫?". Giao dịch ngày trước mốc, hoặc sửa giao dịch → không có hộp thoại.
+- [ ] Tài sản đã ngừng: không có nút và mục menu "Ghi giao dịch".
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T9.
+
+**Files likely touched:** `presentation/transaction/FollowUpDialog.kt` (mới), `presentation/asset/detail/AssetDetailHeader.kt`, `AssetDetailMenu.kt`, `AssetDetailDialogs.kt`, `AssetDetailRoute.kt`, `core/navigation/AhaNavHost.kt` (nối route), `res/values/strings.xml`. Test: `AssetDetailScreenTest`, `RecordTransactionViewModelTest`.
+
+**Estimated scope:** M.
+
+#### Task 11: Chọn tài sản và sheet "Thêm mới" ở S0
+
+**Description:**
+- `AssetPickerSheet`: ô tìm "Tìm theo tên hoặc nền tảng" (`TextSearch.fold`), tài sản `TRACKED` (tên, nền tảng, giá trị), trống "Không tìm thấy tài sản phù hợp.". Dùng cho ô "Tài sản" khi mở từ S0 và ô "Chuyển đến" (chỉ `TOTAL_VALUE`, trừ tài sản nguồn).
+- S0: nút nổi đổi nhãn "Thêm mới", mở sheet "Thêm tài sản" / "Ghi giao dịch" (→ TX-S1 chưa chọn tài sản).
+
+**Acceptance criteria:**
+- [ ] Từ S0: chưa chọn tài sản thì chưa có chip; lỗi "Chọn một tài sản." khi lưu; tìm "quy mo" ra Quỹ mở B.
+- [ ] Chuyển nội bộ Vietcombank → Quỹ mở B: sheet đích không có Vietcombank và FPT; dòng "Tính là nạp vào phần đầu tư.".
+- [ ] Sheet "Thêm mới" có hai lựa chọn đúng câu chữ; "Thêm tài sản" mở S5 như trước.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T9.
+
+**Files likely touched:** `presentation/transaction/AssetPickerSheet.kt` (mới), `RecordTransactionScreen.kt` / `TransactionFields.kt`, `presentation/dashboard/DashboardScreen.kt`, `AddNewSheet.kt` (mới), `res/values/strings.xml`. Test: `AssetPickerSheetTest`, `DashboardScreenTest`.
+
+**Estimated scope:** M.
+
+### Checkpoint: Ghi giao dịch
+- [ ] Cổng xanh. Người dùng thử ghi Mua / Bán / Nạp / Chuyển nội bộ từ S7 và S0, hộp thoại cập nhật số lượng, trước khi sang Phase 4.
+
+### Phase 4: Lịch sử
+
+#### Task 12: H-S1 danh sách giao dịch
+
+**Description:**
+- `historyGraph` thay `ComingSoonScreen()` ở tab Lịch sử; xoá `ComingSoonScreen.kt` cùng chuỗi và test chỉ nó dùng.
+- `HistoryScreen` + `HistoryViewModel`: thanh trên "Lịch sử", ô tìm (trễ 300 ms), chip kỳ (mặc định "3 tháng"), danh sách nhóm theo tháng với tổng Nạp / Rút, `TransactionRow` (biểu tượng ký tự, "{loại} · {tài sản}", dòng phụ, số tiền có dấu, nhãn "Đã huỷ" và gạch ngang), hai trạng thái trống.
+
+**Acceptance criteria:**
+- [ ] Cài mới → "Chưa có giao dịch nào" và câu giải thích.
+- [ ] Bộ mẫu: đầu nhóm "Tháng 12/2026" kèm "Nạp +…"; chuyển nội bộ "Chuyển nội bộ · Vietcombank → Quỹ mở B", "+20.000.000 ₫"; giao dịch đã huỷ có nhãn "Đã huỷ".
+- [ ] Tìm "quy mo" lọc đúng; không có kết quả → "Không có giao dịch phù hợp" và nút "Xoá tìm kiếm và bộ lọc". Đang ẩn số tiền: `assertNoAmountShown()` xanh.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T8.
+
+**Files likely touched:** `core/navigation/TransactionNavigation.kt`, `AhaNavHost.kt`, `presentation/ComingSoonScreen.kt` (xoá), `presentation/history/HistoryScreen.kt`, `HistoryViewModel.kt`, `TransactionRow.kt` (mới), `res/values/strings.xml`. Test: `HistoryScreenTest`, `HistoryViewModelTest`, `AhaNavigationTest` (tab Lịch sử không còn "Sắp có").
+
+**Estimated scope:** L.
+
+#### Task 13: Lọc, chi tiết và huỷ giao dịch
+
+**Description:**
+- `TransactionFilterSheet`: "Loại giao dịch", "Nền tảng", "Đặt lại" / "Xem {N} giao dịch"; nút "Lọc · {N}".
+- `TransactionDetailSheet`: các dòng theo spec, "Sửa" (→ TX-S1 sửa), "Huỷ giao dịch" (hộp thoại, T9, snackbar "Đã huỷ giao dịch"); giao dịch đã huỷ hiện dải, không có nút.
+
+**Acceptance criteria:**
+- [ ] Lọc loại "Mua" → "Lọc · 1", danh sách chỉ còn giao dịch mua; "Đặt lại" bỏ lọc.
+- [ ] Chi tiết giao dịch mua: Số lượng, Giá, Phí, "Không tính là nạp/rút" (hoặc "Nạp vào phần đầu tư" khi bật công tắc), "Giá vốn +9.013.500 ₫".
+- [ ] Huỷ → hộp thoại đúng câu chữ → "Đã huỷ giao dịch", dòng có nhãn "Đã huỷ", tổng Nạp của tháng giảm tương ứng.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T9, T12.
+
+**Files likely touched:** `presentation/history/TransactionFilterSheet.kt`, `TransactionDetailSheet.kt` (mới), `HistoryScreen.kt`, `HistoryViewModel.kt`, `res/values/strings.xml`. Test: `TransactionFilterSheetTest`, `TransactionDetailSheetTest`, `HistoryViewModelTest`.
+
+**Estimated scope:** M.
+
+#### Task 14: Thẻ "Giao dịch" ở S7
+
+**Description:** Thẻ "Giao dịch" với 5 giao dịch mới nhất của tài sản (kể cả vai trò đích), dòng như H-S1 (`TransactionRow`), "Xem tất cả" chuyển sang tab Lịch sử kèm chip "Tài sản: {tên}" (biến `rememberSaveable` trong `AhaNavHost`, như `openGoalForm`). Chưa có → "Chưa có giao dịch nào.".
+
+**Acceptance criteria:**
+- [ ] Bảy giao dịch → thẻ hiện 5 mới nhất; chạm dòng mở sheet chi tiết.
+- [ ] "Xem tất cả" → tab Lịch sử chọn, chip "Tài sản: FPT"; bỏ chip → mọi giao dịch.
+- [ ] Tài sản chưa có giao dịch: thẻ vẫn hiện với "Chưa có giao dịch nào.".
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T10, T12.
+
+**Files likely touched:** `presentation/asset/detail/AssetTransactionsCard.kt` (mới), `AssetDetailRoute.kt`, `AssetDetailScreen.kt`, `core/navigation/AhaNavHost.kt`, `TransactionNavigation.kt`. Test: `AssetDetailScreenTest`, `HistoryViewModelTest`.
+
+**Estimated scope:** M. Nếu `AhaNavHost.kt` vượt 200 dòng thì chuyển các route nền tảng sang `platformGraph` trong cùng task.
+
+### Checkpoint: Lịch sử
+- [ ] Cổng xanh; H-S1 và thẻ S7 dùng được từ đầu đến cuối.
+
+### Phase 5: Nhóm và F-022
+
+#### Task 15: Công tắc "Tính vào phần đầu tư" ở S9 của F-004
+
+**Description:**
+- Prefactor: `CategoryFormViewModel.kt` đã 226 dòng; tách phần lưu trữ / khôi phục / xoá nhóm ra file riêng trước khi thêm công tắc, không đổi hành vi.
+- `CategoryInput.countsAsInvestment`; `CreateCategoryUseCase` / `UpdateCategoryUseCase` ghi giá trị; màn S9 thêm công tắc và dòng phụ, mặc định bật.
+- Sửa spec F-004 (thêm công tắc vào S9), ghi revision.
+
+**Acceptance criteria:**
+- [ ] Tạo nhóm mới: công tắc bật; tắt rồi lưu → `countsAsInvestment = false`; mở sửa thì công tắc đúng giá trị.
+- [ ] Đổi công tắc của một nhóm → phân loại các giao dịch cũ ở H-S1 đổi theo (T5, tự điền 4).
+- [ ] Test có sẵn của S9 vẫn xanh sau prefactor.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T3. (Tiêu chí thứ hai cần T8.)
+
+**Files likely touched:** `presentation/asset/category/form/CategoryFormViewModel.kt`, `CategoryFormLifecycle.kt` (mới, prefactor), `CategoryFormScreen.kt`, `domain/asset/CategoryResult.kt` (`CategoryInput`), `CreateCategoryUseCase.kt`, `UpdateCategoryUseCase.kt`, `docs/specs/f-004-custom-asset-groups/spec.md`, `res/values/strings.xml`. Test: `CategoryFormViewModelTest`, `CategoryFormScreenTest`, test use case nhóm.
+
+**Estimated scope:** L (prefactor + tính năng). Nếu vượt 5 file code thì tách prefactor thành task riêng.
+
+#### Task 16: F-022 trong domain
+
+**Description:**
+- `BigSwing(assetId, assetName, before, after, change, percent)`; `SaveQuickUpdateUseCase` thêm `swings` vào `QuickUpdateSummary`: chỉ dòng đã sửa, `TOTAL_VALUE`, nhóm `counts_as_investment`, `isBigJump` (U11).
+- `RecordSwingAsCashFlowUseCase(quickUpdateDate, swing)`: ghi `DEPOSIT` / `WITHDRAW` số tiền |Δ|, ngày của lượt cập nhật, ghi chú "Từ cập nhật nhanh", giá vốn theo T6 (xem OQ2), không gợi ý T7. "Hoàn tác" dùng `CancelTransactionUseCase`.
+
+**Acceptance criteria:**
+- [ ] Quỹ mở B 50tr → 70tr: một swing +20tr (+40,0%); FPT +25% và Vietcombank +50% → không có swing; đúng 20% → không có.
+- [ ] Ghi nạp → `DEPOSIT` 20tr, ngày của lượt cập nhật, ghi chú đúng, giá vốn 45tr → 65tr; mốc định giá không đổi.
+- [ ] Hoàn tác → `CANCELED`, giá vốn về 45tr.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T6.
+
+**Files likely touched:** `domain/quickupdate/BigSwing.kt`, `RecordSwingAsCashFlowUseCase.kt` (mới), `QuickUpdateResult.kt`, `SaveQuickUpdateUseCase.kt`. Test: `QuickUpdateUseCaseTest`, `RecordSwingAsCashFlowUseCaseTest`; sửa 6 chỗ tạo `QuickUpdateSummary(` nếu thêm tham số không có mặc định.
+
+**Estimated scope:** M.
+
+#### Task 17: Thẻ "Giá trị thay đổi lớn" ở S9
+
+**Description:** Thẻ dưới tổng kết của S9 (F-005): dòng giải thích; mỗi tài sản "{trước} → {sau} ({±x,x}%)", nút "Ghi nạp {Δ}" / "Ghi rút {|Δ|}", nút chữ "Không phải"; sau khi chạm thành "Đã ghi …" kèm "Hoàn tác", hoặc biến mất. State nằm trong ViewModel riêng (`BigSwingViewModel`) vì `QuickUpdateViewModel.kt` đã 188 dòng.
+
+**Acceptance criteria:**
+- [ ] Bộ mẫu: "Giá trị thay đổi lớn", "50.000.000 ₫ → 70.000.000 ₫ (+40,0%)", "Ghi nạp 20.000.000 ₫" → "Đã ghi nạp 20.000.000 ₫"; "Hoàn tác" → giao dịch "Đã huỷ" ở H-S1.
+- [ ] "Không phải" → dòng biến mất; không có swing → không có thẻ.
+- [ ] Đang ẩn số tiền: số tiền trong thẻ bị che, % vẫn hiện.
+
+**Verification:** cổng đầy đủ.
+
+**Blocked by:** T16.
+
+**Files likely touched:** `presentation/quickupdate/BigSwingCard.kt`, `BigSwingViewModel.kt` (mới), `QuickUpdateSaved.kt`, `QuickUpdateScreen.kt`, `res/values/strings.xml`. Test: `BigSwingCardTest`, `BigSwingViewModelTest`.
+
+**Estimated scope:** M.
+
+### Checkpoint: Nhóm và F-022
+- [ ] Cổng xanh; cập nhật nhanh hỏi nạp / rút đúng bộ mẫu.
+
+### Phase 6: Nghiệm thu
+
+#### Task 18: Luồng nghiệm thu và kiểm trên máy
+
+**Description:**
+- `TransactionAcceptanceFlowTest` (Hilt + `MainActivity`), bộ mẫu của spec dời theo ngày hiện tại (như `GoalFlowSample`):
+  1. Mua FPT từ S7 → "Cập nhật" → S7 99.000.000 ₫, giá vốn 89.013.500 ₫.
+  2. Huỷ giao dịch mua ở H-S1 → giá vốn về như cũ, giá trị không đổi.
+  3. Chuyển nội bộ Vietcombank → Quỹ mở B → H-S1 "+20.000.000 ₫".
+  4. Cập nhật nhanh Quỹ mở B +40% → "Ghi nạp" → H-S1 có dòng "+", ghi chú "Từ cập nhật nhanh".
+  5. FPT có giao dịch → menu S7 không có "Xoá".
+- Kiểm trên máy thật ở chế độ sáng và tối: TX-S1 từng loại, sheet chọn tài sản, hộp thoại T7, H-S1 (trống, có dữ liệu, lọc, chi tiết, huỷ), thẻ S7, sheet "Thêm mới", thẻ ở S9, công tắc nhóm.
+
+**Acceptance criteria:**
+- [ ] Luồng trên xanh; không thêm `Log.` nào trong `app/src/main`.
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
+- [ ] Trên máy: đúng màu theme ở hai chế độ.
+
+**Verification:** cổng đầy đủ; kiểm tay trên máy (bật `stay awake` khi test, tắt khi xong; sao lưu DB trước khi nhập mẫu, khôi phục sau).
+
+**Blocked by:** T11, T13, T14, T15, T17.
+
+**Files likely touched:** `app/src/test/.../presentation/transaction/TransactionAcceptanceFlowTest.kt`, `TransactionFlowSample.kt` (mới), `docs/plans/f-013-transactions/plan.md`.
+
+**Estimated scope:** S.
+
+### Checkpoint: Xong
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [ ] Người dùng duyệt trước khi mở PR.
+
+## Đối chiếu Success Criteria của spec
+
+| Tiêu chí | Task |
+|---|---|
+| FPT: chip Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác | T1, T9 |
+| Mua 100 × 90.000 + phí → dòng tính, dòng giá vốn, "Cập nhật số lượng thành 1.100 cổ phiếu?" → 99tr, giá vốn 89.013.500 | T1, T2, T5, T9, T10, T18 |
+| "Không" → giá trị 85tr, giá vốn 89.013.500 | T10 |
+| Bán 200 → giá vốn giảm 16.184.273 | T2, T5 |
+| Bán 2.000 → cảnh báo, vẫn lưu | T1, T9 |
+| Giao dịch 30/11 → không hộp thoại | T2, T5, T10 |
+| Chuyển nội bộ 20tr → "Tính là nạp…", H-S1 "+20.000.000 ₫", giá trị không đổi | T2, T8, T11, T12, T18 |
+| Nạp 10tr → "Cập nhật giá trị thành 60tr?", giá vốn 45 → 55tr | T2, T5, T10 |
+| Sửa phí về 0 → giá vốn 89tr, mốc không đổi | T6, T9 |
+| Huỷ mua → "Đã huỷ", giá vốn trừ lại, giá trị không đổi, không tính nạp | T6, T8, T13, T18 |
+| FPT có giao dịch → không có "Xoá" | T7, T18 |
+| H-S1 nhóm tháng, tìm "fpt" / "quy mo", "Lọc · 1" | T8, T12, T13 |
+| Cài mới → "Chưa có giao dịch nào" | T12 |
+| F-022 Quỹ mở B +40% → thẻ, "Ghi nạp", "Đã ghi nạp", H-S1, "Hoàn tác" | T16, T17, T18 |
+| FPT +25%, Vietcombank +50% → không hỏi | T16 |
+| Database version mới, migration, schema, test | T3 |
+| Backup mang theo giao dịch (F-017) | Xem OQ1 |
+| Cổng xanh, độ phủ | Mọi task |
+| Kiểm trên máy sáng / tối | T18 |
+
+## Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Giá vốn lệch khi sửa / huỷ nhiều lần | Cao | Luôn trả lại `cost_delta` đã lưu rồi tính lại, trong một transaction; test chuỗi ghi → sửa → huỷ ở T6 |
+| SQL của `Migration7To8` lệch schema Room (FK `RESTRICT`, index, `NOT NULL`, giá trị mặc định cột mới) | Cao | `runMigrationsAndValidate` so với `8.json`; viết SQL từ chính `8.json` |
+| `AhaNavHost.kt` (192), `QuickUpdateViewModel.kt` (188), `CategoryFormViewModel.kt` (226) vượt 200 dòng | Trung bình | Route mới ở `TransactionNavigation.kt`; ViewModel riêng cho thẻ F-022; prefactor ở T15; T14 tách route nền tảng nếu cần |
+| TX-S1 có nhiều trạng thái (9 loại × tạo / sửa × có / chưa có tài sản) | Trung bình | Quy tắc ở domain (T1, T2) đã test; ViewModel chỉ ghép; tách phần sửa nếu T9 quá lớn |
+| Tìm không dấu chậm với nhiều giao dịch | Thấp | Gấp sẵn chuỗi tìm của mỗi dòng một lần mỗi lần phát; trễ 300 ms; lọc kỳ bằng index trước |
+| T3, T9, T12, T15 ở cỡ L | Trung bình | Tách như ghi trong từng task nếu vượt 5 file code |
+
+## Open Questions
+
+1. **Tiêu chí "backup mang theo giao dịch":** F-017 chưa làm. Đề xuất: chuyển tiêu chí này sang F-017, như F-011 (OQ3). Bảng mới nằm trong cùng database nên backup của F-017 tự mang theo.
+2. **"Giá trị hiện tại" ở T6 khi ghi rút từ F-022:** lúc chạm "Ghi rút", mốc của lượt cập nhật nhanh đã thay giá trị hiện tại bằng giá trị sau (ví dụ quỹ 50tr → 30tr, rút 20tr, giá vốn 45tr). Theo nghĩa đen T6, phần trừ = 20 × 45 ÷ 30 = 30tr. Rút từ TX-S1 thì giá trị hiện tại còn là giá trị trước khi rút. Đề xuất: F-022 dùng giá trị **trước** lượt cập nhật (50tr → trừ 18tr, tức 40% giá vốn), cho khớp với rút ghi từ TX-S1. Nạp không bị ảnh hưởng.
+3. **Thứ tự feature:** plan này đi tiếp theo số (F-013, Should) trong khi F-017, F-018, F-019 là Must. Đề xuất: giữ F-013 như các lần trước (F-004 Should cũng làm theo số).
