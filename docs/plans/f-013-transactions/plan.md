@@ -266,9 +266,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - Chạy trên `@DefaultDispatcher`, là `Flow` (T11).
 
 **Acceptance criteria:**
-- [ ] Bộ mẫu: "Tháng 12/2026", Nạp / Rút đúng; giao dịch đã huỷ hiện nhưng không cộng vào tổng.
-- [ ] "fpt" và "quy mo" ra đúng dòng; lọc loại "Mua" chỉ còn giao dịch mua; kỳ "3 tháng" từ ngày 1 của tháng cách đây hai tháng.
-- [ ] Chuyển nội bộ hiện "nguồn → đích" và nằm trong lịch sử của cả hai tài sản.
+- [x] Bộ mẫu: "Tháng 12/2026", Nạp / Rút đúng; giao dịch đã huỷ hiện nhưng không cộng vào tổng.
+- [x] "fpt" và "quy mo" ra đúng dòng; lọc loại "Mua" chỉ còn giao dịch mua; kỳ "3 tháng" từ ngày 1 của tháng cách đây hai tháng.
+- [x] Chuyển nội bộ hiện "nguồn → đích" và nằm trong lịch sử của cả hai tài sản.
 
 **Verification:** cổng đầy đủ.
 
@@ -278,8 +278,11 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 
 **Estimated scope:** M.
 
+**Kết quả:** `ObserveTransactionsUseCase(query)` kết hợp giao dịch, tài sản (cả đã ngừng), nền tảng, nhóm trên `@DefaultDispatcher`; lọc kỳ (`TransactionPeriod.start`), loại, nền tảng (nguồn hoặc đích), tài sản (nguồn hoặc đích), tìm không dấu trên tên tài sản, tên đích và ghi chú; nhóm theo tháng với tổng Nạp / Rút theo T5 (nhóm hiện tại). `TransactionHistory` có `platforms` (nền tảng trong kỳ, trước các bộ lọc khác, để lựa chọn trong sheet không biến mất), `hasAny` (phân biệt trống hẳn / trống vì lọc), `count`. `latestForAsset(assetId, 5)` cho thẻ S7. Đọc bằng `observeAll` rồi lọc kỳ trong bộ nhớ, vì cần `hasAny` trên toàn bộ; `observeSince` để dành cho F-014. 8 test; thêm 2 test cho T5 (chuyển nội bộ thiếu đích, bán vượt số đang có). Cổng xanh (1.028 test, line 98,7%, branch 92,4%, lint 7).
+
 ### Checkpoint: Domain và dữ liệu
 - [ ] Cổng xanh; độ phủ `domain` + `data` không giảm.
+  - Cổng xanh. Branch giảm từ 92,9% (sau T4) xuống 92,4%: phần thiếu là các nhánh chặn cho trạng thái khoá ngoại không cho xảy ra (tài sản / nhóm không còn). Line 98,5% → 98,7%. Ngưỡng Kover vẫn đạt.
 
 ### Phase 3: Ghi giao dịch trên màn hình
 

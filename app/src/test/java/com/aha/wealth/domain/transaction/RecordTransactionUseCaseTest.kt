@@ -81,6 +81,28 @@ class RecordTransactionUseCaseTest {
         }
 
     @Test
+    fun aTransferWithoutTargetOnlyAsksForOne() =
+        runTest {
+            assertEquals(
+                TransactionResult.Invalid(setOf(TransactionError.CounterAssetMissing)),
+                record("vcb-cash", transfer(to = "fund-b").copy(counterAssetId = null)),
+            )
+        }
+
+    @Test
+    fun sellingMoreThanHeldIsRecordedButSuggestsNoValuation() =
+        runTest {
+            val sell = TransactionInput(TransactionType.SELL, testToday, quantity = "2.000", unitPrice = "90.000")
+
+            val result = record("fpt", sell) as TransactionResult.Saved
+
+            assertEquals(BigDecimal("180000000"), result.transaction.amount)
+            assertEquals(BigDecimal("-80000000"), result.transaction.costDelta)
+            assertEquals(BigDecimal.ZERO, assets.get("fpt")!!.costBasis)
+            assertNull(result.followUp)
+        }
+
+    @Test
     fun aTransferKeepsItsTargetAndAsksForNoValuation() =
         runTest {
             val result = record("vcb-cash", transfer(to = "fund-b")) as TransactionResult.Saved
