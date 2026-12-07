@@ -566,4 +566,8 @@
     <string name="report_chart_out">Rút ra (dưới trục)</string>
     <string name="report_chart_description">Dòng tiền %1$d tháng: nạp %2$s, rút %3$s, ròng %4$s</string>
     <string name="report_chart_description_hidden">Dòng tiền %1$d tháng</string>
+    <string name="report_month_show">Xem từng tháng</string>
+    <string name="report_month_hide">Ẩn từng tháng</string>
+    <string name="report_month_line">%1$s · Nạp %2$s · Rút %3$s · Ròng %4$s</string>
+    <string name="report_month_none">%1$s · Không có nạp / rút</string>
 </resources>

@@ -275,8 +275,8 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - Cách mở theo Open Question 1.
 
 **Acceptance criteria:**
-- [ ] Bộ mẫu: "12/2026 · Không có nạp / rút", "11/2026 · Nạp +29.013.500 ₫ · Rút −5.000.000 ₫ · Ròng +24.013.500 ₫", "10/2026 · Nạp +30.000.000 ₫ · …".
-- [ ] Ẩn số tiền: danh sách không lộ số tiền.
+- [x] Bộ mẫu: "12/2026 · Không có nạp / rút", "11/2026 · Nạp +29.013.500 ₫ · Rút −5.000.000 ₫ · Ròng +24.013.500 ₫", "10/2026 · Nạp +30.000.000 ₫ · …".
+- [x] Ẩn số tiền: danh sách không lộ số tiền.
 
 **Verification:** test UI; cổng đầy đủ.
 
@@ -290,8 +290,13 @@ Critical path: T1 → T4 → T7 → T8 → T9
 
 **Estimated scope:** S.
 
+**Ghi chú khi làm (2026-12-07):**
+- Theo Open Question 1 (đã duyệt): danh sách mở ngay dưới biểu đồ, nút `TextButton` đổi "Xem từng tháng" ↔ "Ẩn từng tháng"; trạng thái mở giữ bằng `rememberSaveable`.
+- Tháng có nạp mà không có rút ghi "Rút 0 ₫" (cùng quy tắc dấu với ba số). Ẩn số tiền: "Nạp •••••• ₫ · Rút •••••• ₫ · Ròng •••••• ₫".
+- Cổng xanh: 1167 test, line 98,8%, branch 92,3%, lint 7.
+
 ### Checkpoint: Dòng tiền
-- [ ] Cổng xanh; thẻ dòng tiền đủ ba số, biểu đồ, danh sách từng tháng, trạng thái trống.
+- [x] Cổng xanh; thẻ dòng tiền đủ ba số, biểu đồ, danh sách từng tháng, trạng thái trống.
 
 ### Phase 3: Giá vốn
 
