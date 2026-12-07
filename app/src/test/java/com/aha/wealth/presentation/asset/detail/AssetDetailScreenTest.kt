@@ -37,6 +37,7 @@ import com.aha.wealth.domain.goal.InMemoryGoalRepository
 import com.aha.wealth.domain.goal.ObserveAssetAllocationsUseCase
 import com.aha.wealth.domain.goal.allocation.SetAssetAllocationsUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.testing.AmountsVisible
 import kotlinx.coroutines.Dispatchers
@@ -299,6 +300,15 @@ class AssetDetailScreenTest {
     }
 
     @Test
+    fun anAssetWithATransactionCannotBeDeleted() {
+        show(AssetDetailUiState.Loaded(singleValuation.copy(hasTransactions = true)))
+
+        openMenu()
+
+        assertEquals(0, count("Xoá"))
+    }
+
+    @Test
     fun anAssetWithItsFirstValuationAloneCanBeDeleted() {
         show(AssetDetailUiState.Loaded(singleValuation))
 
@@ -385,6 +395,7 @@ class AssetDetailScreenTest {
                     assets,
                     InMemoryPlatformRepository(),
                     InMemoryAssetCategoryRepository(),
+                    InMemoryTransactionRepository(assets),
                     fixedAssetClock,
                     testZone,
                 ),
@@ -395,7 +406,7 @@ class AssetDetailScreenTest {
                     InMemoryAssetCategoryRepository(),
                     fixedAssetClock,
                 ),
-                DeleteAssetUseCase(assets),
+                DeleteAssetUseCase(assets, InMemoryTransactionRepository(assets)),
             )
         val sheetViewModel =
             ValuationSheetViewModel(
@@ -404,6 +415,7 @@ class AssetDetailScreenTest {
                     assets,
                     InMemoryPlatformRepository(),
                     InMemoryAssetCategoryRepository(),
+                    InMemoryTransactionRepository(assets),
                     fixedAssetClock,
                     testZone,
                 ),

@@ -2,6 +2,9 @@ package com.aha.wealth.domain.asset
 
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
+import com.aha.wealth.domain.transaction.TransactionType
+import com.aha.wealth.domain.transaction.testTransaction
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -115,7 +118,10 @@ class AssetLifecycleUseCaseTest {
         runTest {
             val assets = repository(fpt, storedAsset("vnm", "VNM"))
 
-            assertEquals(AssetActionResult.Done, DeleteAssetUseCase(assets)("fpt"))
+            assertEquals(
+                AssetActionResult.Done,
+                DeleteAssetUseCase(assets, InMemoryTransactionRepository(assets))("fpt"),
+            )
 
             assertEquals(listOf("vnm"), assets.assets.map { it.id })
             assertEquals(listOf("v-vnm"), assets.valuations.map { it.id })
@@ -126,9 +132,15 @@ class AssetLifecycleUseCaseTest {
         runTest {
             val assets = repository(fpt, valuations = listOf(valuation("a"), valuation("b")))
 
-            assertEquals(AssetActionResult.HasHistory, DeleteAssetUseCase(assets)("fpt"))
+            assertEquals(
+                AssetActionResult.HasHistory,
+                DeleteAssetUseCase(assets, InMemoryTransactionRepository(assets))("fpt"),
+            )
             assertEquals(listOf(fpt), assets.assets)
-            assertEquals(AssetActionResult.NotFound, DeleteAssetUseCase(assets)("gone"))
+            assertEquals(
+                AssetActionResult.NotFound,
+                DeleteAssetUseCase(assets, InMemoryTransactionRepository(assets))("gone"),
+            )
         }
 
     @Test
@@ -146,7 +158,25 @@ class AssetLifecycleUseCaseTest {
 
         assertEquals(true, detail(1).canDelete)
         assertEquals(false, detail(2).canDelete)
+        assertEquals(false, detail(1).copy(hasTransactions = true).canDelete)
     }
+
+    @Test
+    fun anAssetWithATransactionAsSourceOrTargetIsNotDeleted() =
+        runTest {
+            val fund = storedAsset("fund-b", "Quỹ mở B")
+            val assets =
+                InMemoryAssetRepository(
+                    listOf(fpt, fund),
+                    listOf(valuation("a"), valuation("b").copy(assetId = "fund-b")),
+                )
+            val transfer = testTransaction(TransactionType.TRANSFER, "10000000", counterAssetId = "fund-b")
+            val delete = DeleteAssetUseCase(assets, InMemoryTransactionRepository(assets, listOf(transfer)))
+
+            assertEquals(AssetActionResult.HasHistory, delete("fpt"))
+            assertEquals(AssetActionResult.HasHistory, delete("fund-b"))
+            assertEquals(listOf(fpt, fund), assets.assets)
+        }
 
     @Test
     fun reopeningIsRefusedWhileTheGroupIsArchived() =

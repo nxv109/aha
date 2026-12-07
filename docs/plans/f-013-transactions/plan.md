@@ -243,8 +243,8 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Description:** `DeleteAssetUseCase` trả `HasHistory` khi `transactions.hasAny(assetId)`; `AssetDetail.canDelete` thêm điều kiện chưa có giao dịch (`ObserveAssetDetailUseCase` kết hợp thêm luồng giao dịch của tài sản).
 
 **Acceptance criteria:**
-- [ ] Tài sản một mốc, có giao dịch (nguồn hoặc đích) → không xoá được, menu S7 không có "Xoá".
-- [ ] Tài sản một mốc, chưa có giao dịch → như cũ.
+- [x] Tài sản một mốc, có giao dịch (nguồn hoặc đích) → không xoá được, menu S7 không có "Xoá".
+- [x] Tài sản một mốc, chưa có giao dịch → như cũ.
 
 **Verification:** cổng đầy đủ.
 
@@ -253,6 +253,8 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `domain/asset/AssetLifecycleUseCases.kt`, `ObserveAssetDetailUseCase.kt`. Test: `AssetLifecycleUseCaseTest`, `ObserveAssetDetailUseCaseTest`, `AssetDetailViewModelTest`, `AssetDetailScreenTest` (thêm repository giả vào constructor).
 
 **Estimated scope:** S. Đổi constructor của `ObserveAssetDetailUseCase` chạm 7 chỗ (`grep -rn "ObserveAssetDetailUseCase(" app/src`).
+
+**Kết quả:** `DeleteAssetUseCase` trả `HasHistory` khi tài sản có giao dịch (nguồn hoặc đích). `AssetDetail` thêm `hasTransactions` (mặc định `false`, nên các chỗ dựng `AssetDetail(...)` trong test không đổi); `ObserveAssetDetailUseCase` kết hợp thêm `observeForAsset`; `canDelete` cần một mốc và chưa có giao dịch. Sửa 7 chỗ dựng use case trong test. 4 test mới (domain, ViewModel, màn S7 không có "Xoá"); cổng xanh (1.018 test, line 98,7%, branch 92,4%, lint 7).
 
 #### Task 8: Đọc lịch sử giao dịch
 
