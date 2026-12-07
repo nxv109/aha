@@ -2,10 +2,13 @@ package com.aha.wealth.presentation.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aha.wealth.domain.transaction.CancelTransactionUseCase
 import com.aha.wealth.domain.transaction.ObserveTransactionsUseCase
 import com.aha.wealth.domain.transaction.TransactionHistory
 import com.aha.wealth.domain.transaction.TransactionPeriod
 import com.aha.wealth.domain.transaction.TransactionQuery
+import com.aha.wealth.domain.transaction.TransactionResult
+import com.aha.wealth.domain.transaction.TransactionType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -36,6 +39,7 @@ sealed interface HistoryUiState {
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val observeTransactions: ObserveTransactionsUseCase,
+    private val cancelTransaction: CancelTransactionUseCase,
 ) : ViewModel() {
     private val _search = MutableStateFlow("")
 
@@ -62,6 +66,26 @@ class HistoryViewModel @Inject constructor(
 
     fun onPeriodChange(period: TransactionPeriod) = query.update { it.copy(period = period) }
 
+    fun onTypeChange(type: TransactionType?) = query.update { it.copy(type = type) }
+
+    fun onPlatformChange(platformId: String?) = query.update { it.copy(platformId = platformId) }
+
+    /** The filter sheet's "Đặt lại": type and platform only; the search, period and asset chip stay. */
+    fun resetFilters() = query.update { it.copy(type = null, platformId = null) }
+
+    private val _canceled = MutableStateFlow(false)
+
+    /** True once a cancel went through, until the snackbar "Đã huỷ giao dịch" was shown. */
+    val canceled: StateFlow<Boolean> = _canceled.asStateFlow()
+
+    fun cancel(id: String) {
+        viewModelScope.launch { if (cancelTransaction(id) is TransactionResult.Saved) _canceled.value = true }
+    }
+
+    fun onCanceledShown() {
+        _canceled.value = false
+    }
+
     /** "Xoá tìm kiếm và bộ lọc": no search, no filter, no asset chip, back to "3 tháng". */
     fun clearAll() {
         pendingSearch?.cancel()
@@ -73,3 +97,7 @@ class HistoryViewModel @Inject constructor(
         const val SEARCH_DELAY_MS = 300L
     }
 }
+
+/** The "Lọc · {N}" count: the filter sheet's choices in use. */
+val TransactionQuery.filterCount: Int
+    get() = listOfNotNull(type, platformId).size

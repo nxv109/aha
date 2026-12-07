@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.history
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,10 @@ private val monthYear = DateTimeFormatter.ofPattern("MM/yyyy")
 
 /** A month of H-S1: "Tháng MM/yyyy" with its T5 deposits and withdrawals, then its rows. */
 @Composable
-internal fun TransactionMonthCard(month: TransactionMonth) {
+internal fun TransactionMonthCard(
+    month: TransactionMonth,
+    onOpen: (transactionId: String) -> Unit,
+) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(AhaRadius.card),
@@ -56,7 +60,7 @@ internal fun TransactionMonthCard(month: TransactionMonth) {
             }
             month.rows.forEach { row ->
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                TransactionListItem(row)
+                TransactionListItem(row, Modifier.clickable { onOpen(row.transaction.id) })
             }
         }
     }

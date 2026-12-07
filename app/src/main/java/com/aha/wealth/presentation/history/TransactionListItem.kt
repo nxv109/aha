@@ -42,10 +42,7 @@ fun TransactionListItem(
 ) {
     val tx = row.transaction
     val canceled = tx.status == TransactionStatus.CANCELED
-    val type = stringResource(tx.type.labelRes)
-    val title =
-        row.targetName?.let { stringResource(R.string.transaction_row_transfer_title, type, row.assetName, it) }
-            ?: stringResource(R.string.transaction_row_title, type, row.assetName)
+    val title = transactionTitle(row)
     val subtitle = listOfNotNull(tx.date.format(dayMonth), tx.note).joinToString(" · ")
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val decoration = if (canceled) TextDecoration.LineThrough else null
@@ -76,6 +73,14 @@ fun TransactionListItem(
             if (canceled) CanceledTag()
         }
     }
+}
+
+/** "{loại} · {tài sản}", or "Chuyển nội bộ · {nguồn} → {đích}" for a transfer. */
+@Composable
+internal fun transactionTitle(row: TransactionRow): String {
+    val type = stringResource(row.transaction.type.labelRes)
+    return row.targetName?.let { stringResource(R.string.transaction_row_transfer_title, type, row.assetName, it) }
+        ?: stringResource(R.string.transaction_row_title, type, row.assetName)
 }
 
 private fun signed(

@@ -408,9 +408,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - `TransactionDetailSheet`: các dòng theo spec, "Sửa" (→ TX-S1 sửa), "Huỷ giao dịch" (hộp thoại, T9, snackbar "Đã huỷ giao dịch"); giao dịch đã huỷ hiện dải, không có nút.
 
 **Acceptance criteria:**
-- [ ] Lọc loại "Mua" → "Lọc · 1", danh sách chỉ còn giao dịch mua; "Đặt lại" bỏ lọc.
-- [ ] Chi tiết giao dịch mua: Số lượng, Giá, Phí, "Không tính là nạp/rút" (hoặc "Nạp vào phần đầu tư" khi bật công tắc), "Giá vốn +9.013.500 ₫".
-- [ ] Huỷ → hộp thoại đúng câu chữ → "Đã huỷ giao dịch", dòng có nhãn "Đã huỷ", tổng Nạp của tháng giảm tương ứng.
+- [x] Lọc loại "Mua" → "Lọc · 1", danh sách chỉ còn giao dịch mua; "Đặt lại" bỏ lọc.
+- [x] Chi tiết giao dịch mua: Số lượng, Giá, Phí, "Không tính là nạp/rút" (hoặc "Nạp vào phần đầu tư" khi bật công tắc), "Giá vốn +9.013.500 ₫".
+- [x] Huỷ → hộp thoại đúng câu chữ → "Đã huỷ giao dịch", dòng có nhãn "Đã huỷ", tổng Nạp của tháng giảm tương ứng.
 
 **Verification:** cổng đầy đủ.
 
@@ -419,6 +419,13 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `presentation/history/TransactionFilterSheet.kt`, `TransactionDetailSheet.kt` (mới), `HistoryScreen.kt`, `HistoryViewModel.kt`, `res/values/strings.xml`. Test: `TransactionFilterSheetTest`, `TransactionDetailSheetTest`, `HistoryViewModelTest`.
 
 **Estimated scope:** M.
+
+**Ghi chú khi làm (2026-12-07):**
+- Cổng xanh: 1095 test, line 98,7%, branch 92,5%, lint 7. Test mới: `TransactionFilterSheetTest` (3), `TransactionDetailSheetTest` (7); thêm 2 test vào `HistoryViewModelTest` và 3 vào `HistoryScreenTest`.
+- Chọn trong sheet lọc áp ngay (như bản mẫu); "Xem {N} giao dịch" chỉ đóng sheet. "Đặt lại" chỉ bỏ loại và nền tảng, giữ ô tìm và kỳ.
+- Tiêu đề sheet chi tiết là tiêu đề dòng ("Mua · FPT"); spec không quy định, còn bản mẫu dùng tên loại, sẽ trùng dòng "Loại". Chuyển nội bộ ghi dòng "Tài sản" là "{nguồn} → {đích}".
+- Huỷ xong thì đóng sheet để thấy snackbar "Đã huỷ giao dịch" và nhãn "Đã huỷ" trên dòng; "Sửa" đóng sheet rồi mở TX-S1 sửa.
+- Tách `HistoryRoute.kt` và `HistoryControls.kt` để mỗi file dưới 200 dòng.
 
 #### Task 14: Thẻ "Giao dịch" ở S7
 

@@ -35,6 +35,8 @@ class HistoryScreenTest {
     val composeRule = createComposeRule()
 
     private val searches = mutableListOf<String>()
+    private val edited = mutableListOf<String>()
+    private var canceledShown = 0
     private val periods = mutableListOf<TransactionPeriod>()
     private var cleared = 0
 
@@ -43,6 +45,8 @@ class HistoryScreenTest {
             onSearchChange = { searches += it },
             onPeriodChange = { periods += it },
             onClearAll = { cleared++ },
+            onEdit = { edited += it },
+            onCanceledShown = { canceledShown++ },
         )
 
     private val december =
@@ -101,7 +105,8 @@ class HistoryScreenTest {
     private fun show(
         state: HistoryUiState,
         search: String = "",
-    ) = composeRule.setContent { AmountsVisible { HistoryScreen(state, search, actions) } }
+        canceled: Boolean = false,
+    ) = composeRule.setContent { AmountsVisible { HistoryScreen(state, search, actions, canceled = canceled) } }
 
     @Test
     fun aNewInstallSaysThereAreNoTransactionsYet() {
@@ -177,5 +182,35 @@ class HistoryScreenTest {
 
         composeRule.onNodeWithText("Chuyển nội bộ · Tài khoản Vietcombank → Quỹ mở B").assertIsDisplayed()
         composeRule.assertNoAmountShown()
+    }
+
+    @Test
+    fun theFilterButtonCountsTheChoicesAndOpensTheSheet() {
+        show(loaded(query = TransactionQuery(type = TransactionType.BUY)))
+
+        composeRule.onNodeWithText("Lọc · 1").performClick()
+
+        composeRule.onNodeWithText("Lọc giao dịch").assertIsDisplayed()
+        composeRule.onNodeWithText("Xem 3 giao dịch").assertIsDisplayed()
+    }
+
+    @Test
+    fun aRowOpensItsDetailAndEditGoesToTheForm() {
+        show(loaded())
+
+        composeRule.onNodeWithText("Rút tiền · Tài khoản Vietcombank").performClick()
+        composeRule.onNodeWithText("Rút khỏi phần đầu tư").assertIsDisplayed()
+        composeRule.onNodeWithText("Sửa").performClick()
+
+        assertEquals(listOf("withdraw"), edited)
+        composeRule.onNodeWithText("Rút khỏi phần đầu tư").assertDoesNotExist()
+    }
+
+    @Test
+    fun aCancelIsConfirmedWithASnackbar() {
+        show(loaded(), canceled = true)
+
+        composeRule.onNodeWithText("Đã huỷ giao dịch").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 10_000) { canceledShown == 1 }
     }
 }

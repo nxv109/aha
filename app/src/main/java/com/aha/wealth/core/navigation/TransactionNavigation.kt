@@ -52,6 +52,8 @@ internal fun NavGraphBuilder.transactionGraph(navController: NavHostController) 
 }
 
 /** F-013: H-S1, the history tab. */
-internal fun NavGraphBuilder.historyGraph() {
-    composable(TopLevelDestination.HISTORY.route) { HistoryRoute() }
+internal fun NavGraphBuilder.historyGraph(navController: NavHostController) {
+    composable(TopLevelDestination.HISTORY.route) {
+        HistoryRoute(onEditTransaction = { navController.navigate(TransactionRoutes.edit(it)) })
+    }
 }

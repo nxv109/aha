@@ -149,7 +149,7 @@ fun AhaNavHost(
         }
         goalGraph(navController, openForm = { openGoalForm }, onFormOpened = { openGoalForm = false })
         transactionGraph(navController)
-        historyGraph()
+        historyGraph(navController)
         composable(
             PlatformRoutes.ADD_PATTERN,
             arguments = listOf(navArgument(PlatformRoutes.ARG_PICK) { defaultValue = false }),

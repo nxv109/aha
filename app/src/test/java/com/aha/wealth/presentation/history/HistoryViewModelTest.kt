@@ -7,10 +7,12 @@ import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
+import com.aha.wealth.domain.transaction.CancelTransactionUseCase
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.domain.transaction.ObserveTransactionsUseCase
 import com.aha.wealth.domain.transaction.TransactionPeriod
 import com.aha.wealth.domain.transaction.TransactionQuery
+import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.domain.transaction.sampleAssets
 import com.aha.wealth.domain.transaction.sampleValuations
@@ -56,6 +58,7 @@ class HistoryViewModelTest {
                 testZone,
                 mainDispatcherRule.dispatcher,
             ),
+            CancelTransactionUseCase(assets, transactions, fixedAssetClock),
         )
 
     private fun HistoryUiState.ids() =
@@ -105,6 +108,52 @@ class HistoryViewModelTest {
                 val cleared = awaitItem() as HistoryUiState.Loaded
                 assertEquals(TransactionQuery(), cleared.query)
                 assertEquals(listOf("deposit", "buy"), cleared.ids())
+            }
+        }
+
+    @Test
+    fun aTypeAndAPlatformNarrowTheListAndResetKeepsTheSearchAndPeriod() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                skipItems(2)
+                viewModel.onPeriodChange(TransactionPeriod.ALL)
+                skipItems(1)
+
+                viewModel.onTypeChange(TransactionType.BUY)
+                val bought = awaitItem() as HistoryUiState.Loaded
+                assertEquals(listOf("buy"), bought.ids())
+                assertEquals(1, bought.query.filterCount)
+
+                viewModel.onPlatformChange("vcb")
+                val none = awaitItem() as HistoryUiState.Loaded
+                assertEquals(emptyList<String>(), none.ids())
+                assertEquals(2, none.query.filterCount)
+
+                viewModel.resetFilters()
+                val reset = awaitItem() as HistoryUiState.Loaded
+                assertEquals(TransactionQuery(period = TransactionPeriod.ALL), reset.query)
+                assertEquals(0, reset.query.filterCount)
+            }
+        }
+
+    @Test
+    fun cancelingKeepsTheRowLabelledAndSaysSo() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                skipItems(2)
+                viewModel.cancel("buy")
+                val after = awaitItem() as HistoryUiState.Loaded
+                val buy =
+                    after.history.months
+                        .flatMap { it.rows }
+                        .single { it.transaction.id == "buy" }
+                assertEquals(TransactionStatus.CANCELED, buy.transaction.status)
+                assertEquals(true, viewModel.canceled.value)
+
+                viewModel.onCanceledShown()
+                assertEquals(false, viewModel.canceled.value)
             }
         }
 }

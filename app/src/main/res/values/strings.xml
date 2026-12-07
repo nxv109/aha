@@ -508,4 +508,30 @@
     <string name="transaction_row_title">%1$s · %2$s</string>
     <string name="transaction_row_transfer_title">%1$s · %2$s → %3$s</string>
     <string name="transaction_canceled">Đã huỷ</string>
+    <string name="transaction_filter">Lọc</string>
+    <string name="transaction_filter_count">Lọc · %1$d</string>
+    <string name="transaction_filter_title">Lọc giao dịch</string>
+    <string name="transaction_filter_all">Tất cả</string>
+    <string name="transaction_filter_reset">Đặt lại</string>
+    <string name="transaction_filter_show" tools:ignore="PluralsCandidate">Xem %1$d giao dịch</string>
+    <string name="transaction_detail_date">Ngày</string>
+    <string name="transaction_detail_platform">Nền tảng</string>
+    <string name="transaction_detail_type">Loại</string>
+    <string name="transaction_detail_quantity">Số lượng</string>
+    <string name="transaction_detail_price">Giá</string>
+    <string name="transaction_detail_fee">Phí</string>
+    <string name="transaction_detail_flow">Phân loại</string>
+    <string name="transaction_detail_cost">Giá vốn</string>
+    <string name="transaction_detail_note">Ghi chú</string>
+    <string name="transaction_flow_in">Nạp vào phần đầu tư</string>
+    <string name="transaction_flow_out">Rút khỏi phần đầu tư</string>
+    <string name="transaction_flow_none">Không tính là nạp/rút</string>
+    <string name="transaction_cost_unchanged">Không đổi</string>
+    <string name="transaction_edit">Sửa</string>
+    <string name="transaction_cancel">Huỷ giao dịch</string>
+    <string name="transaction_cancel_title">Huỷ giao dịch này?</string>
+    <string name="transaction_cancel_body">Báo cáo dòng tiền và giá vốn sẽ tính lại. Giá trị hiện tại của tài sản không đổi. Giao dịch vẫn hiện trong lịch sử với nhãn \"Đã huỷ\".</string>
+    <string name="transaction_cancel_keep">Giữ lại</string>
+    <string name="transaction_canceled_message">Đã huỷ giao dịch</string>
+    <string name="transaction_canceled_banner">Giao dịch đã huỷ, không còn tính vào báo cáo và giá vốn.</string>
 </resources>
