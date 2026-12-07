@@ -11,7 +11,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.aha.wealth.presentation.ComingSoonScreen
 import com.aha.wealth.presentation.asset.category.CategoryAssetsRoute
 import com.aha.wealth.presentation.asset.category.CategoryPickerRoute
 import com.aha.wealth.presentation.asset.category.form.CategoryFormRoute
@@ -150,7 +149,7 @@ fun AhaNavHost(
         }
         goalGraph(navController, openForm = { openGoalForm }, onFormOpened = { openGoalForm = false })
         transactionGraph(navController)
-        composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
+        historyGraph()
         composable(
             PlatformRoutes.ADD_PATTERN,
             arguments = listOf(navArgument(PlatformRoutes.ARG_PICK) { defaultValue = false }),

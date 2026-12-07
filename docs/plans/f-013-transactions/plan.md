@@ -370,6 +370,7 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 
 ### Checkpoint: Ghi giao dịch
 - [ ] Cổng xanh. Người dùng thử ghi Mua / Bán / Nạp / Chuyển nội bộ từ S7 và S0, hộp thoại cập nhật số lượng, trước khi sang Phase 4.
+  - Cổng xanh. Phần người dùng thử chưa làm: chạy `/nxv:build auto` nên đi tiếp, gộp vào lần kiểm trên máy ở T18.
 
 ### Phase 4: Lịch sử
 
@@ -380,9 +381,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - `HistoryScreen` + `HistoryViewModel`: thanh trên "Lịch sử", ô tìm (trễ 300 ms), chip kỳ (mặc định "3 tháng"), danh sách nhóm theo tháng với tổng Nạp / Rút, `TransactionRow` (biểu tượng ký tự, "{loại} · {tài sản}", dòng phụ, số tiền có dấu, nhãn "Đã huỷ" và gạch ngang), hai trạng thái trống.
 
 **Acceptance criteria:**
-- [ ] Cài mới → "Chưa có giao dịch nào" và câu giải thích.
-- [ ] Bộ mẫu: đầu nhóm "Tháng 12/2026" kèm "Nạp +…"; chuyển nội bộ "Chuyển nội bộ · Vietcombank → Quỹ mở B", "+20.000.000 ₫"; giao dịch đã huỷ có nhãn "Đã huỷ".
-- [ ] Tìm "quy mo" lọc đúng; không có kết quả → "Không có giao dịch phù hợp" và nút "Xoá tìm kiếm và bộ lọc". Đang ẩn số tiền: `assertNoAmountShown()` xanh.
+- [x] Cài mới → "Chưa có giao dịch nào" và câu giải thích.
+- [x] Bộ mẫu: đầu nhóm "Tháng 12/2026" kèm "Nạp +…"; chuyển nội bộ "Chuyển nội bộ · Vietcombank → Quỹ mở B", "+20.000.000 ₫"; giao dịch đã huỷ có nhãn "Đã huỷ".
+- [x] Tìm "quy mo" lọc đúng; không có kết quả → "Không có giao dịch phù hợp" và nút "Xoá tìm kiếm và bộ lọc". Đang ẩn số tiền: `assertNoAmountShown()` xanh.
 
 **Verification:** cổng đầy đủ.
 
@@ -391,6 +392,14 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `core/navigation/TransactionNavigation.kt`, `AhaNavHost.kt`, `presentation/ComingSoonScreen.kt` (xoá), `presentation/history/HistoryScreen.kt`, `HistoryViewModel.kt`, `TransactionRow.kt` (mới), `res/values/strings.xml`. Test: `HistoryScreenTest`, `HistoryViewModelTest`, `AhaNavigationTest` (tab Lịch sử không còn "Sắp có").
 
 **Estimated scope:** L.
+
+**Ghi chú khi làm (2026-12-07):**
+- Cổng xanh: 1080 test, line 98,7%, branch 92,5%, lint 7 (như baseline). Test mới: `HistoryViewModelTest` (3), `HistoryScreenTest` (8); `AhaNavigationTest` đổi "Sắp có" thành "Chưa có giao dịch nào".
+- Tìm kiếm trễ 300 ms bằng một job huỷ được thay cho `debounce`, để "Xoá tìm kiếm và bộ lọc" về `TransactionQuery()` trong một lần đổi.
+- Dấu số tiền theo T5 (`CashFlow`), không theo bản mẫu (bản mẫu cho "+" ở lãi, cổ tức). Nhãn "Nội bộ" của bản mẫu không làm vì spec chỉ có "Đã huỷ".
+- Chưa có giao dịch nào thì ẩn ô tìm và chip kỳ, chỉ hiện câu trống.
+- Dòng dùng chung là `TransactionListItem` (tên `TransactionRow` đã là lớp domain); thẻ tháng ở `TransactionMonthCard`.
+- Màn vẫn cần xem trên máy thật (T18).
 
 #### Task 13: Lọc, chi tiết và huỷ giao dịch
 

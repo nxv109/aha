@@ -49,7 +49,6 @@ class AhaNavigationTest {
         tab("Mục tiêu").assertIsDisplayed().assertIsNotSelected()
         tab("Lịch sử").assertIsDisplayed().assertIsNotSelected()
         waitFor("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn.")
-        composeRule.onNodeWithText("Sắp có").assertDoesNotExist()
     }
 
     @Test
@@ -71,20 +70,19 @@ class AhaNavigationTest {
     }
 
     @Test
-    fun goalsTabShowsTheGoalsAndHistoryTabShowsComingSoon() {
+    fun goalsTabShowsTheGoalsAndHistoryTabShowsTheTransactions() {
         tab("Tài sản").performClick()
         tab("Mục tiêu").performClick()
 
         tab("Mục tiêu").assertIsSelected()
         waitFor("Chưa có mục tiêu nào")
-        composeRule.onNodeWithText("Sắp có").assertDoesNotExist()
         composeRule.onNodeWithText("Nền tảng").assertDoesNotExist()
 
         tab("Lịch sử").performClick()
 
         tab("Lịch sử").assertIsSelected()
         tab("Mục tiêu").assertIsNotSelected()
-        composeRule.onNodeWithText("Sắp có").assertIsDisplayed()
+        waitFor("Chưa có giao dịch nào")
     }
 
     @Test

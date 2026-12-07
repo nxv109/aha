@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.aha.wealth.presentation.history.HistoryRoute
 import com.aha.wealth.presentation.transaction.RecordTransactionRoute
 
 /** F-013: TX-S1, recording a new transaction or editing one. */
@@ -48,4 +49,9 @@ internal fun NavGraphBuilder.transactionGraph(navController: NavHostController) 
     composable(TransactionRoutes.EDIT) {
         RecordTransactionRoute(onSaved = { navController.popBackStack() }, onExit = { navController.popBackStack() })
     }
+}
+
+/** F-013: H-S1, the history tab. */
+internal fun NavGraphBuilder.historyGraph() {
+    composable(TopLevelDestination.HISTORY.route) { HistoryRoute() }
 }

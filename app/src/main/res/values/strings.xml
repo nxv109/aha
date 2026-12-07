@@ -5,7 +5,6 @@
     <string name="tab_assets">Tài sản</string>
     <string name="tab_goals">Mục tiêu</string>
     <string name="tab_history">Lịch sử</string>
-    <string name="coming_soon">Sắp có</string>
     <!-- F-007: S0 Tổng quan -->
     <string name="dashboard_wordmark" translatable="false">aha</string>
     <string name="dashboard_total">Tổng tài sản</string>
@@ -492,4 +491,21 @@
     <string name="add_new">Thêm mới</string>
     <string name="add_new_asset_hint">Sổ tiết kiệm, vàng, cổ phiếu…</string>
     <string name="add_new_transaction_hint">Mua, bán, nạp, rút cho tài sản đã có</string>
+    <!-- F-013: H-S1 Lịch sử giao dịch -->
+    <string name="transaction_history_search">Tìm giao dịch</string>
+    <string name="transaction_history_search_hint">Tài sản, ghi chú</string>
+    <string name="transaction_period_this_month">Tháng này</string>
+    <string name="transaction_period_three_months">3 tháng</string>
+    <string name="transaction_period_this_year">Năm nay</string>
+    <string name="transaction_period_all">Tất cả</string>
+    <string name="transaction_history_month">Tháng %1$s</string>
+    <string name="transaction_history_month_in">Nạp +%1$s</string>
+    <string name="transaction_history_month_out">Rút −%1$s</string>
+    <string name="transaction_history_empty_title">Chưa có giao dịch nào</string>
+    <string name="transaction_history_empty_body">Giao dịch là tuỳ chọn. Ghi từ chi tiết tài sản hoặc nút + ở Tổng quan.</string>
+    <string name="transaction_history_no_match">Không có giao dịch phù hợp</string>
+    <string name="transaction_history_clear">Xoá tìm kiếm và bộ lọc</string>
+    <string name="transaction_row_title">%1$s · %2$s</string>
+    <string name="transaction_row_transfer_title">%1$s · %2$s → %3$s</string>
+    <string name="transaction_canceled">Đã huỷ</string>
 </resources>
