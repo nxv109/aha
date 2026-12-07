@@ -94,9 +94,9 @@ T3 Schema v8 ────────┴── T4 Repository ──────�
   - `sellsMoreThanHeld(input, currentQuantity)`: chỉ cảnh báo.
 
 **Acceptance criteria:**
-- [ ] T2: bảng loại × cách định giá × đầu tư. FPT (`QUANTITY_PRICE`) → Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác. Quỹ mở B (`TOTAL_VALUE`, đầu tư) thêm Nạp, Rút, Chuyển nội bộ. Vietcombank (tiền mặt) không có Nạp / Rút, có Chuyển nội bộ.
-- [ ] T4 ở biên: 6 chữ số thập phân được, 7 bị chặn; giá 0, phí âm, phí > tiền bán, ngày mai, thiếu đích, ghi chú 501 ký tự đều báo đúng lỗi. Bán 2.000 khi mốc có 1.100: hợp lệ, có cảnh báo.
-- [ ] Mua 100 × 90.000 + phí 13.500 = 9.013.500.
+- [x] T2: bảng loại × cách định giá × đầu tư. FPT (`QUANTITY_PRICE`) → Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác. Quỹ mở B (`TOTAL_VALUE`, đầu tư) thêm Nạp, Rút, Chuyển nội bộ. Vietcombank (tiền mặt) không có Nạp / Rút, có Chuyển nội bộ.
+- [x] T4 ở biên: 6 chữ số thập phân được, 7 bị chặn; giá 0, phí âm, phí > tiền bán, ngày mai, thiếu đích, ghi chú 501 ký tự đều báo đúng lỗi. Bán 2.000 khi mốc có 1.100: hợp lệ, có cảnh báo.
+- [x] Mua 100 × 90.000 + phí 13.500 = 9.013.500.
 
 **Verification:** `./gradlew testDebugUnitTest --tests 'com.aha.wealth.domain.transaction.*'`, rồi cổng đầy đủ.
 
@@ -105,6 +105,10 @@ T3 Schema v8 ────────┴── T4 Repository ──────�
 **Files likely touched:** `domain/transaction/AssetTransaction.kt`, `TransactionInput.kt`, `TransactionRules.kt` (mới). Test: `TransactionRulesTest`.
 
 **Estimated scope:** S.
+
+**Kết quả:** `domain/transaction/`: `AssetTransaction` (cùng `TransactionType`, `TransactionStatus`), `TransactionInput` (cùng `TransactionError`, mỗi lỗi một câu của TX-S1), `TransactionRules` (`allowedTypes`, `validate`, `amount`, `sellsMoreThanHeld`, `fee`). `validate` chỉ kiểm phần không cần dữ liệu đã lưu; loại có hợp với tài sản không (T2) và tài sản có đang theo dõi không (T3) để cho use case ở T5. `TransactionRulesTest` 10 test.
+
+Lúc chạy cổng, `GoalAcceptanceFlowTest.deletingTheGoalFreesItsAssets` đỏ, lộ ra một lỗi của F-011: G-S2 đặt tên mục tiêu đã xoá trước khi xoá xong, màn đóng ngay, ViewModel bị huỷ và lệnh xoá có thể bị huỷ theo. Đã sửa để chỉ đặt tên sau khi xoá xong, có test tái hiện (commit riêng `fix(goal)`). Cổng xanh: 957 test, line 97,9%, branch 93,1%, lint 7.
 
 #### Task 2: Phân loại dòng tiền, giá vốn, gợi ý mốc
 
