@@ -25,12 +25,16 @@ import com.aha.wealth.domain.report.ReportPeriod
 
 data class ReportsActions(
     val onPeriodChange: (ReportPeriod) -> Unit = {},
+    val onOpenAsset: (assetId: String) -> Unit = {},
 )
 
 @Composable
-fun ReportsRoute(viewModel: ReportsViewModel = hiltViewModel()) {
+fun ReportsRoute(
+    onOpenAsset: (assetId: String) -> Unit,
+    viewModel: ReportsViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    ReportsSection(state, ReportsActions(onPeriodChange = viewModel::onPeriodChange))
+    ReportsSection(state, ReportsActions(onPeriodChange = viewModel::onPeriodChange, onOpenAsset = onOpenAsset))
 }
 
 /** H-S2: the "Báo cáo" section of the history tab, the management notice always first. */
@@ -47,7 +51,7 @@ fun ReportsSection(
     ) {
         item { ManagementNotice() }
         state.cashFlow?.let { report -> item { CashFlowCard(report, actions.onPeriodChange) } }
-        state.costValue?.let { report -> item { CostValueCard(report) } }
+        state.costValue?.let { report -> item { CostValueCard(report, actions.onOpenAsset) } }
     }
 }
 

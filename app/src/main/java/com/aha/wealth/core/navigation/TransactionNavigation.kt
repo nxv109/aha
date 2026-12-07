@@ -60,6 +60,7 @@ internal fun NavGraphBuilder.historyGraph(
     composable(TopLevelDestination.HISTORY.route) {
         HistoryRoute(
             onEditTransaction = { navController.navigate(TransactionRoutes.edit(it)) },
+            onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
             showAssetId = showAssetId(),
             onAssetShown = onAssetShown,
         )

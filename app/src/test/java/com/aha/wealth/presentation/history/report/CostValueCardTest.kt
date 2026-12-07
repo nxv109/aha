@@ -55,11 +55,17 @@ class CostValueCardTest {
             tracked = 3,
         )
 
+    private val opened = mutableListOf<String>()
+
     private fun show(
         report: CostValueReport,
         visible: Boolean = true,
     ) = composeRule.setContent {
-        if (visible) AmountsVisible { CostValueCard(report) } else AhaTheme { CostValueCard(report) }
+        if (visible) {
+            AmountsVisible { CostValueCard(report) { opened += it } }
+        } else {
+            AhaTheme { CostValueCard(report) { opened += it } }
+        }
     }
 
     @Test
@@ -97,6 +103,16 @@ class CostValueCardTest {
         composeRule.onNodeWithText("Cổ phiếu").performClick()
 
         composeRule.onNodeWithText("FPT").assertDoesNotExist()
+    }
+
+    @Test
+    fun tappingAnAssetOpensIt() {
+        show(sample)
+        composeRule.onNodeWithText("Quỹ mở").performClick()
+
+        composeRule.onNodeWithText("Quỹ mở B").performClick()
+
+        assertEquals(listOf("fund-b"), opened)
     }
 
     @Test

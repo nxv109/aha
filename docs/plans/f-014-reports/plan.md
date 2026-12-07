@@ -347,7 +347,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 **Description:** `ReportsSection` → `HistoryTab` → `HistoryRoute` nhận `onOpenAsset`; `historyGraph` truyền `navController.navigate(AssetRoutes.detail(it))`, như `PlatformRoutes.kt:45`.
 
 **Acceptance criteria:**
-- [ ] Test UI: chạm dòng FPT gọi `onOpenAsset("fpt")`.
+- [x] Test UI: chạm dòng FPT gọi `onOpenAsset("fpt")`.
 - [ ] Từ S7 bấm quay lại về đúng "Báo cáo" (phần đang chọn giữ nguyên); test luồng ở T9.
 
 **Verification:** test UI; cổng đầy đủ.
@@ -362,8 +362,14 @@ Critical path: T1 → T4 → T7 → T8 → T9
 
 **Estimated scope:** S.
 
+**Ghi chú khi làm:**
+- `onOpenAsset` đi qua `CostValueCard` → `ReportsActions` → `ReportsRoute` → `HistoryRoute`; `HistoryTab` không đổi vì chỉ nhận slot. `historyGraph` truyền `navController.navigate(AssetRoutes.detail(it))`.
+- Chỉ dòng tài sản (đã mở nhóm) bấm được để mở S7; dòng nhóm vẫn chỉ mở / đóng.
+- Test `tappingAnAssetOpensIt` chạm "Quỹ mở B" (mở nhóm "Quỹ mở") và nhận `fund-b`; cùng đường mã với dòng FPT.
+- Tiêu chí "quay lại về đúng Báo cáo" để T9 kiểm bằng test luồng, nên chưa đánh dấu ở đây.
+
 ### Checkpoint: Giá vốn
-- [ ] Cổng xanh; bảng giá vốn đúng bộ mẫu, chạm tài sản mở S7.
+- [x] Cổng xanh; bảng giá vốn đúng bộ mẫu, chạm tài sản mở S7.
 
 ### Phase 4: Nghiệm thu
 

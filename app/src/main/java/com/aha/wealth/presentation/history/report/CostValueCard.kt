@@ -27,9 +27,12 @@ import com.aha.wealth.domain.report.CostValueReport
 import com.aha.wealth.presentation.asset.categoryColor
 import com.aha.wealth.presentation.asset.label
 
-/** H-S2's "Giá vốn và giá trị hiện tại" (P4): a line per group, opened to its assets on tap, then "Tổng". */
+/** H-S2's "Giá vốn và giá trị hiện tại" (P4): a line per group, opened to its assets on tap, then "Tổng"; an asset opens S7. */
 @Composable
-internal fun CostValueCard(report: CostValueReport) {
+internal fun CostValueCard(
+    report: CostValueReport,
+    onOpenAsset: (assetId: String) -> Unit,
+) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(AhaRadius.card),
@@ -52,7 +55,7 @@ internal fun CostValueCard(report: CostValueReport) {
             report.groups.forEach { group ->
                 val id = group.category.id
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Group(group, open = id in open) { open = if (id in open) open - id else open + id }
+                Group(group, open = id in open, onOpenAsset) { open = if (id in open) open - id else open + id }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             CostValueRow(stringResource(R.string.report_cost_total), total, bold = true)
@@ -64,6 +67,7 @@ internal fun CostValueCard(report: CostValueReport) {
 private fun Group(
     group: CostValueGroup,
     open: Boolean,
+    onOpenAsset: (assetId: String) -> Unit,
     onToggle: () -> Unit,
 ) {
     CostValueRow(
@@ -72,7 +76,16 @@ private fun Group(
         modifier = Modifier.clickable(onClick = onToggle),
         dot = categoryColor(group.category.id),
     )
-    if (open) group.assets.forEach { CostValueRow(it.name, it.line, indent = true) }
+    if (open) {
+        group.assets.forEach { asset ->
+            CostValueRow(
+                asset.name,
+                asset.line,
+                modifier = Modifier.clickable { onOpenAsset(asset.assetId) },
+                indent = true,
+            )
+        }
+    }
 }
 
 @Composable
