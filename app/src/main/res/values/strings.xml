@@ -562,4 +562,8 @@
     <string name="report_cash_flow_out">Rút ra</string>
     <string name="report_cash_flow_net">Ròng</string>
     <string name="report_cash_flow_empty">Chưa có nạp / rút nào. Ghi giao dịch Nạp tiền, Rút tiền, chuyển nội bộ giữa tiền mặt và đầu tư, hoặc bật \"Tiền mới từ ngoài vào\" khi mua để thấy dòng tiền.</string>
+    <string name="report_chart_in">Nạp vào (trên trục)</string>
+    <string name="report_chart_out">Rút ra (dưới trục)</string>
+    <string name="report_chart_description">Dòng tiền %1$d tháng: nạp %2$s, rút %3$s, ròng %4$s</string>
+    <string name="report_chart_description_hidden">Dòng tiền %1$d tháng</string>
 </resources>

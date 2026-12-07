@@ -55,6 +55,7 @@ internal fun CashFlowCard(
                 Hint(stringResource(R.string.report_cash_flow_since, it.format(monthYear)))
             }
             Totals(report)
+            CashFlowChart(report)
         }
     }
 }

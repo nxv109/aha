@@ -244,8 +244,8 @@ Critical path: T1 → T4 → T7 → T8 → T9
   - Mô tả cho trình đọc màn hình: "Dòng tiền {6 / 12} tháng: nạp {x}, rút {y}, ròng {z}"; ẩn số tiền thì chỉ "Dòng tiền {6 / 12} tháng".
 
 **Acceptance criteria:**
-- [ ] Model: chiều cao đúng tỉ lệ, kỳ toàn 0, nhãn tháng 1 có năm.
-- [ ] UI: mô tả trình đọc màn hình ở cả hai trạng thái ẩn / hiện số tiền; có chú thích.
+- [x] Model: chiều cao đúng tỉ lệ, kỳ toàn 0, nhãn tháng 1 có năm.
+- [x] UI: mô tả trình đọc màn hình ở cả hai trạng thái ẩn / hiện số tiền; có chú thích.
 
 **Verification:** test model + UI; cổng đầy đủ; xem trên máy ở T9.
 
@@ -259,6 +259,12 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - Test: `CashFlowChartModelTest.kt`, `CashFlowChartTest.kt` (mới)
 
 **Estimated scope:** M.
+
+**Ghi chú khi làm (2026-12-07):**
+- Nửa trên của `Canvas` là nạp, nửa dưới là rút, trục ở giữa; cột bằng 0 không vẽ. Ô màu chú thích dùng `AhaSize.iconSm / 2`, bo `AhaRadius.xs`.
+- Hàng nhãn tháng ẩn khỏi trình đọc màn hình (`clearAndSetSemantics`), như `aria-hidden` của bản mẫu: mô tả của biểu đồ đã đủ số.
+- Mô tả: nạp và rút không dấu, ròng có dấu ("ròng +54.013.500 ₫").
+- Cổng xanh: 1165 test, line 98,8%, branch 92,3%, lint 7.
 
 #### Task 6: "Xem từng tháng"
 
