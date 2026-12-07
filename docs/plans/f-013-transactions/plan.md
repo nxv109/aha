@@ -549,7 +549,7 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - Kiểm trên máy thật ở chế độ sáng và tối: TX-S1 từng loại, sheet chọn tài sản, hộp thoại T7, H-S1 (trống, có dữ liệu, lọc, chi tiết, huỷ), thẻ S7, sheet "Thêm mới", thẻ ở S9, công tắc nhóm.
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh; không thêm `Log.` nào trong `app/src/main`.
+- [x] Luồng trên xanh; không thêm `Log.` nào trong `app/src/main`.
 - [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
 - [ ] Trên máy: đúng màu theme ở hai chế độ.
 
@@ -560,6 +560,13 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `app/src/test/.../presentation/transaction/TransactionAcceptanceFlowTest.kt`, `TransactionFlowSample.kt` (mới), `docs/plans/f-013-transactions/plan.md`.
 
 **Estimated scope:** S.
+
+**Ghi chú khi làm (2026-12-07):**
+- Cổng xanh: 1126 test, line 98,8%, branch 92,3%, lint 7. `TransactionAcceptanceFlowTest` (5 luồng) xanh; `git diff main...HEAD -- app/src/main` không thêm `Log.`, `println` hay `Timber`.
+- Bộ mẫu `TransactionFlowSample` dùng lại `sampleFpt` / `sampleFund` / `sampleCash`, mốc định giá cách hôm nay 4 ngày.
+- Luồng chuyển nội bộ và luồng huỷ chạy qua giao diện; giao dịch mua của luồng huỷ và luồng "không có Xoá" ghi bằng `RecordTransactionUseCase` cho ngắn.
+- **Chưa kiểm trên máy:** lúc làm không có máy nào cắm (`adb devices` trống). Hai tiêu chí còn lại và checkpoint "Xong" chờ kiểm tay ở chế độ sáng và tối.
+- Tiêu chí "backup mang theo giao dịch" chuyển sang F-017 (OQ1).
 
 ### Checkpoint: Xong
 - [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
