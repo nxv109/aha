@@ -7,11 +7,13 @@ import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.goal.ChangeGoalStatusUseCase
 import com.aha.wealth.domain.goal.DeleteGoalUseCase
+import com.aha.wealth.domain.goal.GoalRepository
 import com.aha.wealth.domain.goal.GoalSample
 import com.aha.wealth.domain.goal.GoalStatus
 import com.aha.wealth.domain.goal.InMemoryGoalRepository
 import com.aha.wealth.domain.goal.ObserveGoalDetailUseCase
 import com.aha.wealth.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,7 +27,10 @@ class GoalDetailViewModelTest {
 
     private val goals = InMemoryGoalRepository(listOf(GoalSample.emergency), GoalSample.emergencyAllocations)
 
-    private fun viewModel(id: String = "emergency"): GoalDetailViewModel {
+    private fun viewModel(
+        id: String = "emergency",
+        deleteGoal: DeleteGoalUseCase = DeleteGoalUseCase(goals),
+    ): GoalDetailViewModel {
         val assets = GoalSample.assetRepository()
         return GoalDetailViewModel(
             SavedStateHandle(mapOf(GoalRoutes.ARG_ID to id)),
@@ -38,7 +43,7 @@ class GoalDetailViewModelTest {
                 Dispatchers.Unconfined,
             ),
             ChangeGoalStatusUseCase(goals, fixedAssetClock),
-            DeleteGoalUseCase(goals),
+            deleteGoal,
         )
     }
 
@@ -85,6 +90,32 @@ class GoalDetailViewModelTest {
                 assertEquals(false, viewModel.confirmingDelete.value)
                 assertTrue(goals.goals.isEmpty())
                 assertEquals(GoalDetailUiState.Missing, awaitItem())
+            }
+        }
+
+    /** The screen leaves as soon as the name is set, which ends the view model: the goal must be gone by then. */
+    @Test
+    fun theNameIsOnlySetOnceTheGoalIsDeleted() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val gated =
+                object : GoalRepository by goals {
+                    override suspend fun delete(id: String) {
+                        gate.await()
+                        goals.delete(id)
+                    }
+                }
+            val viewModel = viewModel(deleteGoal = DeleteGoalUseCase(gated))
+            viewModel.uiState.test {
+                expectMostRecentItem()
+                viewModel.requestDelete()
+                viewModel.confirmDelete()
+
+                assertEquals(null, viewModel.deletedName.value)
+                gate.complete(Unit)
+                assertEquals("Quỹ khẩn cấp", viewModel.deletedName.value)
+                assertTrue(goals.goals.isEmpty())
+                cancelAndIgnoreRemainingEvents()
             }
         }
 

@@ -121,7 +121,10 @@ class GoalDetailViewModel @Inject constructor(
         _confirmingDelete.value = false
     }
 
-    /** The name is kept before deleting, so the screen leaves with "Đã xoá mục tiêu {tên}" rather than silently. */
+    /**
+     * The name is read before deleting, so the screen leaves with "Đã xoá mục tiêu {tên}" rather than silently. It is
+     * set only once the goal is gone: leaving clears this view model, which would cancel a delete still running.
+     */
     fun confirmDelete() {
         val name =
             (uiState.value as? GoalDetailUiState.Loaded)
@@ -130,7 +133,9 @@ class GoalDetailViewModel @Inject constructor(
                 ?.goal
                 ?.name ?: return
         _confirmingDelete.value = false
-        _deletedName.value = name
-        viewModelScope.launch { deleteGoal(goalId) }
+        viewModelScope.launch {
+            deleteGoal(goalId)
+            _deletedName.value = name
+        }
     }
 }
