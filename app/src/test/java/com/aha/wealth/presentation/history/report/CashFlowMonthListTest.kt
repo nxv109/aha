@@ -53,10 +53,10 @@ class CashFlowMonthListTest {
 
         composeRule.onNodeWithText("12/2026 · Không có nạp / rút").assertIsDisplayed()
         composeRule
-            .onNodeWithText("11/2026 · Nạp +29.013.500 ₫ · Rút −5.000.000 ₫ · Ròng +24.013.500 ₫")
+            .onNodeWithText("11/2026 · Nạp +29.013.500\u00A0₫ · Rút −5.000.000\u00A0₫ · Ròng +24.013.500\u00A0₫")
             .assertIsDisplayed()
         composeRule
-            .onNodeWithText("10/2026 · Nạp +30.000.000 ₫ · Rút 0 ₫ · Ròng +30.000.000 ₫")
+            .onNodeWithText("10/2026 · Nạp +30.000.000\u00A0₫ · Rút 0\u00A0₫ · Ròng +30.000.000\u00A0₫")
             .assertIsDisplayed()
         composeRule.onNodeWithText("07/2026 · Không có nạp / rút").assertIsDisplayed()
 
@@ -73,7 +73,7 @@ class CashFlowMonthListTest {
         composeRule.onNodeWithText("Xem từng tháng").performClick()
 
         composeRule
-            .onNodeWithText("11/2026 · Nạp •••••• ₫ · Rút •••••• ₫ · Ròng •••••• ₫")
+            .onNodeWithText("11/2026 · Nạp ••••••\u00A0₫ · Rút ••••••\u00A0₫ · Ròng ••••••\u00A0₫")
             .assertIsDisplayed()
         composeRule.assertNoAmountShown()
     }

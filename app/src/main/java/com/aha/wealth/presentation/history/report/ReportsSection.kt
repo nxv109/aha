@@ -47,6 +47,7 @@ fun ReportsSection(
     ) {
         item { ManagementNotice() }
         state.cashFlow?.let { report -> item { CashFlowCard(report, actions.onPeriodChange) } }
+        state.costValue?.let { report -> item { CostValueCard(report) } }
     }
 }
 

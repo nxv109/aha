@@ -3,17 +3,21 @@ package com.aha.wealth.presentation.history.report
 import app.cash.turbine.test
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.testPlatform
+import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.report.ObserveCashFlowReportUseCase
+import com.aha.wealth.domain.report.ObserveCostValueReportUseCase
 import com.aha.wealth.domain.report.ReportPeriod
 import com.aha.wealth.domain.report.ReportSampleTransactions
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.domain.transaction.ObserveTransactionsUseCase
 import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.domain.transaction.sampleAssets
+import com.aha.wealth.domain.transaction.sampleValuation
 import com.aha.wealth.domain.transaction.sampleValuations
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -43,8 +47,17 @@ class ReportsViewModelTest {
                 testZone,
                 dispatcher,
             )
+        val observeAssets =
+            ObserveAssetsUseCase(
+                assets,
+                InMemoryPlatformRepository(listOf(testPlatform("tcbs", "TCBS"), testPlatform())),
+                InMemoryAssetCategoryRepository(),
+                fixedAssetClock,
+                testZone,
+            )
         return ReportsViewModel(
             ObserveCashFlowReportUseCase(observeTransactions, fixedAssetClock, testZone, dispatcher),
+            ObserveCostValueReportUseCase(observeAssets, dispatcher),
         )
     }
 
@@ -53,7 +66,9 @@ class ReportsViewModelTest {
         runTest(mainDispatcherRule.dispatcher) {
             viewModel().uiState.test {
                 assertNull(awaitItem().cashFlow)
-                val report = awaitItem().cashFlow!!
+                val state = awaitItem()
+                assertEquals(BigDecimal("10000000"), state.costValue!!.total!!.gain)
+                val report = state.cashFlow!!
                 assertEquals(ReportPeriod.SIX_MONTHS, report.period)
                 assertEquals(6, report.months.size)
                 assertEquals(BigDecimal("59013500"), report.deposits)
@@ -72,6 +87,18 @@ class ReportsViewModelTest {
                 val report = awaitItem().cashFlow!!
                 assertEquals(ReportPeriod.TWELVE_MONTHS, report.period)
                 assertEquals(12, report.months.size)
+            }
+        }
+
+    @Test
+    fun aNewValueChangesTheGain() =
+        runTest(mainDispatcherRule.dispatcher) {
+            viewModel().uiState.test {
+                skipItems(2)
+
+                assets.addValuation(sampleValuation("fund-b", "40000000", date = testToday).copy(id = "v-new"), null)
+
+                assertEquals(BigDecimal("0"), awaitItem().costValue!!.total!!.gain)
             }
         }
 

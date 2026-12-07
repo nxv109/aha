@@ -45,7 +45,7 @@ class CashFlowChartTest {
 
         composeRule
             .onNodeWithContentDescription(
-                "Dòng tiền 6 tháng: nạp 59.013.500 ₫, rút 5.000.000 ₫, ròng +54.013.500 ₫",
+                "Dòng tiền 6 tháng: nạp 59.013.500\u00A0₫, rút 5.000.000\u00A0₫, ròng +54.013.500\u00A0₫",
             ).assertIsDisplayed()
         composeRule.onNodeWithText("Nạp vào (trên trục)").assertIsDisplayed()
         composeRule.onNodeWithText("Rút ra (dưới trục)").assertIsDisplayed()

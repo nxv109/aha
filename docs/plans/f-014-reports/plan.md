@@ -316,11 +316,11 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - `ReportsSection` thêm thẻ này.
 
 **Acceptance criteria:**
-- [ ] ViewModel: đổi giá trị tài sản → lãi/lỗ đổi.
-- [ ] UI trên bộ mẫu:
+- [x] ViewModel: đổi giá trị tài sản → lãi/lỗ đổi.
+- [x] UI trên bộ mẫu:
   - Cổ phiếu "+5.000.000 ₫" "+6,3%", Quỹ mở "+5.000.000 ₫" "+11,1%", Tổng "+10.000.000 ₫" "+8,0%".
   - Mở / thu nhóm; dòng lỗ dùng màu `loss` và dấu "−"; "2 / 3 tài sản đang theo dõi có giá vốn"; trạng thái trống.
-- [ ] Ẩn số tiền: "+6,3%" vẫn hiện, `assertNoAmountShown()`.
+- [x] Ẩn số tiền: "+6,3%" vẫn hiện, `assertNoAmountShown()`.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.report.*"`; cổng đầy đủ.
 
@@ -334,6 +334,13 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - Test: `CostValueCardTest.kt` (mới), `ReportsViewModelTest.kt`
 
 **Estimated scope:** M.
+
+**Ghi chú khi làm (2026-12-07):**
+- `CostValueRows.kt` giữ `CostValueRow` (dòng hai tầng) và `GainTone` (`gain` / `loss` / `onSurfaceVariant`), để `CostValueCard.kt` dưới 200 dòng. % luôn có dấu ("+6,3%", "−0,6%"); lãi/lỗ bằng 0 là "0 ₫" và "0,0%" không dấu (Open Question 2).
+- Chưa tài sản nào có giá vốn thì chỉ có câu trạng thái trống, không có hai dòng phụ (lúc cài mới "0 / 0 tài sản…" không giúp gì).
+- Nhóm đang mở giữ bằng `rememberSaveable` (danh sách id nhóm).
+- Lint 8: thêm một `PluralsCandidate` cho "{n} / {m} tài sản đang theo dõi có giá vốn", cùng loại 4 cảnh báo đã có; tiếng Việt không chia số nhiều nên giữ `string`.
+- Cổng xanh: 1175 test, line 98,8%, branch 92,3%.
 
 #### Task 8: Chạm tài sản trong bảng mở S7
 
