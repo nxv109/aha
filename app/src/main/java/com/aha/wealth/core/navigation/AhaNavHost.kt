@@ -150,6 +150,7 @@ fun AhaNavHost(
             )
         }
         goalGraph(navController, openForm = { openGoalForm }, onFormOpened = { openGoalForm = false })
+        transactionGraph(navController)
         composable(TopLevelDestination.HISTORY.route) { ComingSoonScreen() }
         composable(
             PlatformRoutes.ADD_PATTERN,

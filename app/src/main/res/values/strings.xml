@@ -431,4 +431,51 @@
     <string name="dashboard_goal_unallocated">Chưa phân bổ</string>
     <string name="dashboard_goal_unallocated_summary">Chưa gắn với mục tiêu nào</string>
     <string name="dashboard_goal_hint">Gán tài sản vào mục tiêu ở tab Mục tiêu.</string>
+    <!-- F-013: TX-S1 -->
+    <string name="transaction_new_title">Ghi giao dịch</string>
+    <string name="transaction_edit_title">Sửa giao dịch</string>
+    <string name="transaction_asset">Tài sản</string>
+    <string name="transaction_type">Loại giao dịch</string>
+    <string name="transaction_date">Ngày giao dịch</string>
+    <string name="transaction_type_buy">Mua</string>
+    <string name="transaction_type_sell">Bán</string>
+    <string name="transaction_type_deposit">Nạp tiền</string>
+    <string name="transaction_type_withdraw">Rút tiền</string>
+    <string name="transaction_type_transfer">Chuyển nội bộ</string>
+    <string name="transaction_type_interest">Nhận lãi</string>
+    <string name="transaction_type_dividend">Nhận cổ tức</string>
+    <string name="transaction_type_fee">Phí</string>
+    <string name="transaction_type_other">Khác</string>
+    <string name="transaction_quantity">Số lượng (%1$s)</string>
+    <string name="transaction_fee">Phí và thuế</string>
+    <string name="transaction_buy_formula">%1$s × %2$s + phí %3$s = %4$s</string>
+    <string name="transaction_sell_formula">%1$s × %2$s − phí %3$s = %4$s</string>
+    <string name="transaction_external_buy">Tiền mới từ ngoài vào</string>
+    <string name="transaction_external_buy_hint">Bật nếu bạn chuyển tiền từ ngoài phần đầu tư để mua. Tính là nạp trong báo cáo dòng tiền.</string>
+    <string name="transaction_external_sell">Rút tiền ra ngoài</string>
+    <string name="transaction_external_sell_hint">Bật nếu tiền bán được rút khỏi phần đầu tư. Tính là rút trong báo cáo dòng tiền.</string>
+    <string name="transaction_amount">Số tiền</string>
+    <string name="transaction_fee_amount">Số tiền phí</string>
+    <string name="transaction_target">Chuyển đến</string>
+    <string name="transaction_transfer_none">Chuyển nội bộ, không tính là nạp/rút.</string>
+    <string name="transaction_transfer_in">Tính là nạp vào phần đầu tư.</string>
+    <string name="transaction_transfer_out">Tính là rút khỏi phần đầu tư.</string>
+    <string name="transaction_cost_change">Giá vốn: %1$s → %2$s</string>
+    <string name="transaction_cost_none">Tài sản chưa có giá vốn nên giao dịch này không đổi giá vốn.</string>
+    <string name="transaction_oversold">Số lượng bán lớn hơn số đang có (%1$s %2$s).</string>
+    <string name="transaction_note">Ghi chú (tuỳ chọn)</string>
+    <string name="transaction_note_hint">Ví dụ: mua thêm theo kế hoạch tháng 12</string>
+    <string name="transaction_footer">Giao dịch là nhật ký, không tự đổi giá trị hiện tại của tài sản.</string>
+    <string name="transaction_save">Lưu giao dịch</string>
+    <string name="transaction_error_asset">Chọn một tài sản.</string>
+    <string name="transaction_error_type">Chọn loại giao dịch.</string>
+    <string name="transaction_error_quantity">Nhập số lượng lớn hơn 0.</string>
+    <string name="transaction_error_quantity_precise">Số lượng tối đa 6 chữ số thập phân</string>
+    <string name="transaction_error_price">Nhập giá lớn hơn 0.</string>
+    <string name="transaction_error_fee">Phí phải là số nguyên từ 0 trở lên.</string>
+    <string name="transaction_error_fee_over">Phí lớn hơn tiền bán.</string>
+    <string name="transaction_error_amount">Nhập số tiền lớn hơn 0.</string>
+    <string name="transaction_error_target">Chọn tài sản nhận.</string>
+    <string name="transaction_error_date">Ngày giao dịch không được sau hôm nay</string>
+    <string name="transaction_error_note">Ghi chú tối đa 500 ký tự.</string>
 </resources>

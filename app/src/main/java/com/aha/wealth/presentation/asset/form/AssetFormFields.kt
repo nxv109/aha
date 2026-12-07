@@ -135,6 +135,8 @@ internal fun DateField(
     date: LocalDate,
     error: String?,
     onClick: () -> Unit,
+    label: String = stringResource(R.string.asset_form_date),
+    hint: String? = stringResource(R.string.asset_form_source),
 ) {
     val interactions = remember { MutableInteractionSource() }
     LaunchedEffect(interactions) {
@@ -144,13 +146,13 @@ internal fun DateField(
         value = AssetFormat.date(date),
         onValueChange = {},
         readOnly = true,
-        label = { Text(stringResource(R.string.asset_form_date)) },
+        label = { Text(label) },
         trailingIcon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
         isError = error != null,
         singleLine = true,
         shape = RoundedCornerShape(AhaRadius.input),
         interactionSource = interactions,
-        supportingText = { Text(error ?: stringResource(R.string.asset_form_source)) },
+        supportingText = (error ?: hint)?.let { { Text(it) } },
         modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.xs).semantics { if (error != null) error(error) },
     )
 }

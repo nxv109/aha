@@ -24,7 +24,8 @@ object CashFlowClassifier {
         }
     }
 
-    private fun transfer(
+    /** A transfer counts only when it crosses the invested part; TX-S1 says so before saving. */
+    fun transfer(
         sourceInvests: Boolean,
         targetInvests: Boolean,
     ): CashFlow =
