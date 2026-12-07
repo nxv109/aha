@@ -135,14 +135,14 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - `ObserveCostValueReportUseCase(): Flow<CostValueReport>` = `ObserveAssetsUseCase()` rồi `map`, `flowOn(@DefaultDispatcher)`.
 
 **Acceptance criteria:**
-- [ ] P4 trên bộ mẫu:
+- [x] P4 trên bộ mẫu:
   - Cổ phiếu +5.000.000 / 6,3%; Quỹ mở +5.000.000 / 11,1%; Tổng +10.000.000 / 8,0%.
   - Tài khoản Vietcombank (không giá vốn) không vào bảng; `withCost = 2`, `tracked = 3`.
-- [ ] Biên:
+- [x] Biên:
   - Giá vốn 0 → không có %. Lỗ → % âm làm tròn HALF_UP.
   - Nhóm xếp theo tổng giá trị trong bảng; tài sản trong nhóm theo giá trị, bằng nhau theo tên.
   - Không tài sản nào có giá vốn → `groups` rỗng, `total = null`.
-- [ ] P5: ngừng theo dõi FPT → FPT ra khỏi bảng, tổng tính lại; đổi giá trị Quỹ mở B → lãi/lỗ đổi.
+- [x] P5: ngừng theo dõi FPT → FPT ra khỏi bảng, tổng tính lại; đổi giá trị Quỹ mở B → lãi/lỗ đổi.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.report.*"`; cổng đầy đủ.
 
@@ -156,8 +156,12 @@ Critical path: T1 → T4 → T7 → T8 → T9
 
 **Estimated scope:** M.
 
+**Ghi chú khi làm (2026-12-07):**
+- `CostValueReport.of` lấy thứ tự tài sản trong nhóm từ `ObserveAssetsUseCase` (giá trị, rồi tên); nhóm xếp lại theo giá trị của riêng các tài sản có giá vốn, bằng nhau theo `sortOrder`.
+- Cổng xanh: 1144 test, line 98,8%, branch 92,3%, lint 7.
+
 ### Checkpoint: Domain
-- [ ] Cổng xanh; độ phủ `domain` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Cổng xanh; độ phủ `domain` ≥ 90% dòng, ≥ 80% nhánh.
 
 ### Phase 2: Nút chuyển và thẻ dòng tiền
 
