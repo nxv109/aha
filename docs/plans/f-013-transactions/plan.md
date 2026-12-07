@@ -295,9 +295,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - Lưu xong đóng màn và đưa kết quả về màn trước (snackbar "Đã ghi {loại} · {tài sản}" / "Đã lưu giao dịch" nối ở T10).
 
 **Acceptance criteria:**
-- [ ] Từ FPT: đúng sáu chip; Mua 100 × 90.000, phí 13.500 → "100 × 90.000 ₫ + phí 13.500 ₫ = 9.013.500 ₫", "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫". Tài sản chưa có giá vốn → câu "Tài sản chưa có giá vốn…".
-- [ ] Bán 2.000 → dòng `warning` "Số lượng bán lớn hơn số đang có (1.100 cổ phiếu)."; vẫn lưu được. Bấm lưu khi trống → các lỗi đúng câu chữ.
-- [ ] Sửa: tài sản khoá, trường điền sẵn, tiêu đề "Sửa giao dịch"; đóng khi đã nhập → "Bỏ thay đổi?".
+- [x] Từ FPT: đúng sáu chip; Mua 100 × 90.000, phí 13.500 → "100 × 90.000 ₫ + phí 13.500 ₫ = 9.013.500 ₫", "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫". Tài sản chưa có giá vốn → câu "Tài sản chưa có giá vốn…".
+- [x] Bán 2.000 → dòng `warning` "Số lượng bán lớn hơn số đang có (1.100 cổ phiếu)."; vẫn lưu được. Bấm lưu khi trống → các lỗi đúng câu chữ.
+- [x] Sửa: tài sản khoá, trường điền sẵn, tiêu đề "Sửa giao dịch"; đóng khi đã nhập → "Bỏ thay đổi?".
 
 **Verification:** cổng đầy đủ.
 
@@ -306,6 +306,14 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `core/navigation/TransactionNavigation.kt` (mới), `presentation/transaction/RecordTransactionState.kt`, `RecordTransactionViewModel.kt`, `RecordTransactionScreen.kt`, `TransactionFields.kt` (chip, trường theo loại) (mới), `res/values/strings.xml`. Test: `RecordTransactionViewModelTest`, `RecordTransactionScreenTest`.
 
 **Estimated scope:** L. Nếu vượt 5 file code thì tách phần sửa giao dịch (route `edit`, nạp dữ liệu cũ) thành task riêng ngay sau.
+
+**Kết quả:** Tách hai commit vì vượt 5 file code (đúng như plan cho phép): màn ghi mới, rồi phần sửa.
+- `TransactionNavigation.kt`: `TransactionRoutes.NEW` (`assetId` tuỳ chọn), `EDIT`, `transactionGraph` (đã nối vào `AhaNavHost`, chưa có lối vào; T10/T11 thêm). Lưu xong hiện chỉ quay lại; snackbar và hộp thoại T7 nối ở T10 qua `TransactionSaved`.
+- `RecordTransactionState` tính sẵn chip T2, tổng tiền, "Giá vốn: cũ → mới" (lúc sửa tính trên giá vốn đã trả lại `cost_delta` cũ), câu chưa có giá vốn, cảnh báo bán vượt, dòng phân loại chuyển nội bộ (`CashFlowClassifier.transfer` mở `public`).
+- `RecordTransactionViewModel`: lỗi sau lần bấm đầu; khi sửa thì lỗi theo từng lần gõ ngay từ đầu (theo spec "sau lần đầu cập nhật khi sửa"); giao dịch đã huỷ / không còn → đóng màn.
+- Màn: `RecordTransactionScreen`, `TransactionFields`, `TransactionTradeFields`, `TransactionText`. `DateField` thêm tham số `label` / `hint` (mặc định như cũ).
+- Ô "Chuyển đến" và ô chọn tài sản (S0) đã có, sheet chọn làm ở T11.
+- 25 test (ViewModel 13, màn 12); cổng xanh (1.053 test, line 98,7%, branch 92,5%, lint 7). Màn cần xem trên máy thật.
 
 #### Task 10: Gợi ý T7 và lối vào từ S7
 

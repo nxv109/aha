@@ -13,10 +13,14 @@ import com.aha.wealth.domain.transaction.FollowUpValuation
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.domain.transaction.RecordTransactionUseCase
 import com.aha.wealth.domain.transaction.TransactionError
+import com.aha.wealth.domain.transaction.TransactionInput
+import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.domain.transaction.TransactionType
+import com.aha.wealth.domain.transaction.UpdateTransactionUseCase
 import com.aha.wealth.domain.transaction.sampleAssets
 import com.aha.wealth.domain.transaction.sampleFpt
 import com.aha.wealth.domain.transaction.sampleValuations
+import com.aha.wealth.domain.transaction.testTransaction
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -33,15 +37,38 @@ class RecordTransactionViewModelTest {
     private val categories = InMemoryAssetCategoryRepository()
     private val transactions = InMemoryTransactionRepository(assets)
 
-    private fun viewModel(assetId: String? = "fpt") =
-        RecordTransactionViewModel(
-            SavedStateHandle(listOfNotNull(assetId?.let { TransactionRoutes.ARG_ASSET_ID to it }).toMap()),
-            assets,
-            categories,
-            RecordTransactionUseCase(assets, categories, transactions, sequentialIds(), fixedAssetClock, testZone),
-            fixedAssetClock,
-            testZone,
-        )
+    private fun viewModel(
+        assetId: String? = "fpt",
+        editing: String? = null,
+    ) = RecordTransactionViewModel(
+        SavedStateHandle(
+            listOfNotNull(
+                assetId?.let { TransactionRoutes.ARG_ASSET_ID to it },
+                editing?.let { TransactionRoutes.ARG_ID to it },
+            ).toMap(),
+        ),
+        assets,
+        categories,
+        transactions,
+        RecordTransactionUseCase(assets, categories, transactions, sequentialIds(), fixedAssetClock, testZone),
+        UpdateTransactionUseCase(assets, categories, transactions, fixedAssetClock, testZone),
+        fixedAssetClock,
+        testZone,
+    )
+
+    private suspend fun boughtFpt() {
+        val bought =
+            testTransaction(
+                TransactionType.BUY,
+                "9013500",
+                quantity = "100",
+                unitPrice = "90000",
+                fee = "13500",
+                costDelta = "9013500",
+                note = "Mua thêm",
+            )
+        transactions.record(bought, BigDecimal("89013500"))
+    }
 
     private fun RecordTransactionViewModel.buy100() {
         onTypeChange(TransactionType.BUY)
@@ -205,4 +232,67 @@ class RecordTransactionViewModelTest {
         assertEquals(true, draft.externalMoney)
         assertEquals(testToday.minusDays(3), draft.date)
     }
+
+    @Test
+    fun anEditStartsFromTheStoredTransactionWithTheAssetLocked() =
+        runTest {
+            boughtFpt()
+            val viewModel = viewModel(assetId = null, editing = "tx-1")
+
+            val state = viewModel.state.value
+            assertEquals(true to true, state.isEdit to state.assetLocked)
+            assertEquals(
+                TransactionInput(
+                    TransactionType.BUY,
+                    testToday,
+                    quantity = "100",
+                    unitPrice = "90000",
+                    fee = "13500",
+                    note = "Mua thêm",
+                ),
+                state.draft,
+            )
+            assertEquals(BigDecimal("89013500") to BigDecimal("89013500"), state.costChange)
+            assertEquals(false, state.isDirty)
+        }
+
+    @Test
+    fun anEditSavesWithoutSuggestingAValuationAndChecksAsYouType() =
+        runTest {
+            boughtFpt()
+            val viewModel = viewModel(assetId = null, editing = "tx-1")
+
+            viewModel.onUnitPriceChange("")
+            assertEquals(setOf(TransactionError.PriceInvalid), viewModel.state.value.errors)
+            viewModel.onUnitPriceChange("90000")
+            viewModel.onFeeChange("")
+            viewModel.save()
+
+            val saved = viewModel.state.value.saved!!
+            assertEquals(true, saved.edited)
+            assertNull(saved.followUp)
+            assertEquals(BigDecimal("89000000"), assets.get("fpt")!!.costBasis)
+        }
+
+    @Test
+    fun anEditedTransferShowsItsTarget() =
+        runTest {
+            val transfer =
+                testTransaction(TransactionType.TRANSFER, "5000000", assetId = "vcb-cash", counterAssetId = "fund-b")
+            transactions.record(transfer, null)
+
+            val state = viewModel(assetId = null, editing = "tx-1").state.value
+
+            assertEquals("5000000", state.draft.amount)
+            assertEquals("Quỹ mở B", state.target?.name)
+        }
+
+    @Test
+    fun aCanceledOrMissingTransactionClosesTheScreen() =
+        runTest {
+            transactions.record(testTransaction(TransactionType.FEE, "1000", status = TransactionStatus.CANCELED), null)
+
+            assertEquals(true, viewModel(assetId = null, editing = "tx-1").state.value.exitRequested)
+            assertEquals(true, viewModel(assetId = null, editing = "gone").state.value.exitRequested)
+        }
 }

@@ -10,8 +10,12 @@ import com.aha.wealth.domain.asset.AssetCategoryRepository
 import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.transaction.RecordTransactionUseCase
 import com.aha.wealth.domain.transaction.TransactionInput
+import com.aha.wealth.domain.transaction.TransactionRepository
 import com.aha.wealth.domain.transaction.TransactionResult
+import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.domain.transaction.TransactionType
+import com.aha.wealth.domain.transaction.UpdateTransactionUseCase
+import com.aha.wealth.domain.transaction.costBasisWithout
 import com.aha.wealth.presentation.asset.detail.decimal
 import com.aha.wealth.presentation.asset.detail.digits
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,7 +36,9 @@ class RecordTransactionViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val assets: AssetRepository,
     private val categories: AssetCategoryRepository,
+    private val transactions: TransactionRepository,
     private val record: RecordTransactionUseCase,
+    private val update: UpdateTransactionUseCase,
     clock: Clock,
     zoneId: ZoneId,
 ) : ViewModel() {
@@ -43,7 +49,12 @@ class RecordTransactionViewModel @Inject constructor(
     val state: StateFlow<RecordTransactionState> = _state.asStateFlow()
 
     init {
-        savedStateHandle.get<String>(TransactionRoutes.ARG_ASSET_ID)?.let { assetId ->
+        val editingId = savedStateHandle.get<String>(TransactionRoutes.ARG_ID)
+        if (editingId != null) {
+            _state.update { it.copy(loading = true, assetLocked = true, editingId = editingId) }
+            viewModelScope.launch { loadEdit(editingId) }
+        }
+        savedStateHandle.get<String>(TransactionRoutes.ARG_ASSET_ID)?.takeIf { editingId == null }?.let { assetId ->
             _state.update { it.copy(loading = true, assetLocked = true) }
             viewModelScope.launch {
                 val chosen = load(assetId)
@@ -106,9 +117,12 @@ class RecordTransactionViewModel @Inject constructor(
         }
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            when (val result = record(chosen.asset.id, state.draft)) {
+            val editingId = state.editingId
+            val result = if (editingId == null) record(chosen.asset.id, state.draft) else update(editingId, state.draft)
+            when (result) {
                 is TransactionResult.Saved -> {
-                    val saved = TransactionSaved(result.transaction.type, chosen.asset, edited = false, result.followUp)
+                    val saved =
+                        TransactionSaved(result.transaction.type, chosen.asset, edited = state.isEdit, result.followUp)
                     _state.update { it.copy(saving = false, saved = saved) }
                 }
 
@@ -117,7 +131,7 @@ class RecordTransactionViewModel @Inject constructor(
                 }
 
                 else -> {
-                    // The asset is gone; nothing is left to record for.
+                    // The asset is gone, or the transaction was canceled meanwhile (T8).
                     _state.update { it.copy(saving = false, exitRequested = true) }
                 }
             }
@@ -133,6 +147,47 @@ class RecordTransactionViewModel @Inject constructor(
 
     private fun edit(change: TransactionInput.() -> TransactionInput) =
         _state.update { it.withDraft(it.draft.change()) }
+
+    /** T8: every field but the asset; errors follow the typing from the first change. */
+    private suspend fun loadEdit(id: String) {
+        val tx = transactions.get(id)?.takeIf { it.status == TransactionStatus.ACTIVE }
+        val chosen = tx?.let { load(it.assetId) }
+        if (tx == null || chosen == null) {
+            _state.update { it.copy(loading = false, exitRequested = true) }
+            return
+        }
+        val trade = tx.type == TransactionType.BUY || tx.type == TransactionType.SELL
+        val draft =
+            TransactionInput(
+                type = tx.type,
+                date = tx.date,
+                quantity =
+                    tx.quantity
+                        ?.stripTrailingZeros()
+                        ?.toPlainString()
+                        ?.replace('.', ',')
+                        .orEmpty(),
+                unitPrice = tx.unitPrice?.toPlainString().orEmpty(),
+                fee = tx.fee?.toPlainString().orEmpty(),
+                amount = if (trade) "" else tx.amount.toPlainString(),
+                counterAssetId = tx.counterAssetId,
+                externalMoney = tx.externalMoney,
+                note = tx.note.orEmpty(),
+            )
+        val target = tx.counterAssetId?.let { assets.get(it) }
+        _state.update {
+            it.copy(
+                draft = draft,
+                initial = draft,
+                asset = chosen,
+                initialAssetId = chosen.asset.id,
+                target = target?.let { t -> TransactionTarget(t.id, t.name, investing(t)) },
+                costBase = tx.costBasisWithout(chosen.asset.costBasis),
+                attempted = true,
+                loading = false,
+            )
+        }
+    }
 
     private suspend fun load(assetId: String): TransactionAsset? {
         val row = assets.observeById(assetId).first() ?: return null

@@ -33,4 +33,7 @@ internal fun NavGraphBuilder.transactionGraph(navController: NavHostController) 
     ) {
         RecordTransactionRoute(onSaved = { navController.popBackStack() }, onExit = { navController.popBackStack() })
     }
+    composable(TransactionRoutes.EDIT) {
+        RecordTransactionRoute(onSaved = { navController.popBackStack() }, onExit = { navController.popBackStack() })
+    }
 }

@@ -179,4 +179,13 @@ class RecordTransactionScreenTest {
         composeRule.onNodeWithText("Bỏ").performClick()
         assertEquals(listOf("discard"), calls)
     }
+
+    @Test
+    fun anEditIsTitledSoWithTheAssetLocked() {
+        show(state(buy).copy(editingId = "tx-1"))
+
+        composeRule.onNodeWithText("Sửa giao dịch").assertIsDisplayed()
+        composeRule.onNodeWithText("FPT").performClick()
+        assertEquals(emptyList<String>(), calls)
+    }
 }
