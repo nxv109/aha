@@ -101,10 +101,10 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - `ObserveCashFlowReportUseCase(period): Flow<CashFlowReport>`: dựa trên `ObserveTransactionsUseCase(TransactionQuery(period = ALL))`; ngày hôm nay đọc ở mỗi lần phát; `flowOn(@DefaultDispatcher)`.
 
 **Acceptance criteria:**
-- [ ] P1: kỳ qua năm (12/2026 lùi 11 tháng = 01/2026…12/2026; 6 tháng = 07/2026…12/2026).
-- [ ] P2 trên bộ mẫu của spec: chỉ tính nạp / rút theo T5, bỏ giao dịch đã huỷ, lãi, cổ tức, phí. Giao dịch ngày cuối tháng và ngày đầu tháng vào đúng tháng. Kỳ 6 tháng: nạp 59.013.500, rút 5.000.000, ròng 54.013.500.
-- [ ] P3: `dataSince = 10/2026`, có dòng khi kỳ bắt đầu trước 10/2026, không có dòng khi dữ liệu có từ tháng đầu kỳ. Chưa từng có nạp / rút: `hasAny = false`.
-- [ ] P5: huỷ giao dịch mua FPT trong repository → `Flow` phát lại, nạp của kỳ còn 50.000.000.
+- [x] P1: kỳ qua năm (12/2026 lùi 11 tháng = 01/2026…12/2026; 6 tháng = 07/2026…12/2026).
+- [x] P2 trên bộ mẫu của spec: chỉ tính nạp / rút theo T5, bỏ giao dịch đã huỷ, lãi, cổ tức, phí. Giao dịch ngày cuối tháng và ngày đầu tháng vào đúng tháng. Kỳ 6 tháng: nạp 59.013.500, rút 5.000.000, ròng 54.013.500.
+- [x] P3: `dataSince = 10/2026`, có dòng khi kỳ bắt đầu trước 10/2026, không có dòng khi dữ liệu có từ tháng đầu kỳ. Chưa từng có nạp / rút: `hasAny = false`.
+- [x] P5: huỷ giao dịch mua FPT trong repository → `Flow` phát lại, nạp của kỳ còn 50.000.000.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.report.*"`; cổng đầy đủ.
 
@@ -118,6 +118,11 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - `app/src/test/java/com/aha/wealth/domain/report/ObserveCashFlowReportUseCaseTest.kt` (mới)
 
 **Estimated scope:** M.
+
+**Ghi chú khi làm (2026-12-07):**
+- `ReportPeriod.monthCount` (không đặt tên `months` để khỏi trùng hàm `months(today)`). `CashFlowReport.hasAny` suy từ `dataSince`, không lưu riêng.
+- Bộ mẫu của spec ở `domain/report/ReportSampleTransactions.kt` (test), dùng lại cho các task sau.
+- Cổng xanh: 1136 test, line 98,8%, branch 92,2%, lint 7.
 
 #### Task 2: Giá vốn và giá trị hiện tại
 
