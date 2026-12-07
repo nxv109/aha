@@ -348,7 +348,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 
 **Acceptance criteria:**
 - [x] Test UI: chạm dòng FPT gọi `onOpenAsset("fpt")`.
-- [ ] Từ S7 bấm quay lại về đúng "Báo cáo" (phần đang chọn giữ nguyên); test luồng ở T9.
+- [x] Từ S7 bấm quay lại về đúng "Báo cáo" (phần đang chọn giữ nguyên); test luồng ở T9.
 
 **Verification:** test UI; cổng đầy đủ.
 
@@ -366,7 +366,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - `onOpenAsset` đi qua `CostValueCard` → `ReportsActions` → `ReportsRoute` → `HistoryRoute`; `HistoryTab` không đổi vì chỉ nhận slot. `historyGraph` truyền `navController.navigate(AssetRoutes.detail(it))`.
 - Chỉ dòng tài sản (đã mở nhóm) bấm được để mở S7; dòng nhóm vẫn chỉ mở / đóng.
 - Test `tappingAnAssetOpensIt` chạm "Quỹ mở B" (mở nhóm "Quỹ mở") và nhận `fund-b`; cùng đường mã với dòng FPT.
-- Tiêu chí "quay lại về đúng Báo cáo" để T9 kiểm bằng test luồng, nên chưa đánh dấu ở đây.
+- Tiêu chí "quay lại về đúng Báo cáo" kiểm ở T9 (`anAssetOpenedFromTheTableReturnsToTheReports`).
 
 ### Checkpoint: Giá vốn
 - [x] Cổng xanh; bảng giá vốn đúng bộ mẫu, chạm tài sản mở S7.
@@ -389,8 +389,8 @@ Critical path: T1 → T4 → T7 → T8 → T9
   - Bật `stay awake` khi test, tắt khi xong; sao lưu DB trước khi nhập mẫu, khôi phục sau.
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh; database vẫn version 8; không thêm `Log.` nào trong `app/src/main`.
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
+- [x] Luồng trên xanh; database vẫn version 8; không thêm `Log.` nào trong `app/src/main`.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
 - [ ] Trên máy: đúng màu theme ở hai chế độ.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy.
@@ -404,8 +404,15 @@ Critical path: T1 → T4 → T7 → T8 → T9
 
 **Estimated scope:** S.
 
+**Ghi chú khi làm:**
+- `ReportsFlowSample` chèn thẳng các giao dịch qua `TransactionRepository.record` với giá vốn hiện có, nên giá vốn giữ đúng 80.000.000 ₫ / 45.000.000 ₫ của spec; ngày dời theo hôm nay (nạp 2 tháng trước, chuyển / mua / rút tháng trước, cổ tức tháng này).
+- `ReportsAcceptanceFlowTest` có 5 luồng: tổng của spec ("+59.013.500 ₫", "−5.000.000 ₫", "+54.013.500 ₫", "Có dữ liệu từ …", bảng "+6,3%", "+11,1%", "+10.000.000 ₫ · +8,0%"); ghi Nạp ở TX-S1 hiện dưới tháng này; huỷ mua FPT còn "+50.000.000 ₫"; ngừng theo dõi FPT còn "1 / 2" và Tổng bằng Quỹ mở; chạm Quỹ mở B mở S7, quay lại vẫn chọn "Báo cáo".
+- Database vẫn version 8 (`AHA_DATABASE_VERSION`); `git diff main -- app/src/main` không thêm `Log.` nào.
+- Cổng: 1181 test, line 98,8%, branch 92,3%, lint 8.
+- Kiểm trên máy chưa làm: lúc chạy không có thiết bị nào nối `adb`. Tiêu chí màu theme ở hai chế độ còn mở.
+
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
