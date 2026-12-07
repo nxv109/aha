@@ -54,36 +54,6 @@ data class RecordTransactionActions(
     val onDismissDiscard: () -> Unit = {},
 )
 
-@Composable
-fun RecordTransactionRoute(
-    onSaved: (TransactionSaved) -> Unit,
-    onExit: () -> Unit,
-    viewModel: RecordTransactionViewModel = hiltViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
-    LaunchedEffect(state.exitRequested) { if (state.exitRequested) onExit() }
-    RecordTransactionScreen(
-        state = state,
-        actions =
-            RecordTransactionActions(
-                onPickTarget = {},
-                onTypeChange = viewModel::onTypeChange,
-                onDateChange = viewModel::onDateChange,
-                onQuantityChange = viewModel::onQuantityChange,
-                onUnitPriceChange = viewModel::onUnitPriceChange,
-                onFeeChange = viewModel::onFeeChange,
-                onAmountChange = viewModel::onAmountChange,
-                onExternalMoneyChange = viewModel::onExternalMoneyChange,
-                onNoteChange = viewModel::onNoteChange,
-                onSave = viewModel::save,
-                onClose = viewModel::requestClose,
-                onConfirmDiscard = viewModel::confirmDiscard,
-                onDismissDiscard = viewModel::dismissDiscard,
-            ),
-    )
-}
-
 /** TX-S1: one transaction of one asset. A log entry only; it never changes a valuation (D-1). */
 @Composable
 fun RecordTransactionScreen(

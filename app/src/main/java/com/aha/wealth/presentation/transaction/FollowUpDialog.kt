@@ -1,10 +1,15 @@
 package com.aha.wealth.presentation.transaction
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.rememberEnteredMoneyFormatter
 import com.aha.wealth.core.designsystem.rememberMoneyFormatter
@@ -66,3 +71,28 @@ fun followUpMessageText(message: FollowUpMessage): String =
             )
         }
     }
+
+/** What follows a transaction TX-S1 recorded from a screen without its own snackbar handling (S0): message and T7. */
+@Composable
+fun TransactionFollowUp(
+    recordedTransactionId: String?,
+    onRecordedHandled: () -> Unit,
+    snackbar: SnackbarHostState,
+    viewModel: TransactionFollowUpViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(recordedTransactionId) {
+        recordedTransactionId?.let {
+            viewModel.onRecorded(it)
+            onRecordedHandled()
+        }
+    }
+    val text = state.message?.let { followUpMessageText(it) }
+    LaunchedEffect(state.message) {
+        if (text != null) {
+            snackbar.showSnackbar(text)
+            viewModel.onMessageShown()
+        }
+    }
+    state.offer?.let { FollowUpDialog(it, viewModel::confirm, viewModel::dismiss) }
+}

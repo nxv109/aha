@@ -336,7 +336,8 @@ class DashboardFlowTest {
         addTheSample()
         waitFor(hasText("315.000.000\u00A0₫"))
 
-        composeRule.onNodeWithContentDescription("Thêm tài sản").performClick()
+        composeRule.onNodeWithContentDescription("Thêm mới").performClick()
+        composeRule.onNodeWithText("Thêm tài sản").performClick()
         waitFor(hasText("Chọn loại tài sản"))
         composeRule.onNodeWithText("Tiền gửi", useUnmergedTree = true).performClick()
         waitFor(hasText("Vietcombank"))

@@ -74,6 +74,7 @@ class DashboardScreenTest {
     private var totalClicks = 0
     private var quickUpdateClicks = 0
     private var settingsClicks = 0
+    private var recordClicks = 0
     private val pickedPeriods = mutableListOf<HistoryPeriod>()
 
     private fun show(state: DashboardUiState) {
@@ -90,6 +91,7 @@ class DashboardScreenTest {
                     onOpenSettings = { settingsClicks++ },
                     onSelectPeriod = { pickedPeriods += it },
                     onOpenGoal = { openedGoals += it },
+                    onRecordTransaction = { recordClicks++ },
                 )
             }
         }
@@ -308,12 +310,17 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun theAddButtonFloatsOverTheContentAndOpensTheAssetForm() {
+    fun theAddButtonOpensTheAddNewSheetWithBothChoices() {
         show(DashboardUiState.Content(dashboard))
 
-        composeRule.onNodeWithContentDescription("Thêm tài sản").performClick()
+        composeRule.onNodeWithContentDescription("Thêm mới").performClick()
+        composeRule.onNodeWithText("Sổ tiết kiệm, vàng, cổ phiếu…").assertIsDisplayed()
+        composeRule.onNodeWithText("Mua, bán, nạp, rút cho tài sản đã có").assertIsDisplayed()
+        composeRule.onNodeWithText("Thêm tài sản").performClick()
+        composeRule.onNodeWithContentDescription("Thêm mới").performClick()
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
 
-        assertEquals(1, addClicks)
+        assertEquals(1 to 1, addClicks to recordClicks)
     }
 
     @Test
@@ -322,7 +329,7 @@ class DashboardScreenTest {
 
         composeRule.onNodeWithText("Chưa có tài sản nào").assertIsDisplayed()
         composeRule.onNodeWithText("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn.").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Thêm tài sản").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Thêm mới").assertDoesNotExist()
         composeRule.onNodeWithText("Tổng tài sản").assertDoesNotExist()
         composeRule.onNodeWithText("Thêm tài sản đầu tiên").performClick()
         assertEquals(1, addClicks)
@@ -342,7 +349,7 @@ class DashboardScreenTest {
 
         assertEquals(0, composeRule.onAllNodes(hasText("Chưa có", substring = true)).fetchSemanticsNodes().size)
         composeRule.onNodeWithText("Tổng tài sản").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Thêm tài sản").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Thêm mới").assertDoesNotExist()
     }
 
     @Test

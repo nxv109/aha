@@ -349,9 +349,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - S0: nút nổi đổi nhãn "Thêm mới", mở sheet "Thêm tài sản" / "Ghi giao dịch" (→ TX-S1 chưa chọn tài sản).
 
 **Acceptance criteria:**
-- [ ] Từ S0: chưa chọn tài sản thì chưa có chip; lỗi "Chọn một tài sản." khi lưu; tìm "quy mo" ra Quỹ mở B.
-- [ ] Chuyển nội bộ Vietcombank → Quỹ mở B: sheet đích không có Vietcombank và FPT; dòng "Tính là nạp vào phần đầu tư.".
-- [ ] Sheet "Thêm mới" có hai lựa chọn đúng câu chữ; "Thêm tài sản" mở S5 như trước.
+- [x] Từ S0: chưa chọn tài sản thì chưa có chip; lỗi "Chọn một tài sản." khi lưu; tìm "quy mo" ra Quỹ mở B.
+- [x] Chuyển nội bộ Vietcombank → Quỹ mở B: sheet đích không có Vietcombank và FPT; dòng "Tính là nạp vào phần đầu tư.".
+- [x] Sheet "Thêm mới" có hai lựa chọn đúng câu chữ; "Thêm tài sản" mở S5 như trước.
 
 **Verification:** cổng đầy đủ.
 
@@ -360,6 +360,13 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `presentation/transaction/AssetPickerSheet.kt` (mới), `RecordTransactionScreen.kt` / `TransactionFields.kt`, `presentation/dashboard/DashboardScreen.kt`, `AddNewSheet.kt` (mới), `res/values/strings.xml`. Test: `AssetPickerSheetTest`, `DashboardScreenTest`.
 
 **Estimated scope:** M.
+
+**Kết quả:**
+- `AssetPickerSheet` (+ `AssetPickerContent` để test): ô tìm "Tìm theo tên hoặc nền tảng" qua `TextSearch`, dòng tên / nền tảng / giá trị, trống "Không tìm thấy tài sản phù hợp.". Dữ liệu từ `AssetPickerViewModel` (`ObserveAssetsUseCase().tracked`); sheet "Chuyển đến" lọc bằng `transferTargets` (chỉ `TOTAL_VALUE`, trừ tài sản nguồn).
+- S0: nút nổi đổi nhãn "Thêm mới", mở `AddNewSheet` ("Thêm tài sản" / "Sổ tiết kiệm, vàng, cổ phiếu…", "Ghi giao dịch" / "Mua, bán, nạp, rút cho tài sản đã có"). Nút nổi ở tab Tài sản giữ "Thêm tài sản".
+- Ghi từ S0 xong cũng có snackbar và hộp thoại T7 (theo spec, plan chưa ghi): `TransactionFollowUp` dùng chung, S0 có `SnackbarHost`.
+- Để giữ dưới 200 dòng: tách `DashboardRoute.kt` khỏi `DashboardScreen.kt`, `RecordTransactionRoute.kt` khỏi `RecordTransactionScreen.kt`. Chuỗi mới có tiền tố `transaction_` vì `asset_picker_title` đã có ở F-004.
+- 6 test mới (sheet chọn 5, S0 1 thay test cũ); `DashboardFlowTest` đi qua sheet. Cổng xanh (1.069 test, line 98,7%, branch 92,5%, lint 7).
 
 ### Checkpoint: Ghi giao dịch
 - [ ] Cổng xanh. Người dùng thử ghi Mua / Bán / Nạp / Chuyển nội bộ từ S7 và S0, hộp thoại cập nhật số lượng, trước khi sang Phase 4.

@@ -486,4 +486,10 @@
     <string name="follow_up_decline">Không</string>
     <string name="follow_up_update">Cập nhật</string>
     <string name="asset_stop_confirm_sell">Nếu đã bán, hãy ghi giao dịch Bán trước để giá vốn và dòng tiền được tính đúng.</string>
+    <string name="transaction_asset_picker_title">Chọn tài sản</string>
+    <string name="transaction_asset_picker_search">Tìm theo tên hoặc nền tảng</string>
+    <string name="transaction_asset_picker_empty">Không tìm thấy tài sản phù hợp.</string>
+    <string name="add_new">Thêm mới</string>
+    <string name="add_new_asset_hint">Sổ tiết kiệm, vàng, cổ phiếu…</string>
+    <string name="add_new_transaction_hint">Mua, bán, nạp, rút cho tài sản đã có</string>
 </resources>
