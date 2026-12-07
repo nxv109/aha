@@ -61,6 +61,7 @@ class QuickUpdateViewModelTest {
             SaveQuickUpdateUseCase(
                 assets,
                 InMemoryQuickUpdateRepository(assets),
+                InMemoryAssetCategoryRepository(),
                 sequentialIds(),
                 fixedAssetClock,
                 testZone,

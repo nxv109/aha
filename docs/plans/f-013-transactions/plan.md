@@ -491,9 +491,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - `RecordSwingAsCashFlowUseCase(quickUpdateDate, swing)`: ghi `DEPOSIT` / `WITHDRAW` số tiền |Δ|, ngày của lượt cập nhật, ghi chú "Từ cập nhật nhanh", giá vốn theo T6 (xem OQ2), không gợi ý T7. "Hoàn tác" dùng `CancelTransactionUseCase`.
 
 **Acceptance criteria:**
-- [ ] Quỹ mở B 50tr → 70tr: một swing +20tr (+40,0%); FPT +25% và Vietcombank +50% → không có swing; đúng 20% → không có.
-- [ ] Ghi nạp → `DEPOSIT` 20tr, ngày của lượt cập nhật, ghi chú đúng, giá vốn 45tr → 65tr; mốc định giá không đổi.
-- [ ] Hoàn tác → `CANCELED`, giá vốn về 45tr.
+- [x] Quỹ mở B 50tr → 70tr: một swing +20tr (+40,0%); FPT +25% và Vietcombank +50% → không có swing; đúng 20% → không có.
+- [x] Ghi nạp → `DEPOSIT` 20tr, ngày của lượt cập nhật, ghi chú đúng, giá vốn 45tr → 65tr; mốc định giá không đổi.
+- [x] Hoàn tác → `CANCELED`, giá vốn về 45tr.
 
 **Verification:** cổng đầy đủ.
 
@@ -502,6 +502,12 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `domain/quickupdate/BigSwing.kt`, `RecordSwingAsCashFlowUseCase.kt` (mới), `QuickUpdateResult.kt`, `SaveQuickUpdateUseCase.kt`. Test: `QuickUpdateUseCaseTest`, `RecordSwingAsCashFlowUseCaseTest`; sửa 6 chỗ tạo `QuickUpdateSummary(` nếu thêm tham số không có mặc định.
 
 **Estimated scope:** M.
+
+**Ghi chú khi làm (2026-12-07):**
+- Cổng xanh: 1113 test, line 98,8%, branch 92,3% (giảm 0,2 điểm vì các nhánh null phòng thủ không tới được trong `swingOf` và `RecordSwingAsCashFlowUseCase`; ngưỡng Kover vẫn đạt), lint 7. Test mới: 2 ở `QuickUpdateUseCaseTest`, `RecordSwingAsCashFlowUseCaseTest` (3).
+- `QuickUpdateSummary.swings` có mặc định rỗng, nên 6 chỗ tạo summary không phải sửa. `SaveQuickUpdateUseCase` nhận thêm `AssetCategoryRepository`; nhóm không tìm thấy thì coi là đầu tư, như TX-S1.
+- OQ2 theo khuyến nghị: rút ghi từ F-022 tính phần trừ giá vốn trên giá trị **trước** lượt cập nhật (50tr → 30tr, rút 20tr: giá vốn 45tr → 27tr).
+- Ghi nạp / rút trả `TransactionResult.Saved` không kèm gợi ý T7; "Hoàn tác" dùng `CancelTransactionUseCase`.
 
 #### Task 17: Thẻ "Giá trị thay đổi lớn" ở S9
 
