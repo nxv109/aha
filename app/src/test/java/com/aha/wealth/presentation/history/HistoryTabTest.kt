@@ -7,7 +7,9 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.aha.wealth.presentation.history.report.ReportsActions
 import com.aha.wealth.presentation.history.report.ReportsSection
+import com.aha.wealth.presentation.history.report.ReportsUiState
 import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,7 +33,7 @@ class HistoryTabTest {
                     section = section,
                     onSectionChange = { chosen += it },
                     transactions = { Text("Danh sách giao dịch") },
-                    reports = { ReportsSection() },
+                    reports = { ReportsSection(ReportsUiState(), ReportsActions()) },
                 )
             }
         }

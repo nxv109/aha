@@ -554,4 +554,12 @@
     <string name="history_section_transactions">Giao dịch</string>
     <string name="history_section_reports">Báo cáo</string>
     <string name="report_notice">Đây là số liệu quản lý để bạn tự theo dõi, không phải báo cáo hiệu suất đầu tư. Số liệu chỉ đúng khi bạn ghi đủ các lần nạp và rút.</string>
+    <string name="report_cash_flow_title">Dòng tiền nạp và rút</string>
+    <string name="report_period_six_months">6 tháng</string>
+    <string name="report_period_twelve_months">12 tháng</string>
+    <string name="report_cash_flow_since">Có dữ liệu từ %1$s, khi bắt đầu ghi giao dịch</string>
+    <string name="report_cash_flow_in">Nạp vào</string>
+    <string name="report_cash_flow_out">Rút ra</string>
+    <string name="report_cash_flow_net">Ròng</string>
+    <string name="report_cash_flow_empty">Chưa có nạp / rút nào. Ghi giao dịch Nạp tiền, Rút tiền, chuyển nội bộ giữa tiền mặt và đầu tư, hoặc bật \"Tiền mới từ ngoài vào\" khi mua để thấy dòng tiền.</string>
 </resources>

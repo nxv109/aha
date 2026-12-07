@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aha.wealth.presentation.history.report.ReportsSection
+import com.aha.wealth.presentation.history.report.ReportsRoute
 
 /** The history tab: H-S1 and H-S2. [showAssetId] comes from S7's "Xem tất cả" and is handed back through [onAssetShown] once applied. */
 @Composable
@@ -29,7 +29,7 @@ fun HistoryRoute(
         section = section,
         onSectionChange = viewModel::onSectionChange,
         transactions = { Transactions(viewModel, state, search, canceled, onEditTransaction) },
-        reports = { ReportsSection() },
+        reports = { ReportsRoute() },
     )
 }
 

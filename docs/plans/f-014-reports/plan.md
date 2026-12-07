@@ -210,9 +210,9 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - `ReportsSection` thêm thẻ này dưới dòng lưu ý. Thẻ truyền `AhaRadius.card`.
 
 **Acceptance criteria:**
-- [ ] ViewModel: đổi kỳ → số đổi; huỷ một giao dịch → số đổi (Turbine).
-- [ ] UI trên bộ mẫu: "Nạp vào +59.013.500 ₫", "Rút ra −5.000.000 ₫", "Ròng +54.013.500 ₫", "Có dữ liệu từ 10/2026, khi bắt đầu ghi giao dịch"; trạng thái chưa có nạp / rút.
-- [ ] Ẩn số tiền: "Nạp vào +•••••• ₫", `assertNoAmountShown()`.
+- [x] ViewModel: đổi kỳ → số đổi; huỷ một giao dịch → số đổi (Turbine).
+- [x] UI trên bộ mẫu: "Nạp vào +59.013.500 ₫", "Rút ra −5.000.000 ₫", "Ròng +54.013.500 ₫", "Có dữ liệu từ 10/2026, khi bắt đầu ghi giao dịch"; trạng thái chưa có nạp / rút.
+- [x] Ẩn số tiền: "Nạp vào +•••••• ₫", `assertNoAmountShown()`.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.history.report.*"`; cổng đầy đủ.
 
@@ -226,6 +226,12 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - Test: `ReportsViewModelTest.kt`, `CashFlowCardTest.kt` (mới)
 
 **Estimated scope:** M.
+
+**Ghi chú khi làm (2026-12-07):**
+- Ba số xếp ba cột như bản mẫu: nhãn `bodySmall` ở trên, số `titleSmall` đậm ở dưới. Màu số nạp `primary`, rút `secondary` (theo tự điền 5 của spec), ròng `onSurface`.
+- Dấu theo `rememberSignedMoney()` (`SignedMoney.kt`): "+x", "−x", bằng 0 thì "0 ₫". Khi ẩn số tiền chỉ còn "•••••• ₫", **không dấu**, đúng tiêu chí "Nạp vào •••••• ₫" của spec (plan ghi nhầm "+•••••• ₫").
+- Kỳ nằm trong `CashFlowReport.period`; nút chọn kỳ đổi khi báo cáo mới tới. `ReportsRoute` đặt trong `ReportsSection.kt`.
+- Cổng xanh: 1159 test, line 98,8%, branch 92,3%, lint 7.
 
 #### Task 5: Biểu đồ cột hai chiều
 
