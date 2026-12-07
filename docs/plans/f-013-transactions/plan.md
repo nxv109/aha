@@ -169,9 +169,9 @@ Cổng xanh: 985 test, line 98,7%, branch 93,0%, lint 7.
 - Test: `InMemoryTransactionRepository` cho test domain về sau.
 
 **Acceptance criteria:**
-- [ ] Ghi, sửa, huỷ đổi `asset.cost_basis` cùng lúc; `observeAll` phát lại sau mỗi lần ghi.
-- [ ] `hasAny` đúng cho tài sản nguồn, tài sản đích, tài sản không có giao dịch.
-- [ ] Số tiền, số lượng (6 chữ số thập phân) và ngày đi qua DB không đổi.
+- [x] Ghi, sửa, huỷ đổi `asset.cost_basis` cùng lúc; `observeAll` phát lại sau mỗi lần ghi.
+- [x] `hasAny` đúng cho tài sản nguồn, tài sản đích, tài sản không có giao dịch.
+- [x] Số tiền, số lượng (6 chữ số thập phân) và ngày đi qua DB không đổi.
 
 **Verification:** cổng đầy đủ.
 
@@ -180,6 +180,14 @@ Cổng xanh: 985 test, line 98,7%, branch 93,0%, lint 7.
 **Files likely touched:** `domain/transaction/TransactionRepository.kt`, `data/transaction/RoomTransactionRepository.kt`, `TransactionEntityMapping.kt`, `TransactionDataModule.kt` (mới). Test: `RoomTransactionRepositoryTest`, `InMemoryTransactionRepository` (test fixture).
 
 **Estimated scope:** M.
+
+**Kết quả:**
+- `TransactionRepository`: `observeAll`, `observeSince`, `observeForAsset`, `get`, `hasAny`, `record`, `update`. Huỷ dùng `update` với `status = CANCELED` nên không có hàm `cancel` riêng.
+- `RoomTransactionRepository` kèm `TransactionEntityMapping` (số lưu `toPlainString`, ngày lưu epoch day), và `TransactionDataModule`.
+- Fake cho test: `InMemoryTransactionRepository`, ghi giá vốn vào `InMemoryAssetRepository` như Room làm.
+- `RoomTransactionRepositoryTest` có 5 test: dữ liệu ghi rồi đọc lại không đổi (6 chữ số thập phân, ghi chú, ngày), giá vốn đổi cùng lúc, chuyển nội bộ thuộc cả hai tài sản, kỳ bắt đầu từ ngày đầu.
+
+Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lint tự lỗi ("Unexpected failure during lint analysis"); chạy lại thì xanh.
 
 ### Checkpoint: Nền
 - [ ] Cổng xanh, database version 8, test migration xanh.
