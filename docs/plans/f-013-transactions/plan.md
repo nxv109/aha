@@ -190,7 +190,7 @@ Cổng xanh: 985 test, line 98,7%, branch 93,0%, lint 7.
 Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lint tự lỗi ("Unexpected failure during lint analysis"); chạy lại thì xanh.
 
 ### Checkpoint: Nền
-- [ ] Cổng xanh, database version 8, test migration xanh.
+- [x] Cổng xanh, database version 8, test migration xanh.
 
 ### Phase 2: Use case
 
@@ -203,9 +203,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - Trả `Saved(tx, followUp)` với gợi ý T7 / `Invalid(errors)` / `NotFound`.
 
 **Acceptance criteria:**
-- [ ] Mua FPT 100 × 90.000, phí 13.500 → giá vốn 89.013.500, gợi ý "1.100"; mốc định giá và giá trị hiện tại không đổi (T1).
-- [ ] Tài sản đã ngừng, hoặc đích đã ngừng → bị chặn; loại không hợp với tài sản → bị chặn.
-- [ ] Giao dịch ngày 30/11 (mốc 01/12) → không có gợi ý; tài sản chưa có giá vốn → `cost_delta = null`, giá vốn vẫn `null`.
+- [x] Mua FPT 100 × 90.000, phí 13.500 → giá vốn 89.013.500, gợi ý "1.100"; mốc định giá và giá trị hiện tại không đổi (T1).
+- [x] Tài sản đã ngừng, hoặc đích đã ngừng → bị chặn; loại không hợp với tài sản → bị chặn.
+- [x] Giao dịch ngày 30/11 (mốc 01/12) → không có gợi ý; tài sản chưa có giá vốn → `cost_delta = null`, giá vốn vẫn `null`.
 
 **Verification:** cổng đầy đủ.
 
@@ -214,6 +214,8 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `domain/transaction/RecordTransactionUseCase.kt`, `TransactionResult.kt` (mới). Test: `RecordTransactionUseCaseTest`.
 
 **Estimated scope:** S.
+
+**Kết quả:** `RecordTransactionUseCase` kiểm T2/T3 (nguồn và đích `TRACKED`, đích `TOTAL_VALUE` khác nguồn) rồi T4, tính `amount` và `cost_delta` theo mốc hiện tại, ghi qua repository, trả `Saved(tx, followUp)` / `Invalid` / `NotFound`. Mua FPT 100 × 90.000 + 13.500 → giá vốn 89.013.500, gợi ý 1.100; rút 20tr từ Quỹ mở B → −18.000.000. Trường mua/bán chỉ lưu với Mua/Bán, đích chỉ với Chuyển nội bộ. Bộ mẫu của spec thêm vào `TransactionTestData.kt`. 12 test; cổng xanh (1.002 test, line 98,6%, branch 92,8%, lint 7).
 
 #### Task 6: Sửa và huỷ giao dịch
 
