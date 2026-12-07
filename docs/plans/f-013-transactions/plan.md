@@ -453,7 +453,7 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - Luồng S7 → "Xem tất cả" → tab Lịch sử chưa có test đầu-cuối; để T18.
 
 ### Checkpoint: Lịch sử
-- [ ] Cổng xanh; H-S1 và thẻ S7 dùng được từ đầu đến cuối.
+- [x] Cổng xanh; H-S1 và thẻ S7 dùng được từ đầu đến cuối.
 
 ### Phase 5: Nhóm và F-022
 
@@ -533,7 +533,7 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - Trạng thái từng dòng nằm ở `BigSwingViewModel` (theo id tài sản), không ở `QuickUpdateViewModel`. Màn kết quả S9 nay cuộn được vì có thêm thẻ.
 
 ### Checkpoint: Nhóm và F-022
-- [ ] Cổng xanh; cập nhật nhanh hỏi nạp / rút đúng bộ mẫu.
+- [x] Cổng xanh; cập nhật nhanh hỏi nạp / rút đúng bộ mẫu.
 
 ### Phase 6: Nghiệm thu
 
@@ -550,8 +550,8 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 
 **Acceptance criteria:**
 - [x] Luồng trên xanh; không thêm `Log.` nào trong `app/src/main`.
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Trên máy: đúng màu theme ở hai chế độ.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
+- [x] Trên máy: đúng màu theme ở hai chế độ.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy (bật `stay awake` khi test, tắt khi xong; sao lưu DB trước khi nhập mẫu, khôi phục sau).
 
@@ -565,11 +565,15 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - Cổng xanh: 1126 test, line 98,8%, branch 92,3%, lint 7. `TransactionAcceptanceFlowTest` (5 luồng) xanh; `git diff main...HEAD -- app/src/main` không thêm `Log.`, `println` hay `Timber`.
 - Bộ mẫu `TransactionFlowSample` dùng lại `sampleFpt` / `sampleFund` / `sampleCash`, mốc định giá cách hôm nay 4 ngày.
 - Luồng chuyển nội bộ và luồng huỷ chạy qua giao diện; giao dịch mua của luồng huỷ và luồng "không có Xoá" ghi bằng `RecordTransactionUseCase` cho ngắn.
-- **Chưa kiểm trên máy:** lúc làm không có máy nào cắm (`adb devices` trống). Hai tiêu chí còn lại và checkpoint "Xong" chờ kiểm tay ở chế độ sáng và tối.
+- **Kiểm trên máy (Android 15, cỡ chữ 0,85), sáng và tối:** DB sao lưu trước, nhập bộ mẫu (FPT, Quỹ mở B, Tài khoản Vietcombank), khôi phục sau; APK và file DB khớp hash bản sao lưu.
+  - Đúng: H-S1 trống; sheet "Thêm mới"; TX-S1 chưa chọn tài sản thì chưa có chip; sheet chọn tài sản; chip theo T2 (FPT: Mua/Bán…, Quỹ mở B: Nạp/Rút/Chuyển…, tiền mặt không có Nạp/Rút); Mua 100 × 90.000 + phí 15.000 → dòng tính, giá vốn 80tr → 89,015tr, hộp T7 "Cập nhật số lượng thành 1.100 cổ phiếu?", "Không" giữ tổng; Nạp 5tr → hộp T7 "Cập nhật" → mốc 55tr; Chuyển nội bộ tiền mặt → Quỹ mở B "Tính là nạp vào phần đầu tư."; Bán 2.000 → cảnh báo bán vượt, không chặn, giá vốn chặn ở 0; "Bỏ thay đổi?" khi đóng form.
+  - H-S1: nhóm tháng, tổng "Nạp +7.000.000 ₫", chi tiết, huỷ (gạch ngang, "Đã huỷ", snackbar), lọc ("Lọc · 1", "Xem 1 giao dịch"), ẩn số tiền che hết. Thẻ S7 → "Xem tất cả" → chip "Tài sản: Quỹ mở B", kỳ "Tất cả".
+  - S9: thẻ "Giá trị thay đổi lớn" chỉ hỏi Quỹ mở B (+40,0%), không hỏi tiền mặt (+66,7%); "Ghi nạp" → "Đã ghi nạp", "Hoàn tác" → hỏi lại, "Không phải" → thẻ ẩn; chiều giảm "Ghi rút 47.000.000 ₫". Công tắc "Tính vào phần đầu tư" ở form nhóm, mặc định bật.
+  - Ghi nhận, chưa sửa: ký hiệu "⇄" của Chuyển nội bộ hiện nhỏ hơn "M" / "+" (font của app không có ký tự này, Android dùng font dự phòng).
 - Tiêu chí "backup mang theo giao dịch" chuyển sang F-017 (OQ1).
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
