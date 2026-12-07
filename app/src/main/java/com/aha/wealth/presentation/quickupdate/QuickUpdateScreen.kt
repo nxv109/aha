@@ -54,8 +54,10 @@ fun QuickUpdateRoute(
     onClose: () -> Unit,
     onAddAsset: () -> Unit,
     viewModel: QuickUpdateViewModel = hiltViewModel(),
+    swingViewModel: BigSwingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val swingStatuses by swingViewModel.statuses.collectAsStateWithLifecycle()
     QuickUpdateScreen(
         state,
         QuickUpdateActions(
@@ -72,6 +74,15 @@ fun QuickUpdateRoute(
             onDismissDiscard = viewModel::onDismissDiscard,
             onDiscard = viewModel::onDiscard,
         ),
+        swingStatuses = swingStatuses,
+        swingActions =
+            BigSwingActions(
+                onRecord = { swing ->
+                    (state as? QuickUpdateUiState.Saved)?.let { swingViewModel.record(it.summary.date, swing) }
+                },
+                onUndo = swingViewModel::undo,
+                onDismiss = swingViewModel::dismiss,
+            ),
     )
 }
 
@@ -80,6 +91,8 @@ fun QuickUpdateScreen(
     state: QuickUpdateUiState,
     actions: QuickUpdateActions,
     modifier: Modifier = Modifier,
+    swingStatuses: Map<String, SwingStatus> = emptyMap(),
+    swingActions: BigSwingActions = BigSwingActions(),
 ) {
     val editing = state as? QuickUpdateUiState.Editing
     val askFirst = editing?.hasChanges == true
@@ -97,7 +110,7 @@ fun QuickUpdateScreen(
             QuickUpdateUiState.Loading -> Unit
             QuickUpdateUiState.Empty -> EmptyQuickUpdate(actions.onAddAsset)
             is QuickUpdateUiState.Editing -> QuickUpdateList(state, actions)
-            is QuickUpdateUiState.Saved -> SavedSummary(state.summary, actions.onClose)
+            is QuickUpdateUiState.Saved -> SavedSummary(state.summary, actions.onClose, swingStatuses, swingActions)
         }
     }
     if (editing?.askDiscard == true) {

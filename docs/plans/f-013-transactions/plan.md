@@ -514,9 +514,9 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Description:** Thẻ dưới tổng kết của S9 (F-005): dòng giải thích; mỗi tài sản "{trước} → {sau} ({±x,x}%)", nút "Ghi nạp {Δ}" / "Ghi rút {|Δ|}", nút chữ "Không phải"; sau khi chạm thành "Đã ghi …" kèm "Hoàn tác", hoặc biến mất. State nằm trong ViewModel riêng (`BigSwingViewModel`) vì `QuickUpdateViewModel.kt` đã 188 dòng.
 
 **Acceptance criteria:**
-- [ ] Bộ mẫu: "Giá trị thay đổi lớn", "50.000.000 ₫ → 70.000.000 ₫ (+40,0%)", "Ghi nạp 20.000.000 ₫" → "Đã ghi nạp 20.000.000 ₫"; "Hoàn tác" → giao dịch "Đã huỷ" ở H-S1.
-- [ ] "Không phải" → dòng biến mất; không có swing → không có thẻ.
-- [ ] Đang ẩn số tiền: số tiền trong thẻ bị che, % vẫn hiện.
+- [x] Bộ mẫu: "Giá trị thay đổi lớn", "50.000.000 ₫ → 70.000.000 ₫ (+40,0%)", "Ghi nạp 20.000.000 ₫" → "Đã ghi nạp 20.000.000 ₫"; "Hoàn tác" → giao dịch "Đã huỷ" ở H-S1.
+- [x] "Không phải" → dòng biến mất; không có swing → không có thẻ.
+- [x] Đang ẩn số tiền: số tiền trong thẻ bị che, % vẫn hiện.
 
 **Verification:** cổng đầy đủ.
 
@@ -525,6 +525,12 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Files likely touched:** `presentation/quickupdate/BigSwingCard.kt`, `BigSwingViewModel.kt` (mới), `QuickUpdateSaved.kt`, `QuickUpdateScreen.kt`, `res/values/strings.xml`. Test: `BigSwingCardTest`, `BigSwingViewModelTest`.
 
 **Estimated scope:** M.
+
+**Ghi chú khi làm (2026-12-07):**
+- Cổng xanh: 1121 test, line 98,8%, branch 92,3%, lint 7. Test mới: `BigSwingCardTest` (5), `BigSwingViewModelTest` (2), 1 ở `QuickUpdateScreenTest`.
+- Không có bản mẫu cho thẻ này: câu chữ theo spec, bố cục theo thẻ tổng của S9 (bề mặt `surface`, `AhaRadius.card`). Nút "Ghi nạp / Ghi rút" là nút viền, "Không phải" và "Hoàn tác" là nút chữ.
+- "Hoàn tác" huỷ giao dịch (T9, không hỏi lại) rồi dòng trở về câu hỏi ban đầu, để ghi lại được nếu lỡ tay. Spec không nói rõ trạng thái sau "Hoàn tác"; cần xác nhận.
+- Trạng thái từng dòng nằm ở `BigSwingViewModel` (theo id tài sản), không ở `QuickUpdateViewModel`. Màn kết quả S9 nay cuộn được vì có thêm thẻ.
 
 ### Checkpoint: Nhóm và F-022
 - [ ] Cổng xanh; cập nhật nhanh hỏi nạp / rút đúng bộ mẫu.

@@ -541,4 +541,14 @@
     <string name="asset_transactions_see_all">Xem tất cả</string>
     <string name="asset_transactions_none">Chưa có giao dịch nào.</string>
     <string name="transaction_canceled_banner">Giao dịch đã huỷ, không còn tính vào báo cáo và giá vốn.</string>
+    <!-- F-013 / F-022: S9 Giá trị thay đổi lớn -->
+    <string name="big_swing_title">Giá trị thay đổi lớn</string>
+    <string name="big_swing_body">Có phải bạn nạp hoặc rút tiền? Ghi lại để báo cáo dòng tiền đúng.</string>
+    <string name="big_swing_change">%1$s → %2$s (%3$s%%)</string>
+    <string name="big_swing_record_in">Ghi nạp %1$s</string>
+    <string name="big_swing_record_out">Ghi rút %1$s</string>
+    <string name="big_swing_recorded_in">Đã ghi nạp %1$s</string>
+    <string name="big_swing_recorded_out">Đã ghi rút %1$s</string>
+    <string name="big_swing_undo">Hoàn tác</string>
+    <string name="big_swing_dismiss">Không phải</string>
 </resources>
