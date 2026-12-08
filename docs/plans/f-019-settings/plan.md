@@ -297,7 +297,7 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 **Estimated scope:** M.
 
 ### Checkpoint: Nhắc chạy được
-- [ ] Cổng xanh. Trên máy: xoá hàng đợi WorkManager, có dữ liệu với lượt cập nhật nhanh 30 ngày trước, mở app trong khung giờ → có thông báo; chạm → màn khoá → cập nhật nhanh.
+- [x] Cổng xanh. Trên máy: xoá hàng đợi WorkManager, có dữ liệu với lượt cập nhật nhanh 30 ngày trước, mở app trong khung giờ → có thông báo; chạm → màn khoá → cập nhật nhanh.
 
 ### Phase 4: Cài đặt nhắc và quyền
 
@@ -381,9 +381,28 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
   - **Giao diện:** S-S1 và các hộp thoại ở chế độ sáng và tối.
 
 **Acceptance criteria:**
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Database vẫn version 8; manifest không `INTERNET`; thông báo không chứa số tiền hay tên.
-- [ ] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
+- [x] Database vẫn version 8; manifest không `INTERNET`; thông báo không chứa số tiền hay tên.
+- [x] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+
+- Kết quả (08/12/2026):
+  - Flow test `SettingsAcceptanceFlowTest` (API 33):
+    - năm nhóm đúng thứ tự;
+    - "45 ngày" → hộp thoại R7 → "Để sau" → "Sau 45 ngày" và "Chưa cho phép thông báo"; lần chọn sau không hỏi lại;
+    - giá trị 60 từ nơi khác → "Sau 60 ngày";
+    - dòng "Sao lưu tự động" mở S-B4.
+  - Cổng xanh. Độ phủ `domain` + `data`: 97,5% dòng, 92,1% nhánh. DB version 8, manifest không `INTERNET`.
+  - Trên máy (Android 15, API 35; 15:45–15:53, trong khung giờ):
+    - đặt PIN → hộp thoại giải thích → hộp thoại hệ thống → "Không cho phép" → S0;
+    - S-S1 có dòng cảnh báo; "Mở cài đặt thông báo" mở cài đặt Android, app không khoá; bật rồi quay lại → cảnh báo biến mất;
+    - "45 ngày" sau khi đã hỏi → không hỏi lại;
+    - DB có lượt cập nhật nhanh 30 ngày trước, xoá hàng đợi WorkManager, mở app → thông báo "Đã 30 ngày bạn chưa cập nhật", không có số tiền;
+    - tiến trình đã tắt (`am kill`), chạm thông báo → màn khoá → cập nhật nhanh;
+    - lưu cập nhật nhanh khi thông báo đang hiện → thông báo bị gỡ;
+    - `update_reminder_days = 60` trong DB rồi mở lại app (thay cho khôi phục file, vì khôi phục cũng thay file DB rồi khởi động lại) → "Sau 60 ngày";
+    - S-S1, hộp thoại "Nhắc cập nhật" (có cảnh báo) và hộp thoại R7 ở chế độ sáng và tối.
+  - Máy đã trả về trạng thái cũ (DB cùng checksum, quyền chưa cấp, `stay_on_while_plugged_in` = 0).
+  - Lưu ý: `force-stop` gỡ luôn thông báo của app, nên bước "app đã tắt" dùng `am kill` sau khi về màn hình chính.
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.
 
@@ -394,7 +413,7 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
