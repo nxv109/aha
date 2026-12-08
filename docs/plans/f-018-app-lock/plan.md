@@ -406,7 +406,7 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Estimated scope:** M.
 
 ### Checkpoint: Chức năng
-- [ ] Khoá, khoá tạm, tự khoá, vân tay, đổi PIN chạy đủ trên Robolectric; 25 luồng cũ vẫn xanh.
+- [x] Khoá, khoá tạm, tự khoá, vân tay, đổi PIN chạy đủ trên Robolectric; 25 luồng cũ vẫn xanh.
 - [ ] Review với người dùng trước khi nghiệm thu.
 
 ### Phase 5: Nghiệm thu
@@ -429,9 +429,9 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
   - trình đọc màn hình ở L2 không đọc được nội dung màn sau.
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh; database vẫn version 8; không `Log.` nào ghi PIN.
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Danh sách quyền đã gộp đúng bằng danh sách cho phép, không có `INTERNET`.
+- [x] Luồng trên xanh (`AppLockAcceptanceFlowTest`, 3 test; các luồng nhỏ hơn nằm ở `AppLockGateFlowTest`, `AutoLockFlowTest`, `ChangePinFlowTest`, `UnlockBiometricFlowTest`, `SecuritySettingsFlowTest`); database vẫn version 8 (`AHA_DATABASE_VERSION = 8`, `app/schemas` không đổi); không có `Log.` hay `println` nào trong `domain/lock`, `core/security`, `presentation/lock`, `presentation/settings`.
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). **Còn thiếu kiểm tay:** vân tay thật và xoá hết vân tay (máy thử Z2461 chưa đăng ký vân tay nào), trình đọc màn hình ở L2.
+- [x] Danh sách quyền đã gộp đúng bằng danh sách cho phép, không có `INTERNET` (`ManifestPermissionsTest`).
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.
 
@@ -440,6 +440,15 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Files likely touched:**
 - `app/src/test/java/com/aha/wealth/presentation/lock/AppLockAcceptanceFlowTest.kt` (mới)
 - `docs/plans/f-018-app-lock/plan.md` (ghi kết quả kiểm trên máy)
+
+**Kết quả kiểm trên máy thật (Z2461, Android 35, 2026-12-08):**
+- Bản debug: chụp màn hình được; màn đặt PIN, màn khoá, Cài đặt > Bảo mật, hộp thoại "Tự khoá sau" dựng đúng. Máy có cảm biến nhưng chưa đăng ký vân tay nên hàng "Mở bằng vân tay" mờ với "Máy chưa đăng ký vân tay", và không hỏi "Mở bằng vân tay?" sau khi đặt PIN.
+- Sai PIN: "Mã PIN không đúng. Còn 1 lần thử." (lần 4); lần 5 → "Thử lại sau 0:29", bàn phím mờ; `force-stop` rồi mở lại vẫn đếm tiếp (0:18); hết giờ sai lần 6 → khoá 1 phút (còn 0:52 ở lần chụp sau).
+- Chế độ tối và chữ hệ thống 200% (màn khoá): tiêu đề vừa một dòng, bàn phím co lại, chân trang xuống 3 dòng, không tràn. Chế độ sáng ở chữ thường cũng đã xem. Đã trả `font_scale` về 0,85 và chế độ sáng.
+- Bản release (ký bằng khoá debug để cài đè, giữ dữ liệu): chụp màn hình ra màn đen, thẻ của Aha trong đa nhiệm trắng hoàn toàn.
+- **PBKDF2 100.000 vòng: 575 đến 612 ms** (bốn lần đo, UNISOC UMS9620), vượt mục tiêu ≤ 300 ms. Chưa đổi số vòng; việc này cần người dùng quyết (Boundaries: Ask first).
+- Chưa kiểm: vân tay thật, xoá hết vân tay, trình đọc màn hình ở L2.
+- Dọn máy: DB `aha.db` không đụng (đã sao lưu trước), chỉ xoá `shared_prefs/aha_device.xml` của app để máy về lại trạng thái chưa đặt PIN; `stayon` đã tắt (`stay_on_while_plugged_in` = 0).
 
 **Estimated scope:** S.
 
