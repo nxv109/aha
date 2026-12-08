@@ -57,6 +57,8 @@ fun BackupRoute(
     onBack: () -> Unit,
     onOpenAuto: () -> Unit,
     viewModel: BackupViewModel = hiltViewModel(),
+    restoreViewModel: RestoreViewModel = hiltViewModel(),
+    exportViewModel: ExportBackupViewModel = hiltViewModel(),
 ) {
     val overview by viewModel.overview.collectAsStateWithLifecycle()
     var exporting by rememberSaveable { mutableStateOf(false) }
@@ -83,11 +85,13 @@ fun BackupRoute(
         onAuto = onOpenAuto,
         snackbar = snackbar,
     )
-    RestoreFlow(trigger = restoreTrigger)
+    RestoreFlow(trigger = restoreTrigger, viewModel = restoreViewModel)
+    // The scope lives with the route, not the sheet: the sheet closes in the same step that shows the snackbar.
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
     if (exporting) {
-        val scope = rememberCoroutineScope()
-        val resources = LocalResources.current
         ExportBackupSheet(
+            viewModel = exportViewModel,
             onSaved = { name ->
                 exporting = false
                 viewModel.refresh()
