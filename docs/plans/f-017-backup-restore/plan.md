@@ -469,9 +469,14 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
   - S-B1…S-B4 và hộp thoại / sheet đúng màu theme ở hai chế độ (bản mẫu là HTML).
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh; database vẫn version 8; manifest không `INTERNET`; không `Log.` mật khẩu, salt, khoá hay số liệu trong `app/src/main`.
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Luồng trên xanh; database vẫn version 8; manifest không `INTERNET`; không `Log.` mật khẩu, salt, khoá hay số liệu trong `app/src/main`. (`BackupAcceptanceFlowTest` nối tay trên file thật bằng `BackupHarness`, vì test Hilt đổi Room sang DB trong bộ nhớ. Test này bắt được một lỗi thật: snackbar "Đã lưu …" nằm trong `if (exporting)` nên không hiện; đã chuyển lên mức route.)
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). Còn thiếu, xem "Kết quả kiểm trên máy".
+- [x] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh. (Thực tế 97,3% dòng, 91,8% nhánh.)
+
+**Kết quả kiểm trên máy** (máy thật, 08/12/2026; DB gốc đã được trả lại, PIN tạm, `pre-restore.db`, file `.aha` đã xoá, `stay awake` đã tắt):
+- Đã kiểm: xuất qua trình chọn file hệ thống; file mã hoá; khôi phục qua trình chọn; nhập sai mật khẩu → thông báo đúng; hộp thoại xác nhận đủ số; khởi động lại → màn khoá → dữ liệu của file hiện lại; dòng "Quay lại dữ liệu trước lần khôi phục" và hoàn tác; `pre-restore.db` được tạo; file tạm được dọn.
+- **Chưa kiểm trên máy** (còn test JVM và cổng xanh): snackbar "Đã khôi phục từ …" (chỉ thấy thông báo bị tiêu thụ trong prefs, chưa bắt được hình); sao lưu tự động (chọn thư mục, `cmd jobscheduler run`, 6 lần → 5 file, thu hồi quyền → `NO_FOLDER_ACCESS`); file `.xlsx`, file bị cắt, tắt app ngay sau "Ghi đè"; nút ở T9; S-B1…S-B4 ở hai chế độ sáng / tối; gỡ cài lại app rồi khôi phục. Các màn vẫn cần người xem bằng mắt trên máy (bản mẫu là HTML).
+- Chữ giả định cần duyệt: T9 hiện ngày thay vì "Hôm nay"; snackbar "Đang sao lưu…" khi bấm "Sao lưu ngay"; `folderRefused` dùng lại câu của `NO_FOLDER_ACCESS`; S-B4 không có bản mẫu.
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.
 
@@ -484,7 +489,7 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy. (Có test cho tất cả; phần kiểm trên máy còn thiếu nêu ở T13.)
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
