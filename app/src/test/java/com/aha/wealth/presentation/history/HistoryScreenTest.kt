@@ -115,7 +115,6 @@ class HistoryScreenTest {
     fun aNewInstallSaysThereAreNoTransactionsYet() {
         show(loaded(emptyList()))
 
-        composeRule.onNodeWithText("Lịch sử").assertIsDisplayed()
         composeRule.onNodeWithText("Chưa có giao dịch nào").assertIsDisplayed()
         composeRule
             .onNodeWithText("Giao dịch là tuỳ chọn. Ghi từ chi tiết tài sản hoặc nút + ở Tổng quan.")

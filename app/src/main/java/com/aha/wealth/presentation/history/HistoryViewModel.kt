@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.history
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.domain.asset.AssetRepository
@@ -47,7 +48,15 @@ class HistoryViewModel @Inject constructor(
     private val observeTransactions: ObserveTransactionsUseCase,
     private val cancelTransaction: CancelTransactionUseCase,
     private val assets: AssetRepository,
+    private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+    /** "Giao dịch" | "Báo cáo", kept across process death. */
+    val section: StateFlow<HistorySection> = savedStateHandle.getStateFlow(SECTION_KEY, HistorySection.TRANSACTIONS)
+
+    fun onSectionChange(section: HistorySection) {
+        savedStateHandle[SECTION_KEY] = section
+    }
+
     private val _search = MutableStateFlow("")
 
     /** The search as typed, shown at once; the list follows it [SEARCH_DELAY_MS] later. */
@@ -117,6 +126,7 @@ class HistoryViewModel @Inject constructor(
 
     private companion object {
         const val SEARCH_DELAY_MS = 300L
+        const val SECTION_KEY = "historySection"
     }
 }
 

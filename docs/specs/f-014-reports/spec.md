@@ -3,6 +3,7 @@
 | Revision | Date | Change |
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1, F-014, D-1, glossary "Nạp / rút", "Giá vốn"), PRD (FR-07, NFR-03), bản mẫu `HistoryReports.dc.html` (`History.dc.html`, `view=reports`) và vòng hỏi đáp đợt D (X11, chủ sản phẩm chấp nhận khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm các điểm tự điền |
+| 2 | 2026-12-08 | Màu rút: `accentText` cho cột, chấm chú thích và số "Rút ra" (theme Aha đặt `secondary` = `primary`, nên hai cột trùng màu khi kiểm trên máy; `tertiary` chưa đạt 3:1 trên nền sáng). Chủ sản phẩm chọn |
 
 ## Objective
 
@@ -53,7 +54,7 @@ Câu chữ lấy từ bản mẫu `HistoryReports.dc.html` khi có, đổi theo 
    - Nút chọn kỳ "6 tháng" | "12 tháng".
    - Dòng P3 nếu có.
    - Ba số: "Nạp vào +{x}" · "Rút ra −{y}" · "Ròng {±z}".
-   - Biểu đồ cột hai chiều, mỗi tháng một cột: nạp phía trên trục màu `colorScheme.primary`, rút phía dưới trục màu `colorScheme.secondary`. Thang theo giá trị lớn nhất của kỳ, nhãn "MM" dưới trục (tháng 1 ghi thêm năm "01/27"). Chú thích "Nạp vào (trên trục)" / "Rút ra (dưới trục)". Không bấm được. Mô tả cho trình đọc màn hình: "Dòng tiền {6 / 12} tháng: nạp {x}, rút {y}, ròng {z}" (ẩn số tiền thì chỉ "Dòng tiền {6 / 12} tháng").
+   - Biểu đồ cột hai chiều, mỗi tháng một cột: nạp phía trên trục màu `colorScheme.primary`, rút phía dưới trục màu `AhaTheme.extendedColors.accentText` (vàng nâu; theme Aha đặt `secondary` = `primary`). Thang theo giá trị lớn nhất của kỳ, nhãn "MM" dưới trục (tháng 1 ghi thêm năm "01/27"). Chú thích "Nạp vào (trên trục)" / "Rút ra (dưới trục)". Không bấm được. Mô tả cho trình đọc màn hình: "Dòng tiền {6 / 12} tháng: nạp {x}, rút {y}, ròng {z}" (ẩn số tiền thì chỉ "Dòng tiền {6 / 12} tháng").
    - Nút chữ "Xem từng tháng" mở danh sách (mới nhất trước): "MM/yyyy · Nạp +{x} · Rút −{y} · Ròng {±z}"; tháng không có nạp / rút ghi "Không có nạp / rút". Để mọi con số trên biểu đồ tra lại được (brief §6 Accuracy).
    - Chưa từng có nạp / rút: thay biểu đồ và ba số bằng "Chưa có nạp / rút nào. Ghi giao dịch Nạp tiền, Rút tiền, chuyển nội bộ giữa tiền mặt và đầu tư, hoặc bật "Tiền mới từ ngoài vào" khi mua để thấy dòng tiền."
 
@@ -163,7 +164,7 @@ Dữ liệu mẫu (hôm nay 05/12/2026), các giao dịch F-013:
 2. Kỳ mặc định "6 tháng".
 3. Danh sách "Xem từng tháng" để tra số trên biểu đồ (bản mẫu không có).
 4. Bảng giá vốn trên điện thoại dùng dòng hai tầng ("Vốn … · Giá trị …" và lãi/lỗ bên phải) thay bảng bốn cột "Đơn vị: triệu ₫" của bản mẫu; số tiền đầy đủ đến đồng.
-5. Màu nạp `primary`, rút `secondary` (không dùng `gain` / `loss`, vì nạp / rút không phải lãi / lỗ).
+5. Màu nạp `primary`, rút `accentText` (vàng nâu) cho cột, chấm chú thích và số "Rút ra": đạt 5,6:1 trên thẻ sáng và 6,8:1 trên thẻ tối, còn vàng đồng `tertiary` chỉ 2,4:1 trên thẻ sáng, dưới mức 3:1 của WCAG 1.4.11. Không dùng `gain` / `loss`, vì nạp / rút không phải lãi / lỗ. Chủ sản phẩm chọn 2026-12-08, sau khi kiểm trên máy thấy `secondary` trùng `primary`.
 6. Câu chữ không có trong bản mẫu: hai trạng thái trống, "{n} / {m} tài sản đang theo dõi có giá vốn", "Không có nạp / rút".
 
 **Phụ thuộc:** F-013 (bảng giao dịch, `CashFlowClassifier`, H-S1).
