@@ -96,13 +96,13 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Nếu `VACUUM INTO` không chạy được cùng Room 3 (khoá chéo, lỗi trong transaction), lùi sang `wal_checkpoint(FULL)` + chép file trong một transaction đọc. **Ghi quyết định cùng bằng chứng vào mục "Quyết định B1" cuối plan này.**
 
 **Acceptance criteria:**
-- [ ] Bản chụp của DB đang mở (Room ghi dở) có đủ số dòng từng bảng và `integrity_check` = `ok`.
-- [ ] Chụp lỗi (đường dẫn không ghi được) → ném lỗi có kiểu, file tạm không còn.
-- [ ] Quyết định B1 đã ghi vào plan.
+- [x] Bản chụp của DB đang mở (Room ghi dở) có đủ số dòng từng bảng và `integrity_check` = `ok`.
+- [x] Chụp lỗi (đường dẫn không ghi được) → ném lỗi có kiểu, file tạm không còn.
+- [x] Quyết định B1 đã ghi vào plan.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.DatabaseSnapshotterTest"`
-- [ ] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.DatabaseSnapshotterTest"`
+- [x] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** None — can start now.
 
@@ -533,7 +533,9 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 
 ## Quyết định B1 (ghi ở T1)
 
-_Chưa có. Ghi ở đây cách chụp đã chọn (`VACUUM INTO` hay `wal_checkpoint(FULL)` + chép file), kèm bằng chứng từ test._
+**Chọn `VACUUM INTO`** qua kết nối thứ hai (`BundledSQLiteDriver().open(aha.db)`), không cần lối lùi `wal_checkpoint(FULL)` + chép file.
+
+Bằng chứng (`DatabaseSnapshotterTest`, Robolectric, file thật): Room 3 đang mở, 25 dòng `platform` vừa ghi còn nằm trong `-wal` (test khẳng định `-wal` không rỗng) → bản chụp có đủ 25 dòng `platform` và 9 dòng `asset_category`, `integrity_check` = `ok`, không có `-wal` / `-shm` cạnh file chụp. Đích đã tồn tại thì bị thay; đường dẫn không ghi được hoặc nguồn không phải SQLite → `SnapshotFailedException` và không còn file đích.
 
 ## Quyết định khởi động lại tiến trình (ghi ở T6)
 
