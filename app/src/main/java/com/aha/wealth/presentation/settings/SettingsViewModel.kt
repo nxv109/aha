@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.security.BiometricAvailability
 import com.aha.wealth.core.security.BiometricResult
 import com.aha.wealth.core.security.BiometricStatus
+import com.aha.wealth.domain.backup.BackupSettings
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.settings.AppSettingsRepository
@@ -15,6 +16,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 
 @HiltViewModel
@@ -23,9 +27,16 @@ class SettingsViewModel @Inject constructor(
     private val device: DeviceSettings,
     private val availability: BiometricAvailability,
     private val biometric: BiometricPromptLauncher,
+    private val backup: BackupSettings,
+    private val zone: ZoneId,
 ) : ViewModel() {
     private val _security = MutableStateFlow(readSecurity())
     val security: StateFlow<SecuritySettings> = _security.asStateFlow()
+
+    private val _lastBackupDate = MutableStateFlow(readLastBackupDate())
+
+    /** F-017: the day of the last export, for the "Sao lưu và khôi phục" row; null when there was none. */
+    val lastBackupDate: StateFlow<LocalDate?> = _lastBackupDate.asStateFlow()
 
     private var prompting = false
     private var closePrompt: (() -> Unit)? = null
@@ -38,6 +49,7 @@ class SettingsViewModel @Inject constructor(
     /** The sensor can change while Settings is open behind another screen (a fingerprint enrolled in Android). */
     fun refresh() {
         _security.value = readSecurity()
+        _lastBackupDate.value = readLastBackupDate()
     }
 
     /** L9: only a fingerprint the system recognises switches it on. */
@@ -69,6 +81,9 @@ class SettingsViewModel @Inject constructor(
         device.autoLock = value
         refresh()
     }
+
+    private fun readLastBackupDate(): LocalDate? =
+        backup.lastBackupAt.takeIf { it != 0L }?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
 
     private fun readSecurity() =
         SecuritySettings(

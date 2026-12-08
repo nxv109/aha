@@ -18,7 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -32,6 +35,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.presentation.asset.form.DiscardDialog
+import com.aha.wealth.presentation.settings.backup.ExportBackupSheet
 import java.time.LocalDate
 
 class QuickUpdateActions(
@@ -55,9 +59,12 @@ fun QuickUpdateRoute(
     onAddAsset: () -> Unit,
     viewModel: QuickUpdateViewModel = hiltViewModel(),
     swingViewModel: BigSwingViewModel = hiltViewModel(),
+    reminderViewModel: BackupReminderViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val swingStatuses by swingViewModel.statuses.collectAsStateWithLifecycle()
+    val lastBackupDate by reminderViewModel.lastBackupDate.collectAsStateWithLifecycle()
+    var backingUp by rememberSaveable { mutableStateOf(false) }
     QuickUpdateScreen(
         state,
         QuickUpdateActions(
@@ -83,7 +90,17 @@ fun QuickUpdateRoute(
                 onUndo = swingViewModel::undo,
                 onDismiss = swingViewModel::dismiss,
             ),
+        backupReminder = BackupReminder(lastBackupDate) { backingUp = true },
     )
+    if (backingUp) {
+        ExportBackupSheet(
+            onSaved = {
+                backingUp = false
+                reminderViewModel.refresh()
+            },
+            onDismiss = { backingUp = false },
+        )
+    }
 }
 
 @Composable
@@ -93,6 +110,7 @@ fun QuickUpdateScreen(
     modifier: Modifier = Modifier,
     swingStatuses: Map<String, SwingStatus> = emptyMap(),
     swingActions: BigSwingActions = BigSwingActions(),
+    backupReminder: BackupReminder? = null,
 ) {
     val editing = state as? QuickUpdateUiState.Editing
     val askFirst = editing?.hasChanges == true
@@ -107,10 +125,27 @@ fun QuickUpdateScreen(
             navigationLabel = stringResource(R.string.navigate_close),
         )
         when (state) {
-            QuickUpdateUiState.Loading -> Unit
-            QuickUpdateUiState.Empty -> EmptyQuickUpdate(actions.onAddAsset)
-            is QuickUpdateUiState.Editing -> QuickUpdateList(state, actions)
-            is QuickUpdateUiState.Saved -> SavedSummary(state.summary, actions.onClose, swingStatuses, swingActions)
+            QuickUpdateUiState.Loading -> {
+                Unit
+            }
+
+            QuickUpdateUiState.Empty -> {
+                EmptyQuickUpdate(actions.onAddAsset)
+            }
+
+            is QuickUpdateUiState.Editing -> {
+                QuickUpdateList(state, actions)
+            }
+
+            is QuickUpdateUiState.Saved -> {
+                SavedSummary(
+                    state.summary,
+                    actions.onClose,
+                    swingStatuses,
+                    swingActions,
+                    backupReminder,
+                )
+            }
         }
     }
     if (editing?.askDiscard == true) {

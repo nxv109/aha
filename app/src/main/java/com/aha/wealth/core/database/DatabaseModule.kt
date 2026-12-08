@@ -13,18 +13,19 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import javax.inject.Singleton
 
+/** File name of the database inside the app's database directory. */
+const val AHA_DATABASE_NAME = "aha.db"
+
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-    private const val DATABASE_NAME = "aha.db"
-
     @Provides
     @Singleton
     fun provideDatabase(
         @ApplicationContext context: Context,
     ): AhaDatabase =
         Room
-            .databaseBuilder<AhaDatabase>(context, context.getDatabasePath(DATABASE_NAME).absolutePath)
+            .databaseBuilder<AhaDatabase>(context, context.getDatabasePath(AHA_DATABASE_NAME).absolutePath)
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)
             .withAhaSetup()

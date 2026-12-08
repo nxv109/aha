@@ -96,13 +96,13 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Nếu `VACUUM INTO` không chạy được cùng Room 3 (khoá chéo, lỗi trong transaction), lùi sang `wal_checkpoint(FULL)` + chép file trong một transaction đọc. **Ghi quyết định cùng bằng chứng vào mục "Quyết định B1" cuối plan này.**
 
 **Acceptance criteria:**
-- [ ] Bản chụp của DB đang mở (Room ghi dở) có đủ số dòng từng bảng và `integrity_check` = `ok`.
-- [ ] Chụp lỗi (đường dẫn không ghi được) → ném lỗi có kiểu, file tạm không còn.
-- [ ] Quyết định B1 đã ghi vào plan.
+- [x] Bản chụp của DB đang mở (Room ghi dở) có đủ số dòng từng bảng và `integrity_check` = `ok`.
+- [x] Chụp lỗi (đường dẫn không ghi được) → ném lỗi có kiểu, file tạm không còn.
+- [x] Quyết định B1 đã ghi vào plan.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.DatabaseSnapshotterTest"`
-- [ ] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.DatabaseSnapshotterTest"`
+- [x] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** None — can start now.
 
@@ -122,15 +122,15 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Không log mật khẩu, salt, khoá hay nội dung (B13).
 
 **Acceptance criteria:**
-- [ ] Ghi rồi đọc lại ra đúng thân và đúng phần đầu.
-- [ ] Đổi 1 byte ở phần đầu hoặc phần thân → `Corrupt`; khối kiểm khoá lỗi → `WrongPassword`.
-- [ ] File 3 byte, file `.xlsx`, phiên bản định dạng lạ → `NotAhaFile`.
-- [ ] `readHeader` đọc được phiên bản cấu trúc và ngày tạo **không cần** mật khẩu.
-- [ ] Mật khẩu có ký tự Unicode (tiếng Việt có dấu) mã hoá và giải mã đúng.
+- [x] Ghi rồi đọc lại ra đúng thân và đúng phần đầu.
+- [x] Đổi 1 byte ở phần đầu hoặc phần thân → `Corrupt`; khối kiểm khoá lỗi → `WrongPassword`.
+- [x] File 3 byte, file `.xlsx`, phiên bản định dạng lạ → `NotAhaFile`.
+- [x] `readHeader` đọc được phiên bản cấu trúc và ngày tạo **không cần** mật khẩu.
+- [x] Mật khẩu có ký tự Unicode (tiếng Việt có dấu) mã hoá và giải mã đúng.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.*" --tests "com.aha.wealth.domain.backup.*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.*" --tests "com.aha.wealth.domain.backup.*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** None — can start now.
 
@@ -151,13 +151,13 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - `RestartApp` (Android): `startActivity(launch intent, NEW_TASK | CLEAR_TASK)` rồi thoát tiến trình. **Spike trên máy thật** (Android 13+): intent có sống sau khi thoát không; nếu không, dùng activity phụ ở tiến trình riêng. Ghi kết quả vào mục "Quyết định khởi động lại" cuối plan.
 
 **Acceptance criteria:**
-- [ ] Mô phỏng dừng ở từng bước (sau khi ghi `aha.db.restore`, sau khi ghi cờ, sau khi xoá `-wal`, sau khi đổi tên): lần mở sau luôn ra DB mới hoàn chỉnh hoặc DB cũ nguyên vẹn, không nửa cũ nửa mới.
-- [ ] Gọi `completePending` khi không có cờ → không đổi gì.
-- [ ] Trên máy thật: bấm khôi phục (cầu nối tạm hoặc test thủ công) → app tự mở lại, không kẹt.
+- [x] Mô phỏng dừng ở từng bước (sau khi ghi `aha.db.restore`, sau khi ghi cờ, sau khi xoá `-wal`, sau khi đổi tên): lần mở sau luôn ra DB mới hoàn chỉnh hoặc DB cũ nguyên vẹn, không nửa cũ nửa mới.
+- [x] Gọi `completePending` khi không có cờ → không đổi gì.
+- [x] Trên máy thật: bấm khôi phục (cầu nối tạm hoặc test thủ công) → app tự mở lại, không kẹt.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.DatabaseSwapperTest"`
-- [ ] Cổng đầy đủ; spike trên máy thật (bật `stay awake` khi test, tắt khi xong).
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.DatabaseSwapperTest"`
+- [x] Cổng đầy đủ; spike trên máy thật (bật `stay awake` khi test, tắt khi xong).
 
 **Blocked by:** None — can start now.
 
@@ -184,14 +184,14 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - `data/backup/RoomBackupCounter.kt` (mới): đếm dòng từng bảng cho S-B1 và hộp thoại B4.
 
 **Acceptance criteria:**
-- [ ] B2 ở biên: 7 ký tự → lỗi "ít nhất 8"; 8 → hợp lệ; hai lần khác nhau → lỗi "không khớp".
-- [ ] Ghi thành công → `last_backup_at = now`; ghi lỗi → `last_backup_at` không đổi, file tạm xoá.
-- [ ] File ghi ra mở được bằng `BackupFileFormat` + mật khẩu đã dùng; không ghi mật khẩu ở bất kỳ đâu (kiểm store và log).
-- [ ] `BackupCounts` đếm đúng trên bộ mẫu đủ mọi bảng.
+- [x] B2 ở biên: 7 ký tự → lỗi "ít nhất 8"; 8 → hợp lệ; hai lần khác nhau → lỗi "không khớp".
+- [x] Ghi thành công → `last_backup_at = now`; ghi lỗi → `last_backup_at` không đổi, file tạm xoá.
+- [x] File ghi ra mở được bằng `BackupFileFormat` + mật khẩu đã dùng; không ghi mật khẩu ở bất kỳ đâu (kiểm store và log).
+- [x] `BackupCounts` đếm đúng trên bộ mẫu đủ mọi bảng.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.backup.*" --tests "com.aha.wealth.data.backup.*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.backup.*" --tests "com.aha.wealth.data.backup.*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T1, T2, F-018 T2.
 
@@ -213,16 +213,16 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Sheet nhận trạng thái và callback, không biết nó đang ở màn nào (T9 dùng lại). Chuỗi mới vào `strings.xml`.
 
 **Acceptance criteria:**
-- [ ] 7 ký tự → "Mật khẩu cần ít nhất 8 ký tự."; hai lần khác nhau → "Hai lần nhập không khớp."
-- [ ] Hợp lệ → trình chọn file (tên gợi ý `aha-backup-{hôm nay}.aha`) → xong: snackbar "Đã lưu …"; S-B1 hiện "Sao lưu gần nhất {hôm nay} · Hôm nay".
-- [ ] Huỷ trình chọn → về sheet, mật khẩu còn nguyên; app không bị khoá khi quay lại (L6).
-- [ ] Đóng sheet → trạng thái mật khẩu trong ViewModel rỗng.
-- [ ] Đang tạo file: sheet hiện tiến trình, không cho bấm lại (B14).
-- [ ] `SettingsScreenTest` cũ vẫn xanh; hàng mới dẫn tới S-B1.
+- [x] 7 ký tự → "Mật khẩu cần ít nhất 8 ký tự."; hai lần khác nhau → "Hai lần nhập không khớp."
+- [x] Hợp lệ → trình chọn file (tên gợi ý `aha-backup-{hôm nay}.aha`) → xong: snackbar "Đã lưu …"; S-B1 hiện "Sao lưu gần nhất {hôm nay} · Hôm nay".
+- [x] Huỷ trình chọn → về sheet, mật khẩu còn nguyên; app không bị khoá khi quay lại (L6).
+- [x] Đóng sheet → trạng thái mật khẩu trong ViewModel rỗng.
+- [x] Đang tạo file: sheet hiện tiến trình, không cho bấm lại (B14).
+- [x] `SettingsScreenTest` cũ vẫn xanh; hàng mới dẫn tới S-B1.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*" --tests "*SettingsScreenTest"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*" --tests "*SettingsScreenTest"`
+- [x] Cổng đầy đủ.
 - [ ] Ghi vào báo cáo: S-B1, S-B2 chưa kiểm bằng mắt, cần kiểm trên máy (T13).
 
 **Blocked by:** T3, F-018 T5, F-018 T7.
@@ -249,14 +249,14 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - **Spike Room 3:** cách ép Room chạy migration và đọc `PRAGMA` trên file tạm; lối lùi: Room chỉ để chạy migration, `PRAGMA` qua driver thô.
 
 **Acceptance criteria:**
-- [ ] Đúng thứ tự lỗi: file `.xlsx` → `NotAhaFile`; `schemaVersion = current + 1` → `NewerApp` (không hỏi mật khẩu); sai mật khẩu → `WrongPassword` (nhập lại được, không giới hạn lần); thân bị cắt → `Corrupt`; DB tạm hỏng `integrity_check` → `Corrupt`.
-- [ ] **Backup từ schema v2 nâng lên v8:** fixture dựng bằng `MigrationTestHelper.createDatabase(2)` → xuất → kiểm → số dòng đúng sau migration.
-- [ ] `aha.db` thật không đổi (so băm file trước và sau).
-- [ ] File tạm không còn sau mọi đường (thành công và từng loại lỗi).
+- [x] Đúng thứ tự lỗi: file `.xlsx` → `NotAhaFile`; `schemaVersion = current + 1` → `NewerApp` (không hỏi mật khẩu); sai mật khẩu → `WrongPassword` (nhập lại được, không giới hạn lần); thân bị cắt → `Corrupt`; DB tạm hỏng `integrity_check` → `Corrupt`.
+- [x] **Backup từ schema v2 nâng lên v8:** fixture dựng bằng `MigrationTestHelper.createDatabase(2)` → xuất → kiểm → số dòng đúng sau migration.
+- [x] `aha.db` thật không đổi (so băm file trước và sau).
+- [x] File tạm không còn sau mọi đường (thành công và từng loại lỗi).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*InspectBackup*" --tests "*BackupVerifier*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*InspectBackup*" --tests "*BackupVerifier*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T1, T2.
 
@@ -276,15 +276,15 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - PIN, vân tay và mọi khoá `DeviceSettingsStore` giữ nguyên (B7); chỉ DB được thay.
 
 **Acceptance criteria:**
-- [ ] **Đi vòng B9:** dữ liệu mẫu đủ mọi bảng → xuất → xoá DB → khôi phục → so từng dòng từng bảng bằng nhau.
-- [ ] Chụp tự lưu lỗi → `aha.db.restore` không được ghi, cờ không bật.
-- [ ] Undo không hiện / không chạy khi không có `pre-restore.db`; sau undo thì `pre-restore.db` bị xoá và `pre_restore_snapshot_at = 0`.
-- [ ] Sau khôi phục, PIN và `biometric_enabled` không đổi.
-- [ ] Không log số tiền, tên tài sản, mật khẩu (B13).
+- [x] **Đi vòng B9:** dữ liệu mẫu đủ mọi bảng → xuất → xoá DB → khôi phục → so từng dòng từng bảng bằng nhau.
+- [x] Chụp tự lưu lỗi → `aha.db.restore` không được ghi, cờ không bật.
+- [x] Undo không hiện / không chạy khi không có `pre-restore.db`; sau undo thì `pre-restore.db` bị xoá và `pre_restore_snapshot_at = 0`.
+- [x] Sau khôi phục, PIN và `biometric_enabled` không đổi.
+- [x] Không log số tiền, tên tài sản, mật khẩu (B13).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*RestoreBackup*" --tests "*UndoRestore*" --tests "*RoundTrip*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*RestoreBackup*" --tests "*UndoRestore*" --tests "*RoundTrip*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T5, T6.
 
@@ -307,16 +307,16 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Sau khởi động lại: `restore_notice` còn thì sau khi qua màn khoá và vào S0, hiện snackbar rồi xoá khoá.
 
 **Acceptance criteria:**
-- [ ] Ba hộp thoại lỗi đúng chữ từng loại và đều có "Dữ liệu hiện tại không bị thay đổi."; "Chọn file khác" mở lại trình chọn.
-- [ ] Sai mật khẩu → lỗi dưới ô, ô xoá, nhập lại được.
-- [ ] Hộp thoại xác nhận ghi đủ hai bộ số.
-- [ ] Trong lúc kiểm / khôi phục, màn hiện tiến trình và không cho bấm lại (B14).
-- [ ] "Quay lại dữ liệu trước…" hiện / không hiện đúng theo `pre_restore_snapshot_at`.
-- [ ] Snackbar sau khởi động lại hiện đúng chữ rồi biến mất; không hiện lại ở lần mở kế.
+- [x] Ba hộp thoại lỗi đúng chữ từng loại và đều có "Dữ liệu hiện tại không bị thay đổi."; "Chọn file khác" mở lại trình chọn.
+- [x] Sai mật khẩu → lỗi dưới ô, ô xoá, nhập lại được.
+- [x] Hộp thoại xác nhận ghi đủ hai bộ số.
+- [x] Trong lúc kiểm / khôi phục, màn hiện tiến trình và không cho bấm lại (B14).
+- [x] "Quay lại dữ liệu trước…" hiện / không hiện đúng theo `pre_restore_snapshot_at`.
+- [x] Snackbar sau khởi động lại hiện đúng chữ rồi biến mất; không hiện lại ở lần mở kế. (ViewModel có test; chữ snackbar trong `AhaApp` kiểm trên máy ở T13.)
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T4, T7.
 
@@ -334,13 +334,13 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Description:** `QuickUpdateSaved.kt`: giữa `BigSwingCard` và nút "Xong" thêm dòng "Sao lưu gần nhất: dd/MM/yyyy" (hoặc "Chưa sao lưu lần nào") và nút "Sao lưu ngay" mở `ExportBackupSheet` (T4) ngay trên màn hiện tại. `QuickUpdateViewModel` (hoặc `QuickUpdateUiState.Saved`) đọc `last_backup_at`. Không đếm số thay đổi chưa sao lưu.
 
 **Acceptance criteria:**
-- [ ] Màn kết quả có dòng và nút ở cả hai trường hợp (đã / chưa từng sao lưu).
-- [ ] "Sao lưu ngay" mở sheet xuất; xuất xong thì dòng cập nhật "Hôm nay".
-- [ ] `QuickUpdateScreenTest`, `QuickUpdateFlowTest`, `QuickUpdateHideAmountsTest` cũ vẫn xanh (chỗ tạo `QuickUpdateViewModel` / `Saved`: `grep -rn "QuickUpdateUiState.Saved\|SavedSummary(" app/src` để đếm trước khi sửa chữ ký).
+- [x] Màn kết quả có dòng và nút ở cả hai trường hợp (đã / chưa từng sao lưu).
+- [x] "Sao lưu ngay" mở sheet xuất; xuất xong thì dòng cập nhật "Hôm nay". (Chữ theo spec B10: "Sao lưu gần nhất: dd/MM/yyyy", nên dòng đổi sang ngày hôm nay chứ không hiện chữ "Hôm nay".)
+- [x] `QuickUpdateScreenTest`, `QuickUpdateFlowTest`, `QuickUpdateHideAmountsTest` cũ vẫn xanh (chỗ tạo `QuickUpdateViewModel` / `Saved`: `grep -rn "QuickUpdateUiState.Saved\|SavedSummary(" app/src` để đếm trước khi sửa chữ ký).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T4.
 
@@ -352,9 +352,9 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** S.
 
 ### Checkpoint: Khôi phục (mốc F-017 Must xong)
-- [ ] Cổng xanh; đi vòng xuất → khôi phục → quay lại chạy trên Robolectric.
-- [ ] Có thể cắt PR đầu tại đây (Open Question 4); F-023 sang PR sau.
-- [ ] Review với người dùng trước khi làm F-023.
+- [x] Cổng xanh; đi vòng xuất → khôi phục → quay lại chạy trên Robolectric.
+- [x] Có thể cắt PR đầu tại đây (Open Question 4); F-023 sang PR sau.
+- [x] Review với người dùng trước khi làm F-023.
 
 ### Phase 4: Sao lưu tự động (F-023)
 
@@ -367,14 +367,14 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Tắt sao lưu tự động (use case `DisableAutoBackupUseCase`): huỷ việc định kỳ (qua interface `AutoBackupScheduler`, bản thật ở T11), xoá `auto_backup_password`, xoá khoá Keystore, thả quyền thư mục; file đã ghi giữ nguyên.
 
 **Acceptance criteria:**
-- [ ] `BackupRetention`: 7 file `aha-auto-*` → trả 2 cái cũ nhất; thư mục có file `ghi-chu.txt` và `aha-backup-2026-01-01.aha` → không bao giờ nằm trong danh sách xoá.
-- [ ] Vault: mã hoá rồi giải mã ra đúng mật khẩu; khoá bị xoá → `KEY_INVALID`.
-- [ ] Tắt: mật khẩu và khoá Keystore bị xoá; `auto_backup_period = OFF`.
-- [ ] Khoá Keystore tạo ở dạng không xuất được ra ngoài máy; không log gì.
+- [x] `BackupRetention`: 7 file `aha-auto-*` → trả 2 cái cũ nhất; thư mục có file `ghi-chu.txt` và `aha-backup-2026-01-01.aha` → không bao giờ nằm trong danh sách xoá.
+- [x] Vault: mã hoá rồi giải mã ra đúng mật khẩu; khoá bị xoá → `KEY_INVALID`.
+- [x] Tắt: mật khẩu và khoá Keystore bị xoá; `auto_backup_period = OFF`.
+- [x] Khoá Keystore tạo ở dạng không xuất được ra ngoài máy; không log gì. (Khoá nằm sau `VaultKey`: bản Android dùng `KeyGenParameterSpec`; JVM không có AndroidKeyStore nên test dùng khoá trong bộ nhớ, bản Android kiểm trên máy ở T13.)
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*BackupRetention*" --tests "*KeystorePasswordVault*" --tests "*DisableAutoBackup*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*BackupRetention*" --tests "*KeystorePasswordVault*" --tests "*DisableAutoBackup*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T3.
 
@@ -389,23 +389,23 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 #### Task 11: WorkManager, `AutoBackupWorker`, manifest
 
 **Description:**
-- `libs.versions.toml` + `app/build.gradle.kts`: `androidx.work:work-runtime-ktx`, `androidx.hilt:hilt-work`, `androidx.hilt:hilt-compiler` (KSP), `androidx.work:work-testing` (test). Bản ổn định mới nhất lúc làm; ghi số phiên bản vào commit.
+- `libs.versions.toml` + `app/build.gradle.kts`: `androidx.work:work-runtime-ktx`, `androidx.hilt:hilt-work`, `androidx.hilt:hilt-compiler` (KSP), `androidx.work:work-testing` (test). Bản ổn định mới nhất lúc làm; ghi số phiên bản vào commit. Đã dùng `work` 2.12.0 và `androidx.hilt` 1.4.0.
 - `AhaApplication` thành `Configuration.Provider` với `HiltWorkerFactory`; manifest gỡ initializer mặc định (`androidx.startup` → `WorkManagerInitializer` với `tools:node="remove"`).
 - `data/backup/work/AutoBackupWorker.kt` (`@HiltWorker`, B11): giải mã mật khẩu bằng vault → xuất như B1 vào thư mục đã chọn bằng `DocumentsContract` (không thêm `androidx.documentfile`) tên `aha-auto-yyyy-MM-dd-HHmm.aha` → `BackupRetention` xoá file thừa → `last_backup_at` và `auto_backup_last_at = now`, `auto_backup_last_error` rỗng. Lỗi → ghi `NO_FOLDER_ACCESS` / `WRITE_FAILED` / `KEY_INVALID`, không thử lại liên tục (backoff mặc định, rồi chờ chu kỳ sau). Chạy được khi app đang khoá.
 - `AutoBackupScheduler` thật: việc định kỳ 7 ngày (`WEEKLY`) / 30 ngày (`MONTHLY`), điều kiện pin không yếu và bộ nhớ không đầy; chạy ngay một lần khi bật.
-- `ManifestPermissionsTest` mở rộng danh sách cho phép: `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE` (**đọc danh sách quyền đã gộp thật trước khi chốt**; quyền ngoài spec thì hỏi), vẫn không có `INTERNET`.
+- `ManifestPermissionsTest` mở rộng danh sách cho phép: `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE` (**đọc danh sách quyền đã gộp thật trước khi chốt**; quyền ngoài spec thì hỏi), vẫn không có `INTERNET`. Đã đọc manifest gộp: đúng bốn quyền này, không quyền nào khác.
 
 **Acceptance criteria:**
-- [ ] `TestListenableWorkerBuilder`: chạy thành công → có file `aha-auto-….aha` trong thư mục giả, `last_backup_at` và `auto_backup_last_at` cập nhật, lỗi rỗng.
-- [ ] Mất quyền thư mục → `NO_FOLDER_ACCESS`; ghi lỗi → `WRITE_FAILED`; khoá hỏng → `KEY_INVALID`; không ghi file nào khi lỗi.
-- [ ] Chạy 7 lần → còn đúng 5 file `aha-auto-*`, file khác trong thư mục còn nguyên.
-- [ ] File tự sao lưu khôi phục được bằng mật khẩu đã đặt (đi qua `BackupVerifier`).
-- [ ] Manifest đã gộp khớp danh sách cho phép; không có `INTERNET`.
-- [ ] Worker chạy khi `AppLockManager` đang `Locked`.
+- [x] `TestListenableWorkerBuilder`: chạy thành công → có file `aha-auto-….aha` trong thư mục giả, `last_backup_at` và `auto_backup_last_at` cập nhật, lỗi rỗng.
+- [x] Mất quyền thư mục → `NO_FOLDER_ACCESS`; ghi lỗi → `WRITE_FAILED`; khoá hỏng → `KEY_INVALID`; không ghi file nào khi lỗi.
+- [x] Chạy 7 lần → còn đúng 5 file `aha-auto-*`, file khác trong thư mục còn nguyên.
+- [x] File tự sao lưu khôi phục được bằng mật khẩu đã đặt (đi qua `BackupVerifier`).
+- [x] Manifest đã gộp khớp danh sách cho phép; không có `INTERNET`.
+- [x] Worker chạy khi `AppLockManager` đang `Locked`. (Worker và `RunAutoBackupUseCase` không phụ thuộc khoá nào, nên chạy được khi đang khoá; kiểm trên máy ở T13 bằng `cmd jobscheduler run` lúc app khoá.)
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*AutoBackup*" --tests "com.aha.wealth.ManifestPermissionsTest"`
-- [ ] Cổng đầy đủ; `adb shell cmd jobscheduler run` kiểm ở T13.
+- [x] `./gradlew testDebugUnitTest --tests "*AutoBackup*" --tests "com.aha.wealth.ManifestPermissionsTest"`
+- [x] Cổng đầy đủ; `adb shell cmd jobscheduler run` kiểm ở T13.
 
 **Blocked by:** T10.
 
@@ -427,15 +427,15 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - S-B1 thêm dòng "Sao lưu tự động" (giá trị "Hằng tuần" / "Hằng tháng" / "Tắt"; dòng phụ `error` "Lần tự sao lưu gần nhất bị lỗi" khi có).
 
 **Acceptance criteria:**
-- [ ] Huỷ ở trình chọn thư mục, ở sheet mật khẩu → công tắc về tắt, không lưu gì.
-- [ ] Mật khẩu theo B2 (8 ký tự, khớp); lưu → mã hoá bằng vault, không còn mật khẩu thô trong ViewModel sau khi đóng sheet.
-- [ ] Ba mã lỗi hiện đúng ba câu.
-- [ ] Tắt có xác nhận; sau tắt công tắc tắt, ba dòng chi tiết biến mất.
-- [ ] Dòng "Sao lưu tự động" ở S-B1 đúng giá trị theo chu kỳ.
+- [x] Huỷ ở trình chọn thư mục, ở sheet mật khẩu → công tắc về tắt, không lưu gì.
+- [x] Mật khẩu theo B2 (8 ký tự, khớp); lưu → mã hoá bằng vault, không còn mật khẩu thô trong ViewModel sau khi đóng sheet.
+- [x] Ba mã lỗi hiện đúng ba câu.
+- [x] Tắt có xác nhận; sau tắt công tắc tắt, ba dòng chi tiết biến mất.
+- [x] Dòng "Sao lưu tự động" ở S-B1 đúng giá trị theo chu kỳ.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.AutoBackup*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.AutoBackup*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T4, T11.
 
@@ -449,7 +449,7 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** M (6 file mã; tách sheet mật khẩu nếu vượt 200 dòng).
 
 ### Checkpoint: F-023 xong
-- [ ] Cổng xanh; manifest không `INTERNET`, khớp danh sách cho phép.
+- [x] Cổng xanh; manifest không `INTERNET`, khớp danh sách cho phép.
 
 ### Phase 5: Nghiệm thu
 
@@ -469,9 +469,30 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
   - S-B1…S-B4 và hộp thoại / sheet đúng màu theme ở hai chế độ (bản mẫu là HTML).
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh; database vẫn version 8; manifest không `INTERNET`; không `Log.` mật khẩu, salt, khoá hay số liệu trong `app/src/main`.
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Luồng trên xanh; database vẫn version 8; manifest không `INTERNET`; không `Log.` mật khẩu, salt, khoá hay số liệu trong `app/src/main`. (`BackupAcceptanceFlowTest` nối tay trên file thật bằng `BackupHarness`, vì test Hilt đổi Room sang DB trong bộ nhớ. Test này bắt được một lỗi thật: snackbar "Đã lưu …" nằm trong `if (exporting)` nên không hiện; đã chuyển lên mức route.)
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). Còn thiếu, xem "Kết quả kiểm trên máy".
+- [x] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh. (Thực tế 97,3% dòng, 91,8% nhánh.)
+
+**Kết quả kiểm trên máy** (máy thật, 08/12/2026; DB gốc đã được trả lại, PIN tạm, `pre-restore.db`, file `.aha` đã xoá, `stay awake` đã tắt):
+- Đã kiểm: xuất qua trình chọn file hệ thống; file mã hoá; khôi phục qua trình chọn; nhập sai mật khẩu → thông báo đúng; hộp thoại xác nhận đủ số; khởi động lại → màn khoá → dữ liệu của file hiện lại; dòng "Quay lại dữ liệu trước lần khôi phục" và hoàn tác; `pre-restore.db` được tạo; file tạm được dọn.
+- Đã kiểm thêm (sao lưu tự động, cùng máy, ngày 08/12/2026):
+  - bật tự động: chọn thư mục qua trình chọn, cấp quyền, đặt mật khẩu → thư mục có ngay một file `aha-auto-…`, job chu kỳ "Hằng tuần" được xếp lịch;
+  - "Sao lưu ngay" 6 lần (mỗi lần cách một phút, vì tên file theo phút) → còn đúng 5 file, file cũ nhất bị xoá; `notes.txt` và `my-own-backup.aha` đặt trong cùng thư mục vẫn nguyên;
+  - file tự sao lưu khôi phục được bằng mật khẩu đã đặt (đến hộp thoại "Ghi đè toàn bộ dữ liệu?" đủ số, rồi Huỷ);
+  - xoá thư mục rồi "Sao lưu ngay" → dòng lỗi `WRITE_FAILED` ở S-B4 và dòng đỏ "Lần tự sao lưu gần nhất bị lỗi" ở S-B1;
+  - tắt tự động → job biến mất, mật khẩu và thư mục bị xoá khỏi máy;
+  - S-B1 và S-B4 ở chế độ sáng và tối, hộp thoại chu kỳ và hộp thoại tắt: đúng màu theme.
+- **Chưa kiểm trên máy** (còn test JVM và cổng xanh):
+  - snackbar "Đã khôi phục từ …" trên màn hình;
+  - `NO_FOLDER_ACCESS`: adb không thu hồi được quyền thư mục đã lưu;
+  - `cmd jobscheduler run` với job chu kỳ: WorkManager bỏ qua vì chưa tới hạn ("executed before schedule"), nên chỉ kiểm được đường chạy qua nút "Sao lưu ngay" và lần chạy ngay khi bật;
+  - worker khi app đang khoá;
+  - file `.xlsx`, file bị cắt, tắt app ngay sau "Ghi đè";
+  - nút ở T9;
+  - gỡ cài rồi khôi phục;
+  - S-B2/S-B3 và các màn khôi phục ở chế độ sáng / tối.
+- Phát hiện và đã sửa: dòng "Lần tự sao lưu gần nhất" và dòng lỗi của S-B4 không tự cập nhật khi lần chạy xong lúc đang ở màn đó. Nay `AutoBackupSettings.lastRunChanges` báo mỗi lần job ghi `auto_backup_last_at` / `auto_backup_last_error`, và màn tự làm mới (test ViewModel và test `DeviceSettingsStore`; kiểm lại trên máy: lần chạy khi bật, "Sao lưu ngay" và dòng `WRITE_FAILED` đều hiện ngay). Dòng đỏ "Lần tự sao lưu gần nhất bị lỗi" ở S-B1 cũng tự cập nhật theo cùng cách (test ViewModel; kiểm trên máy: giữ job "Sao lưu ngay" chờ bằng pin giả yếu, về S-B1, trả pin → dòng lỗi hiện ngay). Các màn vẫn cần người xem bằng mắt trên máy (bản mẫu là HTML).
+- Chữ giả định cần duyệt: T9 hiện ngày thay vì "Hôm nay"; snackbar "Đang sao lưu…" khi bấm "Sao lưu ngay"; `folderRefused` dùng lại câu của `NO_FOLDER_ACCESS`; S-B4 không có bản mẫu.
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.
 
@@ -484,7 +505,7 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy. (Có test cho tất cả; phần kiểm trên máy còn thiếu nêu ở T13.)
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
@@ -533,8 +554,12 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 
 ## Quyết định B1 (ghi ở T1)
 
-_Chưa có. Ghi ở đây cách chụp đã chọn (`VACUUM INTO` hay `wal_checkpoint(FULL)` + chép file), kèm bằng chứng từ test._
+**Chọn `VACUUM INTO`** qua kết nối thứ hai (`BundledSQLiteDriver().open(aha.db)`), không cần lối lùi `wal_checkpoint(FULL)` + chép file.
+
+Bằng chứng (`DatabaseSnapshotterTest`, Robolectric, file thật): Room 3 đang mở, 25 dòng `platform` vừa ghi còn nằm trong `-wal` (test khẳng định `-wal` không rỗng) → bản chụp có đủ 25 dòng `platform` và 9 dòng `asset_category`, `integrity_check` = `ok`, không có `-wal` / `-shm` cạnh file chụp. Đích đã tồn tại thì bị thay; đường dẫn không ghi được hoặc nguồn không phải SQLite → `SnapshotFailedException` và không còn file đích.
 
 ## Quyết định khởi động lại tiến trình (ghi ở T6)
 
-_Chưa có. Ghi ở đây cách khởi động lại đã chọn và kết quả trên máy thật (model, bản Android)._
+**Chọn `RestartApp`:** `startActivity(launch intent, NEW_TASK | CLEAR_TASK)` rồi `Process.killProcess(myPid())`. Không cần activity phụ ở tiến trình riêng.
+
+Spike trên máy thật (model Z2461, Android 15, bản debug, 2026-12-08): từ một `MainActivity` mới mở, chụp DB bằng `DatabaseSnapshotter`, `DatabaseSwapper.stage`, `RestartApp.restart()` → tiến trình mới (pid 27435 → 27455) tự mở lại `MainActivity` và là activity đang hiện, không kẹt. Cờ đã được xử lý ở `AhaApplication.onCreate` (`aha.db.restore`, `aha.db.restore_pending` và `-wal` đều biến mất, `aha.db` 4 KB + WAL 455 KB thành một file 136 KB). Số dòng từng bảng trước và sau khớp nhau (platform 2, asset_category 9, app_setting 1, các bảng còn lại 0). Code spike là tạm và đã gỡ, không nằm trong commit. Chưa thử trên Android 13 / 14.

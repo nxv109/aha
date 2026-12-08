@@ -50,9 +50,11 @@ import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.domain.lock.AutoLock
+import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.lock.findActivity
 import com.aha.wealth.presentation.platform.list.GroupedRow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 @Composable
 fun SettingsRoute(
@@ -60,11 +62,13 @@ fun SettingsRoute(
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenChangePin: () -> Unit,
+    onOpenBackup: () -> Unit,
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val security by viewModel.security.collectAsStateWithLifecycle()
+    val lastBackupDate by viewModel.lastBackupDate.collectAsStateWithLifecycle()
     val activity = LocalContext.current.findActivity() as? FragmentActivity
     // The sensor may have changed while another screen was in front (a fingerprint enrolled in Android).
     LifecycleResumeEffect(Unit) {
@@ -87,6 +91,8 @@ fun SettingsRoute(
         onOpenStaleThresholds = onOpenStaleThresholds,
         onOpenCategories = onOpenCategories,
         onOpenChangePin = onOpenChangePin,
+        onOpenBackup = onOpenBackup,
+        lastBackupDate = lastBackupDate,
         pinChanged = pinChanged,
         onPinChangedShown = onPinChangedShown,
         onHideAmounts = viewModel::setHideAmounts,
@@ -110,6 +116,8 @@ fun SettingsScreen(
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenChangePin: () -> Unit,
+    onOpenBackup: () -> Unit,
+    lastBackupDate: LocalDate?,
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
     onHideAmounts: (Boolean) -> Unit,
@@ -162,8 +170,15 @@ fun SettingsScreen(
             }
             SecuritySection(security, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
             Section(stringResource(R.string.settings_section_data)) {
-                GroupedRow(0, 2) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
-                GroupedRow(1, 2) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
+                GroupedRow(0, 3) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
+                GroupedRow(1, 3) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
+                GroupedRow(2, 3) {
+                    NavRow(
+                        label = stringResource(R.string.backup_title),
+                        onClick = onOpenBackup,
+                        supporting = backupSupporting(lastBackupDate),
+                    )
+                }
             }
             Section(stringResource(R.string.settings_section_about)) {
                 GroupedRow(0, 2) { InfoRow(stringResource(R.string.settings_version), versionName) }
@@ -220,6 +235,14 @@ private fun SecuritySection(
         }
     }
 }
+
+@Composable
+private fun backupSupporting(lastBackupDate: LocalDate?): String =
+    if (lastBackupDate == null) {
+        stringResource(R.string.backup_never)
+    } else {
+        stringResource(R.string.settings_backup_last, AssetFormat.date(lastBackupDate))
+    }
 
 @Composable
 private fun Footer() {

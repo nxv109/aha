@@ -3,6 +3,7 @@
 | Revision | Date | Change |
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1, F-017, F-023, luồng §4.6, NFR Data / Security), PRD (FR-09, NFR-01, §9.2), bản mẫu `Settings.dc.html` (+ `SettingsBackup`, `SettingsExport`, `SettingsRestore`, `SettingsRestoreInvalid`) và vòng hỏi đáp đợt A (B1–B8, chủ sản phẩm chấp nhận cả 8 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm các điểm tự điền |
+| 2 | 2026-12-08 | Thêm khoá `restore_notice` vào bảng khoá của `DeviceSettingsStore` (plan Open Questions 3, chốt khi làm T7). Các khoá sao lưu nằm trong interface `BackupSettings`, cùng file `aha_device` với `DeviceSettings` |
 
 ## Objective
 
@@ -41,6 +42,7 @@ Thêm vào `DeviceSettingsStore`:
 |---|---|---|
 | `last_backup_at` | Long (epoch ms) | Lần xuất file (tay hoặc tự động) thành công gần nhất |
 | `pre_restore_snapshot_at` | Long (epoch ms) | Lúc tạo bản tự lưu trước khi khôi phục; 0 là không có |
+| `restore_notice` | String | Lời nhắn hiện một lần sau lần khởi động kế tiếp (B7, B8): `restored:{tên file}` hoặc `undone`; xoá khi đã hiện |
 | `auto_backup_tree_uri` | String | URI thư mục đã chọn (quyền đã `takePersistableUriPermission`) |
 | `auto_backup_period` | String | `OFF` (mặc định) · `WEEKLY` · `MONTHLY` |
 | `auto_backup_password` | String (Base64) | Mật khẩu sao lưu tự động, mã hoá AES-GCM bằng khoá `aha_auto_backup` trong Android Keystore (không xuất được khỏi máy) |
