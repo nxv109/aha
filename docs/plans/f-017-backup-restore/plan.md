@@ -367,14 +367,14 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Tắt sao lưu tự động (use case `DisableAutoBackupUseCase`): huỷ việc định kỳ (qua interface `AutoBackupScheduler`, bản thật ở T11), xoá `auto_backup_password`, xoá khoá Keystore, thả quyền thư mục; file đã ghi giữ nguyên.
 
 **Acceptance criteria:**
-- [ ] `BackupRetention`: 7 file `aha-auto-*` → trả 2 cái cũ nhất; thư mục có file `ghi-chu.txt` và `aha-backup-2026-01-01.aha` → không bao giờ nằm trong danh sách xoá.
-- [ ] Vault: mã hoá rồi giải mã ra đúng mật khẩu; khoá bị xoá → `KEY_INVALID`.
-- [ ] Tắt: mật khẩu và khoá Keystore bị xoá; `auto_backup_period = OFF`.
-- [ ] Khoá Keystore tạo ở dạng không xuất được ra ngoài máy; không log gì.
+- [x] `BackupRetention`: 7 file `aha-auto-*` → trả 2 cái cũ nhất; thư mục có file `ghi-chu.txt` và `aha-backup-2026-01-01.aha` → không bao giờ nằm trong danh sách xoá.
+- [x] Vault: mã hoá rồi giải mã ra đúng mật khẩu; khoá bị xoá → `KEY_INVALID`.
+- [x] Tắt: mật khẩu và khoá Keystore bị xoá; `auto_backup_period = OFF`.
+- [x] Khoá Keystore tạo ở dạng không xuất được ra ngoài máy; không log gì. (Khoá nằm sau `VaultKey`: bản Android dùng `KeyGenParameterSpec`; JVM không có AndroidKeyStore nên test dùng khoá trong bộ nhớ, bản Android kiểm trên máy ở T13.)
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*BackupRetention*" --tests "*KeystorePasswordVault*" --tests "*DisableAutoBackup*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*BackupRetention*" --tests "*KeystorePasswordVault*" --tests "*DisableAutoBackup*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T3.
 

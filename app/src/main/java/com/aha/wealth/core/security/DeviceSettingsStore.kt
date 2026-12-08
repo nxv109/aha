@@ -2,6 +2,9 @@ package com.aha.wealth.core.security
 
 import android.content.Context
 import android.util.Base64
+import com.aha.wealth.domain.backup.AutoBackupError
+import com.aha.wealth.domain.backup.AutoBackupPeriod
+import com.aha.wealth.domain.backup.AutoBackupSettings
 import com.aha.wealth.domain.backup.BackupSettings
 import com.aha.wealth.domain.backup.RestoreNotice
 import com.aha.wealth.domain.lock.AutoLock
@@ -20,7 +23,8 @@ import javax.inject.Singleton
 class DeviceSettingsStore @Inject constructor(
     @ApplicationContext context: Context,
 ) : DeviceSettings,
-    BackupSettings {
+    BackupSettings,
+    AutoBackupSettings {
     private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     override var pin: PinRecord?
@@ -147,6 +151,50 @@ class DeviceSettingsStore @Inject constructor(
                 }.commit()
         }
 
+    override var treeUri: String?
+        get() = prefs.getString(AUTO_BACKUP_TREE_URI, null)
+        set(value) = putOrRemove(AUTO_BACKUP_TREE_URI, value)
+
+    override var period: AutoBackupPeriod
+        get() =
+            prefs.getString(AUTO_BACKUP_PERIOD, null)?.let { name ->
+                AutoBackupPeriod.entries.firstOrNull {
+                    it.name ==
+                        name
+                }
+            }
+                ?: AutoBackupPeriod.OFF
+        set(value) = putOrRemove(AUTO_BACKUP_PERIOD, value.name)
+
+    override var sealedPassword: String?
+        get() = prefs.getString(AUTO_BACKUP_PASSWORD, null)
+        set(value) = putOrRemove(AUTO_BACKUP_PASSWORD, value)
+
+    override var lastAt: Long
+        get() = prefs.getLong(AUTO_BACKUP_LAST_AT, 0)
+        set(value) =
+            prefs
+                .edit()
+                .putLong(AUTO_BACKUP_LAST_AT, value)
+                .commit()
+                .let {}
+
+    override var lastError: AutoBackupError?
+        get() =
+            prefs.getString(AUTO_BACKUP_LAST_ERROR, null)?.let { name ->
+                AutoBackupError.entries.firstOrNull { it.name == name }
+            }
+        set(value) = putOrRemove(AUTO_BACKUP_LAST_ERROR, value?.name)
+
+    private fun putOrRemove(
+        key: String,
+        value: String?,
+    ) {
+        val edit = prefs.edit()
+        if (value == null) edit.remove(key) else edit.putString(key, value)
+        edit.commit()
+    }
+
     private fun encode(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
     private fun decode(text: String) = Base64.decode(text, Base64.NO_WRAP)
@@ -163,6 +211,11 @@ class DeviceSettingsStore @Inject constructor(
         const val LOCK_SETUP_AT = "lock_setup_at"
         const val LAST_BACKUP_AT = "last_backup_at"
         const val PRE_RESTORE_SNAPSHOT_AT = "pre_restore_snapshot_at"
+        const val AUTO_BACKUP_TREE_URI = "auto_backup_tree_uri"
+        const val AUTO_BACKUP_PERIOD = "auto_backup_period"
+        const val AUTO_BACKUP_PASSWORD = "auto_backup_password"
+        const val AUTO_BACKUP_LAST_AT = "auto_backup_last_at"
+        const val AUTO_BACKUP_LAST_ERROR = "auto_backup_last_error"
         const val RESTORE_NOTICE = "restore_notice"
         const val NOTICE_UNDONE = "undone"
         const val NOTICE_RESTORED = "restored:"

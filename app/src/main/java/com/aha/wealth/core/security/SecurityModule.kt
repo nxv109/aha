@@ -1,5 +1,6 @@
 package com.aha.wealth.core.security
 
+import com.aha.wealth.domain.backup.AutoBackupSettings
 import com.aha.wealth.domain.backup.BackupSettings
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.PinHasher
@@ -16,6 +17,9 @@ abstract class SecurityModule {
 
     @Binds
     abstract fun bindBackupSettings(store: DeviceSettingsStore): BackupSettings
+
+    @Binds
+    abstract fun bindAutoBackupSettings(store: DeviceSettingsStore): AutoBackupSettings
 
     @Binds
     abstract fun bindPinHasher(hasher: Pbkdf2PinHasher): PinHasher

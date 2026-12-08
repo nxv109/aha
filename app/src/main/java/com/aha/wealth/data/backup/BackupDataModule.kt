@@ -4,7 +4,9 @@ import android.content.Context
 import com.aha.wealth.core.database.AHA_DATABASE_NAME
 import com.aha.wealth.core.database.AHA_DATABASE_VERSION
 import com.aha.wealth.domain.backup.AppRestarter
+import com.aha.wealth.domain.backup.BackupFolder
 import com.aha.wealth.domain.backup.BackupStorage
+import com.aha.wealth.domain.backup.PasswordVault
 import com.aha.wealth.domain.backup.SchemaVersionProvider
 import dagger.Binds
 import dagger.Module
@@ -18,6 +20,15 @@ import dagger.hilt.components.SingletonComponent
 abstract class BackupDataModule {
     @Binds
     abstract fun bindBackupStorage(storage: DocumentStorage): BackupStorage
+
+    @Binds
+    abstract fun bindBackupFolder(folder: DocumentFolder): BackupFolder
+
+    @Binds
+    abstract fun bindPasswordVault(vault: KeystorePasswordVault): PasswordVault
+
+    @Binds
+    abstract fun bindVaultKey(key: AndroidKeystoreKey): VaultKey
 
     @Binds
     abstract fun bindAppRestarter(restarter: RestartApp): AppRestarter
