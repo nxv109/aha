@@ -1,6 +1,9 @@
 package com.aha.wealth.presentation.asset.list
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -10,11 +13,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import com.aha.wealth.domain.asset.AssetOverview
 import com.aha.wealth.domain.asset.filter.AssetFilter
 import com.aha.wealth.domain.asset.filter.AssetQuery
 import com.aha.wealth.domain.asset.filter.AssetSearchResult
+import com.aha.wealth.domain.asset.filter.AssetSort
 import com.aha.wealth.domain.asset.filter.FilterOptions
 import com.aha.wealth.domain.asset.filter.FilterSampleData
 import com.aha.wealth.domain.asset.filter.StatusFilter
@@ -177,5 +182,43 @@ class AssetListSearchScreenTest {
         composeRule.onNodeWithText("Chưa có tài sản nào").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Tìm tài sản").assertDoesNotExist()
         composeRule.onNodeWithText("Lọc").assertDoesNotExist()
+    }
+
+    @Test
+    fun theFilterButtonIsAsTallAsTheSearchField() {
+        show(stateOf(AssetQuery(sort = AssetSort.NAME)))
+
+        val field = composeRule.onNode(hasSetTextAction()).getUnclippedBoundsInRoot()
+        val button =
+            composeRule
+                .onNodeWithContentDescription(
+                    "Lọc và sắp xếp",
+                    substring = true,
+                ).getUnclippedBoundsInRoot()
+
+        assertEquals(field.bottom - field.top, button.bottom - button.top)
+    }
+
+    @Test
+    fun searchOnTheKeyboardLetsGoOfTheField() {
+        show(stateOf())
+        val field = composeRule.onNode(hasSetTextAction())
+        field.performClick().assertIsFocused()
+
+        field.performImeAction()
+
+        field.assertIsNotFocused()
+    }
+
+    @Test
+    fun openingTheFiltersLetsGoOfTheField() {
+        show(stateOf())
+        val field = composeRule.onNode(hasSetTextAction())
+        field.performClick().assertIsFocused()
+
+        composeRule.onNodeWithContentDescription("Lọc và sắp xếp", substring = true).performClick()
+
+        field.assertIsNotFocused()
+        assertEquals(listOf("filters"), calls)
     }
 }

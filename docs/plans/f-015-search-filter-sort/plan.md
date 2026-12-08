@@ -282,6 +282,17 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
 
 **Estimated scope:** S.
 
+#### Sửa giao diện sau khi kiểm trên máy
+
+- [x] Nút "Lọc" cao bằng ô tìm (`AhaSize.inputHeight`).
+- [x] Ô tìm bỏ focus khi bấm "Tìm" trên bàn phím, khi đóng bàn phím bằng nút quay lại, và khi mở sheet, nên viền đậm không còn đọng lại.
+- [x] "Lọc · {N}" tô màu chính như bản mẫu; "Lọc" giữ viền.
+
+- Ghi chú:
+  - Ô tìm hẹp lại khi nút thành "Lọc · {N}": bản mẫu cũng vậy (`flex: none`), nên giữ.
+  - Ô tìm vẫn bo `AhaRadius.input` theo spec, dù bản mẫu bo tròn hết.
+  - Đã kiểm trên máy, sáng và tối; test: `AssetListSearchScreenTest` (chiều cao, hai ca bỏ focus). Màu của nút chỉ kiểm bằng mắt.
+
 ### Checkpoint: Xong
 - [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
 - [ ] Người dùng duyệt trước khi mở PR.

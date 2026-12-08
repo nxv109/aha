@@ -1,9 +1,13 @@
 package com.aha.wealth.presentation.asset.list
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,9 +23,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -29,9 +34,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
+import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 
 /** S4 of F-015: the search field (F2, F3) and the "Lọc" button with the number of sheet choices in use (F10). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AssetSearchBar(
     text: String,
@@ -39,7 +46,11 @@ internal fun AssetSearchBar(
     filterCount: Int,
     onOpenFilters: () -> Unit,
 ) {
-    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    // Closing the keyboard with Back leaves the field focused; let go of it too, so its outline stops showing.
+    val imeVisible = WindowInsets.isImeVisible
+    LaunchedEffect(imeVisible) { if (!imeVisible) focusManager.clearFocus() }
+    val active = filterCount > 0
     val label = stringResource(R.string.asset_search_label)
     val filterDescription = stringResource(R.string.asset_filter_description, filterCount)
     Row(
@@ -66,11 +77,17 @@ internal fun AssetSearchBar(
             singleLine = true,
             shape = RoundedCornerShape(AhaRadius.input),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         )
+        // As tall as the field beside it; filled once a sheet choice is in use, as in the prototype.
         OutlinedButton(
-            onClick = onOpenFilters,
-            modifier = Modifier.semantics { contentDescription = filterDescription },
+            onClick = {
+                focusManager.clearFocus()
+                onOpenFilters()
+            },
+            modifier = Modifier.height(AhaSize.inputHeight).semantics { contentDescription = filterDescription },
+            colors = if (active) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(),
+            border = if (active) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
         ) {
             Icon(
                 painterResource(R.drawable.ic_filter_list),
@@ -79,7 +96,7 @@ internal fun AssetSearchBar(
             )
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
             Text(
-                if (filterCount == 0) {
+                if (!active) {
                     stringResource(R.string.asset_filter_button)
                 } else {
                     stringResource(R.string.asset_filter_button_count, filterCount)
