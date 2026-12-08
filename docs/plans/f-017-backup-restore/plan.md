@@ -184,14 +184,14 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - `data/backup/RoomBackupCounter.kt` (mới): đếm dòng từng bảng cho S-B1 và hộp thoại B4.
 
 **Acceptance criteria:**
-- [ ] B2 ở biên: 7 ký tự → lỗi "ít nhất 8"; 8 → hợp lệ; hai lần khác nhau → lỗi "không khớp".
-- [ ] Ghi thành công → `last_backup_at = now`; ghi lỗi → `last_backup_at` không đổi, file tạm xoá.
-- [ ] File ghi ra mở được bằng `BackupFileFormat` + mật khẩu đã dùng; không ghi mật khẩu ở bất kỳ đâu (kiểm store và log).
-- [ ] `BackupCounts` đếm đúng trên bộ mẫu đủ mọi bảng.
+- [x] B2 ở biên: 7 ký tự → lỗi "ít nhất 8"; 8 → hợp lệ; hai lần khác nhau → lỗi "không khớp".
+- [x] Ghi thành công → `last_backup_at = now`; ghi lỗi → `last_backup_at` không đổi, file tạm xoá.
+- [x] File ghi ra mở được bằng `BackupFileFormat` + mật khẩu đã dùng; không ghi mật khẩu ở bất kỳ đâu (kiểm store và log).
+- [x] `BackupCounts` đếm đúng trên bộ mẫu đủ mọi bảng.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.backup.*" --tests "com.aha.wealth.data.backup.*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.backup.*" --tests "com.aha.wealth.data.backup.*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T1, T2, F-018 T2.
 

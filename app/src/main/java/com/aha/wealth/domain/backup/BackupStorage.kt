@@ -1,0 +1,13 @@
+package com.aha.wealth.domain.backup
+
+import java.io.IOException
+import java.io.OutputStream
+
+/** The only door from the backup use cases to the file system the user picked. Implemented over SAF on Android. */
+interface BackupStorage {
+    /** Opens [destination], gives [block] its stream, then closes it. Throws [IOException] when it cannot be written. */
+    fun write(
+        destination: BackupDestination,
+        block: (OutputStream) -> Unit,
+    )
+}

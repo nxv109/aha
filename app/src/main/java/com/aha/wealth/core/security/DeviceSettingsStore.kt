@@ -2,6 +2,7 @@ package com.aha.wealth.core.security
 
 import android.content.Context
 import android.util.Base64
+import com.aha.wealth.domain.backup.BackupSettings
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.PinRecord
@@ -17,7 +18,8 @@ import javax.inject.Singleton
 @Singleton
 class DeviceSettingsStore @Inject constructor(
     @ApplicationContext context: Context,
-) : DeviceSettings {
+) : DeviceSettings,
+    BackupSettings {
     private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     override var pin: PinRecord?
@@ -87,6 +89,15 @@ class DeviceSettingsStore @Inject constructor(
                 .commit()
                 .let {}
 
+    override var lastBackupAt: Long
+        get() = prefs.getLong(LAST_BACKUP_AT, 0)
+        set(value) =
+            prefs
+                .edit()
+                .putLong(LAST_BACKUP_AT, value)
+                .commit()
+                .let {}
+
     private fun encode(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
     private fun decode(text: String) = Base64.decode(text, Base64.NO_WRAP)
@@ -101,5 +112,6 @@ class DeviceSettingsStore @Inject constructor(
         const val FAILED_ATTEMPTS = "failed_attempts"
         const val LOCKOUT_UNTIL = "lockout_until"
         const val LOCK_SETUP_AT = "lock_setup_at"
+        const val LAST_BACKUP_AT = "last_backup_at"
     }
 }
