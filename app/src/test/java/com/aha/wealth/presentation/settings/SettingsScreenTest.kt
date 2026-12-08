@@ -25,6 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
@@ -37,6 +38,7 @@ class SettingsScreenTest {
     private fun show(
         visibility: AmountVisibility = AmountVisibility.VISIBLE,
         pinChanged: Boolean = false,
+        lastBackupDate: LocalDate? = null,
         security: SecuritySettings =
             SecuritySettings(FingerprintRow.Hidden, fingerprintOn = false, AutoLock.ONE_MINUTE),
     ) {
@@ -50,6 +52,8 @@ class SettingsScreenTest {
                         onOpenStaleThresholds = { calls += "thresholds" },
                         onOpenCategories = { calls += "categories" },
                         onOpenChangePin = { calls += "change-pin" },
+                        onOpenBackup = { calls += "backup" },
+                        lastBackupDate = lastBackupDate,
                         pinChanged = pinChanged,
                         onPinChangedShown = { calls += "pin-changed-shown" },
                         security = security,
@@ -83,6 +87,7 @@ class SettingsScreenTest {
                 "Dữ liệu",
                 "Ngưỡng số liệu cũ",
                 "Nhóm tài sản",
+                "Sao lưu và khôi phục",
                 "Giới thiệu",
                 "Phiên bản",
                 "Cấu trúc dữ liệu",
@@ -100,7 +105,7 @@ class SettingsScreenTest {
     fun noRowOfAFeatureThatIsNotThereYet() {
         show()
 
-        listOf("Nhắc nhở", "Sao lưu").forEach {
+        listOf("Nhắc nhở").forEach {
             composeRule.onNodeWithText(it, substring = true).assertDoesNotExist()
         }
     }
@@ -114,6 +119,23 @@ class SettingsScreenTest {
         composeRule.onNodeWithContentDescription("Quay lại").performClick()
 
         assertEquals(listOf("thresholds", "categories", "back"), calls)
+    }
+
+    @Test
+    fun theBackupRowShowsTheLastBackupDateAndOpensTheBackupScreen() {
+        show(lastBackupDate = LocalDate.of(2026, 12, 8))
+
+        composeRule.onNode(hasText("Sao lưu và khôi phục") and hasText("Lần gần nhất 08/12/2026")).assertIsDisplayed()
+        composeRule.onNode(hasClickAction() and hasText("Sao lưu và khôi phục")).performClick()
+
+        assertEquals(listOf("backup"), calls)
+    }
+
+    @Test
+    fun theBackupRowSaysSoWhenThereWasNoBackupYet() {
+        show(lastBackupDate = null)
+
+        composeRule.onNode(hasText("Sao lưu và khôi phục") and hasText("Chưa sao lưu lần nào")).assertIsDisplayed()
     }
 
     @Test

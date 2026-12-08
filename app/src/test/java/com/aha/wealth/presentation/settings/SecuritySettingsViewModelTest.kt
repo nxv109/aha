@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.settings
 import androidx.fragment.app.FragmentActivity
 import com.aha.wealth.core.security.BiometricResult
 import com.aha.wealth.core.security.BiometricStatus
+import com.aha.wealth.domain.backup.InMemoryBackupSettings
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.lock.InMemoryDeviceSettings
@@ -19,6 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import java.time.ZoneOffset
 
 /** F-018 L5 and L9 as Settings rows: "Mở bằng vân tay" in its three states, and "Tự khoá sau". */
 @RunWith(RobolectricTestRunner::class)
@@ -30,10 +32,18 @@ class SecuritySettingsViewModelTest {
     private val sensor = FakeBiometricAvailability()
     private val prompt = FakeSystemBiometricPrompt()
     private val guard = ExternalFlowGuard()
+    private val backup = InMemoryBackupSettings()
     private val activity = Robolectric.buildActivity(FragmentActivity::class.java).create().get()
 
     private fun newViewModel() =
-        SettingsViewModel(InMemoryAppSettingsRepository(), device, sensor, BiometricPromptLauncher(prompt, guard))
+        SettingsViewModel(
+            InMemoryAppSettingsRepository(),
+            device,
+            sensor,
+            BiometricPromptLauncher(prompt, guard),
+            backup,
+            ZoneOffset.UTC,
+        )
 
     private val SettingsViewModel.state get() = security.value
 

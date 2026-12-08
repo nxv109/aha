@@ -43,11 +43,13 @@ internal fun Section(
 internal fun NavRow(
     label: String,
     onClick: () -> Unit,
+    supporting: String? = null,
 ) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         headlineContent = { Text(label) },
+        supportingContent = supporting?.let { { Text(it) } },
         trailingContent = {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,

@@ -119,6 +119,18 @@
     <string name="settings_database_value">v%1$d</string>
     <string name="settings_footer_lead">Dữ liệu chỉ nằm trên máy này.</string>
     <string name="settings_footer_rest">Aha dùng được khi không có mạng và không gửi số liệu của bạn đi đâu.</string>
+    <string name="backup_title">Sao lưu và khôi phục</string>
+    <string name="settings_backup_last">Lần gần nhất %1$s</string>
+    <string name="backup_never">Chưa sao lưu lần nào</string>
+    <string name="backup_last_label">Sao lưu gần nhất</string>
+    <string name="backup_today">Hôm nay</string>
+    <string name="backup_days_ago">%1$d ngày trước</string>
+    <string name="backup_warning">File sao lưu chứa toàn bộ tài sản, mốc định giá và giao dịch của bạn. Cất file ở nơi chỉ bạn truy cập được, và nhớ mật khẩu: quên mật khẩu thì không mở được file.</string>
+    <string name="backup_export_row">Xuất file sao lưu</string>
+    <string name="backup_summary">%1$d tài sản · %2$d nền tảng · %3$d mốc định giá</string>
+    <string name="backup_summary_transactions">" · %1$d giao dịch"</string>
+    <string name="backup_summary_goals">" · %1$d mục tiêu"</string>
+    <string name="backup_footer">File .aha được mã hoá bằng mật khẩu bạn đặt. Aha kiểm tra phiên bản và tính toàn vẹn trước khi khôi phục.</string>
     <string name="stale_thresholds_title">Ngưỡng số liệu cũ</string>
     <string name="stale_thresholds_intro">Tài sản chưa có mốc định giá mới quá số ngày này sẽ được đánh dấu số liệu cũ.</string>
     <string name="stale_threshold_days" tools:ignore="PluralsCandidate">%1$d ngày</string>
