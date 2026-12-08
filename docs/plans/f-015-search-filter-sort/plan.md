@@ -266,8 +266,13 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
   - chế độ sáng và tối.
 
 **Acceptance criteria:**
-- [ ] Mọi Success Criteria của spec có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Database vẫn version 8; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Mọi Success Criteria của spec có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
+- [x] Database vẫn version 8; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh (97,6% dòng, 92,3% nhánh).
+
+- Ghi chú:
+  - `AssetSearchFlowTest` có năm ca: sheet nối với danh sách, "Đặt lại" / "Đóng bộ lọc", "tiet kiem" qua S7 rồi quay lại, S0 → "Tổng tài sản" giữ bộ lọc (F11), tạo lại activity.
+  - `recreate()` giữ nguyên ViewModel, nên trường hợp tiến trình bị dừng do `AssetListViewModelTest` phủ (ViewModel mới đọc cùng `SavedStateHandle`).
+  - Kiểm trên máy (Android 15, 08/12/2026, dữ liệu mẫu của spec, sáng và tối): gõ không dấu "tiet kiem" → hai sổ; "dao han" → sổ 12 tháng; "xyz" → không có kết quả, nút xoá đưa về đủ; sheet: TCBS → "Xem 2 tài sản", "Lọc · 1"; "Đã ngừng theo dõi" → "Vàng nhẫn", chip "Tất cả" + "Vàng"; "Quỹ khẩn cấp" → 1; "Đặt lại"; xoay màn, S7, S0 → tổng tài sản đều giữ; dừng hẳn app rồi mở lại → mặc định. Dữ liệu app trên máy đã trả lại như trước.
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.
 
@@ -278,7 +283,7 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
