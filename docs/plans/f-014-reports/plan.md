@@ -2,7 +2,7 @@
 
 **Trạng thái:** Đã duyệt 2026-12-07, chọn theo đề xuất ở cả 3 Open Questions.
 
-Spec: [`docs/specs/f-014-reports/spec.md`](../../specs/f-014-reports/spec.md) (rev 1, đã duyệt 2026-12-06) · Spec liên quan: [`f-013`](../../specs/f-013-transactions/spec.md) (T5, H-S1), [`f-002`](../../specs/f-002-asset-management/spec.md) (S7, giá trị hiện tại A8), [`f-009`](../../specs/f-009-hide-amounts/spec.md) (ẩn số tiền) · Plan trước: [`f-013`](../f-013-transactions/plan.md)
+Spec: [`docs/specs/f-014-reports/spec.md`](../../specs/f-014-reports/spec.md) (rev 2, đã duyệt 2026-12-06, màu rút sửa 2026-12-08) · Spec liên quan: [`f-013`](../../specs/f-013-transactions/spec.md) (T5, H-S1), [`f-002`](../../specs/f-002-asset-management/spec.md) (S7, giá trị hiện tại A8), [`f-009`](../../specs/f-009-hide-amounts/spec.md) (ẩn số tiền) · Plan trước: [`f-013`](../f-013-transactions/plan.md)
 
 ## Overview
 
@@ -228,7 +228,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 **Estimated scope:** M.
 
 **Ghi chú khi làm (2026-12-07):**
-- Ba số xếp ba cột như bản mẫu: nhãn `bodySmall` ở trên, số `titleSmall` đậm ở dưới. Màu số nạp `primary`, rút `secondary` (theo tự điền 5 của spec), ròng `onSurface`.
+- Ba số xếp ba cột như bản mẫu: nhãn `bodySmall` ở trên, số `titleSmall` đậm ở dưới. Màu số nạp `primary`, rút `accentText` (theo tự điền 5 của spec, sửa 2026-12-08), ròng `onSurface`.
 - Dấu theo `rememberSignedMoney()` (`SignedMoney.kt`): "+x", "−x", bằng 0 thì "0 ₫". Khi ẩn số tiền chỉ còn "•••••• ₫", **không dấu**, đúng tiêu chí "Nạp vào •••••• ₫" của spec (plan ghi nhầm "+•••••• ₫").
 - Kỳ nằm trong `CashFlowReport.period`; nút chọn kỳ đổi khi báo cáo mới tới. `ReportsRoute` đặt trong `ReportsSection.kt`.
 - Cổng xanh: 1159 test, line 98,8%, branch 92,3%, lint 7.
@@ -238,7 +238,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 **Description:**
 - `CashFlowChartModel` thuần: mỗi tháng một cột, phần nạp lên trên và phần rút xuống dưới trục, tỉ lệ 0..1 theo giá trị lớn nhất (nạp hoặc rút) của kỳ. Kỳ toàn 0 thì mọi cột bằng 0.
 - `CashFlowChart.kt`:
-  - `Canvas`; nạp màu `colorScheme.primary`, rút màu `colorScheme.secondary`.
+  - `Canvas`; nạp màu `colorScheme.primary`, rút màu `colorScheme.tertiary` (sửa 2026-12-08).
   - Nhãn "MM" dưới trục, tháng 1 ghi "01/27".
   - Chú thích "Nạp vào (trên trục)" / "Rút ra (dưới trục)". Không bấm được.
   - Mô tả cho trình đọc màn hình: "Dòng tiền {6 / 12} tháng: nạp {x}, rút {y}, ròng {z}"; ẩn số tiền thì chỉ "Dòng tiền {6 / 12} tháng".
@@ -391,7 +391,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 **Acceptance criteria:**
 - [x] Luồng trên xanh; database vẫn version 8; không thêm `Log.` nào trong `app/src/main`.
 - [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Trên máy: đúng màu theme ở hai chế độ.
+- [x] Trên máy: đúng màu theme ở hai chế độ.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy.
 
@@ -411,7 +411,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - Cổng: 1181 test, line 98,8%, branch 92,3%, lint 8.
 - Kiểm trên máy (2026-12-08, sáng và tối, bộ mẫu của spec cộng một tài sản vàng lỗ): nút chuyển, dòng lưu ý, hai trạng thái trống, "6 tháng" / "12 tháng", từng tháng, mở / thu nhóm, chạm FPT → S7 rồi quay lại vẫn ở "Báo cáo", lãi xanh / lỗ đỏ, ẩn số tiền đều đúng. Máy đã khôi phục APK và dữ liệu cũ, hash khớp; `stay_on_while_plugged_in` về 0.
 - Sửa trên máy: ở "12 tháng", nhãn "01/26" xuống hai dòng; nhãn giờ không xuống dòng, căn giữa dưới cột (`wrapContentWidth(unbounded = true)`). Kiểm lại ở cỡ chữ 0,85 và 1,0. Chưa có test tự động vì nhãn bị `clearAndSetSemantics`.
-- Còn mở: cột nạp và cột rút cùng một màu, vì theme đặt `secondary` = `primary` (`aha-design-tokens.md`). Spec chọn `primary` / `secondary`, prototype dùng `gain` / `loss`; chờ chủ sản phẩm chọn.
+- Cột nạp và cột rút cùng một màu, vì theme đặt `secondary` = `primary` (`aha-design-tokens.md`). Chủ sản phẩm chọn (2026-12-08): rút dùng `tertiary` (vàng đồng) cho cột và chấm chú thích, số "Rút ra" dùng `accentText` (token cấm vàng đồng làm chữ trên nền sáng). Spec sửa theo. Cột vàng đồng trên nền thẻ sáng đạt ~2,4:1, nền tối ~5,6:1; số liệu vẫn có ở chữ và mô tả cho trình đọc màn hình. Kiểm lại trên máy ở hai chế độ: cột rút vàng đồng, khác hẳn cột nạp; máy khôi phục lại, hash khớp.
 
 ### Checkpoint: Xong
 - [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.

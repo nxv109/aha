@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.report.CashFlowReport
 import com.aha.wealth.domain.report.ReportPeriod
 import java.time.format.DateTimeFormatter
@@ -71,7 +72,7 @@ private fun Totals(report: CashFlowReport) {
     val signed = rememberSignedMoney()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
         Total(R.string.report_cash_flow_in, signed(report.deposits), MaterialTheme.colorScheme.primary)
-        Total(R.string.report_cash_flow_out, signed(report.withdrawals.negate()), MaterialTheme.colorScheme.secondary)
+        Total(R.string.report_cash_flow_out, signed(report.withdrawals.negate()), AhaTheme.extendedColors.accentText)
         Total(R.string.report_cash_flow_net, signed(report.net), MaterialTheme.colorScheme.onSurface)
     }
 }

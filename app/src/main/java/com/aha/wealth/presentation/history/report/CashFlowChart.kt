@@ -35,14 +35,15 @@ import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.report.CashFlowReport
 
 /**
- * H-S2's two-way bar chart: each month's deposits above the axis in `primary`, withdrawals below it in `secondary`,
- * scaled to the period's largest. Not tappable; every number is in "Xem từng tháng".
+ * H-S2's two-way bar chart: each month's deposits above the axis in `primary`, withdrawals below it in `tertiary`
+ * (Aha's `secondary` equals `primary`), scaled to the period's largest. Not tappable; every number is in
+ * "Xem từng tháng".
  */
 @Composable
 internal fun CashFlowChart(report: CashFlowReport) {
     val bars = CashFlowChartModel.of(report.months)
     val depositColor = MaterialTheme.colorScheme.primary
-    val withdrawalColor = MaterialTheme.colorScheme.secondary
+    val withdrawalColor = MaterialTheme.colorScheme.tertiary
     val axisColor = MaterialTheme.colorScheme.outlineVariant
     val description = description(report)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
