@@ -409,7 +409,9 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - `ReportsAcceptanceFlowTest` có 5 luồng: tổng của spec ("+59.013.500 ₫", "−5.000.000 ₫", "+54.013.500 ₫", "Có dữ liệu từ …", bảng "+6,3%", "+11,1%", "+10.000.000 ₫ · +8,0%"); ghi Nạp ở TX-S1 hiện dưới tháng này; huỷ mua FPT còn "+50.000.000 ₫"; ngừng theo dõi FPT còn "1 / 2" và Tổng bằng Quỹ mở; chạm Quỹ mở B mở S7, quay lại vẫn chọn "Báo cáo".
 - Database vẫn version 8 (`AHA_DATABASE_VERSION`); `git diff main -- app/src/main` không thêm `Log.` nào.
 - Cổng: 1181 test, line 98,8%, branch 92,3%, lint 8.
-- Kiểm trên máy chưa làm: lúc chạy không có thiết bị nào nối `adb`. Tiêu chí màu theme ở hai chế độ còn mở.
+- Kiểm trên máy (2026-12-08, sáng và tối, bộ mẫu của spec cộng một tài sản vàng lỗ): nút chuyển, dòng lưu ý, hai trạng thái trống, "6 tháng" / "12 tháng", từng tháng, mở / thu nhóm, chạm FPT → S7 rồi quay lại vẫn ở "Báo cáo", lãi xanh / lỗ đỏ, ẩn số tiền đều đúng. Máy đã khôi phục APK và dữ liệu cũ, hash khớp; `stay_on_while_plugged_in` về 0.
+- Sửa trên máy: ở "12 tháng", nhãn "01/26" xuống hai dòng; nhãn giờ không xuống dòng, căn giữa dưới cột (`wrapContentWidth(unbounded = true)`). Kiểm lại ở cỡ chữ 0,85 và 1,0. Chưa có test tự động vì nhãn bị `clearAndSetSemantics`.
+- Còn mở: cột nạp và cột rút cùng một màu, vì theme đặt `secondary` = `primary` (`aha-design-tokens.md`). Spec chọn `primary` / `secondary`, prototype dùng `gain` / `loss`; chờ chủ sản phẩm chọn.
 
 ### Checkpoint: Xong
 - [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
