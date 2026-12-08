@@ -446,7 +446,7 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - Sai PIN: "Mã PIN không đúng. Còn 1 lần thử." (lần 4); lần 5 → "Thử lại sau 0:29", bàn phím mờ; `force-stop` rồi mở lại vẫn đếm tiếp (0:18); hết giờ sai lần 6 → khoá 1 phút (còn 0:52 ở lần chụp sau).
 - Chế độ tối và chữ hệ thống 200% (màn khoá): tiêu đề vừa một dòng, bàn phím co lại, chân trang xuống 3 dòng, không tràn. Chế độ sáng ở chữ thường cũng đã xem. Đã trả `font_scale` về 0,85 và chế độ sáng.
 - Bản release (ký bằng khoá debug để cài đè, giữ dữ liệu): chụp màn hình ra màn đen, thẻ của Aha trong đa nhiệm trắng hoàn toàn.
-- **PBKDF2 100.000 vòng: 575 đến 612 ms** (bốn lần đo, UNISOC UMS9620), vượt mục tiêu ≤ 300 ms. Chưa đổi số vòng; việc này cần người dùng quyết (Boundaries: Ask first).
+- **PBKDF2 100.000 vòng: 575 đến 612 ms** (bốn lần đo, UNISOC UMS9620), vượt mục tiêu ≤ 300 ms. Người dùng quyết giữ 100.000 vòng (2026-12-08).
 - Chưa kiểm: vân tay thật, xoá hết vân tay, trình đọc màn hình ở L2.
 - Dọn máy: DB `aha.db` không đụng (đã sao lưu trước), chỉ xoá `shared_prefs/aha_device.xml` của app để máy về lại trạng thái chưa đặt PIN; `stayon` đã tắt (`stay_on_while_plugged_in` = 0).
 
