@@ -167,14 +167,14 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh trên S0. Chưa có bước vân tay (T10).
 
 **Acceptance criteria:**
-- [ ] Nhập 123456 hai lần → lưu hash (không lưu PIN gốc), `lock_setup_at` được ghi.
-- [ ] Nhập lại sai → về bước 1, hiện đúng câu lỗi, các chấm xoá hết.
-- [ ] "Đặt lại" ở bước 2 về bước 1 mà không báo lỗi.
-- [ ] Băm chạy ngoài luồng giao diện; không PIN trong log.
+- [x] Nhập 123456 hai lần → lưu hash (không lưu PIN gốc), `lock_setup_at` được ghi.
+- [x] Nhập lại sai → về bước 1, hiện đúng câu lỗi, các chấm xoá hết.
+- [x] "Đặt lại" ở bước 2 về bước 1 mà không báo lỗi.
+- [x] Băm chạy ngoài luồng giao diện; không PIN trong log.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.SetPin*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.SetPin*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T2, T3.
 

@@ -553,4 +553,10 @@
     <string name="big_swing_dismiss">Không phải</string>
     <string name="lock_pin_dots_description">Đã nhập %1$d trên %2$d số</string>
     <string name="lock_pin_delete_description">Xoá số vừa nhập</string>
+    <string name="lock_set_title">Đặt mã PIN</string>
+    <string name="lock_set_subtitle">Mã PIN 6 số dùng để mở Aha.</string>
+    <string name="lock_confirm_title">Nhập lại mã PIN</string>
+    <string name="lock_confirm_subtitle">Nhập lại để chắc bạn nhớ đúng.</string>
+    <string name="lock_reset">Đặt lại</string>
+    <string name="lock_mismatch">Hai lần nhập không khớp. Đặt lại mã PIN.</string>
 </resources>
