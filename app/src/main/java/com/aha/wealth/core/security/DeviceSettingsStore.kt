@@ -11,6 +11,7 @@ import com.aha.wealth.domain.backup.RestoreNotice
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.PinRecord
+import com.aha.wealth.domain.reminder.ReminderSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -28,7 +29,8 @@ class DeviceSettingsStore @Inject constructor(
     @ApplicationContext context: Context,
 ) : DeviceSettings,
     BackupSettings,
-    AutoBackupSettings {
+    AutoBackupSettings,
+    ReminderSettings {
     private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     override var pin: PinRecord?
@@ -155,6 +157,15 @@ class DeviceSettingsStore @Inject constructor(
                 }.commit()
         }
 
+    override var lastReminderAt: Long
+        get() = prefs.getLong(LAST_REMINDER_AT, 0)
+        set(value) =
+            prefs
+                .edit()
+                .putLong(LAST_REMINDER_AT, value)
+                .commit()
+                .let {}
+
     override var treeUri: String?
         get() = prefs.getString(AUTO_BACKUP_TREE_URI, null)
         set(value) = putOrRemove(AUTO_BACKUP_TREE_URI, value)
@@ -231,6 +242,7 @@ class DeviceSettingsStore @Inject constructor(
         const val AUTO_BACKUP_PASSWORD = "auto_backup_password"
         const val AUTO_BACKUP_LAST_AT = "auto_backup_last_at"
         const val AUTO_BACKUP_LAST_ERROR = "auto_backup_last_error"
+        const val LAST_REMINDER_AT = "last_reminder_at"
         const val RESTORE_NOTICE = "restore_notice"
         const val NOTICE_UNDONE = "undone"
         const val NOTICE_RESTORED = "restored:"

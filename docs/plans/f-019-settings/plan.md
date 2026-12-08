@@ -195,7 +195,7 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 **Estimated scope:** S–M.
 
 ### Checkpoint: Nền
-- [ ] Cổng xanh; R1, R3 có test ở mọi biên; thông báo dựng đúng; S-S1 nhóm Dữ liệu đúng spec.
+- [x] Cổng xanh; R1, R3 có test ở mọi biên; thông báo dựng đúng; S-S1 nhóm Dữ liệu đúng spec.
 
 ### Phase 2: Ghép với dữ liệu và luồng thông báo
 
@@ -215,10 +215,11 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 - Chưa đặt PIN (`lockSetupAt == 0`) và chưa có lượt cập nhật nhanh → bỏ qua.
 
 **Acceptance criteria:**
-- [ ] Lượt cập nhật nhanh 30 ngày trước, 10:00, có tài sản theo dõi, có quyền → `Notified(30)`, `notifier` nhận 30, `last_reminder_at` = now.
-- [ ] Chạy lần hai cùng ngày → `Skipped`, không gửi lại. 7 ngày sau → `Notified(37)`.
-- [ ] Chưa có lượt cập nhật nhanh → đếm từ `lock_setup_at`; không có cả hai → `Skipped`.
-- [ ] DAO: `latestSavedAt` lấy `saved_at` lớn nhất, kể cả khi lượt đó có `valuation_date` cũ hơn; `hasTracked` sai khi mọi tài sản `STOPPED`.
+- [x] Lượt cập nhật nhanh 30 ngày trước, 10:00, có tài sản theo dõi, có quyền → `Notified(30)`, `notifier` nhận 30, `last_reminder_at` = now.
+- [x] Chạy lần hai cùng ngày → `Skipped`, không gửi lại. 7 ngày sau → `Notified(37)`.
+- [x] Chưa có lượt cập nhật nhanh → đếm từ `lock_setup_at`; không có cả hai → `Skipped`.
+- Ghi chú: `last_reminder_at` nằm sau interface mới `ReminderSettings` (domain/reminder), do `DeviceSettingsStore` cài, thay vì thêm vào `DeviceSettings` của khoá; nhờ vậy không phải sửa đồ giả của F-018.
+- [x] DAO: `latestSavedAt` lấy `saved_at` lớn nhất, kể cả khi lượt đó có `valuation_date` cũ hơn; `hasTracked` sai khi mọi tài sản `STOPPED`.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*CheckUpdateReminderUseCaseTest" --tests "*RoomReminderSourceTest" --tests "*DeviceSettingsStore*"` + cổng.
 
