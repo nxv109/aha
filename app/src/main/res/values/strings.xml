@@ -690,4 +690,9 @@
     <string name="report_cost_line">Vốn %1$s · Giá trị %2$s</string>
     <string name="report_cost_total">Tổng</string>
     <string name="report_cost_empty">Chưa có tài sản nào có giá vốn. Thêm giá vốn khi sửa tài sản để thấy lãi/lỗ ước tính.</string>
+    <!-- F-021: the update reminder notification (R8) -->
+    <string name="reminder_channel_name">Nhắc cập nhật</string>
+    <string name="reminder_channel_description">Nhắc khi đã lâu chưa cập nhật giá trị tài sản</string>
+    <string name="reminder_title">Đã %1$d ngày bạn chưa cập nhật</string>
+    <string name="reminder_text">Chạm để cập nhật nhanh giá trị tài sản.</string>
 </resources>

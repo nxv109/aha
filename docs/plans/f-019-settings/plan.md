@@ -154,9 +154,10 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 - Hilt bind trong `data/reminder/ReminderDataModule.kt` (mới).
 
 **Acceptance criteria:**
-- [ ] `show(37)` → một thông báo trên kênh `update_reminder`, tiêu đề "Đã 37 ngày bạn chưa cập nhật", không có số tiền hay tên tài sản, auto-cancel, intent mang đích `quick-update` (Robolectric `ShadowNotificationManager`).
-- [ ] Kênh đúng tên, mô tả, mức quan trọng. `cancel()` gỡ thông báo.
-- [ ] `ManifestPermissionsTest` xanh với `POST_NOTIFICATIONS`; vẫn không có `INTERNET`.
+- [x] `show(37)` → một thông báo trên kênh `update_reminder`, tiêu đề "Đã 37 ngày bạn chưa cập nhật", không có số tiền hay tên tài sản, auto-cancel, intent mang đích `quick-update` (Robolectric `ShadowNotificationManager`).
+- [x] Kênh đúng tên, mô tả, mức quan trọng. `cancel()` gỡ thông báo.
+- [x] `ManifestPermissionsTest` xanh với `POST_NOTIFICATIONS`; vẫn không có `INTERNET`.
+- Ghi chú: app chưa có biểu tượng riêng (không có `mipmap`), nên biểu tượng nhỏ tạm dùng icon Material "update" đơn sắc (`ic_notification.xml`). Hằng số extra nằm ở `core/navigation/AppDestination.kt`. `show` không gửi gì khi Android tắt thông báo của app.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*AndroidReminderNotifierTest" --tests "*ManifestPermissionsTest"` + cổng.
 
