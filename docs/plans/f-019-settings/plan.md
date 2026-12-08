@@ -53,7 +53,7 @@ Thứ tự làm:
 | Domain `reminder/` gồm `ReminderPolicy` (thuần, nhận `ZonedDateTime`) và `CheckUpdateReminderUseCase` (gom đầu vào, gọi policy, gửi rồi ghi `last_reminder_at`) | Đúng Project Structure của spec. Mọi biên của R3 test được không cần Android. |
 | Cổng `ReminderSource` (mốc cập nhật nhanh, có tài sản `TRACKED`), `ReminderNotifier` (`show(days)`, `cancel()`), `NotificationAccess` (`enabled()`), `ReminderScheduler` (`sync(enabled)`) đặt trong domain; bản Android ở `data/reminder/` | Domain không import `android.*`. Use case và ViewModel test được bằng đồ giả. |
 | Lịch R4: `PeriodicWorkRequest` 6 giờ, tên `update_reminder`, `KEEP`; không có `initialDelay` | Lần đầu chạy ngay khi được xếp lịch. Vì vậy kiểm trên máy được bằng cách xoá hàng đợi WorkManager rồi mở app (F-017 cho thấy `cmd jobscheduler run` không ép được việc định kỳ chưa tới hạn). |
-| Đồng bộ lịch khi khởi động ở `AhaApplication.onCreate`, sau `super.onCreate()`, qua một `ReminderStartup` được inject; nó đọc `update_reminder_days` rồi gọi `sync` | R4 "mỗi lần app khởi động, kể cả sau khôi phục". Sau khôi phục app khởi động lại, nên giá trị 60 trong file được áp dụng. |
+| Đồng bộ lịch khi khởi động ở `MainActivity.onCreate` (khi `savedInstanceState == null`), qua `SyncReminderScheduleUseCase`; nó đọc `update_reminder_days` rồi gọi `sync`. *(Đổi khi làm T5: plan ban đầu đặt ở `AhaApplication.onCreate`, nhưng mọi test Robolectric không Hilt chạy với `AhaApplication` thật và sẽ đụng WorkManager cùng Room.)* | R4 "mỗi lần app khởi động, kể cả sau khôi phục". Sau khôi phục app khởi động lại qua `MainActivity`, nên giá trị 60 trong file được áp dụng; chạm thông báo cũng mở `MainActivity`. Tiến trình chỉ chạy worker thì không cần đồng bộ. |
 | Đích từ thông báo: extra `aha.destination = "quick-update"` trong `PendingIntent` (`FLAG_IMMUTABLE`, `singleTop`). `MainActivity` chép extra vào `PendingDestination` (ViewModel gắn với Activity, giữ qua xoay màn bằng `SavedStateHandle`). `AhaApp` đọc rồi xoá đích khi vẽ, tức là sau khi mở khoá. | R6. `AhaApp` chỉ được vẽ khi `Unlocked`, nên "chờ mở khoá" có sẵn mà không cần theo dõi `AppLockState` riêng. |
 | Hỏi quyền (R7) đặt trong `NotificationPermissionPrompt` (composable dùng chung): hộp thoại giải thích → `RequestPermission`; gọi ở L1 sau hỏi vân tay, và ở S-S1 sau khi lưu một số ngày | Một chỗ giữ câu chữ và luồng. Từ chối thì không tự hỏi lại. |
 | Dòng "Nhắc cập nhật" và hộp thoại ở file mới `presentation/settings/ReminderSettings.kt`. `SettingsViewModel` thêm `reminder: StateFlow<ReminderRow>`. | `SettingsScreen.kt` đã quá 200 dòng, nên phần mới không làm nó dài thêm. |
@@ -282,9 +282,11 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 - `AhaApplication.onCreate` (sau `super`): chạy use case trên một scope nền. Đây là lúc app khởi động, kể cả lần khởi động lại sau khôi phục.
 
 **Acceptance criteria:**
-- [ ] Worker (`work-testing`): đủ điều kiện → một thông báo, `last_reminder_at` được ghi; chạy lần hai → không có thông báo thứ hai.
-- [ ] Scheduler (`WorkManagerTestInitHelper`): bật → một việc định kỳ `update_reminder` 6 giờ, đang `ENQUEUED`; bật lần nữa → vẫn một việc (`KEEP`); tắt → không còn.
-- [ ] `update_reminder_days = "60"` → `sync(true)`; `"0"` → `sync(false)`; thiếu → `sync(true)`.
+- [x] Worker (`work-testing`): đủ điều kiện → một thông báo, `last_reminder_at` được ghi; chạy lần hai → không có thông báo thứ hai.
+- [x] Scheduler (`WorkManagerTestInitHelper`): bật → một việc định kỳ `update_reminder` 6 giờ, đang `ENQUEUED`; bật lần nữa → vẫn một việc (`KEEP`); tắt → không còn.
+- [x] `update_reminder_days = "60"` → `sync(true)`; `"0"` → `sync(false)`; thiếu → `sync(true)`.
+- [x] Khởi động `MainActivity` → đồng bộ một lần; xoay màn không đồng bộ lại (`ReminderStartupFlowTest`).
+- Ghi chú: `ReminderScheduler` được bind ở module riêng `ReminderWorkModule`; test Hilt thay bằng `TestReminderWorkModule` (`RecordingReminderScheduler`), vì `HiltTestApplication` không khởi tạo WorkManager.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*UpdateReminderWorkerTest" --tests "*WorkManagerReminderSchedulerTest" --tests "*SyncReminderScheduleUseCaseTest"` + cổng.
 

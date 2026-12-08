@@ -31,3 +31,15 @@ class FakeReminderNotifier : ReminderNotifier {
         calls += "cancel"
     }
 }
+
+/** Records each sync; in Hilt tests it stands in for WorkManager (`TestReminderWorkModule`). */
+@javax.inject.Singleton
+class RecordingReminderScheduler
+    @javax.inject.Inject
+    constructor() : ReminderScheduler {
+        val syncs = mutableListOf<Boolean>()
+
+        override fun sync(enabled: Boolean) {
+            syncs += enabled
+        }
+    }
