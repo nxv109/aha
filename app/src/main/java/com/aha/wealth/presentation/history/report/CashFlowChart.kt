@@ -29,21 +29,22 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.report.CashFlowReport
 
 /**
- * H-S2's two-way bar chart: each month's deposits above the axis in `primary`, withdrawals below it in `tertiary`
- * (Aha's `secondary` equals `primary`), scaled to the period's largest. Not tappable; every number is in
+ * H-S2's two-way bar chart: each month's deposits above the axis in `primary`, withdrawals below it in
+ * `accentText` (Aha's `secondary` equals `primary`; bronze `tertiary` is under 3:1 on a light card), scaled to the period's largest. Not tappable; every number is in
  * "Xem từng tháng".
  */
 @Composable
 internal fun CashFlowChart(report: CashFlowReport) {
     val bars = CashFlowChartModel.of(report.months)
     val depositColor = MaterialTheme.colorScheme.primary
-    val withdrawalColor = MaterialTheme.colorScheme.tertiary
+    val withdrawalColor = AhaTheme.extendedColors.accentText
     val axisColor = MaterialTheme.colorScheme.outlineVariant
     val description = description(report)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {

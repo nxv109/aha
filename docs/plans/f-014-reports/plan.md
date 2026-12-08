@@ -238,7 +238,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 **Description:**
 - `CashFlowChartModel` thuần: mỗi tháng một cột, phần nạp lên trên và phần rút xuống dưới trục, tỉ lệ 0..1 theo giá trị lớn nhất (nạp hoặc rút) của kỳ. Kỳ toàn 0 thì mọi cột bằng 0.
 - `CashFlowChart.kt`:
-  - `Canvas`; nạp màu `colorScheme.primary`, rút màu `colorScheme.tertiary` (sửa 2026-12-08).
+  - `Canvas`; nạp màu `colorScheme.primary`, rút màu `AhaTheme.extendedColors.accentText` (sửa 2026-12-08).
   - Nhãn "MM" dưới trục, tháng 1 ghi "01/27".
   - Chú thích "Nạp vào (trên trục)" / "Rút ra (dưới trục)". Không bấm được.
   - Mô tả cho trình đọc màn hình: "Dòng tiền {6 / 12} tháng: nạp {x}, rút {y}, ròng {z}"; ẩn số tiền thì chỉ "Dòng tiền {6 / 12} tháng".
@@ -412,6 +412,7 @@ Critical path: T1 → T4 → T7 → T8 → T9
 - Kiểm trên máy (2026-12-08, sáng và tối, bộ mẫu của spec cộng một tài sản vàng lỗ): nút chuyển, dòng lưu ý, hai trạng thái trống, "6 tháng" / "12 tháng", từng tháng, mở / thu nhóm, chạm FPT → S7 rồi quay lại vẫn ở "Báo cáo", lãi xanh / lỗ đỏ, ẩn số tiền đều đúng. Máy đã khôi phục APK và dữ liệu cũ, hash khớp; `stay_on_while_plugged_in` về 0.
 - Sửa trên máy: ở "12 tháng", nhãn "01/26" xuống hai dòng; nhãn giờ không xuống dòng, căn giữa dưới cột (`wrapContentWidth(unbounded = true)`). Kiểm lại ở cỡ chữ 0,85 và 1,0. Chưa có test tự động vì nhãn bị `clearAndSetSemantics`.
 - Cột nạp và cột rút cùng một màu, vì theme đặt `secondary` = `primary` (`aha-design-tokens.md`). Chủ sản phẩm chọn (2026-12-08): rút dùng `tertiary` (vàng đồng) cho cột và chấm chú thích, số "Rút ra" dùng `accentText` (token cấm vàng đồng làm chữ trên nền sáng). Spec sửa theo. Cột vàng đồng trên nền thẻ sáng đạt ~2,4:1, nền tối ~5,6:1; số liệu vẫn có ở chữ và mô tả cho trình đọc màn hình. Kiểm lại trên máy ở hai chế độ: cột rút vàng đồng, khác hẳn cột nạp; máy khôi phục lại, hash khớp.
+- Đổi tiếp (2026-12-08): chủ sản phẩm chọn `accentText` cho cả cột rút và chấm chú thích, vì `tertiary` chỉ 2,4:1 trên thẻ sáng (dưới 3:1 của WCAG 1.4.11). `accentText` đạt 5,6:1 (sáng) và 6,8:1 (tối). Ở chế độ tối, cột rút và cột nạp sáng gần bằng nhau (1,01:1), phân biệt bằng sắc màu (vàng nâu / xanh xám) và vị trí trên / dưới trục.
 
 ### Checkpoint: Xong
 - [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
