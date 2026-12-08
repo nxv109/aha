@@ -122,15 +122,15 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Không log mật khẩu, salt, khoá hay nội dung (B13).
 
 **Acceptance criteria:**
-- [ ] Ghi rồi đọc lại ra đúng thân và đúng phần đầu.
-- [ ] Đổi 1 byte ở phần đầu hoặc phần thân → `Corrupt`; khối kiểm khoá lỗi → `WrongPassword`.
-- [ ] File 3 byte, file `.xlsx`, phiên bản định dạng lạ → `NotAhaFile`.
-- [ ] `readHeader` đọc được phiên bản cấu trúc và ngày tạo **không cần** mật khẩu.
-- [ ] Mật khẩu có ký tự Unicode (tiếng Việt có dấu) mã hoá và giải mã đúng.
+- [x] Ghi rồi đọc lại ra đúng thân và đúng phần đầu.
+- [x] Đổi 1 byte ở phần đầu hoặc phần thân → `Corrupt`; khối kiểm khoá lỗi → `WrongPassword`.
+- [x] File 3 byte, file `.xlsx`, phiên bản định dạng lạ → `NotAhaFile`.
+- [x] `readHeader` đọc được phiên bản cấu trúc và ngày tạo **không cần** mật khẩu.
+- [x] Mật khẩu có ký tự Unicode (tiếng Việt có dấu) mã hoá và giải mã đúng.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.*" --tests "com.aha.wealth.domain.backup.*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.*" --tests "com.aha.wealth.domain.backup.*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** None — can start now.
 
