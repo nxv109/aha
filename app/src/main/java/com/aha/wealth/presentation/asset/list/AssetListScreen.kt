@@ -31,6 +31,7 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.asset.AssetListItem
 import com.aha.wealth.domain.asset.filter.FilteredAssets
+import com.aha.wealth.domain.asset.filter.StatusFilter
 import com.aha.wealth.presentation.platform.list.GroupedRow
 
 @Composable
@@ -41,27 +42,58 @@ fun AssetListRoute(
     viewModel: AssetListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showFilters by rememberSaveable { mutableStateOf(false) }
     AssetListScreen(
         state = state,
         onAddAsset = onAddAsset,
         onOpenAsset = onOpenAsset,
+        onSearchChange = viewModel::onSearchChange,
+        onCategory = viewModel::onCategory,
+        onOpenFilters = { showFilters = true },
+        onClearAll = viewModel::clearAll,
         modifier = modifier,
     )
+    if (showFilters) {
+        AssetFilterSheet(state = state, viewModel = viewModel, onDismiss = { showFilters = false })
+    }
 }
 
+/** S4 of F-002 with the search, chips and filters of F-015; with no asset at all it stays the empty S4. */
 @Composable
 fun AssetListScreen(
     state: AssetListUiState,
     onAddAsset: () -> Unit,
     onOpenAsset: (String) -> Unit,
+    onSearchChange: (String) -> Unit,
+    onCategory: (String?) -> Unit,
+    onOpenFilters: () -> Unit,
+    onClearAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val result = state.result
     Box(modifier = modifier.fillMaxSize()) {
         when {
-            result == null -> Unit
-            result.overview.isEmpty -> EmptyAssets(onAddAsset)
-            else -> AssetList(result.filtered, result.overview.stopped, onOpenAsset)
+            result == null -> {
+                Unit
+            }
+
+            result.overview.isEmpty -> {
+                EmptyAssets(onAddAsset)
+            }
+
+            else -> {
+                Column(modifier = Modifier.fillMaxSize().padding(top = AhaSpace.md)) {
+                    AssetSearchBar(state.searchText, onSearchChange, state.filterCount, onOpenFilters)
+                    Box(Modifier.padding(top = AhaSpace.sm)) {
+                        CategoryChips(result.filtered.categoryChips, result.filtered.categoryId, onCategory)
+                    }
+                    if (result.filtered.count == 0) {
+                        NoMatchingAssets(onClearAll)
+                    } else {
+                        AssetList(result.filtered, state.query.status, onOpenAsset)
+                    }
+                }
+            }
         }
     }
 }
@@ -69,26 +101,29 @@ fun AssetListScreen(
 @Composable
 private fun AssetList(
     filtered: FilteredAssets,
-    stopped: List<AssetListItem>,
+    status: StatusFilter,
     onOpenAsset: (String) -> Unit,
 ) {
-    var stoppedExpanded by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = AhaSpace.md, bottom = AhaSize.fab + AhaSpace.xl),
     ) {
-        item(key = SUMMARY_KEY) { Summary(filtered) }
+        item(key = SUMMARY_KEY) { Summary(filtered, status) }
         filtered.groups.forEach { group ->
             item(key = "header-${group.categoryId}") { AssetGroupHeader(group) }
             rows(group.items, onOpenAsset)
         }
-        if (stopped.isNotEmpty()) {
+        // F6: with "Tất cả" the stopped assets follow the groups, always open.
+        if (filtered.stopped.isNotEmpty()) {
             item(key = STOPPED_HEADER_KEY) {
-                Box(Modifier.padding(top = AhaSpace.lg)) {
-                    StoppedHeader(stopped.size, stoppedExpanded) { stoppedExpanded = !stoppedExpanded }
-                }
+                Text(
+                    text = stringResource(R.string.asset_stopped_header, filtered.stopped.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = AhaSpace.xl, bottom = AhaSpace.sm),
+                )
             }
-            if (stoppedExpanded) rows(stopped, onOpenAsset)
+            rows(filtered.stopped, onOpenAsset)
         }
     }
 }
@@ -102,11 +137,20 @@ private fun LazyListScope.rows(
     }
 }
 
+/** F7: the count and the tracked total; stopped assets alone have no total (they are not wealth). */
 @Composable
-private fun Summary(filtered: FilteredAssets) {
+private fun Summary(
+    filtered: FilteredAssets,
+    status: StatusFilter,
+) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = stringResource(R.string.asset_list_count, filtered.count),
+            text =
+                if (status == StatusFilter.STOPPED) {
+                    stringResource(R.string.asset_list_stopped_count, filtered.count)
+                } else {
+                    stringResource(R.string.asset_list_count, filtered.count)
+                },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),

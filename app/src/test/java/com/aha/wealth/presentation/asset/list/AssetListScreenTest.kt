@@ -24,6 +24,7 @@ import com.aha.wealth.domain.asset.filter.AssetFilter
 import com.aha.wealth.domain.asset.filter.AssetQuery
 import com.aha.wealth.domain.asset.filter.AssetSearchResult
 import com.aha.wealth.domain.asset.filter.FilterOptions
+import com.aha.wealth.domain.asset.filter.StatusFilter
 import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.assertNoAmountShown
 import org.junit.Assert.assertEquals
@@ -88,16 +89,21 @@ class AssetListScreenTest {
     )
 
     /** S4 with the default query, the way the ViewModel builds it. */
-    private fun stateOf(overview: AssetOverview): AssetListUiState {
+    private fun stateOf(
+        overview: AssetOverview,
+        status: StatusFilter = StatusFilter.TRACKED,
+    ): AssetListUiState {
         val items = overview.groups.flatMap { it.items } + overview.stopped
         val categories = overview.groups.associate { it.categoryId to it.category }
+        val query = AssetQuery(status = status)
         return AssetListUiState(
             AssetSearchResult(
-                AssetQuery(),
+                query,
                 overview,
-                AssetFilter.apply(items, categories, emptyList(), AssetQuery()),
+                AssetFilter.apply(items, categories, emptyList(), query),
                 FilterOptions.of(items, emptyList()),
             ),
+            query = query,
         )
     }
 
@@ -108,6 +114,10 @@ class AssetListScreenTest {
                     state = state,
                     onAddAsset = { addClicks++ },
                     onOpenAsset = { opened += it },
+                    onSearchChange = {},
+                    onCategory = {},
+                    onOpenFilters = {},
+                    onClearAll = {},
                 )
             }
         }
@@ -221,6 +231,10 @@ class AssetListScreenTest {
                 AssetListScreen(
                     state = stateOf(overview),
                     onAddAsset = {},
+                    onSearchChange = {},
+                    onCategory = {},
+                    onOpenFilters = {},
+                    onClearAll = {},
                     onOpenAsset = {},
                 )
             }
@@ -232,19 +246,18 @@ class AssetListScreenTest {
     }
 
     @Test
-    fun stoppedAssetsStayFoldedUntilTheHeaderIsTapped() {
+    fun theDefaultStatusLeavesStoppedAssetsOut() {
         show(stateOf(overview))
+
         composeRule.onNodeWithText("Sổ cũ").assertDoesNotExist()
-
-        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performClick()
-
-        composeRule.onNodeWithText("Sổ cũ").assertIsDisplayed()
+        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").assertDoesNotExist()
     }
 
     @Test
-    fun anExpandedStoppedGroupShowsWhenEachAssetWasStopped() {
-        show(stateOf(overview))
-        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performClick()
+    fun withAllStatusesTheStoppedAssetsShowWhenEachWasStopped() {
+        show(stateOf(overview, StatusFilter.ALL))
+        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performScrollTo()
+        composeRule.onNodeWithText("Sổ cũ").performScrollTo()
 
         composeRule.onNodeWithText("Sổ cũ").assertIsDisplayed()
         composeRule.onNodeWithText("Đã ngừng 01/12/2026").assertIsDisplayed()

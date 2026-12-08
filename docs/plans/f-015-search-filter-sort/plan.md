@@ -208,12 +208,15 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
 - Hàng tài sản và thẻ nhóm dùng lại `AssetGroupCard.kt`. Mỗi file dưới 200 dòng.
 
 **Acceptance criteria:**
-- [ ] Ô tìm có gợi ý; gõ chữ → nút xoá chữ hiện, bấm → ô trống.
-- [ ] Chip "Cổ phiếu" → chỉ FPT; nút vẫn là "Lọc".
-- [ ] `filterCount` 1 → nút "Lọc · 1"; mô tả đúng.
-- [ ] Không có kết quả → đủ ba dòng chữ; bấm nút → gọi `clearAll`.
-- [ ] `STOPPED` → "1 tài sản đã ngừng theo dõi", không có số tiền tổng.
-- [ ] S4 trống → không có "Tìm tài sản", không có "Lọc".
+- [x] Ô tìm có gợi ý; gõ chữ → nút xoá chữ hiện, bấm → ô trống.
+- [x] Chip "Cổ phiếu" → chỉ FPT; nút vẫn là "Lọc".
+- [x] `filterCount` 1 → nút "Lọc · 1"; mô tả đúng.
+- [x] Không có kết quả → đủ ba dòng chữ; bấm nút → gọi `clearAll`.
+- [x] `STOPPED` → "1 tài sản đã ngừng theo dõi", không có số tiền tổng.
+- [x] S4 trống → không có "Tìm tài sản", không có "Lọc".
+
+- Ghi chú:
+  - T5 và T6 vào chung một commit: F6 bỏ nút mở / thu "Đã ngừng theo dõi (N)", nên bốn flow test cũ (`AssetLifecycleFlowTest`, `ArchivedCategoryFlowTest` ×2, `StaleDataFlowTest`) chỉ còn đường tới tài sản đã ngừng qua sheet "Lọc". Các test đó nay đi "Lọc" → "Đã ngừng theo dõi" → "Xem N tài sản".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.asset.list.*"` + cổng.
 
@@ -234,10 +237,12 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
 - S4 mở sheet từ nút "Lọc"; trạng thái mở / đóng dùng `rememberSaveable`.
 
 **Acceptance criteria:**
-- [ ] Sheet có đủ bốn nhóm theo thứ tự (khi có mục tiêu); không có mục tiêu thì không có nhóm "Mục tiêu".
-- [ ] Chọn "TCBS" → danh sách phía sau còn FPT, E1VFVN30; nút "Xem 2 tài sản"; nút ngoài là "Lọc · 1".
-- [ ] "Đặt lại" → về mặc định trong sheet, chữ tìm và chip nhóm còn nguyên.
-- [ ] "Xem {N} tài sản" và "Đóng bộ lọc" đóng sheet.
+- [x] Sheet có đủ bốn nhóm theo thứ tự (khi có mục tiêu); không có mục tiêu thì không có nhóm "Mục tiêu".
+- [x] Chọn "TCBS" → danh sách phía sau còn FPT, E1VFVN30; nút "Xem 2 tài sản"; nút ngoài là "Lọc · 1".
+- [x] "Đặt lại" → về mặc định trong sheet, chữ tìm và chip nhóm còn nguyên.
+- [x] "Xem {N} tài sản" và "Đóng bộ lọc" đóng sheet.
+
+- Ghi chú: hai tiêu chí giữa và cuối kiểm trên S4 thật trong `AssetSearchFlowTest` (Hilt); nội dung sheet kiểm riêng trong `AssetFilterSheetTest`. T7 thêm các ca giữ trạng thái vào cùng file này.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.asset.list.*"` + cổng.
 

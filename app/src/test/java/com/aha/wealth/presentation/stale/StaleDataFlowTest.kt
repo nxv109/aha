@@ -221,7 +221,9 @@ class StaleDataFlowTest {
         composeRule.onNodeWithText("Số liệu đã cũ", substring = true).assertDoesNotExist()
 
         pressBack()
-        waitFor(hasText("Đã ngừng theo dõi (1)"))
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasText("Quỹ trái phiếu D"), useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
+        }
         assertEquals(0, staleTexts())
         openTab("Tổng quan")
         waitFor(hasText("Tổng tài sản") and hasText("360.000.000 ₫"), unmerged = false)

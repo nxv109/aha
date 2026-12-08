@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.asset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -113,10 +114,17 @@ class ArchivedCategoryFlowTest {
         addStoppedBitcoin()
         archiveCrypto()
         composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
-        waitFor(hasText("Đã ngừng theo dõi (1)"))
-        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performClick()
+        showStoppedAssets(1)
         composeRule.onNodeWithText("Bitcoin").performClick()
         waitFor(hasText("Lịch sử định giá"))
+    }
+
+    /** F-015: stopped assets are reached through "Lọc" and the "Đã ngừng theo dõi" status. */
+    private fun showStoppedAssets(count: Int) {
+        composeRule.onNodeWithContentDescription("Lọc và sắp xếp", substring = true).performClick()
+        composeRule.onNode(hasText("Đã ngừng theo dõi") and hasClickAction()).performClick()
+        composeRule.onNodeWithText("Xem $count tài sản").performClick()
+        waitFor(hasText("$count tài sản đã ngừng theo dõi"))
     }
 
     @Test
