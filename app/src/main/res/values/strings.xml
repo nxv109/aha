@@ -94,6 +94,31 @@
     <string name="asset_row_platform_quantity">%1$s · %2$s %3$s</string>
     <string name="asset_stopped_header">Đã ngừng theo dõi (%1$d)</string>
     <string name="asset_stopped_on">Đã ngừng %1$s</string>
+    <string name="asset_search_label">Tìm tài sản</string>
+    <string name="asset_search_hint">Tên, nền tảng, ghi chú</string>
+    <string name="asset_search_clear">Xoá tìm kiếm</string>
+    <string name="asset_filter_button">Lọc</string>
+    <string name="asset_filter_button_count">Lọc · %1$d</string>
+    <string name="asset_filter_description">Lọc và sắp xếp, đang bật %1$d</string>
+    <string name="asset_chip_all">Tất cả</string>
+    <string name="asset_list_stopped_count" tools:ignore="PluralsCandidate">%1$d tài sản đã ngừng theo dõi</string>
+    <string name="asset_no_match_title">Không có tài sản phù hợp</string>
+    <string name="asset_no_match_body">Thử từ khoá khác hoặc bỏ bớt bộ lọc.</string>
+    <string name="asset_no_match_clear">Xoá tìm kiếm và bộ lọc</string>
+    <string name="asset_filter_title">Lọc và sắp xếp</string>
+    <string name="asset_filter_close">Đóng bộ lọc</string>
+    <string name="asset_filter_platform">Nền tảng</string>
+    <string name="asset_filter_goal">Mục tiêu</string>
+    <string name="asset_filter_unallocated">Chưa phân bổ</string>
+    <string name="asset_filter_status">Trạng thái</string>
+    <string name="asset_filter_tracked">Đang theo dõi</string>
+    <string name="asset_filter_stopped">Đã ngừng theo dõi</string>
+    <string name="asset_filter_sort">Sắp xếp trong nhóm</string>
+    <string name="asset_sort_value">Giá trị cao nhất</string>
+    <string name="asset_sort_name">Tên A–Z</string>
+    <string name="asset_sort_oldest_update">Cập nhật lâu nhất</string>
+    <string name="asset_filter_reset">Đặt lại</string>
+    <string name="asset_filter_show" tools:ignore="PluralsCandidate">Xem %1$d tài sản</string>
     <string name="stale_badge" tools:ignore="PluralsCandidate">Số liệu cũ %1$d ngày</string>
     <string name="stale_banner_title" tools:ignore="PluralsCandidate">Số liệu đã cũ %1$d ngày</string>
     <string name="stale_summary_count" tools:ignore="PluralsCandidate">%1$d tài sản</string>

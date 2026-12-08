@@ -103,19 +103,29 @@ class AssetLifecycleFlowTest {
         waitFor(hasText("Đã ngừng theo dõi.", substring = true))
 
         pressBack()
-        waitFor(hasText("Đã ngừng theo dõi (1)"))
         waitFor(hasText("85.000.000\u00A0₫"))
         composeRule.onNodeWithText("285.000.000\u00A0₫", useUnmergedTree = true).assertDoesNotExist()
 
-        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performClick()
+        composeRule.onNodeWithText("Sổ tiết kiệm").assertDoesNotExist()
+        showStoppedAssets(1)
         composeRule.onNodeWithText("Sổ tiết kiệm").performClick()
         waitFor(hasText("Lịch sử định giá"))
         composeRule.onNodeWithText("Mở lại").performClick()
         waitGone(hasText("Đã ngừng theo dõi.", substring = true))
 
         pressBack()
+        waitFor(hasText("Không có tài sản phù hợp"))
+        composeRule.onNodeWithText("Xoá tìm kiếm và bộ lọc").performClick()
         waitFor(hasText("285.000.000\u00A0₫"))
-        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").assertDoesNotExist()
+        composeRule.onNodeWithText("Sổ tiết kiệm").assertExists()
+    }
+
+    /** F-015: stopped assets are reached through "Lọc" and the "Đã ngừng theo dõi" status. */
+    private fun showStoppedAssets(count: Int) {
+        composeRule.onNodeWithContentDescription("Lọc và sắp xếp", substring = true).performClick()
+        composeRule.onNode(hasText("Đã ngừng theo dõi") and hasClickAction()).performClick()
+        composeRule.onNodeWithText("Xem $count tài sản").performClick()
+        waitFor(hasText("$count tài sản đã ngừng theo dõi"))
     }
 
     @Test

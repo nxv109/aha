@@ -16,6 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,7 +30,8 @@ import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.asset.AssetListItem
-import com.aha.wealth.domain.asset.AssetOverview
+import com.aha.wealth.domain.asset.filter.FilteredAssets
+import com.aha.wealth.domain.asset.filter.StatusFilter
 import com.aha.wealth.presentation.platform.list.GroupedRow
 
 @Composable
@@ -38,56 +42,88 @@ fun AssetListRoute(
     viewModel: AssetListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showFilters by rememberSaveable { mutableStateOf(false) }
     AssetListScreen(
         state = state,
         onAddAsset = onAddAsset,
-        onToggleStopped = viewModel::toggleStopped,
         onOpenAsset = onOpenAsset,
+        onSearchChange = viewModel::onSearchChange,
+        onCategory = viewModel::onCategory,
+        onOpenFilters = { showFilters = true },
+        onClearAll = viewModel::clearAll,
         modifier = modifier,
     )
+    if (showFilters) {
+        AssetFilterSheet(state = state, viewModel = viewModel, onDismiss = { showFilters = false })
+    }
 }
 
+/** S4 of F-002 with the search, chips and filters of F-015; with no asset at all it stays the empty S4. */
 @Composable
 fun AssetListScreen(
     state: AssetListUiState,
     onAddAsset: () -> Unit,
-    onToggleStopped: () -> Unit,
     onOpenAsset: (String) -> Unit,
+    onSearchChange: (String) -> Unit,
+    onCategory: (String?) -> Unit,
+    onOpenFilters: () -> Unit,
+    onClearAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val overview = state.overview
+    val result = state.result
     Box(modifier = modifier.fillMaxSize()) {
         when {
-            overview == null -> Unit
-            overview.isEmpty -> EmptyAssets(onAddAsset)
-            else -> AssetList(overview, state.stoppedExpanded, onToggleStopped, onOpenAsset)
+            result == null -> {
+                Unit
+            }
+
+            result.overview.isEmpty -> {
+                EmptyAssets(onAddAsset)
+            }
+
+            else -> {
+                Column(modifier = Modifier.fillMaxSize().padding(top = AhaSpace.md)) {
+                    AssetSearchBar(state.searchText, onSearchChange, state.filterCount, onOpenFilters)
+                    Box(Modifier.padding(top = AhaSpace.sm)) {
+                        CategoryChips(result.filtered.categoryChips, result.filtered.categoryId, onCategory)
+                    }
+                    if (result.filtered.count == 0) {
+                        NoMatchingAssets(onClearAll)
+                    } else {
+                        AssetList(result.filtered, state.query.status, onOpenAsset)
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun AssetList(
-    overview: AssetOverview,
-    stoppedExpanded: Boolean,
-    onToggleStopped: () -> Unit,
+    filtered: FilteredAssets,
+    status: StatusFilter,
     onOpenAsset: (String) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = AhaSpace.md, bottom = AhaSize.fab + AhaSpace.xl),
     ) {
-        item(key = SUMMARY_KEY) { Summary(overview) }
-        overview.groups.forEach { group ->
+        item(key = SUMMARY_KEY) { Summary(filtered, status) }
+        filtered.groups.forEach { group ->
             item(key = "header-${group.categoryId}") { AssetGroupHeader(group) }
             rows(group.items, onOpenAsset)
         }
-        if (overview.stopped.isNotEmpty()) {
+        // F6: with "Tất cả" the stopped assets follow the groups, always open.
+        if (filtered.stopped.isNotEmpty()) {
             item(key = STOPPED_HEADER_KEY) {
-                Box(Modifier.padding(top = AhaSpace.lg)) {
-                    StoppedHeader(overview.stopped.size, stoppedExpanded, onToggleStopped)
-                }
+                Text(
+                    text = stringResource(R.string.asset_stopped_header, filtered.stopped.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = AhaSpace.xl, bottom = AhaSpace.sm),
+                )
             }
-            if (stoppedExpanded) rows(overview.stopped, onOpenAsset)
+            rows(filtered.stopped, onOpenAsset)
         }
     }
 }
@@ -101,16 +137,25 @@ private fun LazyListScope.rows(
     }
 }
 
+/** F7: the count and the tracked total; stopped assets alone have no total (they are not wealth). */
 @Composable
-private fun Summary(overview: AssetOverview) {
+private fun Summary(
+    filtered: FilteredAssets,
+    status: StatusFilter,
+) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = stringResource(R.string.asset_list_count, overview.trackedCount),
+            text =
+                if (status == StatusFilter.STOPPED) {
+                    stringResource(R.string.asset_list_stopped_count, filtered.count)
+                } else {
+                    stringResource(R.string.asset_list_count, filtered.count)
+                },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        MoneyText(amount = overview.total, style = MaterialTheme.typography.titleMedium)
+        filtered.total?.let { MoneyText(amount = it, style = MaterialTheme.typography.titleMedium) }
     }
 }
 
