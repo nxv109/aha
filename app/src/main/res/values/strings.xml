@@ -101,6 +101,8 @@
     <string name="stale_summary_label" tools:ignore="PluralsCandidate">%1$d tài sản số liệu cũ, %2$s phần trăm tổng tài sản. Mở cập nhật nhanh</string>
     <string name="settings_title">Cài đặt</string>
     <string name="settings_section_display">Hiển thị</string>
+    <string name="settings_section_security">Bảo mật</string>
+    <string name="settings_change_pin">Đổi mã PIN</string>
     <string name="settings_hide_amounts">Ẩn số tiền</string>
     <string name="settings_hide_amounts_supporting">Che mọi số tiền bằng ••••••. Đổi nhanh bằng nút con mắt ở Tổng quan.</string>
     <string name="settings_section_data">Dữ liệu</string>
@@ -564,4 +566,9 @@
     <string name="lock_wrong_pin_left">Mã PIN không đúng. Còn %1$d lần thử.</string>
     <string name="lock_locked_out">Nhập sai quá nhiều lần. Thử lại sau %1$s.</string>
     <string name="lock_forgot_hint">Quên mã PIN? Xoá dữ liệu của Aha trong Cài đặt Android, rồi khôi phục từ file sao lưu.</string>
+    <string name="lock_change_title">Đổi mã PIN</string>
+    <string name="lock_current_title">Nhập mã PIN hiện tại</string>
+    <string name="lock_new_title">Mã PIN mới</string>
+    <string name="lock_confirm_new_title">Nhập lại mã PIN mới</string>
+    <string name="lock_pin_changed">Đã đổi mã PIN</string>
 </resources>

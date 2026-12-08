@@ -16,9 +16,13 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -38,12 +42,16 @@ import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.presentation.platform.list.GroupedRow
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenChangePin: () -> Unit,
+    pinChanged: Boolean,
+    onPinChangedShown: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -60,6 +68,9 @@ fun SettingsRoute(
         onBack = onBack,
         onOpenStaleThresholds = onOpenStaleThresholds,
         onOpenCategories = onOpenCategories,
+        onOpenChangePin = onOpenChangePin,
+        pinChanged = pinChanged,
+        onPinChangedShown = onPinChangedShown,
         onHideAmounts = viewModel::setHideAmounts,
     )
 }
@@ -75,13 +86,28 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenChangePin: () -> Unit,
+    pinChanged: Boolean,
+    onPinChangedShown: () -> Unit,
     onHideAmounts: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    val pinChangedText = stringResource(R.string.lock_pin_changed)
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(pinChanged) {
+        if (pinChanged) {
+            // Clear the flag at once: showSnackbar waits until the snackbar is gone, and leaving Settings in the
+            // meantime must not bring the message back.
+            scope.launch { snackbar.showSnackbar(pinChangedText) }
+            onPinChangedShown()
+        }
+    }
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = { AhaTopAppBar(title = stringResource(R.string.settings_title), onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
             modifier =
@@ -106,6 +132,9 @@ fun SettingsScreen(
                         onCheckedChange = onHideAmounts,
                     )
                 }
+            }
+            Section(stringResource(R.string.settings_section_security)) {
+                GroupedRow(0, 1) { NavRow(stringResource(R.string.settings_change_pin), onOpenChangePin) }
             }
             Section(stringResource(R.string.settings_section_data)) {
                 GroupedRow(0, 2) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }

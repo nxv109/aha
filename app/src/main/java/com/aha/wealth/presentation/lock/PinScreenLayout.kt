@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -30,7 +31,8 @@ import com.aha.wealth.core.designsystem.AhaTheme
 /**
  * The layout the three PIN screens share (L1, L2, L3): wordmark, title, subtitle, six dots, an error line that
  * keeps its place so the layout does not jump, [actions] under it, then the pad. The PIN screens replace the whole
- * app tree, so this draws its own background and keeps clear of the system bars.
+ * app tree, so this draws its own background and keeps clear of the system bars. Inside the app tree (L3) the
+ * caller passes a [topBar] and turns [systemBarInsets] off: the app scaffold already keeps clear of the bars.
  */
 @Composable
 fun PinScreenLayout(
@@ -43,53 +45,58 @@ fun PinScreenLayout(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     padEnabled: Boolean = true,
+    topBar: (@Composable () -> Unit)? = null,
+    systemBarInsets: Boolean = true,
     bottomStart: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit = {},
     footer: (@Composable () -> Unit)? = null,
 ) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(AhaSpace.screenPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            Modifier
+                .fillMaxSize()
+                .then(if (systemBarInsets) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier),
         ) {
-            Wordmark()
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(top = AhaSpace.xl).semantics { heading() },
-            )
-            if (subtitle != null) {
+            topBar?.invoke()
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(AhaSpace.screenPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            ) {
+                Wordmark()
                 Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(top = AhaSpace.xl).semantics { heading() },
                 )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                PinDots(entered = entered, errorCount = errorCount, modifier = Modifier.padding(vertical = AhaSpace.lg))
+                Text(
+                    text = error.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                    minLines = 2,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                actions()
+                PinPad(
+                    onDigit = onDigit,
+                    onDelete = onDelete,
+                    enabled = padEnabled,
+                    bottomStart = bottomStart,
+                    modifier = Modifier.weight(1f),
+                )
+                footer?.invoke()
             }
-            PinDots(entered = entered, errorCount = errorCount, modifier = Modifier.padding(vertical = AhaSpace.lg))
-            Text(
-                text = error.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
-                minLines = 2,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-            actions()
-            PinPad(
-                onDigit = onDigit,
-                onDelete = onDelete,
-                enabled = padEnabled,
-                bottomStart = bottomStart,
-                modifier = Modifier.weight(1f),
-            )
-            footer?.invoke()
         }
     }
 }

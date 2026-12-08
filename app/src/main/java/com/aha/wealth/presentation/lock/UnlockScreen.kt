@@ -72,4 +72,4 @@ fun UnlockScreen(
 }
 
 /** m:ss, as in "Thử lại sau 0:30". */
-private fun countdownText(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+internal fun countdownText(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"

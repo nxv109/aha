@@ -284,23 +284,22 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 
 **Description:**
 - `ChangePinViewModel` + `ChangePinScreen`: có thanh trên với nút quay lại và tiêu đề "Đổi mã PIN". Bước 1 "Nhập mã PIN hiện tại" (sai tính vào L4 như ở màn khoá, khoá tạm đếm ngược tại chỗ), bước 2 "Mã PIN mới", bước 3 "Nhập lại mã PIN mới" (không khớp → về bước 2 với "Hai lần nhập không khớp. Đặt lại mã PIN.").
-- `ChangePinUseCase`: sinh salt mới; PIN mới được phép trùng PIN cũ; không ghi lại `lock_setup_at`.
+- Không có `ChangePinUseCase` riêng: bước 1 dùng `VerifyPinUseCase`, bước 3 dùng `SetPinUseCase` (đã sinh salt mới, giữ `lock_setup_at` theo L11, cho phép PIN mới trùng PIN cũ); `ChangePinViewModel` nối hai bước và được test cho các hành vi đó.
 - Route `settings/change-pin` trong `SettingsNavigation.kt`; hàng "Đổi mã PIN" (`NavRow`) trong `SettingsScreen.kt`, nhóm "Bảo mật" mới; xong → về Cài đặt, snackbar "Đã đổi mã PIN".
 
 **Acceptance criteria:**
-- [ ] PIN hiện tại sai → lỗi + trừ lượt (cùng bộ đếm với L2); đúng → đặt PIN mới hai lần → snackbar.
-- [ ] PIN cũ không mở được nữa; salt đổi.
-- [ ] Sai 5 lần ở bước 1 → khoá tạm đếm ngược tại chỗ.
-- [ ] `SettingsScreenTest` cũ vẫn xanh; hàng mới hiện và dẫn tới route.
+- [x] PIN hiện tại sai → lỗi + trừ lượt (cùng bộ đếm với L2); đúng → đặt PIN mới hai lần → snackbar.
+- [x] PIN cũ không mở được nữa; salt đổi.
+- [x] Sai 5 lần ở bước 1 → khoá tạm đếm ngược tại chỗ.
+- [x] `SettingsScreenTest` cũ vẫn xanh; hàng mới hiện và dẫn tới route.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*ChangePin*" --tests "*SettingsScreenTest"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*ChangePin*" --tests "*SettingsScreenTest"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T6.
 
 **Files likely touched:**
-- `app/src/main/java/com/aha/wealth/domain/lock/ChangePinUseCase.kt` (mới)
 - `app/src/main/java/com/aha/wealth/presentation/lock/ChangePinViewModel.kt`, `ChangePinScreen.kt` (mới)
 - `app/src/main/java/com/aha/wealth/core/navigation/SettingsNavigation.kt`
 - `app/src/main/java/com/aha/wealth/presentation/settings/SettingsScreen.kt`

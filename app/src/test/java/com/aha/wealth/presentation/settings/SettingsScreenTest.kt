@@ -29,7 +29,10 @@ class SettingsScreenTest {
 
     private val calls = mutableListOf<String>()
 
-    private fun show(visibility: AmountVisibility = AmountVisibility.VISIBLE) {
+    private fun show(
+        visibility: AmountVisibility = AmountVisibility.VISIBLE,
+        pinChanged: Boolean = false,
+    ) {
         composeRule.setContent {
             AhaTheme {
                 CompositionLocalProvider(LocalAmountVisibility provides visibility) {
@@ -39,6 +42,9 @@ class SettingsScreenTest {
                         onBack = { calls += "back" },
                         onOpenStaleThresholds = { calls += "thresholds" },
                         onOpenCategories = { calls += "categories" },
+                        onOpenChangePin = { calls += "change-pin" },
+                        pinChanged = pinChanged,
+                        onPinChangedShown = { calls += "pin-changed-shown" },
                         onHideAmounts = { calls += "hide:$it" },
                     )
                 }
@@ -61,6 +67,8 @@ class SettingsScreenTest {
             listOf(
                 "Hiển thị",
                 "Ẩn số tiền",
+                "Bảo mật",
+                "Đổi mã PIN",
                 "Dữ liệu",
                 "Ngưỡng số liệu cũ",
                 "Nhóm tài sản",
@@ -81,7 +89,7 @@ class SettingsScreenTest {
     fun noRowOfAFeatureThatIsNotThereYet() {
         show()
 
-        listOf("Bảo mật", "Nhắc nhở", "Sao lưu", "Mã PIN").forEach {
+        listOf("Nhắc nhở", "Sao lưu", "vân tay", "Tự khoá").forEach {
             composeRule.onNodeWithText(it, substring = true).assertDoesNotExist()
         }
     }
@@ -116,5 +124,30 @@ class SettingsScreenTest {
         composeRule.onNode(isToggleable() and hasText("Ẩn số tiền")).assertIsOn().performClick()
 
         assertEquals(listOf("hide:false"), calls)
+    }
+
+    @Test
+    fun theChangePinRowOpensTheChangePinScreen() {
+        show()
+
+        composeRule.onNode(hasClickAction() and hasText("Đổi mã PIN")).performClick()
+
+        assertEquals(listOf("change-pin"), calls)
+    }
+
+    @Test
+    fun comingBackFromAChangedPinShowsTheSnackbarOnceAndSaysItWasShown() {
+        show(pinChanged = true)
+
+        composeRule.onNodeWithText("Đã đổi mã PIN").assertIsDisplayed()
+        composeRule.waitForIdle()
+        assertEquals(listOf("pin-changed-shown"), calls)
+    }
+
+    @Test
+    fun noSnackbarUnlessThePinWasChanged() {
+        show()
+
+        composeRule.onNodeWithText("Đã đổi mã PIN").assertDoesNotExist()
     }
 }
