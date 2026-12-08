@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.history
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
@@ -48,7 +49,7 @@ class HistoryViewModelTest {
             ),
         )
 
-    private fun viewModel() =
+    private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()) =
         HistoryViewModel(
             ObserveTransactionsUseCase(
                 transactions,
@@ -61,10 +62,24 @@ class HistoryViewModelTest {
             ),
             CancelTransactionUseCase(assets, transactions, fixedAssetClock),
             assets,
+            savedState,
         )
 
     private fun HistoryUiState.ids() =
         (this as HistoryUiState.Loaded).history.months.flatMap { m -> m.rows.map { it.transaction.id } }
+
+    @Test
+    fun itOpensOnTransactions() {
+        assertEquals(HistorySection.TRANSACTIONS, viewModel().section.value)
+    }
+
+    @Test
+    fun theChosenSectionOutlivesTheViewModel() {
+        val savedState = SavedStateHandle()
+        viewModel(savedState).onSectionChange(HistorySection.REPORTS)
+
+        assertEquals(HistorySection.REPORTS, viewModel(savedState).section.value)
+    }
 
     @Test
     fun itOpensOnThreeMonths() =

@@ -5,11 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aha.wealth.presentation.history.report.ReportsRoute
 
-/** H-S1; [showAssetId] comes from S7's "Xem tất cả" and is handed back through [onAssetShown] once applied. */
+/** The history tab: H-S1 and H-S2, whose cost table opens S7 through [onOpenAsset]. [showAssetId] comes from S7's "Xem tất cả" and is handed back through [onAssetShown] once applied. */
 @Composable
 fun HistoryRoute(
     onEditTransaction: (transactionId: String) -> Unit,
+    onOpenAsset: (assetId: String) -> Unit,
     showAssetId: String? = null,
     onAssetShown: () -> Unit = {},
     viewModel: HistoryViewModel = hiltViewModel(),
@@ -23,6 +25,23 @@ fun HistoryRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val search by viewModel.search.collectAsStateWithLifecycle()
     val canceled by viewModel.canceled.collectAsStateWithLifecycle()
+    val section by viewModel.section.collectAsStateWithLifecycle()
+    HistoryTab(
+        section = section,
+        onSectionChange = viewModel::onSectionChange,
+        transactions = { Transactions(viewModel, state, search, canceled, onEditTransaction) },
+        reports = { ReportsRoute(onOpenAsset) },
+    )
+}
+
+@Composable
+private fun Transactions(
+    viewModel: HistoryViewModel,
+    state: HistoryUiState,
+    search: String,
+    canceled: Boolean,
+    onEditTransaction: (transactionId: String) -> Unit,
+) {
     HistoryScreen(
         state,
         search,
