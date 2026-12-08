@@ -16,6 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,7 +30,7 @@ import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.asset.AssetListItem
-import com.aha.wealth.domain.asset.AssetOverview
+import com.aha.wealth.domain.asset.filter.FilteredAssets
 import com.aha.wealth.presentation.platform.list.GroupedRow
 
 @Composable
@@ -41,7 +44,6 @@ fun AssetListRoute(
     AssetListScreen(
         state = state,
         onAddAsset = onAddAsset,
-        onToggleStopped = viewModel::toggleStopped,
         onOpenAsset = onOpenAsset,
         modifier = modifier,
     )
@@ -51,43 +53,42 @@ fun AssetListRoute(
 fun AssetListScreen(
     state: AssetListUiState,
     onAddAsset: () -> Unit,
-    onToggleStopped: () -> Unit,
     onOpenAsset: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val overview = state.overview
+    val result = state.result
     Box(modifier = modifier.fillMaxSize()) {
         when {
-            overview == null -> Unit
-            overview.isEmpty -> EmptyAssets(onAddAsset)
-            else -> AssetList(overview, state.stoppedExpanded, onToggleStopped, onOpenAsset)
+            result == null -> Unit
+            result.overview.isEmpty -> EmptyAssets(onAddAsset)
+            else -> AssetList(result.filtered, result.overview.stopped, onOpenAsset)
         }
     }
 }
 
 @Composable
 private fun AssetList(
-    overview: AssetOverview,
-    stoppedExpanded: Boolean,
-    onToggleStopped: () -> Unit,
+    filtered: FilteredAssets,
+    stopped: List<AssetListItem>,
     onOpenAsset: (String) -> Unit,
 ) {
+    var stoppedExpanded by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = AhaSpace.md, bottom = AhaSize.fab + AhaSpace.xl),
     ) {
-        item(key = SUMMARY_KEY) { Summary(overview) }
-        overview.groups.forEach { group ->
+        item(key = SUMMARY_KEY) { Summary(filtered) }
+        filtered.groups.forEach { group ->
             item(key = "header-${group.categoryId}") { AssetGroupHeader(group) }
             rows(group.items, onOpenAsset)
         }
-        if (overview.stopped.isNotEmpty()) {
+        if (stopped.isNotEmpty()) {
             item(key = STOPPED_HEADER_KEY) {
                 Box(Modifier.padding(top = AhaSpace.lg)) {
-                    StoppedHeader(overview.stopped.size, stoppedExpanded, onToggleStopped)
+                    StoppedHeader(stopped.size, stoppedExpanded) { stoppedExpanded = !stoppedExpanded }
                 }
             }
-            if (stoppedExpanded) rows(overview.stopped, onOpenAsset)
+            if (stoppedExpanded) rows(stopped, onOpenAsset)
         }
     }
 }
@@ -102,15 +103,15 @@ private fun LazyListScope.rows(
 }
 
 @Composable
-private fun Summary(overview: AssetOverview) {
+private fun Summary(filtered: FilteredAssets) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = stringResource(R.string.asset_list_count, overview.trackedCount),
+            text = stringResource(R.string.asset_list_count, filtered.count),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        MoneyText(amount = overview.total, style = MaterialTheme.typography.titleMedium)
+        filtered.total?.let { MoneyText(amount = it, style = MaterialTheme.typography.titleMedium) }
     }
 }
 

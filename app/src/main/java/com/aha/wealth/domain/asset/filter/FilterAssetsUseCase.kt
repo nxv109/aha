@@ -11,8 +11,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import javax.inject.Inject
 
-/** S4 for one query: [overview] says whether there is any asset at all (the empty S4 of F-002). */
+/** S4 for one [query]: [overview] says whether there is any asset at all (the empty S4 of F-002). */
 data class AssetSearchResult(
+    val query: AssetQuery,
     val overview: AssetOverview,
     val filtered: FilteredAssets,
     val options: FilterOptions,
@@ -35,6 +36,7 @@ class FilterAssetsUseCase @Inject constructor(
         ) { overview, categoryList, allocations, goalList, current ->
             val items = overview.groups.flatMap { it.items } + overview.stopped
             AssetSearchResult(
+                query = current,
                 overview = overview,
                 filtered = AssetFilter.apply(items, categoryList.associateBy { it.id }, allocations, current),
                 options = FilterOptions.of(items, goalList),

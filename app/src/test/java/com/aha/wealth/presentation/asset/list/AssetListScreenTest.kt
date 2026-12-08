@@ -20,6 +20,10 @@ import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
+import com.aha.wealth.domain.asset.filter.AssetFilter
+import com.aha.wealth.domain.asset.filter.AssetQuery
+import com.aha.wealth.domain.asset.filter.AssetSearchResult
+import com.aha.wealth.domain.asset.filter.FilterOptions
 import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.assertNoAmountShown
 import org.junit.Assert.assertEquals
@@ -40,7 +44,6 @@ class AssetListScreenTest {
     val composeRule = createComposeRule()
 
     private var addClicks = 0
-    private var toggleClicks = 0
     private val opened = mutableListOf<String>()
 
     private fun item(
@@ -84,13 +87,26 @@ class AssetListScreenTest {
         platformName = platformName,
     )
 
+    /** S4 with the default query, the way the ViewModel builds it. */
+    private fun stateOf(overview: AssetOverview): AssetListUiState {
+        val items = overview.groups.flatMap { it.items } + overview.stopped
+        val categories = overview.groups.associate { it.categoryId to it.category }
+        return AssetListUiState(
+            AssetSearchResult(
+                AssetQuery(),
+                overview,
+                AssetFilter.apply(items, categories, emptyList(), AssetQuery()),
+                FilterOptions.of(items, emptyList()),
+            ),
+        )
+    }
+
     private fun show(state: AssetListUiState) {
         composeRule.setContent {
             AmountsVisible {
                 AssetListScreen(
                     state = state,
                     onAddAsset = { addClicks++ },
-                    onToggleStopped = { toggleClicks++ },
                     onOpenAsset = { opened += it },
                 )
             }
@@ -129,7 +145,7 @@ class AssetListScreenTest {
 
     @Test
     fun withNoAssetsTheEmptyStateInvitesTheFirstOne() {
-        show(AssetListUiState(AssetOverview(0, BigDecimal.ZERO, emptyList(), emptyList())))
+        show(stateOf(AssetOverview(0, BigDecimal.ZERO, emptyList(), emptyList())))
 
         composeRule.onNodeWithText("Chưa có tài sản nào").assertIsDisplayed()
         composeRule
@@ -144,7 +160,7 @@ class AssetListScreenTest {
     fun aStaleAssetReadsItsAgeInItsRowAndTheOthersDoNot() {
         val stale = savings.copy(staleDays = 38)
         show(
-            AssetListUiState(
+            stateOf(
                 overview.copy(
                     groups =
                         listOf(overview.groups[0].copy(items = listOf(stale))) + overview.groups.drop(1),
@@ -169,7 +185,7 @@ class AssetListScreenTest {
 
     @Test
     fun theSummaryCountsTrackedAssetsAndShowsTheirTotal() {
-        show(AssetListUiState(overview))
+        show(stateOf(overview))
 
         composeRule.onNodeWithText("3 tài sản").assertIsDisplayed()
         composeRule.onNodeWithText("302.000.000 ₫").assertIsDisplayed()
@@ -177,7 +193,7 @@ class AssetListScreenTest {
 
     @Test
     fun eachGroupHeaderShowsItsNameCountTotalAndShare() {
-        show(AssetListUiState(overview))
+        show(stateOf(overview))
 
         composeRule.onNodeWithText("Tiền gửi · 1").assertIsDisplayed()
         composeRule.onNodeWithText("66,2%").assertIsDisplayed()
@@ -188,7 +204,7 @@ class AssetListScreenTest {
 
     @Test
     fun rowsShowThePlatformAndQuantityAndOpenTheAssetWhenTapped() {
-        show(AssetListUiState(overview))
+        show(stateOf(overview))
 
         composeRule.onNodeWithText("Vietcombank").assertIsDisplayed()
         composeRule.onNodeWithText("TCBS · 1.000 cổ phiếu").assertIsDisplayed()
@@ -203,9 +219,8 @@ class AssetListScreenTest {
         composeRule.setContent {
             AhaTheme {
                 AssetListScreen(
-                    state = AssetListUiState(overview),
+                    state = stateOf(overview),
                     onAddAsset = {},
-                    onToggleStopped = {},
                     onOpenAsset = {},
                 )
             }
@@ -218,16 +233,18 @@ class AssetListScreenTest {
 
     @Test
     fun stoppedAssetsStayFoldedUntilTheHeaderIsTapped() {
-        show(AssetListUiState(overview, stoppedExpanded = false))
+        show(stateOf(overview))
+        composeRule.onNodeWithText("Sổ cũ").assertDoesNotExist()
 
         composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performClick()
-        composeRule.onNodeWithText("Sổ cũ").assertDoesNotExist()
-        assertEquals(1, toggleClicks)
+
+        composeRule.onNodeWithText("Sổ cũ").assertIsDisplayed()
     }
 
     @Test
     fun anExpandedStoppedGroupShowsWhenEachAssetWasStopped() {
-        show(AssetListUiState(overview, stoppedExpanded = true))
+        show(stateOf(overview))
+        composeRule.onNodeWithText("Đã ngừng theo dõi (1)").performClick()
 
         composeRule.onNodeWithText("Sổ cũ").assertIsDisplayed()
         composeRule.onNodeWithText("Đã ngừng 01/12/2026").assertIsDisplayed()
@@ -247,7 +264,7 @@ class AssetListScreenTest {
                             BigDecimal("14.2"),
                         ),
             )
-        show(AssetListUiState(withCustom))
+        show(stateOf(withCustom))
 
         composeRule.onNodeWithText("Tiền điện tử · 1").performScrollTo().assertIsDisplayed()
     }

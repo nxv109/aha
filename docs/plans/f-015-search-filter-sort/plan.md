@@ -173,9 +173,15 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
 - `AssetListUiState` có `overview` (để biết S4 trống), `filtered`, `options`, `searchText`, `query`, `filterCount`. Bỏ `stoppedExpanded`, `toggleStopped`.
 
 **Acceptance criteria:**
-- [ ] Gõ "t", "ti", "tiet" liên tiếp trong 300 ms → lọc chỉ chạy một lần với "tiet" (Turbine, thời gian ảo); ô tìm hiện ngay từng chữ.
-- [ ] Một `SavedStateHandle` có sẵn chữ tìm và bộ lọc (giả lập quay lại hoặc xoay màn) → ViewModel mới mở ra đúng trạng thái đó.
-- [ ] `resetSheet` giữ chữ tìm và chip nhóm; `clearAll` về mặc định hết.
+- [x] Gõ "t", "ti", "tiet" liên tiếp trong 300 ms → lọc chỉ chạy một lần với "tiet" (Turbine, thời gian ảo); ô tìm hiện ngay từng chữ.
+- [x] Một `SavedStateHandle` có sẵn chữ tìm và bộ lọc (giả lập quay lại hoặc xoay màn) → ViewModel mới mở ra đúng trạng thái đó.
+- [x] `resetSheet` giữ chữ tìm và chip nhóm; `clearAll` về mặc định hết.
+
+- Ghi chú:
+  - Xoá chữ tìm (kể cả "Xoá tìm kiếm và bộ lọc") áp ngay, không chờ 300 ms; chỉ khi gõ mới chờ.
+  - `AssetSearchResult` mang theo `query` đã áp, nên `uiState.query` luôn khớp với danh sách đang hiện.
+  - F8: khi kết quả báo nhóm đang chọn không còn trong chip, ViewModel ghi `null` vào trạng thái đã lưu, nên chip về "Tất cả" thật chứ không chỉ trên màn.
+  - Để task này biên dịch, S4 đã đổi sang vẽ từ kết quả đã lọc. Nút mở / thu phần đã ngừng tạm giữ bằng `rememberSaveable` trong màn; T5 thay nó theo F6.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*AssetListViewModelTest"` + cổng.
 
