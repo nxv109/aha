@@ -313,12 +313,12 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Description:** `core/security/SecureWindow.kt`: `fun apply(window, enabled)`. `MainActivity.onCreate` gọi với `resources.getBoolean(R.bool.secure_window)`. `src/main/res/values/bools.xml` = `true`, `src/debug/res/values/bools.xml` = `false`.
 
 **Acceptance criteria:**
-- [ ] `enabled = true` → cờ có trên cửa sổ; `false` → không có.
-- [ ] Bản release bật, bản debug tắt (đọc resource theo build type; kiểm tay ở T13).
+- [x] `enabled = true` → cờ có trên cửa sổ; `false` → không có.
+- [x] Bản release bật, bản debug tắt (đọc resource theo build type; kiểm tay ở T13).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*SecureWindow*"`
-- [ ] `./gradlew assembleRelease` xanh.
+- [x] `./gradlew testDebugUnitTest --tests "*SecureWindow*"`
+- [x] `./gradlew assembleRelease` xanh.
 
 **Blocked by:** T1 (chung `MainActivity.kt`).
 
