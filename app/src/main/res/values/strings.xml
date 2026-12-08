@@ -706,4 +706,8 @@
     <string name="reminder_dialog_blocked">Thông báo của Aha đang bị tắt.</string>
     <string name="reminder_dialog_open_settings">Mở cài đặt thông báo</string>
     <string name="reminder_dialog_save">Lưu</string>
+    <string name="notification_prompt_title">Cho phép Aha nhắc cập nhật?</string>
+    <string name="notification_prompt_body">Aha gửi thông báo khi đã %1$d ngày bạn chưa cập nhật nhanh. Thông báo không có số tiền.</string>
+    <string name="notification_prompt_later">Để sau</string>
+    <string name="notification_prompt_allow">Cho phép</string>
 </resources>

@@ -18,8 +18,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
+import com.aha.wealth.presentation.settings.NotificationPermissionPrompt
 
-/** L1: shown on every launch until a PIN exists; [onFinished] runs once the PIN is stored. */
+/** L1: shown on every launch until a PIN exists; [onFinished] runs once the PIN is stored and both questions are answered. */
 @Composable
 fun SetPinRoute(
     onFinished: () -> Unit,
@@ -37,6 +38,14 @@ fun SetPinRoute(
         onFingerprintLater = viewModel::onFingerprintLater,
         onFingerprintEnable = { activity?.let(viewModel::onFingerprintEnable) ?: viewModel.onFingerprintLater() },
     )
+    state.notificationPromptDays?.let { days ->
+        NotificationPermissionPrompt(
+            days = days,
+            onLater = viewModel::onNotificationsLater,
+            onAsk = viewModel::onNotificationsAsk,
+            onAnswered = viewModel::onNotificationsAnswered,
+        )
+    }
 }
 
 @Composable

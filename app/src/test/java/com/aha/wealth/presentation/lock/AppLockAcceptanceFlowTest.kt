@@ -1,5 +1,7 @@
 package com.aha.wealth.presentation.lock
 
+import android.Manifest
+import android.app.Application
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -18,6 +20,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import com.aha.wealth.MainActivity
 import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.asset.Valuation
@@ -37,6 +40,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -77,6 +81,9 @@ class AppLockAcceptanceFlowTest {
     @Before
     fun inject() {
         hiltRule.inject()
+        // F-019 R7 has its own test (SetPinNotificationFlowTest): here Android has no permission left to ask for.
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun launch() {

@@ -166,6 +166,15 @@ class DeviceSettingsStore @Inject constructor(
                 .commit()
                 .let {}
 
+    override var notificationPromptShown: Boolean
+        get() = prefs.getBoolean(NOTIFICATION_PROMPT_SHOWN, false)
+        set(value) =
+            prefs
+                .edit()
+                .putBoolean(NOTIFICATION_PROMPT_SHOWN, value)
+                .commit()
+                .let {}
+
     override var treeUri: String?
         get() = prefs.getString(AUTO_BACKUP_TREE_URI, null)
         set(value) = putOrRemove(AUTO_BACKUP_TREE_URI, value)
@@ -243,6 +252,7 @@ class DeviceSettingsStore @Inject constructor(
         const val AUTO_BACKUP_LAST_AT = "auto_backup_last_at"
         const val AUTO_BACKUP_LAST_ERROR = "auto_backup_last_error"
         const val LAST_REMINDER_AT = "last_reminder_at"
+        const val NOTIFICATION_PROMPT_SHOWN = "notification_prompt_shown"
         const val RESTORE_NOTICE = "restore_notice"
         const val NOTICE_UNDONE = "undone"
         const val NOTICE_RESTORED = "restored:"

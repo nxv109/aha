@@ -76,6 +76,7 @@ fun SettingsRoute(
     val lastBackupDate by viewModel.lastBackupDate.collectAsStateWithLifecycle()
     val autoBackupPeriod by viewModel.autoBackupPeriod.collectAsStateWithLifecycle()
     val reminder by viewModel.reminder.collectAsStateWithLifecycle()
+    val notificationPrompt by viewModel.notificationPrompt.collectAsStateWithLifecycle()
     val activity = LocalContext.current.findActivity() as? FragmentActivity
     // The sensor may have changed while another screen was in front (a fingerprint enrolled in Android).
     LifecycleResumeEffect(Unit) {
@@ -122,6 +123,14 @@ fun SettingsRoute(
         },
         onAutoLockChange = viewModel::setAutoLock,
     )
+    notificationPrompt?.let { days ->
+        NotificationPermissionPrompt(
+            days = days,
+            onLater = viewModel::onNotificationsLater,
+            onAsk = viewModel::onNotificationsAsk,
+            onAnswered = viewModel::onNotificationsAnswered,
+        )
+    }
 }
 
 /**

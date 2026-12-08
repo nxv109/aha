@@ -12,4 +12,7 @@ interface ReminderNotifier {
 /** R3d of F-019: whether Android lets Aha show notifications at all. */
 interface NotificationAccess {
     fun enabled(): Boolean
+
+    /** R7: Android 13+ has a notification permission that is not granted yet; Android 8–12 has none to ask for. */
+    fun canAsk(): Boolean
 }

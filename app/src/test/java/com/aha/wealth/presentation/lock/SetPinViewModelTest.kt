@@ -5,6 +5,7 @@ import com.aha.wealth.domain.lock.InMemoryDeviceSettings
 import com.aha.wealth.domain.lock.MutableClock
 import com.aha.wealth.domain.lock.SetPinUseCase
 import com.aha.wealth.domain.lock.fastHasher
+import com.aha.wealth.domain.reminder.neverAskingNotificationPrompt
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertArrayEquals
@@ -29,6 +30,7 @@ class SetPinViewModelTest {
             settings,
             FakeBiometricAvailability(),
             BiometricPromptLauncher(FakeSystemBiometricPrompt(), ExternalFlowGuard()),
+            neverAskingNotificationPrompt(),
         )
 
     private fun type(pin: String) = pin.forEach { viewModel.onDigit(it.digitToInt()) }

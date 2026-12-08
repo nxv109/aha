@@ -1,5 +1,8 @@
 package com.aha.wealth.domain.reminder
 
+import com.aha.wealth.domain.lock.ExternalFlowGuard
+import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
+
 class FakeReminderSource(
     var latestQuickUpdateAt: Long? = null,
     var hasTrackedAssets: Boolean = true,
@@ -11,12 +14,16 @@ class FakeReminderSource(
 
 class InMemoryReminderSettings : ReminderSettings {
     override var lastReminderAt: Long = 0L
+    override var notificationPromptShown: Boolean = false
 }
 
 class FakeNotificationAccess(
     var enabled: Boolean = true,
+    var canAsk: Boolean = false,
 ) : NotificationAccess {
     override fun enabled(): Boolean = enabled
+
+    override fun canAsk(): Boolean = canAsk
 }
 
 class FakeReminderNotifier : ReminderNotifier {
@@ -43,3 +50,12 @@ class RecordingReminderScheduler
             syncs += enabled
         }
     }
+
+/** R7 for tests that are not about it: Android has no permission to ask for, as on Android 8–12. */
+fun neverAskingNotificationPrompt() =
+    NotificationPrompt(
+        InMemoryAppSettingsRepository(),
+        FakeNotificationAccess(),
+        InMemoryReminderSettings(),
+        ExternalFlowGuard(),
+    )

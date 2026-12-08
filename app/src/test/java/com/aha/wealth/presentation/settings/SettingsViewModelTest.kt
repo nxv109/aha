@@ -6,6 +6,8 @@ import com.aha.wealth.domain.backup.InMemoryBackupSettings
 import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.lock.InMemoryDeviceSettings
 import com.aha.wealth.domain.reminder.FakeNotificationAccess
+import com.aha.wealth.domain.reminder.InMemoryReminderSettings
+import com.aha.wealth.domain.reminder.NotificationPrompt
 import com.aha.wealth.domain.reminder.RecordingReminderScheduler
 import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
 import com.aha.wealth.presentation.lock.BiometricPromptLauncher
@@ -30,6 +32,7 @@ class SettingsViewModelTest {
     private val access = FakeNotificationAccess()
     private val scheduler = RecordingReminderScheduler()
     private val guard = ExternalFlowGuard()
+    private val reminderSettings = InMemoryReminderSettings()
 
     private fun newViewModel(
         settings: InMemoryAppSettingsRepository = InMemoryAppSettingsRepository(),
@@ -45,6 +48,7 @@ class SettingsViewModelTest {
         access,
         scheduler,
         guard,
+        NotificationPrompt(settings, access, reminderSettings, guard),
         ZoneOffset.UTC,
     )
 
@@ -154,4 +158,61 @@ class SettingsViewModelTest {
         assertFalse(guard.inProgress)
         assertTrue(viewModel.reminder.value.notificationsAllowed)
     }
+
+    @Test
+    fun savingDaysOnADeviceThatCanStillAskOffersTheExplanation() =
+        runTest {
+            access.enabled = false
+            access.canAsk = true
+            val viewModel = newViewModel()
+
+            viewModel.setReminderDays(45)
+
+            assertEquals(45, viewModel.notificationPrompt.value)
+        }
+
+    @Test
+    fun turningTheReminderOffOffersNothing() =
+        runTest {
+            access.canAsk = true
+            val viewModel = newViewModel()
+
+            viewModel.setReminderDays(0)
+
+            assertNull(viewModel.notificationPrompt.value)
+        }
+
+    @Test
+    fun onceAskedSavingDaysAgainOffersNothingAndTheRowStillWarns() =
+        runTest {
+            access.enabled = false
+            access.canAsk = true
+            val viewModel = newViewModel()
+            viewModel.setReminderDays(45)
+            viewModel.onNotificationsLater()
+            assertNull(viewModel.notificationPrompt.value)
+
+            viewModel.setReminderDays(60)
+
+            assertNull(viewModel.notificationPrompt.value)
+            assertTrue(viewModel.reminder.value.blocked)
+        }
+
+    @Test
+    fun theAnswerEndsTheLockGuardAndReadsThePermissionAgain() =
+        runTest {
+            access.enabled = false
+            access.canAsk = true
+            val viewModel = newViewModel()
+            viewModel.setReminderDays(30)
+
+            viewModel.onNotificationsAsk()
+            assertTrue(guard.inProgress)
+            access.enabled = true
+            viewModel.onNotificationsAnswered()
+
+            assertFalse(guard.inProgress)
+            assertNull(viewModel.notificationPrompt.value)
+            assertTrue(viewModel.reminder.value.notificationsAllowed)
+        }
 }

@@ -13,6 +13,7 @@ import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.reminder.NotificationAccess
+import com.aha.wealth.domain.reminder.NotificationPrompt
 import com.aha.wealth.domain.reminder.ReminderScheduler
 import com.aha.wealth.domain.settings.AppSettingsRepository
 import com.aha.wealth.domain.settings.UpdateReminderDays
@@ -41,6 +42,7 @@ class SettingsViewModel @Inject constructor(
     private val notificationAccess: NotificationAccess,
     private val reminderScheduler: ReminderScheduler,
     private val externalFlow: ExternalFlowGuard,
+    private val prompt: NotificationPrompt,
     private val zone: ZoneId,
 ) : ViewModel() {
     private val _security = MutableStateFlow(readSecurity())
@@ -67,12 +69,34 @@ class SettingsViewModel @Inject constructor(
                 ReminderRow(UpdateReminderDays.DEFAULT, notificationsAllowed.value),
             )
 
-    /** R4: a change in Settings brings the periodic check in line at once. */
+    private val _notificationPrompt = MutableStateFlow<Int?>(null)
+
+    /** R7: the days for the notification explanation offered after a save; null when there is none. */
+    val notificationPrompt: StateFlow<Int?> = _notificationPrompt.asStateFlow()
+
+    /** R4: a change in Settings brings the periodic check in line at once; R7 may follow it. */
     fun setReminderDays(days: Int) {
         viewModelScope.launch {
             settings.setReminderDays(days)
             reminderScheduler.sync(days != UpdateReminderDays.OFF)
+            _notificationPrompt.value = prompt.daysToAsk()
         }
+    }
+
+    /** R7 "Để sau": back to Settings, and not offered again. */
+    fun onNotificationsLater() {
+        prompt.onLater()
+        _notificationPrompt.value = null
+    }
+
+    /** R7 "Cho phép": Android's permission dialog is about to open. */
+    fun onNotificationsAsk() = prompt.onAsk()
+
+    /** Android's dialog closed: the row reads the permission again. */
+    fun onNotificationsAnswered() {
+        prompt.onAnswered()
+        _notificationPrompt.value = null
+        refresh()
     }
 
     /** L6: time in Android's notification settings is not time in the background. */

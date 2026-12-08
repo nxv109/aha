@@ -12,4 +12,7 @@ interface ReminderSource {
 interface ReminderSettings {
     /** Epoch ms of the last reminder shown; 0 when there was none. */
     var lastReminderAt: Long
+
+    /** R7: the explanation before Android's permission dialog was offered; it is never offered again by itself. */
+    var notificationPromptShown: Boolean
 }

@@ -343,9 +343,15 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 - Android 8–12: không có prompt, chỉ dựa vào R3d.
 
 **Acceptance criteria:**
-- [ ] API 33 (Robolectric `@Config(sdk = [33])`), đặt PIN xong → sau bước vân tay là hộp thoại giải thích. "Cho phép" → yêu cầu quyền hệ thống được phát. "Để sau" → vào S0, không hỏi hệ thống.
-- [ ] Đã hỏi một lần → lần đặt lại số ngày ở S-S1 không hiện prompt nữa; dòng vẫn báo "Chưa cho phép thông báo" nếu bị từ chối.
-- [ ] API 32 → không có prompt ở L1.
+- [x] API 33 (Robolectric `@Config(sdk = [33])`), đặt PIN xong → sau bước vân tay là hộp thoại giải thích. "Cho phép" → yêu cầu quyền hệ thống được phát. "Để sau" → vào S0, không hỏi hệ thống.
+- [x] Đã hỏi một lần → lần đặt lại số ngày ở S-S1 không hiện prompt nữa; dòng vẫn báo "Chưa cho phép thông báo" nếu bị từ chối.
+- [x] API 32 → không có prompt ở L1.
+
+- Ghi chú:
+  - Quyết định hiện prompt nằm ở `domain/reminder/NotificationPrompt.kt` (`daysToAsk`, `onLater`, `onAsk`, `onAnswered`); `NotificationAccess` thêm `canAsk()` (API ≥ 33 và chưa cấp quyền).
+  - "Để sau" và "Cho phép" đều ghi `notification_prompt_shown`, nên không tự hỏi lại.
+  - Prompt vẽ ở `SetPinRoute` và `SettingsRoute`; `SettingsScreen` không thêm tham số.
+  - Robolectric chạy theo targetSdk 37, nên `AppLockGateFlowTest` và `AppLockAcceptanceFlowTest` cấp sẵn `POST_NOTIFICATIONS` trong `@Before`; R7 có test riêng `SetPinNotificationFlowTest`.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*NotificationPermissionPromptTest" --tests "com.aha.wealth.presentation.lock.*"` + cổng.
 
