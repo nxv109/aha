@@ -75,13 +75,13 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 - `NoPermissionsManifestTest` đổi tên `ManifestPermissionsTest`: so **đúng bằng** danh sách cho phép (`USE_BIOMETRIC`, `USE_FINGERPRINT`, cộng quyền chữ ký riêng của app) và kiểm riêng không có `INTERNET`.
 
 **Acceptance criteria:**
-- [ ] Manifest đã gộp có đúng `USE_BIOMETRIC`, `USE_FINGERPRINT`; không có `INTERNET`.
-- [ ] Mọi test cũ, kể cả 25 luồng `MainActivity`, vẫn xanh với `FragmentActivity`.
-- [ ] Thêm một quyền ngoài danh sách thì `ManifestPermissionsTest` đỏ (kiểm một lần bằng tay rồi bỏ).
+- [x] Manifest đã gộp có đúng `USE_BIOMETRIC`, `USE_FINGERPRINT`; không có `INTERNET`.
+- [x] Mọi test cũ, kể cả 25 luồng `MainActivity`, vẫn xanh với `FragmentActivity` (1127 test, 0 lỗi).
+- [x] Quyền gộp khác danh sách thì `ManifestPermissionsTest` đỏ (đã thấy đỏ khi `androidx.biometric` chưa vào mà danh sách đã có hai quyền của nó).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.ManifestPermissionsTest"`
-- [ ] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.ManifestPermissionsTest"`
+- [x] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** None — can start now.
 
@@ -102,16 +102,16 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 - Module Hilt cho store và hasher.
 
 **Acceptance criteria:**
-- [ ] L2: 5 / 6 / 7 số và có chữ → chỉ 6 số `0–9` hợp lệ.
-- [ ] L4 ở biên: lần 4 không khoá; lần 5 khoá 30 s; lần 6 sau khi hết khoá → 60 s; trần 15 phút; đúng PIN → `failed_attempts = 0`; tạo lại `VerifyPinUseCase` với cùng store thì khoá tạm còn hiệu lực.
-- [ ] `PinHasher`: cùng PIN + salt → cùng hash; salt khác → hash khác; đổi `pin_iterations` mặc định thì PIN cũ (lưu với số vòng cũ) vẫn kiểm đúng.
-- [ ] L11: đặt PIN lần đầu ghi `lock_setup_at`; đổi PIN không ghi lại.
-- [ ] Không có PIN gốc hay độ dài nhập trong log hay trong store.
+- [x] L2: 5 / 6 / 7 số và có chữ → chỉ 6 số `0–9` hợp lệ.
+- [x] L4 ở biên: lần 4 không khoá; lần 5 khoá 30 s; lần 6 sau khi hết khoá → 60 s; trần 15 phút; đúng PIN → `failed_attempts = 0`; tạo lại `VerifyPinUseCase` với cùng store thì khoá tạm còn hiệu lực.
+- [x] `PinHasher`: cùng PIN + salt → cùng hash; salt khác → hash khác; đổi `pin_iterations` mặc định thì PIN cũ (lưu với số vòng cũ) vẫn kiểm đúng.
+- [x] L11: đặt PIN lần đầu ghi `lock_setup_at`; đổi PIN không ghi lại.
+- [x] Không có PIN gốc hay độ dài nhập trong log hay trong store.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.lock.*"`
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.security.*"`
-- [ ] Cổng đầy đủ; `grep -rn "Log\\." app/src/main/java/com/aha/wealth/core/security app/src/main/java/com/aha/wealth/domain/lock` trống.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.lock.*"`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.security.*"`
+- [x] Cổng đầy đủ; `grep -rn "Log\\." app/src/main/java/com/aha/wealth/core/security app/src/main/java/com/aha/wealth/domain/lock` trống.
 
 **Blocked by:** None — can start now.
 
@@ -134,14 +134,14 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 - Chuỗi mới vào `strings.xml`. Màu, cỡ, khoảng cách lấy từ theme (`CLAUDE.md`).
 
 **Acceptance criteria:**
-- [ ] Sáu chấm có mô tả đúng ở 0, 3, 6 số.
-- [ ] Chạm phím gọi callback; phím xoá gọi `onDelete`; `enabled = false` thì chạm không gọi gì.
-- [ ] Ở màn thấp và chữ 200%, bàn phím không tràn (kiểm Robolectric với `fontScale = 2f` và chiều cao nhỏ).
+- [x] Sáu chấm có mô tả đúng ở 0, 3, 6 số.
+- [x] Chạm phím gọi callback; phím xoá gọi `onDelete`; `enabled = false` thì chạm không gọi gì.
+- [x] Ở màn thấp và chữ 200%, bàn phím không tràn (kiểm Robolectric với `fontScale = 2f` và chiều cao nhỏ).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.PinPadTest"`
-- [ ] Cổng đầy đủ.
-- [ ] Ghi vào báo cáo: màn này chưa có bản mẫu, cần kiểm bằng mắt trên máy (T13).
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.PinPadTest"`
+- [x] Cổng đầy đủ.
+- [x] Ghi vào báo cáo: màn này chưa có bản mẫu, cần kiểm bằng mắt trên máy (T13).
 
 **Blocked by:** None — can start now.
 
@@ -167,14 +167,14 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh trên S0. Chưa có bước vân tay (T10).
 
 **Acceptance criteria:**
-- [ ] Nhập 123456 hai lần → lưu hash (không lưu PIN gốc), `lock_setup_at` được ghi.
-- [ ] Nhập lại sai → về bước 1, hiện đúng câu lỗi, các chấm xoá hết.
-- [ ] "Đặt lại" ở bước 2 về bước 1 mà không báo lỗi.
-- [ ] Băm chạy ngoài luồng giao diện; không PIN trong log.
+- [x] Nhập 123456 hai lần → lưu hash (không lưu PIN gốc), `lock_setup_at` được ghi.
+- [x] Nhập lại sai → về bước 1, hiện đúng câu lỗi, các chấm xoá hết.
+- [x] "Đặt lại" ở bước 2 về bước 1 mà không báo lỗi.
+- [x] Băm chạy ngoài luồng giao diện; không PIN trong log.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.SetPin*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.SetPin*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T2, T3.
 
@@ -194,14 +194,14 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - Mọi lối vào app (launcher) đi qua cổng.
 
 **Acceptance criteria:**
-- [ ] Cài mới (không PIN) → L1 → đặt PIN → vào S0 (test luồng Hilt, không dùng module mặc định).
-- [ ] **25 luồng `MainActivity` cũ xanh, không sửa file nào của chúng** (nhờ module test mặc định mở khoá).
-- [ ] Khoá chưa mở thì cây `AhaApp` không được vẽ (test: không có node nào của S0 khi ở L1).
-- [ ] Không có cờ hay đường bỏ qua khoá trong `src/main`.
+- [x] Cài mới (không PIN) → L1 → đặt PIN → vào S0 (test luồng Hilt, không dùng module mặc định).
+- [x] **25 luồng `MainActivity` cũ xanh, không sửa file nào của chúng** (nhờ module test mặc định mở khoá).
+- [x] Khoá chưa mở thì cây `AhaApp` không được vẽ (test: không có node nào của S0 khi ở L1).
+- [x] Không có cờ hay đường bỏ qua khoá trong `src/main`.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.*"` (gồm cả 25 luồng)
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.*"` (gồm cả 25 luồng)
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T4.
 
@@ -230,14 +230,14 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - `failed_attempts` / `lockout_until` lưu lại nên tắt app mở lại vẫn khoá tạm.
 
 **Acceptance criteria:**
-- [ ] Sai 4 lần → "Còn 1 lần thử."; sai lần 5 → "Thử lại sau 0:30", bàn phím mờ; tạo lại ViewModel / manager vẫn đếm tiếp; hết giờ, sai lần 6 → 1:00.
-- [ ] Trong lúc khoá tạm, chạm phím không đổi gì.
-- [ ] Không bao giờ xoá dữ liệu vì nhập sai.
-- [ ] Sáu chấm giữ chỗ dòng lỗi, bố cục không nhảy.
+- [x] Sai 4 lần → "Còn 1 lần thử."; sai lần 5 → "Thử lại sau 0:30", bàn phím mờ; tạo lại ViewModel / manager vẫn đếm tiếp; hết giờ, sai lần 6 → 1:00.
+- [x] Trong lúc khoá tạm, chạm phím không đổi gì.
+- [x] Không bao giờ xoá dữ liệu vì nhập sai.
+- [x] Sáu chấm giữ chỗ dòng lỗi, bố cục không nhảy.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.Unlock*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.Unlock*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T5.
 
@@ -258,16 +258,16 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - L7: `AppLockGate` bọc `AhaApp` trong `SaveableStateHolder`; khi khoá, cây `AhaApp` rời composition, trạng thái điều hướng và sheet đang mở được giữ, mở khoá về đúng chỗ.
 
 **Acceptance criteria:**
-- [ ] L5 ở biên cho cả ba ngưỡng: 59,999 s không khoá, 60 s khoá; `IMMEDIATE` khoá ở mọi lần quay lại; tiến trình mới luôn khoá.
-- [ ] L6: bật cờ, rời 2 phút, quay lại → không khoá; tắt cờ rồi rời > 60 s → khoá.
-- [ ] Luồng Hilt: ở S7, `onStop` + đồng hồ giả +61 s + `onStart` → màn khoá → PIN đúng → về S7; +30 s → không khoá.
-- [ ] Mở một sheet (ví dụ `ValuationSheet` ở S7), qua khoá, mở khoá → sheet còn mở. Nếu sheet nào mất trạng thái, ghi lại và sửa ở màn đó (không đổi spec).
-- [ ] Màn khoá không để lại node nào của `AhaApp` trong cây semantics (trình đọc màn hình).
+- [x] L5 ở biên cho cả ba ngưỡng: 59,999 s không khoá, 60 s khoá; `IMMEDIATE` khoá ở mọi lần quay lại; tiến trình mới luôn khoá.
+- [x] L6: bật cờ, rời 2 phút, quay lại → không khoá; tắt cờ rồi rời > 60 s → khoá.
+- [x] Luồng Hilt: ở S7, `onStop` + đồng hồ giả +61 s + `onStart` → màn khoá → PIN đúng → về S7; +30 s → không khoá.
+- [x] Mở một sheet (ví dụ `ValuationSheet` ở S7), qua khoá, mở khoá → sheet còn mở. Nếu sheet nào mất trạng thái, ghi lại và sửa ở màn đó (không đổi spec).
+- [x] Màn khoá không để lại node nào của `AhaApp` trong cây semantics (trình đọc màn hình).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.lock.AutoLock*"`
-- [ ] `./gradlew testDebugUnitTest --tests "*AutoLockFlowTest"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.lock.AutoLock*"`
+- [x] `./gradlew testDebugUnitTest --tests "*AutoLockFlowTest"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T6.
 
@@ -284,23 +284,22 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 
 **Description:**
 - `ChangePinViewModel` + `ChangePinScreen`: có thanh trên với nút quay lại và tiêu đề "Đổi mã PIN". Bước 1 "Nhập mã PIN hiện tại" (sai tính vào L4 như ở màn khoá, khoá tạm đếm ngược tại chỗ), bước 2 "Mã PIN mới", bước 3 "Nhập lại mã PIN mới" (không khớp → về bước 2 với "Hai lần nhập không khớp. Đặt lại mã PIN.").
-- `ChangePinUseCase`: sinh salt mới; PIN mới được phép trùng PIN cũ; không ghi lại `lock_setup_at`.
+- Không có `ChangePinUseCase` riêng: bước 1 dùng `VerifyPinUseCase`, bước 3 dùng `SetPinUseCase` (đã sinh salt mới, giữ `lock_setup_at` theo L11, cho phép PIN mới trùng PIN cũ); `ChangePinViewModel` nối hai bước và được test cho các hành vi đó.
 - Route `settings/change-pin` trong `SettingsNavigation.kt`; hàng "Đổi mã PIN" (`NavRow`) trong `SettingsScreen.kt`, nhóm "Bảo mật" mới; xong → về Cài đặt, snackbar "Đã đổi mã PIN".
 
 **Acceptance criteria:**
-- [ ] PIN hiện tại sai → lỗi + trừ lượt (cùng bộ đếm với L2); đúng → đặt PIN mới hai lần → snackbar.
-- [ ] PIN cũ không mở được nữa; salt đổi.
-- [ ] Sai 5 lần ở bước 1 → khoá tạm đếm ngược tại chỗ.
-- [ ] `SettingsScreenTest` cũ vẫn xanh; hàng mới hiện và dẫn tới route.
+- [x] PIN hiện tại sai → lỗi + trừ lượt (cùng bộ đếm với L2); đúng → đặt PIN mới hai lần → snackbar.
+- [x] PIN cũ không mở được nữa; salt đổi.
+- [x] Sai 5 lần ở bước 1 → khoá tạm đếm ngược tại chỗ.
+- [x] `SettingsScreenTest` cũ vẫn xanh; hàng mới hiện và dẫn tới route.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*ChangePin*" --tests "*SettingsScreenTest"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*ChangePin*" --tests "*SettingsScreenTest"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T6.
 
 **Files likely touched:**
-- `app/src/main/java/com/aha/wealth/domain/lock/ChangePinUseCase.kt` (mới)
 - `app/src/main/java/com/aha/wealth/presentation/lock/ChangePinViewModel.kt`, `ChangePinScreen.kt` (mới)
 - `app/src/main/java/com/aha/wealth/core/navigation/SettingsNavigation.kt`
 - `app/src/main/java/com/aha/wealth/presentation/settings/SettingsScreen.kt`
@@ -313,12 +312,12 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Description:** `core/security/SecureWindow.kt`: `fun apply(window, enabled)`. `MainActivity.onCreate` gọi với `resources.getBoolean(R.bool.secure_window)`. `src/main/res/values/bools.xml` = `true`, `src/debug/res/values/bools.xml` = `false`.
 
 **Acceptance criteria:**
-- [ ] `enabled = true` → cờ có trên cửa sổ; `false` → không có.
-- [ ] Bản release bật, bản debug tắt (đọc resource theo build type; kiểm tay ở T13).
+- [x] `enabled = true` → cờ có trên cửa sổ; `false` → không có.
+- [x] Bản release bật, bản debug tắt (đọc resource theo build type; kiểm tay ở T13).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*SecureWindow*"`
-- [ ] `./gradlew assembleRelease` xanh.
+- [x] `./gradlew testDebugUnitTest --tests "*SecureWindow*"`
+- [x] `./gradlew assembleRelease` xanh.
 
 **Blocked by:** T1 (chung `MainActivity.kt`).
 
@@ -336,23 +335,23 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 
 **Description:**
 - `core/security/BiometricAvailability.kt` (bọc `BiometricManager`, chỉ `BIOMETRIC_STRONG`, không `DEVICE_CREDENTIAL`, không `CryptoObject`): `NoHardware` / `NotEnrolled` / `Available`.
-- `presentation/lock/BiometricPromptLauncher.kt`: mở `BiometricPrompt` ("Mở khoá Aha", nút phủ định "Dùng mã PIN"), bao bằng `ExternalFlowGuard` (T7).
+- `core/security/SystemBiometricPrompt.kt`: phần dính thư viện, mở `BiometricPrompt` ("Mở khoá Aha", nút phủ định "Dùng mã PIN"). `presentation/lock/BiometricPromptLauncher.kt` bọc nó bằng `ExternalFlowGuard` (T7), trả kết quả đúng một lần; tách đôi để luật L6 test được trên JVM với bản giả. T10 và T12 dùng lại `BiometricPromptLauncher`.
 - `UnlockScreen`: `biometric_enabled` và `Available` → mở màn là tự hiện hộp vân tay; huỷ → còn bàn phím, nút vân tay ở góc trái dưới (mô tả "Mở bằng vân tay"); khoá tạm → nút ẩn, hộp không mở; vân tay sai không tính lượt; `canAuthenticate` không còn `SUCCESS` → chỉ PIN, `biometric_enabled` giữ nguyên.
 
 **Acceptance criteria:**
-- [ ] Giả `BiometricAvailability` `NoHardware` → không nút vân tay, không tự hiện hộp.
-- [ ] `Available` + `biometric_enabled` → hộp tự hiện; thành công → `Unlocked`; "Dùng mã PIN" → bàn phím + nút vân tay.
-- [ ] Khoá tạm → nút vân tay ẩn; vân tay sai không đổi `failed_attempts`.
-- [ ] Hộp vân tay mở / đóng không làm `AutoLockPolicy` tính thời gian là chạy nền (L6).
+- [x] Giả `BiometricAvailability` `NoHardware` → không nút vân tay, không tự hiện hộp.
+- [x] `Available` + `biometric_enabled` → hộp tự hiện; thành công → `Unlocked`; "Dùng mã PIN" → bàn phím + nút vân tay.
+- [x] Khoá tạm → nút vân tay ẩn; vân tay sai không đổi `failed_attempts`.
+- [x] Hộp vân tay mở / đóng không làm `AutoLockPolicy` tính thời gian là chạy nền (L6).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*Biometric*" --tests "*UnlockScreenTest"`
-- [ ] Cổng đầy đủ; vân tay thật kiểm ở T13.
+- [x] `./gradlew testDebugUnitTest --tests "*Biometric*" --tests "*UnlockScreenTest"`
+- [x] Cổng đầy đủ; vân tay thật kiểm ở T13.
 
 **Blocked by:** T7.
 
 **Files likely touched:**
-- `app/src/main/java/com/aha/wealth/core/security/BiometricAvailability.kt` (mới)
+- `app/src/main/java/com/aha/wealth/core/security/BiometricAvailability.kt`, `SystemBiometricPrompt.kt`, `BiometricModule.kt` (mới)
 - `app/src/main/java/com/aha/wealth/presentation/lock/BiometricPromptLauncher.kt` (mới)
 - `app/src/main/java/com/aha/wealth/presentation/lock/UnlockScreen.kt`, `UnlockViewModel.kt`
 - `app/src/test/java/com/aha/wealth/presentation/lock/UnlockBiometricTest.kt` (mới)
@@ -364,13 +363,13 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Description:** Sau L1 bước 4, nếu `BiometricAvailability` cho phép: hộp thoại "Mở bằng vân tay?" / "Lần sau bạn có thể mở Aha bằng vân tay thay cho mã PIN." · "Để sau" / "Bật". "Bật" → hộp vân tay; thành công mới `biometric_enabled = true`; huỷ hoặc lỗi thì giữ `false`, không báo lỗi. Bước hỏi quyền thông báo của F-021 / F-019 R7 nối tiếp sau; chưa có thì vào S0.
 
 **Acceptance criteria:**
-- [ ] Máy không có cảm biến mạnh → không hỏi.
-- [ ] "Để sau" và huỷ hộp vân tay đều giữ `biometric_enabled = false`, không có thông báo lỗi.
-- [ ] "Bật" + thành công → `biometric_enabled = true`.
+- [x] Máy không có cảm biến mạnh, hoặc có mà chưa đăng ký vân tay (không bật được) → không hỏi.
+- [x] "Để sau" và huỷ hộp vân tay đều giữ `biometric_enabled = false`, không có thông báo lỗi.
+- [x] "Bật" + thành công → `biometric_enabled = true`.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*SetPin*Biometric*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*SetPin*Biometric*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T9.
 
@@ -389,13 +388,13 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - `SettingsViewModel` nhận `DeviceSettings` và `BiometricAvailability`.
 
 **Acceptance criteria:**
-- [ ] Ba trạng thái của công tắc vân tay (ẩn, mờ, dùng được) đều có test.
-- [ ] Đổi ngưỡng ghi `auto_lock`; có hiệu lực ở lần rời app kế (luồng "Ngay khi rời ứng dụng" → rời rồi quay lại ngay → khoá).
-- [ ] `SettingsScreenTest` và `SettingsViewModelTest` cũ vẫn xanh (chỗ tạo ViewModel đổi: `grep -rn "SettingsViewModel(" app/src` để đếm).
+- [x] Ba trạng thái của công tắc vân tay (ẩn, mờ, dùng được) đều có test.
+- [x] Đổi ngưỡng ghi `auto_lock`; có hiệu lực ở lần rời app kế (luồng "Ngay khi rời ứng dụng" → rời rồi quay lại ngay → khoá).
+- [x] `SettingsScreenTest` và `SettingsViewModelTest` cũ vẫn xanh (chỗ tạo ViewModel đổi: `grep -rn "SettingsViewModel(" app/src` để đếm).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*Settings*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*Settings*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T7, T9, T11.
 
@@ -407,7 +406,7 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Estimated scope:** M.
 
 ### Checkpoint: Chức năng
-- [ ] Khoá, khoá tạm, tự khoá, vân tay, đổi PIN chạy đủ trên Robolectric; 25 luồng cũ vẫn xanh.
+- [x] Khoá, khoá tạm, tự khoá, vân tay, đổi PIN chạy đủ trên Robolectric; 25 luồng cũ vẫn xanh.
 - [ ] Review với người dùng trước khi nghiệm thu.
 
 ### Phase 5: Nghiệm thu
@@ -430,9 +429,9 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
   - trình đọc màn hình ở L2 không đọc được nội dung màn sau.
 
 **Acceptance criteria:**
-- [ ] Luồng trên xanh; database vẫn version 8; không `Log.` nào ghi PIN.
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới).
-- [ ] Danh sách quyền đã gộp đúng bằng danh sách cho phép, không có `INTERNET`.
+- [x] Luồng trên xanh (`AppLockAcceptanceFlowTest`, 3 test; các luồng nhỏ hơn nằm ở `AppLockGateFlowTest`, `AutoLockFlowTest`, `ChangePinFlowTest`, `UnlockBiometricFlowTest`, `SecuritySettingsFlowTest`); database vẫn version 8 (`AHA_DATABASE_VERSION = 8`, `app/schemas` không đổi); không có `Log.` hay `println` nào trong `domain/lock`, `core/security`, `presentation/lock`, `presentation/settings`.
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). **Còn thiếu kiểm tay:** vân tay thật và xoá hết vân tay (máy thử Z2461 chưa đăng ký vân tay nào), trình đọc màn hình ở L2.
+- [x] Danh sách quyền đã gộp đúng bằng danh sách cho phép, không có `INTERNET` (`ManifestPermissionsTest`).
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.
 
@@ -441,6 +440,15 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Files likely touched:**
 - `app/src/test/java/com/aha/wealth/presentation/lock/AppLockAcceptanceFlowTest.kt` (mới)
 - `docs/plans/f-018-app-lock/plan.md` (ghi kết quả kiểm trên máy)
+
+**Kết quả kiểm trên máy thật (Z2461, Android 35, 2026-12-08):**
+- Bản debug: chụp màn hình được; màn đặt PIN, màn khoá, Cài đặt > Bảo mật, hộp thoại "Tự khoá sau" dựng đúng. Máy có cảm biến nhưng chưa đăng ký vân tay nên hàng "Mở bằng vân tay" mờ với "Máy chưa đăng ký vân tay", và không hỏi "Mở bằng vân tay?" sau khi đặt PIN.
+- Sai PIN: "Mã PIN không đúng. Còn 1 lần thử." (lần 4); lần 5 → "Thử lại sau 0:29", bàn phím mờ; `force-stop` rồi mở lại vẫn đếm tiếp (0:18); hết giờ sai lần 6 → khoá 1 phút (còn 0:52 ở lần chụp sau).
+- Chế độ tối và chữ hệ thống 200% (màn khoá): tiêu đề vừa một dòng, bàn phím co lại, chân trang xuống 3 dòng, không tràn. Chế độ sáng ở chữ thường cũng đã xem. Đã trả `font_scale` về 0,85 và chế độ sáng.
+- Bản release (ký bằng khoá debug để cài đè, giữ dữ liệu): chụp màn hình ra màn đen, thẻ của Aha trong đa nhiệm trắng hoàn toàn.
+- **PBKDF2 100.000 vòng: 575 đến 612 ms** (bốn lần đo, UNISOC UMS9620), vượt mục tiêu ≤ 300 ms. Người dùng quyết giữ 100.000 vòng (2026-12-08).
+- Chưa kiểm: vân tay thật, xoá hết vân tay, trình đọc màn hình ở L2.
+- Dọn máy: DB `aha.db` không đụng (đã sao lưu trước), chỉ xoá `shared_prefs/aha_device.xml` của app để máy về lại trạng thái chưa đặt PIN; `stayon` đã tắt (`stay_on_while_plugged_in` = 0).
 
 **Estimated scope:** S.
 

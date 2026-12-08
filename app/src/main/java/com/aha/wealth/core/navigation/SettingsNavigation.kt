@@ -1,8 +1,11 @@
 package com.aha.wealth.core.navigation
 
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import com.aha.wealth.presentation.lock.ChangePinRoute
 import com.aha.wealth.presentation.settings.SettingsRoute
 import com.aha.wealth.presentation.settings.stale.StaleThresholdsRoute
 
@@ -10,14 +13,31 @@ import com.aha.wealth.presentation.settings.stale.StaleThresholdsRoute
 object SettingsRoutes {
     const val SETTINGS = "settings"
     const val STALE_THRESHOLDS = "settings/stale-thresholds"
+    const val CHANGE_PIN = "settings/change-pin"
+
+    /** Set on S-S1's saved state by the change-PIN screen so S-S1 shows "Đã đổi mã PIN" once. */
+    const val PIN_CHANGED = "pinChanged"
 }
 
 internal fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
-    composable(SettingsRoutes.SETTINGS) {
+    composable(SettingsRoutes.SETTINGS) { entry ->
+        val pinChanged by entry.savedStateHandle.getStateFlow(SettingsRoutes.PIN_CHANGED, false).collectAsState()
         SettingsRoute(
             onBack = { navController.popBackStack() },
             onOpenStaleThresholds = { navController.navigate(SettingsRoutes.STALE_THRESHOLDS) },
             onOpenCategories = { navController.navigate(CategoryRoutes.MANAGE) },
+            onOpenChangePin = { navController.navigate(SettingsRoutes.CHANGE_PIN) },
+            pinChanged = pinChanged,
+            onPinChangedShown = { entry.savedStateHandle[SettingsRoutes.PIN_CHANGED] = false },
+        )
+    }
+    composable(SettingsRoutes.CHANGE_PIN) {
+        ChangePinRoute(
+            onBack = { navController.popBackStack() },
+            onFinished = {
+                navController.previousBackStackEntry?.savedStateHandle?.set(SettingsRoutes.PIN_CHANGED, true)
+                navController.popBackStack()
+            },
         )
     }
     composable(SettingsRoutes.STALE_THRESHOLDS) {

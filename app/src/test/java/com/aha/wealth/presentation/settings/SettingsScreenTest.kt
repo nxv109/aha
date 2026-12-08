@@ -1,19 +1,24 @@
 package com.aha.wealth.presentation.settings
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
+import com.aha.wealth.domain.lock.AutoLock
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +34,12 @@ class SettingsScreenTest {
 
     private val calls = mutableListOf<String>()
 
-    private fun show(visibility: AmountVisibility = AmountVisibility.VISIBLE) {
+    private fun show(
+        visibility: AmountVisibility = AmountVisibility.VISIBLE,
+        pinChanged: Boolean = false,
+        security: SecuritySettings =
+            SecuritySettings(FingerprintRow.Hidden, fingerprintOn = false, AutoLock.ONE_MINUTE),
+    ) {
         composeRule.setContent {
             AhaTheme {
                 CompositionLocalProvider(LocalAmountVisibility provides visibility) {
@@ -39,6 +49,12 @@ class SettingsScreenTest {
                         onBack = { calls += "back" },
                         onOpenStaleThresholds = { calls += "thresholds" },
                         onOpenCategories = { calls += "categories" },
+                        onOpenChangePin = { calls += "change-pin" },
+                        pinChanged = pinChanged,
+                        onPinChangedShown = { calls += "pin-changed-shown" },
+                        security = security,
+                        onFingerprintChange = { calls += "fingerprint:$it" },
+                        onAutoLockChange = { calls += "auto-lock:${it.name}" },
                         onHideAmounts = { calls += "hide:$it" },
                     )
                 }
@@ -61,6 +77,9 @@ class SettingsScreenTest {
             listOf(
                 "Hiển thị",
                 "Ẩn số tiền",
+                "Bảo mật",
+                "Đổi mã PIN",
+                "Tự khoá sau",
                 "Dữ liệu",
                 "Ngưỡng số liệu cũ",
                 "Nhóm tài sản",
@@ -81,7 +100,7 @@ class SettingsScreenTest {
     fun noRowOfAFeatureThatIsNotThereYet() {
         show()
 
-        listOf("Bảo mật", "Nhắc nhở", "Sao lưu", "Mã PIN").forEach {
+        listOf("Nhắc nhở", "Sao lưu").forEach {
             composeRule.onNodeWithText(it, substring = true).assertDoesNotExist()
         }
     }
@@ -116,5 +135,90 @@ class SettingsScreenTest {
         composeRule.onNode(isToggleable() and hasText("Ẩn số tiền")).assertIsOn().performClick()
 
         assertEquals(listOf("hide:false"), calls)
+    }
+
+    @Test
+    fun theChangePinRowOpensTheChangePinScreen() {
+        show()
+
+        composeRule.onNode(hasClickAction() and hasText("Đổi mã PIN")).performClick()
+
+        assertEquals(listOf("change-pin"), calls)
+    }
+
+    @Test
+    fun comingBackFromAChangedPinShowsTheSnackbarOnceAndSaysItWasShown() {
+        show(pinChanged = true)
+
+        composeRule.onNodeWithText("Đã đổi mã PIN").assertIsDisplayed()
+        composeRule.waitForIdle()
+        assertEquals(listOf("pin-changed-shown"), calls)
+    }
+
+    @Test
+    fun noSnackbarUnlessThePinWasChanged() {
+        show()
+
+        composeRule.onNodeWithText("Đã đổi mã PIN").assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutAStrongSensorThereIsNoFingerprintRow() {
+        show(security = SecuritySettings(FingerprintRow.Hidden, fingerprintOn = false, AutoLock.ONE_MINUTE))
+
+        composeRule.onNodeWithText("Mở bằng vân tay").assertDoesNotExist()
+    }
+
+    @Test
+    fun aSensorWithNothingEnrolledShowsTheRowDimmedWithItsReason() {
+        show(security = SecuritySettings(FingerprintRow.NotEnrolled, fingerprintOn = false, AutoLock.ONE_MINUTE))
+
+        composeRule.onNodeWithText("Máy chưa đăng ký vân tay").assertIsDisplayed()
+        composeRule.onNode(isToggleable() and hasText("Mở bằng vân tay")).assertIsNotEnabled().performClick()
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun aUsableFingerprintRowTurnsOnAndOff() {
+        show(security = SecuritySettings(FingerprintRow.Usable, fingerprintOn = false, AutoLock.ONE_MINUTE))
+
+        composeRule.onNodeWithText("Dùng vân tay thay cho mã PIN").assertIsDisplayed()
+        composeRule
+            .onNode(isToggleable() and hasText("Mở bằng vân tay"))
+            .assertIsEnabled()
+            .assertIsOff()
+            .performClick()
+
+        assertEquals(listOf("fingerprint:true"), calls)
+    }
+
+    @Test
+    fun aFingerprintThatIsOnTurnsOffFromTheSameRow() {
+        show(security = SecuritySettings(FingerprintRow.Usable, fingerprintOn = true, AutoLock.ONE_MINUTE))
+
+        composeRule.onNode(isToggleable() and hasText("Mở bằng vân tay")).assertIsOn().performClick()
+
+        assertEquals(listOf("fingerprint:false"), calls)
+    }
+
+    @Test
+    fun theAutoLockRowShowsTheCurrentChoiceOnTheRight() {
+        show(security = SecuritySettings(FingerprintRow.Hidden, fingerprintOn = false, AutoLock.FIVE_MINUTES))
+
+        composeRule.onNode(hasClickAction() and hasText("Tự khoá sau") and hasText("5 phút")).assertIsDisplayed()
+    }
+
+    @Test
+    fun theAutoLockRowOpensADialogOfThreeChoicesAndPickingOneSavesAndCloses() {
+        show()
+
+        composeRule.onNode(hasClickAction() and hasText("Tự khoá sau")).performClick()
+        composeRule.onNodeWithText("Ngay khi rời ứng dụng").assertIsDisplayed()
+        // The row shows the current "1 phút" and the dialog offers it again.
+        composeRule.onAllNodesWithText("1 phút").assertCountEquals(2)
+        composeRule.onNodeWithText("5 phút").performClick()
+
+        assertEquals(listOf("auto-lock:FIVE_MINUTES"), calls)
+        composeRule.onNodeWithText("Ngay khi rời ứng dụng").assertDoesNotExist()
     }
 }

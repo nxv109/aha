@@ -16,9 +16,18 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -30,22 +39,39 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.database.AHA_DATABASE_VERSION
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
+import com.aha.wealth.domain.lock.AutoLock
+import com.aha.wealth.presentation.lock.findActivity
 import com.aha.wealth.presentation.platform.list.GroupedRow
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenChangePin: () -> Unit,
+    pinChanged: Boolean,
+    onPinChangedShown: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val security by viewModel.security.collectAsStateWithLifecycle()
+    val activity = LocalContext.current.findActivity() as? FragmentActivity
+    // The sensor may have changed while another screen was in front (a fingerprint enrolled in Android).
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose {}
+    }
+    DisposableEffect(Unit) { onDispose { viewModel.cancelBiometric() } }
     val context = LocalContext.current
     val versionName =
         remember(context) {
@@ -60,7 +86,15 @@ fun SettingsRoute(
         onBack = onBack,
         onOpenStaleThresholds = onOpenStaleThresholds,
         onOpenCategories = onOpenCategories,
+        onOpenChangePin = onOpenChangePin,
+        pinChanged = pinChanged,
+        onPinChangedShown = onPinChangedShown,
         onHideAmounts = viewModel::setHideAmounts,
+        security = security,
+        onFingerprintChange = { on ->
+            if (on) activity?.let(viewModel::turnFingerprintOn) else viewModel.turnFingerprintOff()
+        },
+        onAutoLockChange = viewModel::setAutoLock,
     )
 }
 
@@ -75,13 +109,32 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
+    onOpenChangePin: () -> Unit,
+    pinChanged: Boolean,
+    onPinChangedShown: () -> Unit,
     onHideAmounts: (Boolean) -> Unit,
+    security: SecuritySettings,
+    onFingerprintChange: (Boolean) -> Unit,
+    onAutoLockChange: (AutoLock) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var autoLockDialog by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val pinChangedText = stringResource(R.string.lock_pin_changed)
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(pinChanged) {
+        if (pinChanged) {
+            // Clear the flag at once: showSnackbar waits until the snackbar is gone, and leaving Settings in the
+            // meantime must not bring the message back.
+            scope.launch { snackbar.showSnackbar(pinChangedText) }
+            onPinChangedShown()
+        }
+    }
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = { AhaTopAppBar(title = stringResource(R.string.settings_title), onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
             modifier =
@@ -107,6 +160,7 @@ fun SettingsScreen(
                     )
                 }
             }
+            SecuritySection(security, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
             Section(stringResource(R.string.settings_section_data)) {
                 GroupedRow(0, 2) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
                 GroupedRow(1, 2) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
@@ -121,6 +175,48 @@ fun SettingsScreen(
                 }
             }
             Footer()
+        }
+    }
+    if (autoLockDialog) {
+        AutoLockDialog(
+            current = security.autoLock,
+            onPick = {
+                onAutoLockChange(it)
+                autoLockDialog = false
+            },
+            onDismiss = { autoLockDialog = false },
+        )
+    }
+}
+
+/** F-018: the change-PIN row, the fingerprint switch (gone, dimmed or usable) and the auto-lock time. */
+@Composable
+private fun SecuritySection(
+    security: SecuritySettings,
+    onOpenChangePin: () -> Unit,
+    onFingerprintChange: (Boolean) -> Unit,
+    onOpenAutoLock: () -> Unit,
+) {
+    val fingerprintShown = security.fingerprint != FingerprintRow.Hidden
+    val rows = if (fingerprintShown) 3 else 2
+    Section(stringResource(R.string.settings_section_security)) {
+        GroupedRow(0, rows) { NavRow(stringResource(R.string.settings_change_pin), onOpenChangePin) }
+        if (fingerprintShown) {
+            val usable = security.fingerprint == FingerprintRow.Usable
+            val supporting =
+                if (usable) R.string.settings_fingerprint_supporting else R.string.settings_fingerprint_not_enrolled
+            GroupedRow(1, rows) {
+                SwitchRow(
+                    label = stringResource(R.string.settings_fingerprint),
+                    supporting = stringResource(supporting),
+                    checked = security.fingerprintOn,
+                    onCheckedChange = onFingerprintChange,
+                    enabled = usable,
+                )
+            }
+        }
+        GroupedRow(rows - 1, rows) {
+            ValueRow(stringResource(R.string.settings_auto_lock), security.autoLock.label(), onOpenAutoLock)
         }
     }
 }
