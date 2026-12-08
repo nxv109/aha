@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.aha.wealth.data.backup.BackupCounter
 import com.aha.wealth.data.backup.BackupHarness
 import com.aha.wealth.domain.backup.GetBackupOverviewUseCase
+import com.aha.wealth.domain.backup.InMemoryAutoBackupSettings
 import com.aha.wealth.domain.backup.RestoreNotice
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +47,7 @@ class BackupViewModelTest {
                 BackupCounter(),
                 harness.paths,
                 harness.settings,
+                InMemoryAutoBackupSettings(),
                 harness.clock,
                 ZoneOffset.UTC,
                 Dispatchers.Unconfined,

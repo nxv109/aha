@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.domain.backup.AutoBackupPeriod
 import com.aha.wealth.domain.backup.BackupCounts
 import com.aha.wealth.domain.backup.BackupOverview
 import org.junit.Assert.assertEquals
@@ -36,6 +37,7 @@ class BackupScreenTest {
                     onExport = { calls += "export" },
                     onRestore = { calls += "restore" },
                     onUndo = { calls += "undo" },
+                    onAuto = { calls += "auto" },
                 )
             }
         }
@@ -186,5 +188,36 @@ class BackupScreenTest {
 
         assertEquals(emptyList<String>(), calls)
         composeRule.onNodeWithText("Quay lại dữ liệu trước lần khôi phục?").assertDoesNotExist()
+    }
+
+    @Test
+    fun theAutoBackupRowShowsOffByDefaultAndOpensS_B4() {
+        show(BackupOverview(null, null, counts))
+
+        composeRule.onNodeWithText("Sao lưu tự động").assertIsDisplayed()
+        composeRule.onNodeWithText("Tắt").assertIsDisplayed()
+        composeRule.onNodeWithText("Lần tự sao lưu gần nhất bị lỗi").assertDoesNotExist()
+        composeRule.onNodeWithText("Sao lưu tự động").performClick()
+
+        assertEquals(listOf("auto"), calls)
+    }
+
+    @Test
+    fun theAutoBackupRowShowsThePeriod() {
+        show(BackupOverview(null, null, counts, autoPeriod = AutoBackupPeriod.WEEKLY))
+        composeRule.onNodeWithText("Hằng tuần").assertIsDisplayed()
+    }
+
+    @Test
+    fun theAutoBackupRowShowsMonthly() {
+        show(BackupOverview(null, null, counts, autoPeriod = AutoBackupPeriod.MONTHLY))
+        composeRule.onNodeWithText("Hằng tháng").assertIsDisplayed()
+    }
+
+    @Test
+    fun aFailedAutoBackupIsSaidUnderTheRow() {
+        show(BackupOverview(null, null, counts, autoPeriod = AutoBackupPeriod.WEEKLY, autoFailed = true))
+
+        composeRule.onNodeWithText("Lần tự sao lưu gần nhất bị lỗi").assertIsDisplayed()
     }
 }

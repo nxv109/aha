@@ -185,6 +185,32 @@ class DocumentFolderTest {
     }
 
     @Test
+    fun theFolderNameComesFromTheProvider() {
+        assertEquals("backups", folder.displayName(tree.toString()))
+    }
+
+    @Test
+    fun withoutAProviderTheFolderNameIsTheLastPartOfItsId() {
+        val primary =
+            DocumentsContract.buildTreeDocumentUri(
+                "com.android.externalstorage.documents",
+                "primary:Documents/Aha",
+            )
+
+        assertEquals("Aha", folder.displayName(primary.toString()))
+    }
+
+    @Test
+    fun keptAccessIsThenReportedAsAccessAndReleasingTakesItAway() {
+        assertTrue(folder.keepAccess(tree.toString()))
+        assertTrue(folder.hasAccess(tree.toString()))
+
+        folder.release(tree.toString())
+
+        assertFalse(folder.hasAccess(tree.toString()))
+    }
+
+    @Test
     fun withoutAPersistedPermissionThereIsNoAccessAndReleasingIsHarmless() {
         assertFalse(folder.hasAccess(tree.toString()))
 

@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun BackupRoute(
     onBack: () -> Unit,
+    onOpenAuto: () -> Unit,
     viewModel: BackupViewModel = hiltViewModel(),
 ) {
     val overview by viewModel.overview.collectAsStateWithLifecycle()
@@ -79,6 +80,7 @@ fun BackupRoute(
         onExport = { exporting = true },
         onRestore = { restoreTrigger++ },
         onUndo = viewModel::undo,
+        onAuto = onOpenAuto,
         snackbar = snackbar,
     )
     RestoreFlow(trigger = restoreTrigger)
@@ -96,7 +98,7 @@ fun BackupRoute(
     }
 }
 
-/** S-B1 of F-017. The auto-backup row comes with its own task. */
+/** S-B1 of F-017. */
 @Composable
 fun BackupScreen(
     overview: BackupOverview?,
@@ -104,6 +106,7 @@ fun BackupScreen(
     onExport: () -> Unit,
     onRestore: () -> Unit,
     onUndo: () -> Unit,
+    onAuto: () -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -147,6 +150,14 @@ fun BackupScreen(
                     title = stringResource(R.string.undo_row),
                     supporting = stringResource(R.string.undo_row_supporting, BackupFormat.dateTime(it)),
                     onClick = { confirmingUndo = true },
+                )
+            }
+            if (overview != null) {
+                ActionRow(
+                    title = stringResource(R.string.auto_row),
+                    supporting = periodLabel(overview.autoPeriod),
+                    error = if (overview.autoFailed) stringResource(R.string.auto_row_failed) else null,
+                    onClick = onAuto,
                 )
             }
             Text(
@@ -253,23 +264,35 @@ private fun WarningStrip() {
     }
 }
 
+/** A card with a title and, below it, a line of text and optionally a line in the error colour. */
 @Composable
-private fun ActionRow(
+internal fun ActionRow(
     title: String,
-    supporting: String,
-    onClick: () -> Unit,
+    supporting: String?,
+    onClick: (() -> Unit)?,
+    error: String? = null,
 ) {
     Card(
         shape =
             androidx.compose.foundation.shape
                 .RoundedCornerShape(AhaRadius.card),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it },
     ) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             headlineContent = { Text(title) },
-            supportingContent = { Text(supporting) },
+            supportingContent =
+                if (supporting == null && error == null) {
+                    null
+                } else {
+                    {
+                        Column {
+                            supporting?.let { Text(it) }
+                            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        }
+                    }
+                },
         )
     }
 }

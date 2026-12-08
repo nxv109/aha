@@ -37,7 +37,11 @@ interface PasswordVault {
 
 /** The periodic job, started and stopped by the use cases; the Android one is WorkManager. */
 interface AutoBackupScheduler {
+    /** Runs every [period] from now on; the first run is one period away. Replaces an earlier schedule. */
     fun schedule(period: AutoBackupPeriod)
+
+    /** One run as soon as the conditions allow (B12: right after turning on, and "Sao lưu ngay"). */
+    fun runNow()
 
     fun cancel()
 }
@@ -52,6 +56,12 @@ data class FolderFile(
 interface BackupFolder {
     /** True while Aha still holds the long-term permission to write in [treeUri] (B11). */
     fun hasAccess(treeUri: String): Boolean
+
+    /** Asks the system to keep the permission on [treeUri] across restarts. False when it refuses. */
+    fun keepAccess(treeUri: String): Boolean
+
+    /** The name of the folder as the user sees it, or null when the provider does not tell. */
+    fun displayName(treeUri: String): String?
 
     /** Makes an empty file called [name] in the folder. Throws [IOException] when it cannot. */
     fun create(

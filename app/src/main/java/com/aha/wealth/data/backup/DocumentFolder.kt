@@ -27,6 +27,43 @@ class DocumentFolder
             }
         }
 
+        override fun keepAccess(treeUri: String): Boolean =
+            try {
+                resolver.takePersistableUriPermission(
+                    Uri.parse(treeUri),
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+                true
+            } catch (_: SecurityException) {
+                false
+            }
+
+        override fun displayName(treeUri: String): String? {
+            val tree = Uri.parse(treeUri)
+            val fromProvider =
+                try {
+                    resolver
+                        .query(
+                            folderOf(tree),
+                            arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                            Bundle.EMPTY,
+                            null,
+                        )?.use {
+                            if (it.moveToFirst()) {
+                                it.getString(
+                                    it.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME),
+                                )
+                            } else {
+                                null
+                            }
+                        }
+                } catch (_: RuntimeException) {
+                    null
+                }
+            return fromProvider
+                ?: DocumentsContract.getTreeDocumentId(tree).substringAfterLast(':').substringAfterLast('/')
+        }
+
         override fun create(
             treeUri: String,
             name: String,
@@ -52,10 +89,12 @@ class DocumentFolder
                 arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_DOCUMENT_ID)
             try {
                 resolver.query(children, columns, Bundle.EMPTY, null)?.use { cursor ->
+                    val name = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                    val id = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
                     return buildList {
                         while (cursor.moveToNext()) {
-                            val file = DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(1))
-                            add(FolderFile(cursor.getString(0), BackupDestination(file.toString())))
+                            val file = DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(id))
+                            add(FolderFile(cursor.getString(name), BackupDestination(file.toString())))
                         }
                     }
                 }

@@ -15,8 +15,8 @@ import javax.inject.Inject
 
 /**
  * [AutoBackupScheduler] over WorkManager (B11, B12): every 7 or 30 days while the battery is not low and the storage
- * is not full, and once right away when it is turned on. The periodic job waits one full period for its first run so
- * the run that starts now is not doubled.
+ * is not full, plus a single run on request. The periodic job waits one full period for its first run so the run
+ * that starts now is not doubled.
  */
 class WorkManagerAutoBackupScheduler
     @Inject
@@ -24,6 +24,13 @@ class WorkManagerAutoBackupScheduler
         @ApplicationContext private val context: Context,
     ) : AutoBackupScheduler {
         private val workManager get() = WorkManager.getInstance(context)
+        private val constraints =
+            Constraints
+                .Builder()
+                .setRequiresBatteryNotLow(
+                    true,
+                ).setRequiresStorageNotLow(true)
+                .build()
 
         override fun schedule(period: AutoBackupPeriod) {
             val days =
@@ -32,13 +39,6 @@ class WorkManagerAutoBackupScheduler
                     AutoBackupPeriod.MONTHLY -> 30L
                     AutoBackupPeriod.OFF -> return cancel()
                 }
-            val constraints =
-                Constraints
-                    .Builder()
-                    .setRequiresBatteryNotLow(
-                        true,
-                    ).setRequiresStorageNotLow(true)
-                    .build()
             workManager.enqueueUniquePeriodicWork(
                 PERIODIC,
                 ExistingPeriodicWorkPolicy.UPDATE,
@@ -47,6 +47,9 @@ class WorkManagerAutoBackupScheduler
                     .setConstraints(constraints)
                     .build(),
             )
+        }
+
+        override fun runNow() {
             workManager.enqueueUniqueWork(
                 NOW,
                 ExistingWorkPolicy.REPLACE,

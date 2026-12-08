@@ -427,15 +427,15 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - S-B1 thêm dòng "Sao lưu tự động" (giá trị "Hằng tuần" / "Hằng tháng" / "Tắt"; dòng phụ `error` "Lần tự sao lưu gần nhất bị lỗi" khi có).
 
 **Acceptance criteria:**
-- [ ] Huỷ ở trình chọn thư mục, ở sheet mật khẩu → công tắc về tắt, không lưu gì.
-- [ ] Mật khẩu theo B2 (8 ký tự, khớp); lưu → mã hoá bằng vault, không còn mật khẩu thô trong ViewModel sau khi đóng sheet.
-- [ ] Ba mã lỗi hiện đúng ba câu.
-- [ ] Tắt có xác nhận; sau tắt công tắc tắt, ba dòng chi tiết biến mất.
-- [ ] Dòng "Sao lưu tự động" ở S-B1 đúng giá trị theo chu kỳ.
+- [x] Huỷ ở trình chọn thư mục, ở sheet mật khẩu → công tắc về tắt, không lưu gì.
+- [x] Mật khẩu theo B2 (8 ký tự, khớp); lưu → mã hoá bằng vault, không còn mật khẩu thô trong ViewModel sau khi đóng sheet.
+- [x] Ba mã lỗi hiện đúng ba câu.
+- [x] Tắt có xác nhận; sau tắt công tắc tắt, ba dòng chi tiết biến mất.
+- [x] Dòng "Sao lưu tự động" ở S-B1 đúng giá trị theo chu kỳ.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.AutoBackup*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.AutoBackup*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T4, T11.
 
@@ -449,7 +449,7 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** M (6 file mã; tách sheet mật khẩu nếu vượt 200 dòng).
 
 ### Checkpoint: F-023 xong
-- [ ] Cổng xanh; manifest không `INTERNET`, khớp danh sách cho phép.
+- [x] Cổng xanh; manifest không `INTERNET`, khớp danh sách cho phép.
 
 ### Phase 5: Nghiệm thu
 

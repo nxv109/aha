@@ -55,8 +55,15 @@ class WorkManagerAutoBackupSchedulerTest {
     }
 
     @Test
-    fun turningOnAlsoQueuesOneRunNowWithTheSameConditions() {
+    fun schedulingAloneQueuesNoRunNow() {
         scheduler.schedule(AutoBackupPeriod.WEEKLY)
+
+        assertTrue(infos(WorkManagerAutoBackupScheduler.NOW).isEmpty())
+    }
+
+    @Test
+    fun runNowQueuesOneRunWithTheSameConditions() {
+        scheduler.runNow()
 
         val now = infos(WorkManagerAutoBackupScheduler.NOW).single()
         assertTrue(now.state == WorkInfo.State.ENQUEUED || now.state == WorkInfo.State.RUNNING)
@@ -83,8 +90,17 @@ class WorkManagerAutoBackupSchedulerTest {
     }
 
     @Test
+    fun askingTwiceForARunNowStillQueuesOne() {
+        scheduler.runNow()
+        scheduler.runNow()
+
+        assertEquals(1, infos(WorkManagerAutoBackupScheduler.NOW).count { it.state == WorkInfo.State.ENQUEUED })
+    }
+
+    @Test
     fun cancelRemovesBothJobs() {
         scheduler.schedule(AutoBackupPeriod.WEEKLY)
+        scheduler.runNow()
 
         scheduler.cancel()
 

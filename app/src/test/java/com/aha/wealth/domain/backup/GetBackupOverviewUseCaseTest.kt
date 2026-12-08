@@ -24,6 +24,7 @@ class GetBackupOverviewUseCaseTest {
     private val today = LocalDate.of(2026, 12, 8)
     private val clock = MutableClock(now = today.atTime(15, 30).toInstant(ZoneOffset.UTC).toEpochMilli())
     private val settings = InMemoryBackupSettings()
+    private val autoSettings = InMemoryAutoBackupSettings()
     private val database by lazy {
         File(folder.newFolder("databases"), "aha.db").also { file ->
             BundledSQLiteDriver().open(file.absolutePath).use { connection ->
@@ -44,6 +45,7 @@ class GetBackupOverviewUseCaseTest {
             BackupCounter(),
             BackupPaths(database, workDir, filesDir),
             settings,
+            autoSettings,
             clock,
             zone,
             Dispatchers.Unconfined,
@@ -121,5 +123,47 @@ class GetBackupOverviewUseCaseTest {
             File(filesDir, "pre-restore.db").writeText("x")
 
             assertNull(overview()().preRestoreSavedAt)
+        }
+
+    @Test
+    fun automaticBackupIsOffByDefaultAndNeverFailed() =
+        runTest {
+            val overview = overview()()
+
+            assertEquals(AutoBackupPeriod.OFF, overview.autoPeriod)
+            assertEquals(false, overview.autoFailed)
+        }
+
+    @Test
+    fun theAutomaticPeriodIsReportedAsItIs() =
+        runTest {
+            autoSettings.period = AutoBackupPeriod.MONTHLY
+
+            assertEquals(AutoBackupPeriod.MONTHLY, overview()().autoPeriod)
+        }
+
+    @Test
+    fun aFailedAutomaticRunIsFlaggedOnlyWhileItIsOn() =
+        runTest {
+            autoSettings.period = AutoBackupPeriod.WEEKLY
+            autoSettings.lastError = AutoBackupError.WRITE_FAILED
+            assertEquals(true, overview()().autoFailed)
+
+            autoSettings.period = AutoBackupPeriod.OFF
+            assertEquals(false, overview()().autoFailed)
+        }
+
+    @Test
+    fun theAutomaticStateIsReportedAlongsideAManualBackupDate() =
+        runTest {
+            backedUp(today)
+            autoSettings.period = AutoBackupPeriod.WEEKLY
+            autoSettings.lastError = AutoBackupError.KEY_INVALID
+
+            val overview = overview()()
+
+            assertEquals(today, overview.lastBackupDate)
+            assertEquals(AutoBackupPeriod.WEEKLY, overview.autoPeriod)
+            assertEquals(true, overview.autoFailed)
         }
 }

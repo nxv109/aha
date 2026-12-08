@@ -31,6 +31,10 @@ class FakeAutoBackupScheduler : AutoBackupScheduler {
         calls += "schedule:$period"
     }
 
+    override fun runNow() {
+        calls += "runNow"
+    }
+
     override fun cancel() {
         calls += "cancel"
     }
@@ -45,6 +49,17 @@ class FakeBackupFolder : BackupFolder {
     var creates = 0
 
     override fun hasAccess(treeUri: String): Boolean = access
+
+    var keepRefused = false
+    val kept = mutableListOf<String>()
+    var folderName: String? = "Backups"
+
+    override fun keepAccess(treeUri: String): Boolean {
+        if (!keepRefused) kept += treeUri
+        return !keepRefused
+    }
+
+    override fun displayName(treeUri: String): String? = folderName
 
     override fun create(
         treeUri: String,
