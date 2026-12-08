@@ -363,13 +363,13 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Description:** Sau L1 bước 4, nếu `BiometricAvailability` cho phép: hộp thoại "Mở bằng vân tay?" / "Lần sau bạn có thể mở Aha bằng vân tay thay cho mã PIN." · "Để sau" / "Bật". "Bật" → hộp vân tay; thành công mới `biometric_enabled = true`; huỷ hoặc lỗi thì giữ `false`, không báo lỗi. Bước hỏi quyền thông báo của F-021 / F-019 R7 nối tiếp sau; chưa có thì vào S0.
 
 **Acceptance criteria:**
-- [ ] Máy không có cảm biến mạnh → không hỏi.
-- [ ] "Để sau" và huỷ hộp vân tay đều giữ `biometric_enabled = false`, không có thông báo lỗi.
-- [ ] "Bật" + thành công → `biometric_enabled = true`.
+- [x] Máy không có cảm biến mạnh, hoặc có mà chưa đăng ký vân tay (không bật được) → không hỏi.
+- [x] "Để sau" và huỷ hộp vân tay đều giữ `biometric_enabled = false`, không có thông báo lỗi.
+- [x] "Bật" + thành công → `biometric_enabled = true`.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*SetPin*Biometric*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*SetPin*Biometric*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T9.
 

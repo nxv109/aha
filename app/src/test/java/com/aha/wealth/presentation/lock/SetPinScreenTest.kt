@@ -29,6 +29,8 @@ class SetPinScreenTest {
                     onDigit = { calls += "digit:$it" },
                     onDelete = { calls += "delete" },
                     onReset = { calls += "reset" },
+                    onFingerprintLater = { calls += "later" },
+                    onFingerprintEnable = { calls += "enable" },
                 )
             }
         }
@@ -78,5 +80,25 @@ class SetPinScreenTest {
         composeRule.onNodeWithContentDescription("Xoá số vừa nhập").performClick()
 
         assertEquals(listOf("digit:7", "delete"), calls)
+    }
+
+    @Test
+    fun theFingerprintQuestionHasItsTextAndTwoAnswers() {
+        show(SetPinUiState(offerFingerprint = true))
+
+        composeRule.onNodeWithText("Mở bằng vân tay?").assertIsDisplayed()
+        composeRule.onNodeWithText("Lần sau bạn có thể mở Aha bằng vân tay thay cho mã PIN.").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Để sau").performClick()
+        composeRule.onNodeWithText("Bật").performClick()
+
+        assertEquals(listOf("later", "enable"), calls)
+    }
+
+    @Test
+    fun noFingerprintQuestionUnlessItIsOffered() {
+        show()
+
+        composeRule.onNodeWithText("Mở bằng vân tay?").assertDoesNotExist()
     }
 }

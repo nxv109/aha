@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.lock
 
+import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.lock.InMemoryDeviceSettings
 import com.aha.wealth.domain.lock.MutableClock
 import com.aha.wealth.domain.lock.SetPinUseCase
@@ -22,7 +23,13 @@ class SetPinViewModelTest {
     private val settings = InMemoryDeviceSettings()
     private val clock = MutableClock(now = 7_000L)
     private val hasher = fastHasher()
-    private val viewModel = SetPinViewModel(SetPinUseCase(settings, hasher, clock, Dispatchers.Unconfined))
+    private val viewModel =
+        SetPinViewModel(
+            SetPinUseCase(settings, hasher, clock, Dispatchers.Unconfined),
+            settings,
+            FakeBiometricAvailability(),
+            BiometricPromptLauncher(FakeSystemBiometricPrompt(), ExternalFlowGuard()),
+        )
 
     private fun type(pin: String) = pin.forEach { viewModel.onDigit(it.digitToInt()) }
 

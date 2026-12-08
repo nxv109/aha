@@ -10,5 +10,7 @@ data class SetPinUiState(
     val mismatch: Boolean = false,
     /** Grows with every mismatch so the dots shake once per error. */
     val errorCount: Int = 0,
+    /** The PIN is stored and the phone can read a fingerprint: ask whether to open with it before the app opens (L9). */
+    val offerFingerprint: Boolean = false,
     val isDone: Boolean = false,
 )

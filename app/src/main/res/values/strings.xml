@@ -569,6 +569,10 @@
     <string name="lock_biometric_title">Mở khoá Aha</string>
     <string name="lock_biometric_negative">Dùng mã PIN</string>
     <string name="lock_biometric_key_description">Mở bằng vân tay</string>
+    <string name="lock_fingerprint_offer_title">Mở bằng vân tay?</string>
+    <string name="lock_fingerprint_offer_body">Lần sau bạn có thể mở Aha bằng vân tay thay cho mã PIN.</string>
+    <string name="lock_fingerprint_offer_later">Để sau</string>
+    <string name="lock_fingerprint_offer_enable">Bật</string>
     <string name="lock_change_title">Đổi mã PIN</string>
     <string name="lock_current_title">Nhập mã PIN hiện tại</string>
     <string name="lock_new_title">Mã PIN mới</string>

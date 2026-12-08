@@ -7,14 +7,18 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import com.aha.wealth.MainActivity
+import com.aha.wealth.core.security.BiometricResult
+import com.aha.wealth.core.security.BiometricStatus
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.SetPinUseCase
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -39,6 +43,10 @@ class AppLockGateFlowTest {
     @Inject lateinit var settings: DeviceSettings
 
     @Inject lateinit var setPin: SetPinUseCase
+
+    @Inject lateinit var sensor: FakeBiometricAvailability
+
+    @Inject lateinit var prompt: FakeSystemBiometricPrompt
 
     private lateinit var scenario: ActivityScenario<MainActivity>
 
@@ -79,6 +87,51 @@ class AppLockGateFlowTest {
 
         waitFor(hasText("Tổng quan"))
         assertNotNull(settings.pin)
+    }
+
+    private fun setUpANewPin() {
+        lockStart.realLock = true
+        launch()
+        waitFor(hasText("Đặt mã PIN"))
+        typePin("123456")
+        waitFor(hasText("Nhập lại mã PIN"))
+        typePin("123456")
+    }
+
+    @Test
+    fun withAUsableFingerprintANewPinIsFollowedByTheQuestionAndTurningOnOpensTheApp() {
+        sensor.status = BiometricStatus.Available
+        setUpANewPin()
+
+        waitFor(hasText("Mở bằng vân tay?"))
+        composeRule.onNodeWithText("Tổng quan").assertDoesNotExist()
+        composeRule.onNodeWithText("Bật").performClick()
+        assertTrue(prompt.isShowing)
+        prompt.complete(BiometricResult.Success)
+
+        waitFor(hasText("Tổng quan"))
+        assertTrue(settings.biometricEnabled)
+    }
+
+    @Test
+    fun answeringLaterOpensTheAppWithTheFingerprintOff() {
+        sensor.status = BiometricStatus.Available
+        setUpANewPin()
+
+        waitFor(hasText("Mở bằng vân tay?"))
+        composeRule.onNodeWithText("Để sau").performClick()
+
+        waitFor(hasText("Tổng quan"))
+        assertFalse(settings.biometricEnabled)
+        assertEquals(0, prompt.shown)
+    }
+
+    @Test
+    fun withoutASensorANewPinOpensTheAppWithNoQuestion() {
+        setUpANewPin()
+
+        waitFor(hasText("Tổng quan"))
+        composeRule.onNodeWithText("Mở bằng vân tay?").assertDoesNotExist()
     }
 
     @Test
