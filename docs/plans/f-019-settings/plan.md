@@ -182,9 +182,9 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 - `SettingsViewModel` đọc `AutoBackupSettings.period`, làm mới khi quay lại màn (đã có `refresh()` lúc resume). `SettingsRoute` nhận thêm `onOpenAutoBackup`; `SettingsNavigation.kt` nối route.
 
 **Acceptance criteria:**
-- [ ] `SettingsScreenTest`: nhóm Dữ liệu có đúng bốn dòng theo thứ tự trên; "Sao lưu tự động" hiện "Tắt" khi tắt, "Hằng tuần" khi bật hằng tuần.
-- [ ] Chạm "Sao lưu tự động" → S-B4 (test điều hướng).
-- [ ] Test cũ của S-S1 (thứ tự nhóm, chân trang, phiên bản) vẫn xanh, đã sửa theo thứ tự mới.
+- [x] `SettingsScreenTest`: nhóm Dữ liệu có đúng bốn dòng theo thứ tự trên; "Sao lưu tự động" hiện "Tắt" khi tắt, "Hằng tuần" khi bật hằng tuần.
+- [x] Chạm "Sao lưu tự động" → S-B4 (`SettingsScreenTest` kiểm lời gọi `onOpenAutoBackup`; `SettingsNavigation` nối tới `settings/backup/auto`; luồng qua `MainActivity` kiểm ở T11).
+- [x] Test cũ của S-S1 (thứ tự nhóm, chân trang, phiên bản) vẫn xanh, đã sửa theo thứ tự mới.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.*"` + cổng.
 

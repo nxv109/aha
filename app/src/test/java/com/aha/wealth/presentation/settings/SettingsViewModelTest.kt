@@ -1,5 +1,7 @@
 package com.aha.wealth.presentation.settings
 
+import com.aha.wealth.domain.backup.AutoBackupPeriod
+import com.aha.wealth.domain.backup.InMemoryAutoBackupSettings
 import com.aha.wealth.domain.backup.InMemoryBackupSettings
 import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.lock.InMemoryDeviceSettings
@@ -34,6 +36,7 @@ class SettingsViewModelTest {
                     FakeBiometricAvailability(),
                     BiometricPromptLauncher(FakeSystemBiometricPrompt(), ExternalFlowGuard()),
                     InMemoryBackupSettings(),
+                    InMemoryAutoBackupSettings(),
                     ZoneOffset.UTC,
                 )
 
@@ -54,6 +57,7 @@ class SettingsViewModelTest {
                 FakeBiometricAvailability(),
                 BiometricPromptLauncher(FakeSystemBiometricPrompt(), ExternalFlowGuard()),
                 backup,
+                InMemoryAutoBackupSettings(),
                 ZoneOffset.UTC,
             )
         assertNull(viewModel.lastBackupDate.value)
@@ -67,5 +71,27 @@ class SettingsViewModelTest {
         viewModel.refresh()
 
         assertEquals(LocalDate.of(2026, 12, 8), viewModel.lastBackupDate.value)
+    }
+
+    @Test
+    fun theAutomaticBackupPeriodFollowsRefresh() {
+        val auto = InMemoryAutoBackupSettings()
+        val viewModel =
+            SettingsViewModel(
+                InMemoryAppSettingsRepository(),
+                InMemoryDeviceSettings(),
+                FakeBiometricAvailability(),
+                BiometricPromptLauncher(FakeSystemBiometricPrompt(), ExternalFlowGuard()),
+                InMemoryBackupSettings(),
+                auto,
+                ZoneOffset.UTC,
+            )
+        assertEquals(AutoBackupPeriod.OFF, viewModel.autoBackupPeriod.value)
+
+        // Turned on in S-B4, then back to Settings.
+        auto.period = AutoBackupPeriod.MONTHLY
+        viewModel.refresh()
+
+        assertEquals(AutoBackupPeriod.MONTHLY, viewModel.autoBackupPeriod.value)
     }
 }

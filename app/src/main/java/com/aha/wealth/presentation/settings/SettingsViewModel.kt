@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.security.BiometricAvailability
 import com.aha.wealth.core.security.BiometricResult
 import com.aha.wealth.core.security.BiometricStatus
+import com.aha.wealth.domain.backup.AutoBackupPeriod
+import com.aha.wealth.domain.backup.AutoBackupSettings
 import com.aha.wealth.domain.backup.BackupSettings
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
@@ -28,6 +30,7 @@ class SettingsViewModel @Inject constructor(
     private val availability: BiometricAvailability,
     private val biometric: BiometricPromptLauncher,
     private val backup: BackupSettings,
+    private val autoBackup: AutoBackupSettings,
     private val zone: ZoneId,
 ) : ViewModel() {
     private val _security = MutableStateFlow(readSecurity())
@@ -37,6 +40,11 @@ class SettingsViewModel @Inject constructor(
 
     /** F-017: the day of the last export, for the "Sao lưu và khôi phục" row; null when there was none. */
     val lastBackupDate: StateFlow<LocalDate?> = _lastBackupDate.asStateFlow()
+
+    private val _autoBackupPeriod = MutableStateFlow(autoBackup.period)
+
+    /** F-023: the period on the right of the "Sao lưu tự động" row; it changes in S-B4, behind Settings. */
+    val autoBackupPeriod: StateFlow<AutoBackupPeriod> = _autoBackupPeriod.asStateFlow()
 
     private var prompting = false
     private var closePrompt: (() -> Unit)? = null
@@ -50,6 +58,7 @@ class SettingsViewModel @Inject constructor(
     fun refresh() {
         _security.value = readSecurity()
         _lastBackupDate.value = readLastBackupDate()
+        _autoBackupPeriod.value = autoBackup.period
     }
 
     /** L9: only a fingerprint the system recognises switches it on. */

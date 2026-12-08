@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
+import com.aha.wealth.domain.backup.AutoBackupPeriod
 import com.aha.wealth.domain.lock.AutoLock
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -39,6 +40,7 @@ class SettingsScreenTest {
         visibility: AmountVisibility = AmountVisibility.VISIBLE,
         pinChanged: Boolean = false,
         lastBackupDate: LocalDate? = null,
+        autoBackupPeriod: AutoBackupPeriod = AutoBackupPeriod.OFF,
         security: SecuritySettings =
             SecuritySettings(FingerprintRow.Hidden, fingerprintOn = false, AutoLock.ONE_MINUTE),
     ) {
@@ -54,6 +56,8 @@ class SettingsScreenTest {
                         onOpenChangePin = { calls += "change-pin" },
                         onOpenBackup = { calls += "backup" },
                         lastBackupDate = lastBackupDate,
+                        autoBackupPeriod = autoBackupPeriod,
+                        onOpenAutoBackup = { calls += "auto-backup" },
                         pinChanged = pinChanged,
                         onPinChangedShown = { calls += "pin-changed-shown" },
                         security = security,
@@ -85,9 +89,10 @@ class SettingsScreenTest {
                 "Đổi mã PIN",
                 "Tự khoá sau",
                 "Dữ liệu",
+                "Sao lưu và khôi phục",
+                "Sao lưu tự động",
                 "Ngưỡng số liệu cũ",
                 "Nhóm tài sản",
-                "Sao lưu và khôi phục",
                 "Giới thiệu",
                 "Phiên bản",
                 "Cấu trúc dữ liệu",
@@ -129,6 +134,23 @@ class SettingsScreenTest {
         composeRule.onNode(hasClickAction() and hasText("Sao lưu và khôi phục")).performClick()
 
         assertEquals(listOf("backup"), calls)
+    }
+
+    @Test
+    fun theAutomaticBackupRowShowsItsPeriodAndOpensItsScreen() {
+        show(autoBackupPeriod = AutoBackupPeriod.WEEKLY)
+
+        composeRule.onNode(hasText("Sao lưu tự động") and hasText("Hằng tuần")).assertIsDisplayed()
+        composeRule.onNode(hasClickAction() and hasText("Sao lưu tự động")).performClick()
+
+        assertEquals(listOf("auto-backup"), calls)
+    }
+
+    @Test
+    fun theAutomaticBackupRowSaysOffWhenItIsOff() {
+        show(autoBackupPeriod = AutoBackupPeriod.OFF)
+
+        composeRule.onNode(hasText("Sao lưu tự động") and hasText("Tắt")).assertIsDisplayed()
     }
 
     @Test

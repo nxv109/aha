@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.settings
 import androidx.fragment.app.FragmentActivity
 import com.aha.wealth.core.security.BiometricResult
 import com.aha.wealth.core.security.BiometricStatus
+import com.aha.wealth.domain.backup.InMemoryAutoBackupSettings
 import com.aha.wealth.domain.backup.InMemoryBackupSettings
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.ExternalFlowGuard
@@ -42,6 +43,7 @@ class SecuritySettingsViewModelTest {
             sensor,
             BiometricPromptLauncher(prompt, guard),
             backup,
+            InMemoryAutoBackupSettings(),
             ZoneOffset.UTC,
         )
 
