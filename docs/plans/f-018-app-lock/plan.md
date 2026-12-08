@@ -194,14 +194,14 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - Mọi lối vào app (launcher) đi qua cổng.
 
 **Acceptance criteria:**
-- [ ] Cài mới (không PIN) → L1 → đặt PIN → vào S0 (test luồng Hilt, không dùng module mặc định).
-- [ ] **25 luồng `MainActivity` cũ xanh, không sửa file nào của chúng** (nhờ module test mặc định mở khoá).
-- [ ] Khoá chưa mở thì cây `AhaApp` không được vẽ (test: không có node nào của S0 khi ở L1).
-- [ ] Không có cờ hay đường bỏ qua khoá trong `src/main`.
+- [x] Cài mới (không PIN) → L1 → đặt PIN → vào S0 (test luồng Hilt, không dùng module mặc định).
+- [x] **25 luồng `MainActivity` cũ xanh, không sửa file nào của chúng** (nhờ module test mặc định mở khoá).
+- [x] Khoá chưa mở thì cây `AhaApp` không được vẽ (test: không có node nào của S0 khi ở L1).
+- [x] Không có cờ hay đường bỏ qua khoá trong `src/main`.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.*"` (gồm cả 25 luồng)
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.*"` (gồm cả 25 luồng)
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T4.
 
