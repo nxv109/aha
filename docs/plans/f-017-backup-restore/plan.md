@@ -334,13 +334,13 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Description:** `QuickUpdateSaved.kt`: giữa `BigSwingCard` và nút "Xong" thêm dòng "Sao lưu gần nhất: dd/MM/yyyy" (hoặc "Chưa sao lưu lần nào") và nút "Sao lưu ngay" mở `ExportBackupSheet` (T4) ngay trên màn hiện tại. `QuickUpdateViewModel` (hoặc `QuickUpdateUiState.Saved`) đọc `last_backup_at`. Không đếm số thay đổi chưa sao lưu.
 
 **Acceptance criteria:**
-- [ ] Màn kết quả có dòng và nút ở cả hai trường hợp (đã / chưa từng sao lưu).
-- [ ] "Sao lưu ngay" mở sheet xuất; xuất xong thì dòng cập nhật "Hôm nay".
-- [ ] `QuickUpdateScreenTest`, `QuickUpdateFlowTest`, `QuickUpdateHideAmountsTest` cũ vẫn xanh (chỗ tạo `QuickUpdateViewModel` / `Saved`: `grep -rn "QuickUpdateUiState.Saved\|SavedSummary(" app/src` để đếm trước khi sửa chữ ký).
+- [x] Màn kết quả có dòng và nút ở cả hai trường hợp (đã / chưa từng sao lưu).
+- [x] "Sao lưu ngay" mở sheet xuất; xuất xong thì dòng cập nhật "Hôm nay". (Chữ theo spec B10: "Sao lưu gần nhất: dd/MM/yyyy", nên dòng đổi sang ngày hôm nay chứ không hiện chữ "Hôm nay".)
+- [x] `QuickUpdateScreenTest`, `QuickUpdateFlowTest`, `QuickUpdateHideAmountsTest` cũ vẫn xanh (chỗ tạo `QuickUpdateViewModel` / `Saved`: `grep -rn "QuickUpdateUiState.Saved\|SavedSummary(" app/src` để đếm trước khi sửa chữ ký).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T4.
 
@@ -352,9 +352,9 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** S.
 
 ### Checkpoint: Khôi phục (mốc F-017 Must xong)
-- [ ] Cổng xanh; đi vòng xuất → khôi phục → quay lại chạy trên Robolectric.
-- [ ] Có thể cắt PR đầu tại đây (Open Question 4); F-023 sang PR sau.
-- [ ] Review với người dùng trước khi làm F-023.
+- [x] Cổng xanh; đi vòng xuất → khôi phục → quay lại chạy trên Robolectric.
+- [x] Có thể cắt PR đầu tại đây (Open Question 4); F-023 sang PR sau.
+- [x] Review với người dùng trước khi làm F-023.
 
 ### Phase 4: Sao lưu tự động (F-023)
 

@@ -376,6 +376,8 @@
     <string name="quick_update_pick_date">Chọn ngày cập nhật</string>
     <string name="quick_update_saved_title">Đã cập nhật %1$d tài sản</string>
     <string name="quick_update_saved_counts">%1$d đã sửa · %2$d không đổi · ngày %3$s</string>
+    <string name="quick_update_last_backup">Sao lưu gần nhất: %1$s</string>
+    <string name="backup_now">Sao lưu ngay</string>
     <string name="quick_update_saved_total">Tổng tài sản</string>
     <string name="quick_update_saved_totals">%1$s → %2$s</string>
     <string name="quick_update_done">Xong</string>

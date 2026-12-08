@@ -2,6 +2,7 @@ package com.aha.wealth.presentation.quickupdate
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,9 +12,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -26,6 +29,13 @@ import com.aha.wealth.core.designsystem.rememberMoneyFormatter
 import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowChange
 import com.aha.wealth.presentation.asset.AssetFormat
+import java.time.LocalDate
+
+/** B10 of F-017: when the data was last backed up, and the way to do it from here. */
+class BackupReminder(
+    val lastBackupDate: LocalDate?,
+    val onBackupNow: () -> Unit,
+)
 
 /** S9: what the quick update wrote, how the total of tracked assets moved (U12), and its big swings (F-022). */
 @Composable
@@ -34,6 +44,7 @@ internal fun SavedSummary(
     onDone: () -> Unit,
     swingStatuses: Map<String, SwingStatus> = emptyMap(),
     swingActions: BigSwingActions = BigSwingActions(),
+    backupReminder: BackupReminder? = null,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(AhaSpace.screenPadding),
@@ -59,9 +70,29 @@ internal fun SavedSummary(
         }
         TotalCard(summary)
         BigSwingCard(summary.swings, swingStatuses, swingActions)
+        backupReminder?.let { BackupReminderRow(it) }
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth().height(AhaSize.buttonHeight)) {
             Text(stringResource(R.string.quick_update_done))
         }
+    }
+}
+
+@Composable
+private fun BackupReminderRow(reminder: BackupReminder) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(AhaSpace.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text =
+                reminder.lastBackupDate?.let { stringResource(R.string.quick_update_last_backup, AssetFormat.date(it)) }
+                    ?: stringResource(R.string.backup_never),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        OutlinedButton(onClick = reminder.onBackupNow) { Text(stringResource(R.string.backup_now)) }
     }
 }
 

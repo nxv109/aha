@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.quickupdate
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -37,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.math.BigDecimal
+import java.time.LocalDate
 
 /** F-005 S8: the cards, rows, locked rows and the empty state. */
 @RunWith(RobolectricTestRunner::class)
@@ -49,7 +51,10 @@ class QuickUpdateScreenTest {
     private var addClicks = 0
     private val calls = mutableListOf<String>()
 
-    private fun show(state: QuickUpdateUiState) {
+    private fun show(
+        state: QuickUpdateUiState,
+        backupReminder: BackupReminder? = null,
+    ) {
         composeRule.setContent {
             AmountsVisible {
                 QuickUpdateScreen(
@@ -67,6 +72,7 @@ class QuickUpdateScreenTest {
                         onDismissDiscard = { calls += "keep" },
                         onDiscard = { calls += "discard" },
                     ),
+                    backupReminder = backupReminder,
                 )
             }
         }
@@ -355,6 +361,59 @@ class QuickUpdateScreenTest {
         composeRule.onNodeWithText("▲ +1.000.000\u00A0₫ · +0,4%").assertExists()
         composeRule.onNodeWithText("Xong").performClick()
         assertEquals(1, closeClicks)
+    }
+
+    private fun saved() =
+        QuickUpdateUiState.Saved(
+            QuickUpdateSummary(testToday, 1, 1, BigDecimal("285000000"), BigDecimal("286000000")),
+        )
+
+    @Test
+    fun theResultSaysWhenTheLastBackupWasAndOffersToBackUpNow() {
+        show(saved(), BackupReminder(LocalDate.of(2026, 12, 8)) { calls += "backup" })
+
+        composeRule.onNodeWithText("Sao lưu gần nhất: 08/12/2026").assertExists()
+        composeRule.onNodeWithText("Sao lưu ngay").performClick()
+        assertEquals(listOf("backup"), calls)
+    }
+
+    @Test
+    fun theResultSaysSoWhenThereWasNeverABackupAndStillOffersOne() {
+        show(saved(), BackupReminder(null) { calls += "backup" })
+
+        composeRule.onNodeWithText("Chưa sao lưu lần nào").assertExists()
+        composeRule.onNodeWithText("Sao lưu gần nhất", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Sao lưu ngay").assertExists()
+    }
+
+    @Test
+    fun theBackupLineSitsBetweenTheSwingsAndDone() {
+        show(saved(), BackupReminder(null) {})
+
+        val backup =
+            composeRule
+                .onNodeWithText("Sao lưu ngay")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        val done =
+            composeRule
+                .onNodeWithText("Xong")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        val total =
+            composeRule
+                .onNodeWithText("Tổng tài sản")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        assertTrue(backup in total..done)
+    }
+
+    @Test
+    fun withoutAReminderTheResultHasNoBackupLine() {
+        show(saved())
+
+        composeRule.onNodeWithText("Sao lưu ngay").assertDoesNotExist()
+        composeRule.onNodeWithText("Chưa sao lưu lần nào").assertDoesNotExist()
     }
 
     @Test

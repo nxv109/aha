@@ -142,6 +142,20 @@ class QuickUpdateFlowTest {
     }
 
     @Test
+    fun theResultOffersABackupAndTheButtonOpensTheExportSheetOverIt() {
+        composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextReplacement("201000000")
+        waitFor(hasText("Đã xong 1/3"))
+        composeRule.onNodeWithText("Lưu (1)").performClick()
+        waitFor(hasText("Đã cập nhật 1 tài sản"))
+
+        composeRule.onNodeWithText("Chưa sao lưu lần nào").assertExists()
+        composeRule.onNodeWithText("Sao lưu ngay").performClick()
+
+        waitFor(hasText("Xuất file sao lưu"))
+        composeRule.onNodeWithText("Đã cập nhật 1 tài sản").assertExists()
+    }
+
+    @Test
     fun backWithChangesAsksAndDiscardingLeavesNothingWritten() {
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextReplacement("1")
         waitFor(hasText("Đã xong 1/3"))
