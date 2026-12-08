@@ -102,16 +102,16 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 - Module Hilt cho store và hasher.
 
 **Acceptance criteria:**
-- [ ] L2: 5 / 6 / 7 số và có chữ → chỉ 6 số `0–9` hợp lệ.
-- [ ] L4 ở biên: lần 4 không khoá; lần 5 khoá 30 s; lần 6 sau khi hết khoá → 60 s; trần 15 phút; đúng PIN → `failed_attempts = 0`; tạo lại `VerifyPinUseCase` với cùng store thì khoá tạm còn hiệu lực.
-- [ ] `PinHasher`: cùng PIN + salt → cùng hash; salt khác → hash khác; đổi `pin_iterations` mặc định thì PIN cũ (lưu với số vòng cũ) vẫn kiểm đúng.
-- [ ] L11: đặt PIN lần đầu ghi `lock_setup_at`; đổi PIN không ghi lại.
-- [ ] Không có PIN gốc hay độ dài nhập trong log hay trong store.
+- [x] L2: 5 / 6 / 7 số và có chữ → chỉ 6 số `0–9` hợp lệ.
+- [x] L4 ở biên: lần 4 không khoá; lần 5 khoá 30 s; lần 6 sau khi hết khoá → 60 s; trần 15 phút; đúng PIN → `failed_attempts = 0`; tạo lại `VerifyPinUseCase` với cùng store thì khoá tạm còn hiệu lực.
+- [x] `PinHasher`: cùng PIN + salt → cùng hash; salt khác → hash khác; đổi `pin_iterations` mặc định thì PIN cũ (lưu với số vòng cũ) vẫn kiểm đúng.
+- [x] L11: đặt PIN lần đầu ghi `lock_setup_at`; đổi PIN không ghi lại.
+- [x] Không có PIN gốc hay độ dài nhập trong log hay trong store.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.lock.*"`
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.security.*"`
-- [ ] Cổng đầy đủ; `grep -rn "Log\\." app/src/main/java/com/aha/wealth/core/security app/src/main/java/com/aha/wealth/domain/lock` trống.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.lock.*"`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.security.*"`
+- [x] Cổng đầy đủ; `grep -rn "Log\\." app/src/main/java/com/aha/wealth/core/security app/src/main/java/com/aha/wealth/domain/lock` trống.
 
 **Blocked by:** None — can start now.
 

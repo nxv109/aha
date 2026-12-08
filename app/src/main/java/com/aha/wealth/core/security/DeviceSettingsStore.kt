@@ -1,0 +1,105 @@
+package com.aha.wealth.core.security
+
+import android.content.Context
+import android.util.Base64
+import com.aha.wealth.domain.lock.AutoLock
+import com.aha.wealth.domain.lock.DeviceSettings
+import com.aha.wealth.domain.lock.PinRecord
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * [DeviceSettings] in a private `SharedPreferences` file, separate from the database so a backup never carries it.
+ * Reads go to the preferences each time and writes use `commit()`: a lockout must still hold if the process dies
+ * right after a wrong PIN.
+ */
+@Singleton
+class DeviceSettingsStore @Inject constructor(
+    @ApplicationContext context: Context,
+) : DeviceSettings {
+    private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    override var pin: PinRecord?
+        get() {
+            val hash = prefs.getString(PIN_HASH, null) ?: return null
+            val salt = prefs.getString(PIN_SALT, null) ?: return null
+            return PinRecord(decode(hash), decode(salt), prefs.getInt(PIN_ITERATIONS, 0))
+        }
+        set(value) {
+            prefs
+                .edit()
+                .apply {
+                    if (value == null) {
+                        remove(PIN_HASH).remove(PIN_SALT).remove(PIN_ITERATIONS)
+                    } else {
+                        putString(PIN_HASH, encode(value.hash))
+                        putString(PIN_SALT, encode(value.salt))
+                        putInt(PIN_ITERATIONS, value.iterations)
+                    }
+                }.commit()
+        }
+
+    override var biometricEnabled: Boolean
+        get() = prefs.getBoolean(BIOMETRIC_ENABLED, false)
+        set(value) =
+            prefs
+                .edit()
+                .putBoolean(BIOMETRIC_ENABLED, value)
+                .commit()
+                .let {}
+
+    override var autoLock: AutoLock
+        get() =
+            prefs.getString(AUTO_LOCK, null)?.let { name -> AutoLock.entries.firstOrNull { it.name == name } }
+                ?: AutoLock.ONE_MINUTE
+        set(value) =
+            prefs
+                .edit()
+                .putString(AUTO_LOCK, value.name)
+                .commit()
+                .let {}
+
+    override var failedAttempts: Int
+        get() = prefs.getInt(FAILED_ATTEMPTS, 0)
+        set(value) =
+            prefs
+                .edit()
+                .putInt(FAILED_ATTEMPTS, value)
+                .commit()
+                .let {}
+
+    override var lockoutUntil: Long
+        get() = prefs.getLong(LOCKOUT_UNTIL, 0)
+        set(value) =
+            prefs
+                .edit()
+                .putLong(LOCKOUT_UNTIL, value)
+                .commit()
+                .let {}
+
+    override var lockSetupAt: Long
+        get() = prefs.getLong(LOCK_SETUP_AT, 0)
+        set(value) =
+            prefs
+                .edit()
+                .putLong(LOCK_SETUP_AT, value)
+                .commit()
+                .let {}
+
+    private fun encode(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_WRAP)
+
+    private fun decode(text: String) = Base64.decode(text, Base64.NO_WRAP)
+
+    private companion object {
+        const val FILE = "aha_device"
+        const val PIN_HASH = "pin_hash"
+        const val PIN_SALT = "pin_salt"
+        const val PIN_ITERATIONS = "pin_iterations"
+        const val BIOMETRIC_ENABLED = "biometric_enabled"
+        const val AUTO_LOCK = "auto_lock"
+        const val FAILED_ATTEMPTS = "failed_attempts"
+        const val LOCKOUT_UNTIL = "lockout_until"
+        const val LOCK_SETUP_AT = "lock_setup_at"
+    }
+}
