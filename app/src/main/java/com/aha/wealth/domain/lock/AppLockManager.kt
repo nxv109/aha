@@ -19,4 +19,9 @@ class AppLockManager @Inject constructor(
     fun onPinSet() {
         _state.value = AppLockState.Unlocked
     }
+
+    /** The right PIN was typed on the lock screen. */
+    fun onUnlocked() {
+        _state.value = AppLockState.Unlocked
+    }
 }

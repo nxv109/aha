@@ -4,12 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.domain.lock.AppLockManager
@@ -30,10 +26,7 @@ fun AppLockGate(
     if (state != AppLockState.Unlocked) BackHandler { activity?.moveTaskToBack(true) }
     when (state) {
         AppLockState.NeedsSetup -> SetPinRoute(onFinished = manager::onPinSet)
-
-        // The unlock screen arrives with the next task; until then a locked app shows an empty page.
-        AppLockState.Locked -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
-
+        AppLockState.Locked -> UnlockRoute(onUnlocked = manager::onUnlocked)
         AppLockState.Unlocked -> content()
     }
 }

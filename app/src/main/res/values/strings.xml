@@ -559,4 +559,9 @@
     <string name="lock_confirm_subtitle">Nhập lại để chắc bạn nhớ đúng.</string>
     <string name="lock_reset">Đặt lại</string>
     <string name="lock_mismatch">Hai lần nhập không khớp. Đặt lại mã PIN.</string>
+    <string name="lock_unlock_title">Nhập mã PIN để mở Aha</string>
+    <string name="lock_wrong_pin">Mã PIN không đúng.</string>
+    <string name="lock_wrong_pin_left">Mã PIN không đúng. Còn %1$d lần thử.</string>
+    <string name="lock_locked_out">Nhập sai quá nhiều lần. Thử lại sau %1$s.</string>
+    <string name="lock_forgot_hint">Quên mã PIN? Xoá dữ liệu của Aha trong Cài đặt Android, rồi khôi phục từ file sao lưu.</string>
 </resources>

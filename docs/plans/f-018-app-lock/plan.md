@@ -230,14 +230,14 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - `failed_attempts` / `lockout_until` lưu lại nên tắt app mở lại vẫn khoá tạm.
 
 **Acceptance criteria:**
-- [ ] Sai 4 lần → "Còn 1 lần thử."; sai lần 5 → "Thử lại sau 0:30", bàn phím mờ; tạo lại ViewModel / manager vẫn đếm tiếp; hết giờ, sai lần 6 → 1:00.
-- [ ] Trong lúc khoá tạm, chạm phím không đổi gì.
-- [ ] Không bao giờ xoá dữ liệu vì nhập sai.
-- [ ] Sáu chấm giữ chỗ dòng lỗi, bố cục không nhảy.
+- [x] Sai 4 lần → "Còn 1 lần thử."; sai lần 5 → "Thử lại sau 0:30", bàn phím mờ; tạo lại ViewModel / manager vẫn đếm tiếp; hết giờ, sai lần 6 → 1:00.
+- [x] Trong lúc khoá tạm, chạm phím không đổi gì.
+- [x] Không bao giờ xoá dữ liệu vì nhập sai.
+- [x] Sáu chấm giữ chỗ dòng lỗi, bố cục không nhảy.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.Unlock*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.Unlock*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T5.
 

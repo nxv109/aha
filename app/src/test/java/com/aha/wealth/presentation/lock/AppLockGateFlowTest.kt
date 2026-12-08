@@ -82,16 +82,41 @@ class AppLockGateFlowTest {
     }
 
     @Test
-    fun aLockedAppDrawsNothingOfTheAppAndBackSendsItToTheBackground() {
+    fun aLockedAppShowsTheLockScreenDrawsNothingOfTheAppAndBackSendsItToTheBackground() {
         runBlocking { setPin("123456") }
         lockStart.realLock = true
         launch()
 
-        composeRule.waitForIdle()
+        waitFor(hasText("Nhập mã PIN để mở Aha"))
         composeRule.onNodeWithText("Tổng quan").assertDoesNotExist()
         composeRule.onNodeWithText("Đặt mã PIN").assertDoesNotExist()
 
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         scenario.onActivity { assertFalse(it.isFinishing) }
+    }
+
+    @Test
+    fun theRightPinOpensTheApp() {
+        runBlocking { setPin("123456") }
+        lockStart.realLock = true
+        launch()
+        waitFor(hasText("Nhập mã PIN để mở Aha"))
+
+        typePin("123456")
+
+        waitFor(hasText("Tổng quan"))
+    }
+
+    @Test
+    fun aWrongPinSaysHowManyTriesAreLeftAndStaysLocked() {
+        runBlocking { setPin("123456") }
+        lockStart.realLock = true
+        launch()
+        waitFor(hasText("Nhập mã PIN để mở Aha"))
+
+        typePin("000000")
+
+        waitFor(hasText("Mã PIN không đúng. Còn 4 lần thử."))
+        composeRule.onNodeWithText("Tổng quan").assertDoesNotExist()
     }
 }

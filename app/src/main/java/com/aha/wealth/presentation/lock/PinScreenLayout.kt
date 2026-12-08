@@ -35,7 +35,7 @@ import com.aha.wealth.core.designsystem.AhaTheme
 @Composable
 fun PinScreenLayout(
     title: String,
-    subtitle: String,
+    subtitle: String?,
     entered: Int,
     error: String?,
     errorCount: Int,
@@ -45,6 +45,7 @@ fun PinScreenLayout(
     padEnabled: Boolean = true,
     bottomStart: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit = {},
+    footer: (@Composable () -> Unit)? = null,
 ) {
     Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -63,12 +64,14 @@ fun PinScreenLayout(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = AhaSpace.xl).semantics { heading() },
             )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             PinDots(entered = entered, errorCount = errorCount, modifier = Modifier.padding(vertical = AhaSpace.lg))
             Text(
                 text = error.orEmpty(),
@@ -86,6 +89,7 @@ fun PinScreenLayout(
                 bottomStart = bottomStart,
                 modifier = Modifier.weight(1f),
             )
+            footer?.invoke()
         }
     }
 }

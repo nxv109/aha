@@ -34,6 +34,16 @@ class AppLockManagerTest {
     }
 
     @Test
+    fun theRightPinOnTheLockScreenOpensTheApp() {
+        givenPin()
+        val manager = manager()
+
+        manager.onUnlocked()
+
+        assertEquals(AppLockState.Unlocked, manager.state.value)
+    }
+
+    @Test
     fun theStartPolicyDecidesTheStartingState() {
         val alwaysOpen =
             object : LockStartPolicy {
