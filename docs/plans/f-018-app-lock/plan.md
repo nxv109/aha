@@ -335,23 +335,23 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 
 **Description:**
 - `core/security/BiometricAvailability.kt` (bọc `BiometricManager`, chỉ `BIOMETRIC_STRONG`, không `DEVICE_CREDENTIAL`, không `CryptoObject`): `NoHardware` / `NotEnrolled` / `Available`.
-- `presentation/lock/BiometricPromptLauncher.kt`: mở `BiometricPrompt` ("Mở khoá Aha", nút phủ định "Dùng mã PIN"), bao bằng `ExternalFlowGuard` (T7).
+- `core/security/SystemBiometricPrompt.kt`: phần dính thư viện, mở `BiometricPrompt` ("Mở khoá Aha", nút phủ định "Dùng mã PIN"). `presentation/lock/BiometricPromptLauncher.kt` bọc nó bằng `ExternalFlowGuard` (T7), trả kết quả đúng một lần; tách đôi để luật L6 test được trên JVM với bản giả. T10 và T12 dùng lại `BiometricPromptLauncher`.
 - `UnlockScreen`: `biometric_enabled` và `Available` → mở màn là tự hiện hộp vân tay; huỷ → còn bàn phím, nút vân tay ở góc trái dưới (mô tả "Mở bằng vân tay"); khoá tạm → nút ẩn, hộp không mở; vân tay sai không tính lượt; `canAuthenticate` không còn `SUCCESS` → chỉ PIN, `biometric_enabled` giữ nguyên.
 
 **Acceptance criteria:**
-- [ ] Giả `BiometricAvailability` `NoHardware` → không nút vân tay, không tự hiện hộp.
-- [ ] `Available` + `biometric_enabled` → hộp tự hiện; thành công → `Unlocked`; "Dùng mã PIN" → bàn phím + nút vân tay.
-- [ ] Khoá tạm → nút vân tay ẩn; vân tay sai không đổi `failed_attempts`.
-- [ ] Hộp vân tay mở / đóng không làm `AutoLockPolicy` tính thời gian là chạy nền (L6).
+- [x] Giả `BiometricAvailability` `NoHardware` → không nút vân tay, không tự hiện hộp.
+- [x] `Available` + `biometric_enabled` → hộp tự hiện; thành công → `Unlocked`; "Dùng mã PIN" → bàn phím + nút vân tay.
+- [x] Khoá tạm → nút vân tay ẩn; vân tay sai không đổi `failed_attempts`.
+- [x] Hộp vân tay mở / đóng không làm `AutoLockPolicy` tính thời gian là chạy nền (L6).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*Biometric*" --tests "*UnlockScreenTest"`
-- [ ] Cổng đầy đủ; vân tay thật kiểm ở T13.
+- [x] `./gradlew testDebugUnitTest --tests "*Biometric*" --tests "*UnlockScreenTest"`
+- [x] Cổng đầy đủ; vân tay thật kiểm ở T13.
 
 **Blocked by:** T7.
 
 **Files likely touched:**
-- `app/src/main/java/com/aha/wealth/core/security/BiometricAvailability.kt` (mới)
+- `app/src/main/java/com/aha/wealth/core/security/BiometricAvailability.kt`, `SystemBiometricPrompt.kt`, `BiometricModule.kt` (mới)
 - `app/src/main/java/com/aha/wealth/presentation/lock/BiometricPromptLauncher.kt` (mới)
 - `app/src/main/java/com/aha/wealth/presentation/lock/UnlockScreen.kt`, `UnlockViewModel.kt`
 - `app/src/test/java/com/aha/wealth/presentation/lock/UnlockBiometricTest.kt` (mới)

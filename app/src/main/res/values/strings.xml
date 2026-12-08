@@ -566,6 +566,9 @@
     <string name="lock_wrong_pin_left">Mã PIN không đúng. Còn %1$d lần thử.</string>
     <string name="lock_locked_out">Nhập sai quá nhiều lần. Thử lại sau %1$s.</string>
     <string name="lock_forgot_hint">Quên mã PIN? Xoá dữ liệu của Aha trong Cài đặt Android, rồi khôi phục từ file sao lưu.</string>
+    <string name="lock_biometric_title">Mở khoá Aha</string>
+    <string name="lock_biometric_negative">Dùng mã PIN</string>
+    <string name="lock_biometric_key_description">Mở bằng vân tay</string>
     <string name="lock_change_title">Đổi mã PIN</string>
     <string name="lock_current_title">Nhập mã PIN hiện tại</string>
     <string name="lock_new_title">Mã PIN mới</string>

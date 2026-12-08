@@ -25,7 +25,14 @@ class UnlockScreenTest {
 
     private fun show(state: UnlockUiState = UnlockUiState()) {
         composeRule.setContent {
-            AhaTheme { UnlockScreen(state, onDigit = { calls += "digit:$it" }, onDelete = { calls += "delete" }) }
+            AhaTheme {
+                UnlockScreen(
+                    state,
+                    onDigit = { calls += "digit:$it" },
+                    onDelete = { calls += "delete" },
+                    onBiometric = { calls += "fingerprint" },
+                )
+            }
         }
     }
 
@@ -86,5 +93,28 @@ class UnlockScreenTest {
         composeRule.onNodeWithText("3").performClick()
 
         assertEquals(listOf("digit:3"), calls)
+    }
+
+    @Test
+    fun theFingerprintKeyIsInTheBottomLeftOfThePadWhenOffered() {
+        show(UnlockUiState(biometricAvailable = true))
+
+        composeRule.onNodeWithContentDescription("Mở bằng vân tay").assertIsDisplayed().performClick()
+
+        assertEquals(listOf("fingerprint"), calls)
+    }
+
+    @Test
+    fun noFingerprintKeyWhenNotOffered() {
+        show(UnlockUiState(biometricAvailable = false))
+
+        composeRule.onNodeWithContentDescription("Mở bằng vân tay").assertDoesNotExist()
+    }
+
+    @Test
+    fun aLockoutHidesTheFingerprintKey() {
+        show(UnlockUiState(biometricAvailable = true, lockedSeconds = 30))
+
+        composeRule.onNodeWithContentDescription("Mở bằng vân tay").assertDoesNotExist()
     }
 }

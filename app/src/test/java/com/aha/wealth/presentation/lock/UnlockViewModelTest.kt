@@ -1,6 +1,7 @@
 package com.aha.wealth.presentation.lock
 
 import com.aha.wealth.core.common.Clock
+import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.lock.InMemoryDeviceSettings
 import com.aha.wealth.domain.lock.SetPinUseCase
 import com.aha.wealth.domain.lock.VerifyPinUseCase
@@ -34,7 +35,13 @@ class UnlockViewModelTest {
         }
 
     private fun newViewModel() =
-        UnlockViewModel(VerifyPinUseCase(settings, hasher, clock, Dispatchers.Unconfined), settings, clock)
+        UnlockViewModel(
+            VerifyPinUseCase(settings, hasher, clock, Dispatchers.Unconfined),
+            settings,
+            clock,
+            FakeBiometricAvailability(),
+            BiometricPromptLauncher(FakeSystemBiometricPrompt(), ExternalFlowGuard()),
+        )
 
     private fun givenPin(pin: String = "123456") =
         runBlocking {

@@ -1,8 +1,12 @@
 package com.aha.wealth.presentation.lock
 
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aha.wealth.core.common.Clock
+import com.aha.wealth.core.security.BiometricAvailability
+import com.aha.wealth.core.security.BiometricResult
+import com.aha.wealth.core.security.BiometricStatus
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.PinEntry
 import com.aha.wealth.domain.lock.VerifyPinUseCase
@@ -25,13 +29,22 @@ class UnlockViewModel @Inject constructor(
     private val verifyPin: VerifyPinUseCase,
     private val settings: DeviceSettings,
     private val clock: Clock,
+    availability: BiometricAvailability,
+    private val biometric: BiometricPromptLauncher,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(UnlockUiState())
+    private val _uiState =
+        MutableStateFlow(
+            UnlockUiState(
+                biometricAvailable = settings.biometricEnabled && availability.status() == BiometricStatus.Available,
+            ),
+        )
     val uiState: StateFlow<UnlockUiState> = _uiState.asStateFlow()
 
     private var entry = PinEntry()
     private var verifying = false
     private var countdown: Job? = null
+    private var prompting = false
+    private var closePrompt: (() -> Unit)? = null
 
     init {
         startCountdownIfLocked()
@@ -48,6 +61,32 @@ class UnlockViewModel @Inject constructor(
         if (!canType()) return
         entry = entry.delete()
         _uiState.update { it.copy(entered = entry.length) }
+    }
+
+    /**
+     * L9: opens the fingerprint prompt, unless it is not offered, the pad is locked (L4) or it is already open. A
+     * fingerprint the system does not recognise never reaches here, so it counts for nothing.
+     */
+    fun onBiometric(activity: FragmentActivity) {
+        val state = _uiState.value
+        if (!state.biometricAvailable || state.lockedSeconds > 0 || state.isUnlocked || prompting) return
+        prompting = true
+        closePrompt =
+            biometric.authenticate(activity) { result ->
+                prompting = false
+                if (result == BiometricResult.Success) unlockWithFingerprint()
+            }
+    }
+
+    /** The screen is going away (or the activity is being rebuilt): close a prompt that is still open. */
+    fun cancelBiometric() {
+        closePrompt?.invoke()
+    }
+
+    private fun unlockWithFingerprint() {
+        if (_uiState.value.lockedSeconds > 0) return
+        settings.failedAttempts = 0
+        _uiState.update { it.copy(message = null, isUnlocked = true) }
     }
 
     private fun canType() = _uiState.value.let { !it.isUnlocked && it.lockedSeconds == 0 } && !verifying
