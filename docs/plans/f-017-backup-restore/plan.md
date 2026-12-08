@@ -491,7 +491,7 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
   - nút ở T9;
   - gỡ cài rồi khôi phục;
   - S-B2/S-B3 và các màn khôi phục ở chế độ sáng / tối.
-- Phát hiện: dòng "Lần tự sao lưu gần nhất" và dòng lỗi của S-B4 không tự cập nhật khi lần chạy xong lúc đang ở màn đó, chỉ cập nhật khi rời đi rồi vào lại (spec không yêu cầu cập nhật trực tiếp). Các màn vẫn cần người xem bằng mắt trên máy (bản mẫu là HTML).
+- Phát hiện và đã sửa: dòng "Lần tự sao lưu gần nhất" và dòng lỗi của S-B4 không tự cập nhật khi lần chạy xong lúc đang ở màn đó. Nay `AutoBackupSettings.lastRunChanges` báo mỗi lần job ghi `auto_backup_last_at` / `auto_backup_last_error`, và màn tự làm mới (test ViewModel và test `DeviceSettingsStore`; kiểm lại trên máy: lần chạy khi bật, "Sao lưu ngay" và dòng `WRITE_FAILED` đều hiện ngay). Các màn vẫn cần người xem bằng mắt trên máy (bản mẫu là HTML).
 - Chữ giả định cần duyệt: T9 hiện ngày thay vì "Hôm nay"; snackbar "Đang sao lưu…" khi bấm "Sao lưu ngay"; `folderRefused` dùng lại câu của `NO_FOLDER_ACCESS`; S-B4 không có bản mẫu.
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.

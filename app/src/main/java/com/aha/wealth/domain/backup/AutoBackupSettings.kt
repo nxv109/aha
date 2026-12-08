@@ -1,5 +1,6 @@
 package com.aha.wealth.domain.backup
 
+import kotlinx.coroutines.flow.Flow
 import java.io.IOException
 
 enum class AutoBackupPeriod { OFF, WEEKLY, MONTHLY }
@@ -22,6 +23,9 @@ interface AutoBackupSettings {
 
     /** Null when the last run worked. */
     var lastError: AutoBackupError?
+
+    /** Emits each time a run writes [lastAt] or [lastError], so a screen that is open hears of a run in the background. */
+    val lastRunChanges: Flow<Unit>
 }
 
 /** B12: keeps the backup password on this device only, sealed by a key that cannot leave it. */

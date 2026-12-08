@@ -1,13 +1,26 @@
 package com.aha.wealth.domain.backup
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import java.io.IOException
 
 class InMemoryAutoBackupSettings : AutoBackupSettings {
     override var treeUri: String? = null
     override var period: AutoBackupPeriod = AutoBackupPeriod.OFF
     override var sealedPassword: String? = null
+    private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val lastRunChanges: Flow<Unit> = changes
+
     override var lastAt: Long = 0L
+        set(value) {
+            field = value
+            changes.tryEmit(Unit)
+        }
     override var lastError: AutoBackupError? = null
+        set(value) {
+            field = value
+            changes.tryEmit(Unit)
+        }
 }
 
 class FakePasswordVault : PasswordVault {

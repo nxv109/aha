@@ -323,6 +323,20 @@ class AutoBackupViewModelTest {
         }
 
     @Test
+    fun aRunThatEndsWhileTheScreenIsOpenShowsWithoutLeavingIt() {
+        val viewModel = newViewModel()
+        viewModel.turnOn()
+
+        // What the job writes when it ends in the background, the screen still open.
+        settings.lastAt = 1_765_000_000_000L
+        settings.lastError = AutoBackupError.WRITE_FAILED
+
+        val state = viewModel.uiState.value
+        assertEquals(LocalDateTime.of(2025, 12, 6, 5, 46, 40), state.lastRun)
+        assertEquals(AutoBackupError.WRITE_FAILED, state.error)
+    }
+
+    @Test
     fun togglingToTheStateItIsAlreadyInDoesNothing() {
         val viewModel = newViewModel()
 

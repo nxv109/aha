@@ -2,8 +2,10 @@ package com.aha.wealth.core.security
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import app.cash.turbine.test
 import com.aha.wealth.domain.backup.AutoBackupError
 import com.aha.wealth.domain.backup.AutoBackupPeriod
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -70,6 +72,26 @@ class DeviceSettingsStoreAutoBackupTest {
         assertNull(again.sealedPassword)
         assertNull(again.lastError)
     }
+
+    @Test
+    fun aRunWrittenThroughAnotherInstanceIsHeardAndOtherKeysAreNot() =
+        runTest {
+            val screen = DeviceSettingsStore(context)
+            val job = DeviceSettingsStore(context)
+
+            screen.lastRunChanges.test {
+                job.lastAt = 1_765_000_000_000L
+                awaitItem()
+                job.lastError = AutoBackupError.WRITE_FAILED
+                awaitItem()
+                job.lastError = null
+                awaitItem()
+
+                job.treeUri = "content://tree/backups"
+                job.period = AutoBackupPeriod.WEEKLY
+                expectNoEvents()
+            }
+        }
 
     @Test
     fun anUnknownStoredPeriodOrErrorReadsAsOffAndNone() {

@@ -88,6 +88,7 @@ class AutoBackupViewModel
 
         init {
             refresh()
+            viewModelScope.launch { settings.lastRunChanges.collect { refresh() } }
         }
 
         /** The job runs in the background, so the last run and its error change while the screen is away. */

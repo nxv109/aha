@@ -1,6 +1,7 @@
 package com.aha.wealth.core.security
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Base64
 import com.aha.wealth.domain.backup.AutoBackupError
 import com.aha.wealth.domain.backup.AutoBackupPeriod
@@ -11,6 +12,9 @@ import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.PinRecord
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -185,6 +189,17 @@ class DeviceSettingsStore @Inject constructor(
                 AutoBackupError.entries.firstOrNull { it.name == name }
             }
         set(value) = putOrRemove(AUTO_BACKUP_LAST_ERROR, value?.name)
+
+    /** The job writes through its own instance, but one process shares the file, so the listener hears it. */
+    override val lastRunChanges: Flow<Unit> =
+        callbackFlow {
+            val listener =
+                SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                    if (key == AUTO_BACKUP_LAST_AT || key == AUTO_BACKUP_LAST_ERROR) trySend(Unit)
+                }
+            prefs.registerOnSharedPreferenceChangeListener(listener)
+            awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        }
 
     private fun putOrRemove(
         key: String,
