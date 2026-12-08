@@ -6,11 +6,14 @@ import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.domain.lock.AppLockManager
 import com.aha.wealth.domain.lock.AppLockState
+import java.util.UUID
 
 private const val APP_STATE_KEY = "app"
 
@@ -30,9 +33,20 @@ fun AppLockGate(
     val activity = LocalContext.current.findActivity()
     if (state != AppLockState.Unlocked) BackHandler { activity?.moveTaskToBack(true) }
     when (state) {
-        AppLockState.NeedsSetup -> SetPinRoute(onFinished = manager::onPinSet)
-        AppLockState.Locked -> UnlockRoute(onUnlocked = manager::onUnlocked)
-        AppLockState.Unlocked -> holder.SaveableStateProvider(APP_STATE_KEY) { content() }
+        AppLockState.NeedsSetup -> {
+            SetPinRoute(onFinished = manager::onPinSet)
+        }
+
+        AppLockState.Locked -> {
+            // Each lock screen gets its own view model: a reused one still says "unlocked" from the time before
+            // and would open the app again at once, without asking for the PIN.
+            val screenKey = rememberSaveable { UUID.randomUUID().toString() }
+            UnlockRoute(onUnlocked = manager::onUnlocked, viewModel = hiltViewModel(key = screenKey))
+        }
+
+        AppLockState.Unlocked -> {
+            holder.SaveableStateProvider(APP_STATE_KEY) { content() }
+        }
     }
 }
 

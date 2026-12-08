@@ -107,6 +107,21 @@ class AutoLockFlowTest {
     }
 
     @Test
+    fun aSecondLockAfterAnUnlockAsksForThePinAgain() {
+        backgroundFor(61_000)
+        waitFor(hasText(lockTitle))
+        typePin("123456")
+        waitFor(hasText("Tổng quan"))
+
+        backgroundFor(61_000)
+
+        waitFor(hasText(lockTitle))
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Tổng quan", useUnmergedTree = true).assertCountEquals(0)
+        composeRule.onNodeWithText(lockTitle).assertExists()
+    }
+
+    @Test
     fun halfAMinuteInTheBackgroundDoesNotLock() {
         goToAssets()
 
