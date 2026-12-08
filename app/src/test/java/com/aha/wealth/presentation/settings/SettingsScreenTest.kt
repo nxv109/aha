@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -41,6 +42,7 @@ class SettingsScreenTest {
         pinChanged: Boolean = false,
         lastBackupDate: LocalDate? = null,
         autoBackupPeriod: AutoBackupPeriod = AutoBackupPeriod.OFF,
+        reminder: ReminderRow = ReminderRow(days = 30, notificationsAllowed = true),
         security: SecuritySettings =
             SecuritySettings(FingerprintRow.Hidden, fingerprintOn = false, AutoLock.ONE_MINUTE),
     ) {
@@ -58,6 +60,9 @@ class SettingsScreenTest {
                         lastBackupDate = lastBackupDate,
                         autoBackupPeriod = autoBackupPeriod,
                         onOpenAutoBackup = { calls += "auto-backup" },
+                        reminder = reminder,
+                        onReminderDaysChange = { calls += "reminder:$it" },
+                        onOpenNotificationSettings = { calls += "notification-settings" },
                         pinChanged = pinChanged,
                         onPinChangedShown = { calls += "pin-changed-shown" },
                         security = security,
@@ -88,6 +93,8 @@ class SettingsScreenTest {
                 "Bảo mật",
                 "Đổi mã PIN",
                 "Tự khoá sau",
+                "Nhắc nhở",
+                "Nhắc cập nhật",
                 "Dữ liệu",
                 "Sao lưu và khôi phục",
                 "Sao lưu tự động",
@@ -107,12 +114,81 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun noRowOfAFeatureThatIsNotThereYet() {
+    fun noCurrencyLanguageFormatOrThemeRow() {
         show()
 
-        listOf("Nhắc nhở").forEach {
+        listOf("Tiền tệ", "Tỷ giá", "Ngôn ngữ", "Định dạng", "Giao diện").forEach {
             composeRule.onNodeWithText(it, substring = true).assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun theReminderRowShowsItsDaysOrOff() {
+        show(reminder = ReminderRow(days = 45, notificationsAllowed = true))
+        composeRule.onNode(hasClickAction() and hasText("Nhắc cập nhật") and hasText("Sau 45 ngày")).assertIsDisplayed()
+        composeRule.onNodeWithText("Chưa cho phép thông báo").assertDoesNotExist()
+    }
+
+    @Test
+    fun theReminderRowSaysOffWhenItIsOff() {
+        show(reminder = ReminderRow(days = 0, notificationsAllowed = false))
+
+        composeRule.onNode(hasClickAction() and hasText("Nhắc cập nhật") and hasText("Tắt")).assertIsDisplayed()
+        // Off needs no permission, so there is nothing to warn about.
+        composeRule.onNodeWithText("Chưa cho phép thông báo").assertDoesNotExist()
+    }
+
+    @Test
+    fun anOnReminderWithoutPermissionWarnsOnTheRow() {
+        show(reminder = ReminderRow(days = 30, notificationsAllowed = false))
+
+        composeRule.onNode(hasText("Nhắc cập nhật") and hasText("Chưa cho phép thông báo")).assertIsDisplayed()
+    }
+
+    @Test
+    fun theReminderDialogOffersTheChoicesAndSavesThePickedOne() {
+        show()
+
+        composeRule.onNode(hasClickAction() and hasText("Nhắc cập nhật")).performClick()
+        composeRule.onNodeWithText("Aha nhắc khi đã quá số ngày này mà bạn chưa cập nhật nhanh.").assertIsDisplayed()
+        listOf(
+            "14 ngày",
+            "30 ngày",
+            "45 ngày",
+            "60 ngày",
+        ).forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        composeRule.onNode(hasText("Tắt") and isSelectable()).assertIsDisplayed()
+        composeRule.onNodeWithText("45 ngày").performClick()
+        composeRule.onNodeWithText("Lưu").performClick()
+
+        assertEquals(listOf("reminder:45"), calls)
+        composeRule.onNodeWithText("45 ngày").assertDoesNotExist()
+    }
+
+    @Test
+    fun cancellingTheReminderDialogSavesNothing() {
+        show()
+
+        composeRule.onNode(hasClickAction() and hasText("Nhắc cập nhật")).performClick()
+        composeRule.onNodeWithText("60 ngày").performClick()
+        composeRule.onNodeWithText("Huỷ").performClick()
+
+        assertEquals(emptyList<String>(), calls)
+        composeRule.onNodeWithText("60 ngày").assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutPermissionTheDialogWarnsAndOpensTheNotificationSettingsUnlessOffIsPicked() {
+        show(reminder = ReminderRow(days = 30, notificationsAllowed = false))
+
+        composeRule.onNode(hasClickAction() and hasText("Nhắc cập nhật")).performClick()
+        composeRule.onNodeWithText("Thông báo của Aha đang bị tắt.").assertIsDisplayed()
+        composeRule.onNodeWithText("Mở cài đặt thông báo").performClick()
+        assertEquals(listOf("notification-settings"), calls)
+
+        composeRule.onNode(hasText("Tắt") and isSelectable()).performClick()
+        composeRule.onNodeWithText("Thông báo của Aha đang bị tắt.").assertDoesNotExist()
+        composeRule.onNodeWithText("Mở cài đặt thông báo").assertDoesNotExist()
     }
 
     @Test

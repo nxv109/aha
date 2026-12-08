@@ -8,6 +8,8 @@ import com.aha.wealth.domain.backup.InMemoryBackupSettings
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.lock.InMemoryDeviceSettings
+import com.aha.wealth.domain.reminder.FakeNotificationAccess
+import com.aha.wealth.domain.reminder.RecordingReminderScheduler
 import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
 import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import com.aha.wealth.presentation.lock.FakeBiometricAvailability
@@ -44,6 +46,9 @@ class SecuritySettingsViewModelTest {
             BiometricPromptLauncher(prompt, guard),
             backup,
             InMemoryAutoBackupSettings(),
+            FakeNotificationAccess(),
+            RecordingReminderScheduler(),
+            guard,
             ZoneOffset.UTC,
         )
 

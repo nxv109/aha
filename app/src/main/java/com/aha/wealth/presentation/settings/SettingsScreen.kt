@@ -1,5 +1,7 @@
 package com.aha.wealth.presentation.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -73,6 +75,7 @@ fun SettingsRoute(
     val security by viewModel.security.collectAsStateWithLifecycle()
     val lastBackupDate by viewModel.lastBackupDate.collectAsStateWithLifecycle()
     val autoBackupPeriod by viewModel.autoBackupPeriod.collectAsStateWithLifecycle()
+    val reminder by viewModel.reminder.collectAsStateWithLifecycle()
     val activity = LocalContext.current.findActivity() as? FragmentActivity
     // The sensor may have changed while another screen was in front (a fingerprint enrolled in Android).
     LifecycleResumeEffect(Unit) {
@@ -81,6 +84,11 @@ fun SettingsRoute(
     }
     DisposableEffect(Unit) { onDispose { viewModel.cancelBiometric() } }
     val context = LocalContext.current
+    // The result is only "the owner came back": the permission is read again then (F-021).
+    val notificationSettings =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            viewModel.onBackFromNotificationSettings()
+        }
     val versionName =
         remember(context) {
             context.packageManager
@@ -99,6 +107,12 @@ fun SettingsRoute(
         lastBackupDate = lastBackupDate,
         autoBackupPeriod = autoBackupPeriod,
         onOpenAutoBackup = onOpenAutoBackup,
+        reminder = reminder,
+        onReminderDaysChange = viewModel::setReminderDays,
+        onOpenNotificationSettings = {
+            viewModel.onOpenNotificationSettings()
+            notificationSettings.launch(notificationSettingsIntent(context.packageName))
+        },
         pinChanged = pinChanged,
         onPinChangedShown = onPinChangedShown,
         onHideAmounts = viewModel::setHideAmounts,
@@ -127,6 +141,9 @@ fun SettingsScreen(
     lastBackupDate: LocalDate?,
     autoBackupPeriod: AutoBackupPeriod,
     onOpenAutoBackup: () -> Unit,
+    reminder: ReminderRow,
+    onReminderDaysChange: (Int) -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
     onHideAmounts: (Boolean) -> Unit,
@@ -136,6 +153,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     var autoLockDialog by rememberSaveable { mutableStateOf(false) }
+    var reminderDialog by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val pinChangedText = stringResource(R.string.lock_pin_changed)
     val scope = rememberCoroutineScope()
@@ -178,6 +196,7 @@ fun SettingsScreen(
                 }
             }
             SecuritySection(security, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
+            ReminderSection(reminder) { reminderDialog = true }
             Section(stringResource(R.string.settings_section_data)) {
                 GroupedRow(0, 4) {
                     NavRow(
@@ -203,6 +222,18 @@ fun SettingsScreen(
             }
             Footer()
         }
+    }
+    if (reminderDialog) {
+        ReminderDialog(
+            current = reminder.days,
+            notificationsAllowed = reminder.notificationsAllowed,
+            onSave = {
+                onReminderDaysChange(it)
+                reminderDialog = false
+            },
+            onDismiss = { reminderDialog = false },
+            onOpenNotificationSettings = onOpenNotificationSettings,
+        )
     }
     if (autoLockDialog) {
         AutoLockDialog(

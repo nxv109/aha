@@ -695,4 +695,15 @@
     <string name="reminder_channel_description">Nhắc khi đã lâu chưa cập nhật giá trị tài sản</string>
     <string name="reminder_title">Đã %1$d ngày bạn chưa cập nhật</string>
     <string name="reminder_text">Chạm để cập nhật nhanh giá trị tài sản.</string>
+    <!-- F-021: the "Nhắc cập nhật" row and its dialog in S-S1 -->
+    <string name="settings_section_reminders">Nhắc nhở</string>
+    <string name="reminder_row">Nhắc cập nhật</string>
+    <string name="reminder_row_days">Sau %1$d ngày</string>
+    <string name="reminder_row_off">Tắt</string>
+    <string name="reminder_row_blocked">Chưa cho phép thông báo</string>
+    <string name="reminder_dialog_body">Aha nhắc khi đã quá số ngày này mà bạn chưa cập nhật nhanh.</string>
+    <string name="reminder_dialog_days">%1$d ngày</string>
+    <string name="reminder_dialog_blocked">Thông báo của Aha đang bị tắt.</string>
+    <string name="reminder_dialog_open_settings">Mở cài đặt thông báo</string>
+    <string name="reminder_dialog_save">Lưu</string>
 </resources>

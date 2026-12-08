@@ -11,12 +11,19 @@ import com.aha.wealth.domain.backup.AutoBackupSettings
 import com.aha.wealth.domain.backup.BackupSettings
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
+import com.aha.wealth.domain.lock.ExternalFlowGuard
+import com.aha.wealth.domain.reminder.NotificationAccess
+import com.aha.wealth.domain.reminder.ReminderScheduler
 import com.aha.wealth.domain.settings.AppSettingsRepository
+import com.aha.wealth.domain.settings.UpdateReminderDays
 import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -31,6 +38,9 @@ class SettingsViewModel @Inject constructor(
     private val biometric: BiometricPromptLauncher,
     private val backup: BackupSettings,
     private val autoBackup: AutoBackupSettings,
+    private val notificationAccess: NotificationAccess,
+    private val reminderScheduler: ReminderScheduler,
+    private val externalFlow: ExternalFlowGuard,
     private val zone: ZoneId,
 ) : ViewModel() {
     private val _security = MutableStateFlow(readSecurity())
@@ -46,6 +56,33 @@ class SettingsViewModel @Inject constructor(
     /** F-023: the period on the right of the "Sao lưu tự động" row; it changes in S-B4, behind Settings. */
     val autoBackupPeriod: StateFlow<AutoBackupPeriod> = _autoBackupPeriod.asStateFlow()
 
+    private val notificationsAllowed = MutableStateFlow(notificationAccess.enabled())
+
+    /** F-021: the "Nhắc cập nhật" row; the days follow `app_setting` (a restore too), the permission [refresh]. */
+    val reminder: StateFlow<ReminderRow> =
+        combine(settings.observeReminderDays(), notificationsAllowed, ::ReminderRow)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                ReminderRow(UpdateReminderDays.DEFAULT, notificationsAllowed.value),
+            )
+
+    /** R4: a change in Settings brings the periodic check in line at once. */
+    fun setReminderDays(days: Int) {
+        viewModelScope.launch {
+            settings.setReminderDays(days)
+            reminderScheduler.sync(days != UpdateReminderDays.OFF)
+        }
+    }
+
+    /** L6: time in Android's notification settings is not time in the background. */
+    fun onOpenNotificationSettings() = externalFlow.begin()
+
+    fun onBackFromNotificationSettings() {
+        externalFlow.end()
+        refresh()
+    }
+
     private var prompting = false
     private var closePrompt: (() -> Unit)? = null
 
@@ -54,11 +91,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settings.setHideAmounts(hide) }
     }
 
-    /** The sensor can change while Settings is open behind another screen (a fingerprint enrolled in Android). */
+    /** The sensor and the notification permission can change while Settings is behind another screen. */
     fun refresh() {
         _security.value = readSecurity()
         _lastBackupDate.value = readLastBackupDate()
         _autoBackupPeriod.value = autoBackup.period
+        notificationsAllowed.value = notificationAccess.enabled()
     }
 
     /** L9: only a fingerprint the system recognises switches it on. */

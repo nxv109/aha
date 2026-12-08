@@ -315,10 +315,12 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
   - quay lại màn (resume, đã có) thì đọc lại `NotificationAccess`.
 
 **Acceptance criteria:**
-- [ ] Mặc định dòng hiện "Sau 30 ngày". Chọn "45 ngày" → Lưu → "Sau 45 ngày", `app_setting` = "45", `sync(true)`. Chọn "Tắt" → "Tắt", `sync(false)`.
-- [ ] Không có quyền và đang bật → dòng phụ "Chưa cho phép thông báo"; hộp thoại có cảnh báo và nút; chọn "Tắt" trong hộp thoại thì cảnh báo ẩn.
-- [ ] Bấm nút → intent `ACTION_APP_NOTIFICATION_SETTINGS` đúng gói, `ExternalFlowGuard.inProgress` bật; quay lại → cờ tắt, dòng cập nhật.
-- [ ] Giá trị trong `app_setting` đổi từ nơi khác (khôi phục file có "60") → dòng hiện "Sau 60 ngày" (Flow).
+- [x] Mặc định dòng hiện "Sau 30 ngày". Chọn "45 ngày" → Lưu → "Sau 45 ngày", `app_setting` = "45", `sync(true)`. Chọn "Tắt" → "Tắt", `sync(false)`.
+- [x] Không có quyền và đang bật → dòng phụ "Chưa cho phép thông báo"; hộp thoại có cảnh báo và nút; chọn "Tắt" trong hộp thoại thì cảnh báo ẩn.
+- [x] Bấm nút → intent `ACTION_APP_NOTIFICATION_SETTINGS` đúng gói, `ExternalFlowGuard.inProgress` bật; quay lại → cờ tắt, dòng cập nhật.
+- [x] Giá trị trong `app_setting` đổi từ nơi khác (khôi phục file có "60") → dòng hiện "Sau 60 ngày" (Flow).
+
+- Ghi chú: nút "Mở cài đặt thông báo" mở intent qua `StartActivityForResult`; lúc quay lại thì tắt cờ L6 và đọc lại quyền. `notificationSettingsIntent` có test riêng. `SettingsScreen.kt` từ 263 lên 306 dòng (tham số và chỗ nối hộp thoại); phần giao diện mới nằm ở `ReminderSettings.kt` (160 dòng). Chưa tách `SettingsRoute` ra file riêng vì đó là sửa code cũ ngoài phạm vi.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.*"` + cổng.
 
