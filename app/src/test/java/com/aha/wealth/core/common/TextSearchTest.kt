@@ -24,4 +24,30 @@ class TextSearchTest {
     fun aBlankQueryMatchesEverything() {
         assertTrue(TextSearch.matches("  ", "FPT"))
     }
+
+    @Test
+    fun foldingTrimsAndJoinsSpacesAndTreatsComposedAndDecomposedTheSame() {
+        assertEquals("so tiet", TextSearch.fold("  Sổ   tiết  "))
+        assertEquals("dong", TextSearch.fold("Đồng"))
+        val composed = java.text.Normalizer.normalize("Tiết Kiệm", java.text.Normalizer.Form.NFC)
+        val decomposed = java.text.Normalizer.normalize("Tiết Kiệm", java.text.Normalizer.Form.NFD)
+        assertEquals(TextSearch.fold(composed), TextSearch.fold(decomposed))
+    }
+
+    @Test
+    fun everyWordMustAppearInSomeField() {
+        assertTrue(TextSearch.matchesEveryWord("fpt tcbs", listOf("FPT", "TCBS", null)))
+        assertFalse(TextSearch.matchesEveryWord("fpt vcb", listOf("FPT", "TCBS", null)))
+        assertTrue(
+            TextSearch.matchesEveryWord("dao han", listOf("Sổ tiết kiệm 12 tháng", "Vietcombank", "đáo hạn tháng 6")),
+        )
+        assertTrue(TextSearch.matchesEveryWord("tiet  KIEM ", listOf("Sổ tiết kiệm online", "Techcombank", null)))
+    }
+
+    @Test
+    fun aBlankQueryMatchesEveryAssetAndNullFieldsAreSkipped() {
+        assertTrue(TextSearch.matchesEveryWord("   ", listOf("FPT")))
+        assertTrue(TextSearch.matchesEveryWord("", listOf(null)))
+        assertFalse(TextSearch.matchesEveryWord("fpt", listOf(null, null)))
+    }
 }

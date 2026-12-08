@@ -76,9 +76,9 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
 - `matches` của F-013 không đổi.
 
 **Acceptance criteria:**
-- [ ] "Tiết Kiệm" → "tiet kiem"; "Đồng" → "dong"; NFC và NFD cho cùng kết quả; "  sổ   tiết  " → "so tiet".
-- [ ] "fpt tcbs" khớp ("FPT", "TCBS", null); "fpt vcb" không khớp; "dao han" khớp ghi chú "đáo hạn tháng 6"; chữ tìm chỉ có khoảng trắng khớp mọi thứ; trường `null` bị bỏ qua.
-- [ ] `TextSearchTest` cũ của F-013 vẫn xanh.
+- [x] "Tiết Kiệm" → "tiet kiem"; "Đồng" → "dong"; NFC và NFD cho cùng kết quả; "  sổ   tiết  " → "so tiet".
+- [x] "fpt tcbs" khớp ("FPT", "TCBS", null); "fpt vcb" không khớp; "dao han" khớp ghi chú "đáo hạn tháng 6"; chữ tìm chỉ có khoảng trắng khớp mọi thứ; trường `null` bị bỏ qua.
+- [x] `TextSearchTest` cũ của F-013 vẫn xanh.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*TextSearchTest"` + cổng.
 
