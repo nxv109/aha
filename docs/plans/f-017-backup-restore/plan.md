@@ -475,7 +475,23 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 
 **Kết quả kiểm trên máy** (máy thật, 08/12/2026; DB gốc đã được trả lại, PIN tạm, `pre-restore.db`, file `.aha` đã xoá, `stay awake` đã tắt):
 - Đã kiểm: xuất qua trình chọn file hệ thống; file mã hoá; khôi phục qua trình chọn; nhập sai mật khẩu → thông báo đúng; hộp thoại xác nhận đủ số; khởi động lại → màn khoá → dữ liệu của file hiện lại; dòng "Quay lại dữ liệu trước lần khôi phục" và hoàn tác; `pre-restore.db` được tạo; file tạm được dọn.
-- **Chưa kiểm trên máy** (còn test JVM và cổng xanh): snackbar "Đã khôi phục từ …" (chỉ thấy thông báo bị tiêu thụ trong prefs, chưa bắt được hình); sao lưu tự động (chọn thư mục, `cmd jobscheduler run`, 6 lần → 5 file, thu hồi quyền → `NO_FOLDER_ACCESS`); file `.xlsx`, file bị cắt, tắt app ngay sau "Ghi đè"; nút ở T9; S-B1…S-B4 ở hai chế độ sáng / tối; gỡ cài lại app rồi khôi phục. Các màn vẫn cần người xem bằng mắt trên máy (bản mẫu là HTML).
+- Đã kiểm thêm (sao lưu tự động, cùng máy, ngày 08/12/2026):
+  - bật tự động: chọn thư mục qua trình chọn, cấp quyền, đặt mật khẩu → thư mục có ngay một file `aha-auto-…`, job chu kỳ "Hằng tuần" được xếp lịch;
+  - "Sao lưu ngay" 6 lần (mỗi lần cách một phút, vì tên file theo phút) → còn đúng 5 file, file cũ nhất bị xoá; `notes.txt` và `my-own-backup.aha` đặt trong cùng thư mục vẫn nguyên;
+  - file tự sao lưu khôi phục được bằng mật khẩu đã đặt (đến hộp thoại "Ghi đè toàn bộ dữ liệu?" đủ số, rồi Huỷ);
+  - xoá thư mục rồi "Sao lưu ngay" → dòng lỗi `WRITE_FAILED` ở S-B4 và dòng đỏ "Lần tự sao lưu gần nhất bị lỗi" ở S-B1;
+  - tắt tự động → job biến mất, mật khẩu và thư mục bị xoá khỏi máy;
+  - S-B1 và S-B4 ở chế độ sáng và tối, hộp thoại chu kỳ và hộp thoại tắt: đúng màu theme.
+- **Chưa kiểm trên máy** (còn test JVM và cổng xanh):
+  - snackbar "Đã khôi phục từ …" trên màn hình;
+  - `NO_FOLDER_ACCESS`: adb không thu hồi được quyền thư mục đã lưu;
+  - `cmd jobscheduler run` với job chu kỳ: WorkManager bỏ qua vì chưa tới hạn ("executed before schedule"), nên chỉ kiểm được đường chạy qua nút "Sao lưu ngay" và lần chạy ngay khi bật;
+  - worker khi app đang khoá;
+  - file `.xlsx`, file bị cắt, tắt app ngay sau "Ghi đè";
+  - nút ở T9;
+  - gỡ cài rồi khôi phục;
+  - S-B2/S-B3 và các màn khôi phục ở chế độ sáng / tối.
+- Phát hiện: dòng "Lần tự sao lưu gần nhất" và dòng lỗi của S-B4 không tự cập nhật khi lần chạy xong lúc đang ở màn đó, chỉ cập nhật khi rời đi rồi vào lại (spec không yêu cầu cập nhật trực tiếp). Các màn vẫn cần người xem bằng mắt trên máy (bản mẫu là HTML).
 - Chữ giả định cần duyệt: T9 hiện ngày thay vì "Hôm nay"; snackbar "Đang sao lưu…" khi bấm "Sao lưu ngay"; `folderRefused` dùng lại câu của `NO_FOLDER_ACCESS`; S-B4 không có bản mẫu.
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.
