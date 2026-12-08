@@ -131,6 +131,18 @@
     <string name="backup_summary_transactions">" · %1$d giao dịch"</string>
     <string name="backup_summary_goals">" · %1$d mục tiêu"</string>
     <string name="backup_footer">File .aha được mã hoá bằng mật khẩu bạn đặt. Aha kiểm tra phiên bản và tính toàn vẹn trước khi khôi phục.</string>
+    <string name="export_file_name_label">Tên file</string>
+    <string name="export_password_label">Mật khẩu file (ít nhất 8 ký tự)</string>
+    <string name="export_confirm_label">Nhập lại mật khẩu</string>
+    <string name="export_password_hint">Quên mật khẩu thì không mở được file.</string>
+    <string name="export_choose">Chọn nơi lưu</string>
+    <string name="export_working">Đang tạo file sao lưu…</string>
+    <string name="export_error_short">Mật khẩu cần ít nhất 8 ký tự.</string>
+    <string name="export_error_mismatch">Hai lần nhập không khớp.</string>
+    <string name="export_error_write">Không lưu được file. Thử chọn nơi khác.</string>
+    <string name="export_saved">Đã lưu %1$s</string>
+    <string name="password_show">Hiện mật khẩu</string>
+    <string name="password_hide">Ẩn mật khẩu</string>
     <string name="stale_thresholds_title">Ngưỡng số liệu cũ</string>
     <string name="stale_thresholds_intro">Tài sản chưa có mốc định giá mới quá số ngày này sẽ được đánh dấu số liệu cũ.</string>
     <string name="stale_threshold_days" tools:ignore="PluralsCandidate">%1$d ngày</string>

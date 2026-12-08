@@ -213,16 +213,16 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Sheet nhận trạng thái và callback, không biết nó đang ở màn nào (T9 dùng lại). Chuỗi mới vào `strings.xml`.
 
 **Acceptance criteria:**
-- [ ] 7 ký tự → "Mật khẩu cần ít nhất 8 ký tự."; hai lần khác nhau → "Hai lần nhập không khớp."
-- [ ] Hợp lệ → trình chọn file (tên gợi ý `aha-backup-{hôm nay}.aha`) → xong: snackbar "Đã lưu …"; S-B1 hiện "Sao lưu gần nhất {hôm nay} · Hôm nay".
-- [ ] Huỷ trình chọn → về sheet, mật khẩu còn nguyên; app không bị khoá khi quay lại (L6).
-- [ ] Đóng sheet → trạng thái mật khẩu trong ViewModel rỗng.
-- [ ] Đang tạo file: sheet hiện tiến trình, không cho bấm lại (B14).
-- [ ] `SettingsScreenTest` cũ vẫn xanh; hàng mới dẫn tới S-B1.
+- [x] 7 ký tự → "Mật khẩu cần ít nhất 8 ký tự."; hai lần khác nhau → "Hai lần nhập không khớp."
+- [x] Hợp lệ → trình chọn file (tên gợi ý `aha-backup-{hôm nay}.aha`) → xong: snackbar "Đã lưu …"; S-B1 hiện "Sao lưu gần nhất {hôm nay} · Hôm nay".
+- [x] Huỷ trình chọn → về sheet, mật khẩu còn nguyên; app không bị khoá khi quay lại (L6).
+- [x] Đóng sheet → trạng thái mật khẩu trong ViewModel rỗng.
+- [x] Đang tạo file: sheet hiện tiến trình, không cho bấm lại (B14).
+- [x] `SettingsScreenTest` cũ vẫn xanh; hàng mới dẫn tới S-B1.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*" --tests "*SettingsScreenTest"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*" --tests "*SettingsScreenTest"`
+- [x] Cổng đầy đủ.
 - [ ] Ghi vào báo cáo: S-B1, S-B2 chưa kiểm bằng mắt, cần kiểm trên máy (T13).
 
 **Blocked by:** T3, F-018 T5, F-018 T7.

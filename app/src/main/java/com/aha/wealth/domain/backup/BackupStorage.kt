@@ -10,4 +10,7 @@ interface BackupStorage {
         destination: BackupDestination,
         block: (OutputStream) -> Unit,
     )
+
+    /** The name the user gave the file in the picker, or null when the provider does not tell. */
+    fun displayName(destination: BackupDestination): String?
 }

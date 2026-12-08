@@ -141,6 +141,7 @@ class FakeBackupStorage : BackupStorage {
     var writes = 0
     var destination: BackupDestination? = null
     var bytes: ByteArray = ByteArray(0)
+    var displayName: String? = null
 
     override fun write(
         destination: BackupDestination,
@@ -151,4 +152,6 @@ class FakeBackupStorage : BackupStorage {
         this.destination = destination
         bytes = ByteArrayOutputStream().also(block).toByteArray()
     }
+
+    override fun displayName(destination: BackupDestination): String? = displayName
 }

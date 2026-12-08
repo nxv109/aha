@@ -18,12 +18,20 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +46,7 @@ import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.domain.backup.BackupCounts
 import com.aha.wealth.domain.backup.BackupOverview
 import com.aha.wealth.presentation.asset.AssetFormat
+import kotlinx.coroutines.launch
 
 @Composable
 fun BackupRoute(
@@ -45,11 +54,25 @@ fun BackupRoute(
     viewModel: BackupViewModel = hiltViewModel(),
 ) {
     val overview by viewModel.overview.collectAsStateWithLifecycle()
+    var exporting by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
         onPauseOrDispose {}
     }
-    BackupScreen(overview = overview, onBack = onBack, onExport = {})
+    BackupScreen(overview = overview, onBack = onBack, onExport = { exporting = true }, snackbar = snackbar)
+    if (exporting) {
+        val scope = rememberCoroutineScope()
+        val resources = LocalResources.current
+        ExportBackupSheet(
+            onSaved = { name ->
+                exporting = false
+                viewModel.refresh()
+                scope.launch { snackbar.showSnackbar(resources.getString(R.string.export_saved, name)) }
+            },
+            onDismiss = { exporting = false },
+        )
+    }
 }
 
 /** S-B1 of F-017. The restore, undo and auto-backup rows come with their own tasks. */
@@ -59,11 +82,13 @@ fun BackupScreen(
     onBack: () -> Unit,
     onExport: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = { AhaTopAppBar(title = stringResource(R.string.backup_title), onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(
             modifier =
