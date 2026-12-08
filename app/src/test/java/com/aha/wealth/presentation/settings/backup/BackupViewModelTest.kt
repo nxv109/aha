@@ -5,6 +5,8 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.aha.wealth.data.backup.BackupCounter
 import com.aha.wealth.data.backup.BackupHarness
+import com.aha.wealth.domain.backup.AutoBackupError
+import com.aha.wealth.domain.backup.AutoBackupPeriod
 import com.aha.wealth.domain.backup.GetBackupOverviewUseCase
 import com.aha.wealth.domain.backup.InMemoryAutoBackupSettings
 import com.aha.wealth.domain.backup.RestoreNotice
@@ -40,6 +42,8 @@ class BackupViewModelTest {
         }
     }
 
+    private val autoSettings = InMemoryAutoBackupSettings()
+
     private fun newViewModel(): BackupViewModel {
         createLiveDatabase()
         return BackupViewModel(
@@ -47,12 +51,13 @@ class BackupViewModelTest {
                 BackupCounter(),
                 harness.paths,
                 harness.settings,
-                InMemoryAutoBackupSettings(),
+                autoSettings,
                 harness.clock,
                 ZoneOffset.UTC,
                 Dispatchers.Unconfined,
             ),
             harness.undo(),
+            autoSettings,
         )
     }
 
@@ -111,5 +116,21 @@ class BackupViewModelTest {
         val viewModel = newViewModel()
 
         assertNotNull(viewModel.overview.value?.preRestoreSavedAt)
+    }
+
+    @Test
+    fun anAutomaticRunThatEndsWhileTheScreenIsOpenShowsWithoutLeavingIt() {
+        autoSettings.period = AutoBackupPeriod.WEEKLY
+        val viewModel = newViewModel()
+        assertFalse(viewModel.overview.value!!.autoFailed)
+
+        // What the job writes when it ends in the background, the screen still open.
+        autoSettings.lastError = AutoBackupError.WRITE_FAILED
+
+        assertTrue(viewModel.overview.value!!.autoFailed)
+
+        autoSettings.lastError = null
+
+        assertFalse(viewModel.overview.value!!.autoFailed)
     }
 }

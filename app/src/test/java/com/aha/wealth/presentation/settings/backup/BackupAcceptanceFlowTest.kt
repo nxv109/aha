@@ -74,18 +74,20 @@ class BackupAcceptanceFlowTest {
         runBlocking { helper.createDatabase(8).use { it.insertSampleData() } }
         original = harness.dump()
         backupFile.delete()
+        val autoSettings = InMemoryAutoBackupSettings()
         screen =
             BackupViewModel(
                 GetBackupOverviewUseCase(
                     BackupCounter(),
                     harness.paths,
                     harness.settings,
-                    InMemoryAutoBackupSettings(),
+                    autoSettings,
                     harness.clock,
                     ZoneOffset.UTC,
                     Dispatchers.Unconfined,
                 ),
                 harness.undo(),
+                autoSettings,
             )
         val export =
             ExportBackupViewModel(

@@ -2,6 +2,7 @@ package com.aha.wealth.presentation.settings.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aha.wealth.domain.backup.AutoBackupSettings
 import com.aha.wealth.domain.backup.BackupOverview
 import com.aha.wealth.domain.backup.GetBackupOverviewUseCase
 import com.aha.wealth.domain.backup.UndoRestoreUseCase
@@ -20,6 +21,7 @@ class BackupViewModel
     constructor(
         private val getOverview: GetBackupOverviewUseCase,
         private val undoRestore: UndoRestoreUseCase,
+        private val autoSettings: AutoBackupSettings,
     ) : ViewModel() {
         private val _overview = MutableStateFlow<BackupOverview?>(null)
         val overview: StateFlow<BackupOverview?> = _overview.asStateFlow()
@@ -31,6 +33,8 @@ class BackupViewModel
 
         init {
             refresh()
+            // An automatic run in the background changes the error line and the last backup date.
+            viewModelScope.launch { autoSettings.lastRunChanges.collect { refresh() } }
         }
 
         /** B8: go back to the data from before the last restore. In the app the process restarts when it works. */
