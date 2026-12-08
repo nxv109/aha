@@ -65,7 +65,7 @@ class ExportBackupViewModelTest {
                 DatabaseSnapshotter(),
                 BackupFileFormat(BackupCipher(iterations = 1_000)),
                 storage,
-                BackupPaths(database, folder.newFolder("work")),
+                BackupPaths(database, folder.newFolder("work"), folder.newFolder("files")),
                 settings,
                 clock,
                 workDispatcher,

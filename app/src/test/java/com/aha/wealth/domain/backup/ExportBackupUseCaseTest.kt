@@ -47,7 +47,7 @@ class ExportBackupUseCaseTest {
             DatabaseSnapshotter(),
             format,
             storage,
-            BackupPaths(db, workDir),
+            BackupPaths(db, workDir, workDir),
             settings,
             clock,
             Dispatchers.Unconfined,
@@ -134,6 +134,8 @@ class ExportBackupUseCaseTest {
 
 class InMemoryBackupSettings : BackupSettings {
     override var lastBackupAt: Long = 0L
+    override var preRestoreSnapshotAt: Long = 0L
+    override var restoreNotice: RestoreNotice? = null
 }
 
 class FakeBackupStorage : BackupStorage {

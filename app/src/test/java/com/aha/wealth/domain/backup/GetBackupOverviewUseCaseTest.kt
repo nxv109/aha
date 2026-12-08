@@ -39,7 +39,7 @@ class GetBackupOverviewUseCaseTest {
     private fun overview() =
         GetBackupOverviewUseCase(
             BackupCounter(),
-            BackupPaths(database, folder.newFolder("work")),
+            BackupPaths(database, folder.newFolder("work"), folder.newFolder("files")),
             settings,
             clock,
             zone,

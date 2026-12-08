@@ -50,7 +50,7 @@ class BackupVerifierTest {
             format,
             snapshotter,
             BackupCounter(),
-            BackupPaths(liveDb, workDir),
+            BackupPaths(liveDb, workDir, workDir),
             { current },
             Dispatchers.Unconfined,
         )

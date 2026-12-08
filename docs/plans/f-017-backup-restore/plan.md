@@ -276,15 +276,15 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - PIN, vân tay và mọi khoá `DeviceSettingsStore` giữ nguyên (B7); chỉ DB được thay.
 
 **Acceptance criteria:**
-- [ ] **Đi vòng B9:** dữ liệu mẫu đủ mọi bảng → xuất → xoá DB → khôi phục → so từng dòng từng bảng bằng nhau.
-- [ ] Chụp tự lưu lỗi → `aha.db.restore` không được ghi, cờ không bật.
-- [ ] Undo không hiện / không chạy khi không có `pre-restore.db`; sau undo thì `pre-restore.db` bị xoá và `pre_restore_snapshot_at = 0`.
-- [ ] Sau khôi phục, PIN và `biometric_enabled` không đổi.
-- [ ] Không log số tiền, tên tài sản, mật khẩu (B13).
+- [x] **Đi vòng B9:** dữ liệu mẫu đủ mọi bảng → xuất → xoá DB → khôi phục → so từng dòng từng bảng bằng nhau.
+- [x] Chụp tự lưu lỗi → `aha.db.restore` không được ghi, cờ không bật.
+- [x] Undo không hiện / không chạy khi không có `pre-restore.db`; sau undo thì `pre-restore.db` bị xoá và `pre_restore_snapshot_at = 0`.
+- [x] Sau khôi phục, PIN và `biometric_enabled` không đổi.
+- [x] Không log số tiền, tên tài sản, mật khẩu (B13).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*RestoreBackup*" --tests "*UndoRestore*" --tests "*RoundTrip*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*RestoreBackup*" --tests "*UndoRestore*" --tests "*RoundTrip*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T5, T6.
 

@@ -3,15 +3,17 @@ package com.aha.wealth.data.backup
 import android.content.Context
 import android.content.Intent
 import android.os.Process
+import com.aha.wealth.domain.backup.AppRestarter
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /** Starts the app's launcher activity in a fresh task and ends this process, so the next start swaps the database. */
 class RestartApp
     @Inject
     constructor(
-        private val context: Context,
-    ) {
-        fun restart() {
+        @ApplicationContext private val context: Context,
+    ) : AppRestarter {
+        override fun restart() {
             val launch =
                 requireNotNull(context.packageManager.getLaunchIntentForPackage(context.packageName)) {
                     "No launcher activity"

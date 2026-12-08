@@ -3,6 +3,7 @@ package com.aha.wealth.core.security
 import android.content.Context
 import android.util.Base64
 import com.aha.wealth.domain.backup.BackupSettings
+import com.aha.wealth.domain.backup.RestoreNotice
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.PinRecord
@@ -98,6 +99,54 @@ class DeviceSettingsStore @Inject constructor(
                 .commit()
                 .let {}
 
+    override var preRestoreSnapshotAt: Long
+        get() = prefs.getLong(PRE_RESTORE_SNAPSHOT_AT, 0)
+        set(value) =
+            prefs
+                .edit()
+                .putLong(PRE_RESTORE_SNAPSHOT_AT, value)
+                .commit()
+                .let {}
+
+    override var restoreNotice: RestoreNotice?
+        get() =
+            when (val text = prefs.getString(RESTORE_NOTICE, null)) {
+                null -> {
+                    null
+                }
+
+                NOTICE_UNDONE -> {
+                    RestoreNotice.Undone
+                }
+
+                else -> {
+                    text
+                        .removePrefix(NOTICE_RESTORED)
+                        .takeIf {
+                            text.startsWith(NOTICE_RESTORED)
+                        }?.let { RestoreNotice.Restored(it) }
+                }
+            }
+        set(value) {
+            val text =
+                when (value) {
+                    null -> null
+                    RestoreNotice.Undone -> NOTICE_UNDONE
+                    is RestoreNotice.Restored -> NOTICE_RESTORED + value.fileName
+                }
+            prefs
+                .edit()
+                .apply {
+                    if (text ==
+                        null
+                    ) {
+                        remove(RESTORE_NOTICE)
+                    } else {
+                        putString(RESTORE_NOTICE, text)
+                    }
+                }.commit()
+        }
+
     private fun encode(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_WRAP)
 
     private fun decode(text: String) = Base64.decode(text, Base64.NO_WRAP)
@@ -113,5 +162,9 @@ class DeviceSettingsStore @Inject constructor(
         const val LOCKOUT_UNTIL = "lockout_until"
         const val LOCK_SETUP_AT = "lock_setup_at"
         const val LAST_BACKUP_AT = "last_backup_at"
+        const val PRE_RESTORE_SNAPSHOT_AT = "pre_restore_snapshot_at"
+        const val RESTORE_NOTICE = "restore_notice"
+        const val NOTICE_UNDONE = "undone"
+        const val NOTICE_RESTORED = "restored:"
     }
 }

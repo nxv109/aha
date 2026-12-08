@@ -3,6 +3,7 @@ package com.aha.wealth.data.backup
 import android.content.Context
 import com.aha.wealth.core.database.AHA_DATABASE_NAME
 import com.aha.wealth.core.database.AHA_DATABASE_VERSION
+import com.aha.wealth.domain.backup.AppRestarter
 import com.aha.wealth.domain.backup.BackupStorage
 import com.aha.wealth.domain.backup.SchemaVersionProvider
 import dagger.Binds
@@ -18,6 +19,9 @@ abstract class BackupDataModule {
     @Binds
     abstract fun bindBackupStorage(storage: DocumentStorage): BackupStorage
 
+    @Binds
+    abstract fun bindAppRestarter(restarter: RestartApp): AppRestarter
+
     companion object {
         @Provides
         fun provideBackupCipher(): BackupCipher = BackupCipher()
@@ -25,7 +29,10 @@ abstract class BackupDataModule {
         @Provides
         fun provideBackupPaths(
             @ApplicationContext context: Context,
-        ): BackupPaths = BackupPaths(context.getDatabasePath(AHA_DATABASE_NAME), context.cacheDir)
+        ): BackupPaths = BackupPaths(context.getDatabasePath(AHA_DATABASE_NAME), context.cacheDir, context.filesDir)
+
+        @Provides
+        fun provideDatabaseSwapper(paths: BackupPaths): DatabaseSwapper = DatabaseSwapper(paths.databaseFile)
 
         @Provides
         fun provideSchemaVersionProvider(): SchemaVersionProvider = SchemaVersionProvider { AHA_DATABASE_VERSION }
