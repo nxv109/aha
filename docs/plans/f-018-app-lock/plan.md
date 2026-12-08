@@ -134,14 +134,14 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 - Chuỗi mới vào `strings.xml`. Màu, cỡ, khoảng cách lấy từ theme (`CLAUDE.md`).
 
 **Acceptance criteria:**
-- [ ] Sáu chấm có mô tả đúng ở 0, 3, 6 số.
-- [ ] Chạm phím gọi callback; phím xoá gọi `onDelete`; `enabled = false` thì chạm không gọi gì.
-- [ ] Ở màn thấp và chữ 200%, bàn phím không tràn (kiểm Robolectric với `fontScale = 2f` và chiều cao nhỏ).
+- [x] Sáu chấm có mô tả đúng ở 0, 3, 6 số.
+- [x] Chạm phím gọi callback; phím xoá gọi `onDelete`; `enabled = false` thì chạm không gọi gì.
+- [x] Ở màn thấp và chữ 200%, bàn phím không tràn (kiểm Robolectric với `fontScale = 2f` và chiều cao nhỏ).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.PinPadTest"`
-- [ ] Cổng đầy đủ.
-- [ ] Ghi vào báo cáo: màn này chưa có bản mẫu, cần kiểm bằng mắt trên máy (T13).
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.lock.PinPadTest"`
+- [x] Cổng đầy đủ.
+- [x] Ghi vào báo cáo: màn này chưa có bản mẫu, cần kiểm bằng mắt trên máy (T13).
 
 **Blocked by:** None — can start now.
 
