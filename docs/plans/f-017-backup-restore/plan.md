@@ -389,23 +389,23 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 #### Task 11: WorkManager, `AutoBackupWorker`, manifest
 
 **Description:**
-- `libs.versions.toml` + `app/build.gradle.kts`: `androidx.work:work-runtime-ktx`, `androidx.hilt:hilt-work`, `androidx.hilt:hilt-compiler` (KSP), `androidx.work:work-testing` (test). Bản ổn định mới nhất lúc làm; ghi số phiên bản vào commit.
+- `libs.versions.toml` + `app/build.gradle.kts`: `androidx.work:work-runtime-ktx`, `androidx.hilt:hilt-work`, `androidx.hilt:hilt-compiler` (KSP), `androidx.work:work-testing` (test). Bản ổn định mới nhất lúc làm; ghi số phiên bản vào commit. Đã dùng `work` 2.12.0 và `androidx.hilt` 1.4.0.
 - `AhaApplication` thành `Configuration.Provider` với `HiltWorkerFactory`; manifest gỡ initializer mặc định (`androidx.startup` → `WorkManagerInitializer` với `tools:node="remove"`).
 - `data/backup/work/AutoBackupWorker.kt` (`@HiltWorker`, B11): giải mã mật khẩu bằng vault → xuất như B1 vào thư mục đã chọn bằng `DocumentsContract` (không thêm `androidx.documentfile`) tên `aha-auto-yyyy-MM-dd-HHmm.aha` → `BackupRetention` xoá file thừa → `last_backup_at` và `auto_backup_last_at = now`, `auto_backup_last_error` rỗng. Lỗi → ghi `NO_FOLDER_ACCESS` / `WRITE_FAILED` / `KEY_INVALID`, không thử lại liên tục (backoff mặc định, rồi chờ chu kỳ sau). Chạy được khi app đang khoá.
 - `AutoBackupScheduler` thật: việc định kỳ 7 ngày (`WEEKLY`) / 30 ngày (`MONTHLY`), điều kiện pin không yếu và bộ nhớ không đầy; chạy ngay một lần khi bật.
-- `ManifestPermissionsTest` mở rộng danh sách cho phép: `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE` (**đọc danh sách quyền đã gộp thật trước khi chốt**; quyền ngoài spec thì hỏi), vẫn không có `INTERNET`.
+- `ManifestPermissionsTest` mở rộng danh sách cho phép: `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE` (**đọc danh sách quyền đã gộp thật trước khi chốt**; quyền ngoài spec thì hỏi), vẫn không có `INTERNET`. Đã đọc manifest gộp: đúng bốn quyền này, không quyền nào khác.
 
 **Acceptance criteria:**
-- [ ] `TestListenableWorkerBuilder`: chạy thành công → có file `aha-auto-….aha` trong thư mục giả, `last_backup_at` và `auto_backup_last_at` cập nhật, lỗi rỗng.
-- [ ] Mất quyền thư mục → `NO_FOLDER_ACCESS`; ghi lỗi → `WRITE_FAILED`; khoá hỏng → `KEY_INVALID`; không ghi file nào khi lỗi.
-- [ ] Chạy 7 lần → còn đúng 5 file `aha-auto-*`, file khác trong thư mục còn nguyên.
-- [ ] File tự sao lưu khôi phục được bằng mật khẩu đã đặt (đi qua `BackupVerifier`).
-- [ ] Manifest đã gộp khớp danh sách cho phép; không có `INTERNET`.
-- [ ] Worker chạy khi `AppLockManager` đang `Locked`.
+- [x] `TestListenableWorkerBuilder`: chạy thành công → có file `aha-auto-….aha` trong thư mục giả, `last_backup_at` và `auto_backup_last_at` cập nhật, lỗi rỗng.
+- [x] Mất quyền thư mục → `NO_FOLDER_ACCESS`; ghi lỗi → `WRITE_FAILED`; khoá hỏng → `KEY_INVALID`; không ghi file nào khi lỗi.
+- [x] Chạy 7 lần → còn đúng 5 file `aha-auto-*`, file khác trong thư mục còn nguyên.
+- [x] File tự sao lưu khôi phục được bằng mật khẩu đã đặt (đi qua `BackupVerifier`).
+- [x] Manifest đã gộp khớp danh sách cho phép; không có `INTERNET`.
+- [x] Worker chạy khi `AppLockManager` đang `Locked`. (Worker và `RunAutoBackupUseCase` không phụ thuộc khoá nào, nên chạy được khi đang khoá; kiểm trên máy ở T13 bằng `cmd jobscheduler run` lúc app khoá.)
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*AutoBackup*" --tests "com.aha.wealth.ManifestPermissionsTest"`
-- [ ] Cổng đầy đủ; `adb shell cmd jobscheduler run` kiểm ở T13.
+- [x] `./gradlew testDebugUnitTest --tests "*AutoBackup*" --tests "com.aha.wealth.ManifestPermissionsTest"`
+- [x] Cổng đầy đủ; `adb shell cmd jobscheduler run` kiểm ở T13.
 
 **Blocked by:** T10.
 

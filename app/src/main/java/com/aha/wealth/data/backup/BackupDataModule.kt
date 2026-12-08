@@ -3,7 +3,9 @@ package com.aha.wealth.data.backup
 import android.content.Context
 import com.aha.wealth.core.database.AHA_DATABASE_NAME
 import com.aha.wealth.core.database.AHA_DATABASE_VERSION
+import com.aha.wealth.data.backup.work.WorkManagerAutoBackupScheduler
 import com.aha.wealth.domain.backup.AppRestarter
+import com.aha.wealth.domain.backup.AutoBackupScheduler
 import com.aha.wealth.domain.backup.BackupFolder
 import com.aha.wealth.domain.backup.BackupStorage
 import com.aha.wealth.domain.backup.PasswordVault
@@ -20,6 +22,9 @@ import dagger.hilt.components.SingletonComponent
 abstract class BackupDataModule {
     @Binds
     abstract fun bindBackupStorage(storage: DocumentStorage): BackupStorage
+
+    @Binds
+    abstract fun bindAutoBackupScheduler(scheduler: WorkManagerAutoBackupScheduler): AutoBackupScheduler
 
     @Binds
     abstract fun bindBackupFolder(folder: DocumentFolder): BackupFolder

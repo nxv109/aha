@@ -1,0 +1,71 @@
+package com.aha.wealth.domain.backup
+
+import java.io.IOException
+
+class InMemoryAutoBackupSettings : AutoBackupSettings {
+    override var treeUri: String? = null
+    override var period: AutoBackupPeriod = AutoBackupPeriod.OFF
+    override var sealedPassword: String? = null
+    override var lastAt: Long = 0L
+    override var lastError: AutoBackupError? = null
+}
+
+class FakePasswordVault : PasswordVault {
+    var keyExists = true
+    var clears = 0
+
+    override fun seal(password: String): String = "sealed:$password"
+
+    override fun open(sealed: String): String? = if (keyExists) sealed.removePrefix("sealed:") else null
+
+    override fun clear() {
+        keyExists = false
+        clears++
+    }
+}
+
+class FakeAutoBackupScheduler : AutoBackupScheduler {
+    val calls = mutableListOf<String>()
+
+    override fun schedule(period: AutoBackupPeriod) {
+        calls += "schedule:$period"
+    }
+
+    override fun cancel() {
+        calls += "cancel"
+    }
+}
+
+class FakeBackupFolder : BackupFolder {
+    val released = mutableListOf<String>()
+    val names = mutableListOf<String>()
+    var access = true
+    var createFailure: IOException? = null
+    var listFailure: IOException? = null
+    var creates = 0
+
+    override fun hasAccess(treeUri: String): Boolean = access
+
+    override fun create(
+        treeUri: String,
+        name: String,
+    ): BackupDestination {
+        creates++
+        createFailure?.let { throw it }
+        names += name
+        return BackupDestination("$treeUri/$name")
+    }
+
+    override fun list(treeUri: String): List<FolderFile> {
+        listFailure?.let { throw it }
+        return names.map { FolderFile(it, BackupDestination("$treeUri/$it")) }
+    }
+
+    override fun delete(file: BackupDestination) {
+        names.remove(file.value.substringAfterLast('/'))
+    }
+
+    override fun release(treeUri: String) {
+        released += treeUri
+    }
+}

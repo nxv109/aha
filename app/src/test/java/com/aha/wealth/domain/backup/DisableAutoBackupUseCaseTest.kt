@@ -4,48 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class InMemoryAutoBackupSettings : AutoBackupSettings {
-    override var treeUri: String? = null
-    override var period: AutoBackupPeriod = AutoBackupPeriod.OFF
-    override var sealedPassword: String? = null
-    override var lastAt: Long = 0L
-    override var lastError: AutoBackupError? = null
-}
-
-class FakePasswordVault : PasswordVault {
-    var keyExists = true
-    var clears = 0
-
-    override fun seal(password: String): String = "sealed:$password"
-
-    override fun open(sealed: String): String? = if (keyExists) sealed.removePrefix("sealed:") else null
-
-    override fun clear() {
-        keyExists = false
-        clears++
-    }
-}
-
-class FakeAutoBackupScheduler : AutoBackupScheduler {
-    val calls = mutableListOf<String>()
-
-    override fun schedule(period: AutoBackupPeriod) {
-        calls += "schedule:$period"
-    }
-
-    override fun cancel() {
-        calls += "cancel"
-    }
-}
-
-class FakeBackupFolder : BackupFolder {
-    val released = mutableListOf<String>()
-
-    override fun release(treeUri: String) {
-        released += treeUri
-    }
-}
-
 /** B12 of F-017: off means the password, the key and the folder permission are gone and the job is cancelled. */
 class DisableAutoBackupUseCaseTest {
     private val settings =

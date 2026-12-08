@@ -35,11 +35,19 @@ class ManifestPermissionsTest {
     }
 
     private companion object {
-        /** Merged in by `androidx.biometric` (F-018). */
+        /**
+         * `USE_BIOMETRIC` and `USE_FINGERPRINT` are merged in by `androidx.biometric` (F-018). The other four are
+         * merged in by `androidx.work` for the automatic backup (F-023): they let a periodic job survive a reboot and
+         * run while the device is idle. All four are normal permissions, so Android asks the user nothing.
+         */
         val ALLOWED =
             listOf(
                 "android.permission.USE_BIOMETRIC",
                 "android.permission.USE_FINGERPRINT",
+                "android.permission.RECEIVE_BOOT_COMPLETED",
+                "android.permission.WAKE_LOCK",
+                "android.permission.ACCESS_NETWORK_STATE",
+                "android.permission.FOREGROUND_SERVICE",
             )
     }
 }

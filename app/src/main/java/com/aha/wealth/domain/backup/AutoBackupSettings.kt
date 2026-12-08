@@ -1,5 +1,7 @@
 package com.aha.wealth.domain.backup
 
+import java.io.IOException
+
 enum class AutoBackupPeriod { OFF, WEEKLY, MONTHLY }
 
 /** Why the last automatic backup did not happen (B11); the screen words each one. */
@@ -40,8 +42,29 @@ interface AutoBackupScheduler {
     fun cancel()
 }
 
+/** A file in the automatic-backup folder: its name, and where to reach it. */
+data class FolderFile(
+    val name: String,
+    val destination: BackupDestination,
+)
+
 /** The folder of the automatic backups, reached through `DocumentsContract`. */
 interface BackupFolder {
+    /** True while Aha still holds the long-term permission to write in [treeUri] (B11). */
+    fun hasAccess(treeUri: String): Boolean
+
+    /** Makes an empty file called [name] in the folder. Throws [IOException] when it cannot. */
+    fun create(
+        treeUri: String,
+        name: String,
+    ): BackupDestination
+
+    /** The files directly in the folder. Throws [IOException] when it cannot be read. */
+    fun list(treeUri: String): List<FolderFile>
+
+    /** Removes [file]. Best effort: it never throws. */
+    fun delete(file: BackupDestination)
+
     /** Gives the long-term permission on [treeUri] back to the system. Never throws. */
     fun release(treeUri: String)
 }
