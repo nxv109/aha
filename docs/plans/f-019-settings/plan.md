@@ -95,13 +95,13 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 - `AppSettingsRepository`: thêm `observeReminderDays(): Flow<Int>` và `suspend setReminderDays(days: Int)` (chỉ nhận 0 hoặc một số trong `CHOICES`); bản Room dùng khoá `update_reminder_days`.
 
 **Acceptance criteria:**
-- [ ] Thiếu dòng → 30; "0" → tắt; "45" → 45; "7" hoặc "abc" → 30.
-- [ ] Ghi 60 → `app_setting` có dòng `update_reminder_days = "60"`; Flow phát lại khi đổi.
-- [ ] `setReminderDays(7)` bị từ chối (`require`), không ghi gì.
+- [x] Thiếu dòng → 30; "0" → tắt; "45" → 45; "7" hoặc "abc" → 30.
+- [x] Ghi 60 → `app_setting` có dòng `update_reminder_days = "60"`; Flow phát lại khi đổi.
+- [x] `setReminderDays(7)` bị từ chối (`require`), không ghi gì.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*UpdateReminderDaysTest" --tests "*RoomAppSettingsRepositoryTest"`
-- [ ] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew testDebugUnitTest --tests "*UpdateReminderDaysTest" --tests "*RoomAppSettingsRepositoryTest"`
+- [x] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** None — can start now.
 
