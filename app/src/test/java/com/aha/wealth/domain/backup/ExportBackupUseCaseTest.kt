@@ -155,5 +155,13 @@ class FakeBackupStorage : BackupStorage {
         bytes = ByteArrayOutputStream().also(block).toByteArray()
     }
 
+    /** What [source] reads, by destination text. */
+    val files = mutableMapOf<String, ByteArray>()
+
+    override fun source(destination: BackupDestination): BackupSource =
+        BackupSource {
+            ByteArrayInputStream(files[destination.value] ?: throw IOException("no such file"))
+        }
+
     override fun displayName(destination: BackupDestination): String? = displayName
 }

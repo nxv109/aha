@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
@@ -17,6 +18,8 @@ data class BackupOverview(
     val lastBackupDate: LocalDate?,
     val daysAgo: Int?,
     val counts: BackupCounts,
+    /** When the data before the last restore was saved; null when there is no self-backup to go back to (B8). */
+    val preRestoreSavedAt: LocalDateTime? = null,
 )
 
 class GetBackupOverviewUseCase
@@ -31,10 +34,14 @@ class GetBackupOverviewUseCase
     ) {
         suspend operator fun invoke(): BackupOverview {
             val counts = withContext(dispatcher) { counter.count(paths.databaseFile) }
+            val savedAt =
+                settings.preRestoreSnapshotAt
+                    .takeIf { it != 0L && paths.preRestoreFile.exists() }
+                    ?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), zone) }
             val last = settings.lastBackupAt
-            if (last == 0L) return BackupOverview(null, null, counts)
+            if (last == 0L) return BackupOverview(null, null, counts, savedAt)
             val date = Instant.ofEpochMilli(last).atZone(zone).toLocalDate()
             val today = Instant.ofEpochMilli(clock.nowMillis()).atZone(zone).toLocalDate()
-            return BackupOverview(date, ChronoUnit.DAYS.between(date, today).toInt(), counts)
+            return BackupOverview(date, ChronoUnit.DAYS.between(date, today).toInt(), counts, savedAt)
         }
     }

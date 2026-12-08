@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import com.aha.wealth.domain.backup.BackupDestination
+import com.aha.wealth.domain.backup.BackupSource
 import com.aha.wealth.domain.backup.BackupStorage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
@@ -29,6 +30,15 @@ class DocumentStorage
             } catch (error: IOException) {
                 discard(uri)
                 throw error
+            }
+        }
+
+        override fun source(destination: BackupDestination): BackupSource {
+            val uri = Uri.parse(destination.value)
+            return BackupSource {
+                context.contentResolver.openInputStream(
+                    uri,
+                ) ?: throw IOException("Cannot open file")
             }
         }
 

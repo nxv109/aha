@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -21,8 +22,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,7 +64,24 @@ fun BackupRoute(
         viewModel.refresh()
         onPauseOrDispose {}
     }
-    BackupScreen(overview = overview, onBack = onBack, onExport = { exporting = true }, snackbar = snackbar)
+    val undoFailed by viewModel.undoFailed.collectAsStateWithLifecycle()
+    val undoFailedText = stringResource(R.string.undo_failed)
+    LaunchedEffect(undoFailed) {
+        if (undoFailed) {
+            viewModel.onUndoFailedShown()
+            snackbar.showSnackbar(undoFailedText)
+        }
+    }
+    var restoreTrigger by rememberSaveable { mutableIntStateOf(0) }
+    BackupScreen(
+        overview = overview,
+        onBack = onBack,
+        onExport = { exporting = true },
+        onRestore = { restoreTrigger++ },
+        onUndo = viewModel::undo,
+        snackbar = snackbar,
+    )
+    RestoreFlow(trigger = restoreTrigger)
     if (exporting) {
         val scope = rememberCoroutineScope()
         val resources = LocalResources.current
@@ -75,15 +96,18 @@ fun BackupRoute(
     }
 }
 
-/** S-B1 of F-017. The restore, undo and auto-backup rows come with their own tasks. */
+/** S-B1 of F-017. The auto-backup row comes with its own task. */
 @Composable
 fun BackupScreen(
     overview: BackupOverview?,
     onBack: () -> Unit,
     onExport: () -> Unit,
+    onRestore: () -> Unit,
+    onUndo: () -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    var confirmingUndo by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
@@ -106,7 +130,25 @@ fun BackupScreen(
         ) {
             if (overview != null) LastBackupCard(overview)
             WarningStrip()
-            if (overview != null) ExportRow(overview.counts, onExport)
+            if (overview != null) {
+                ActionRow(
+                    title = stringResource(R.string.backup_export_row),
+                    supporting = summary(overview.counts),
+                    onClick = onExport,
+                )
+            }
+            ActionRow(
+                title = stringResource(R.string.restore_row),
+                supporting = stringResource(R.string.restore_row_supporting),
+                onClick = onRestore,
+            )
+            overview?.preRestoreSavedAt?.let {
+                ActionRow(
+                    title = stringResource(R.string.undo_row),
+                    supporting = stringResource(R.string.undo_row_supporting, BackupFormat.dateTime(it)),
+                    onClick = { confirmingUndo = true },
+                )
+            }
             Text(
                 text = stringResource(R.string.backup_footer),
                 style = MaterialTheme.typography.bodySmall,
@@ -115,6 +157,31 @@ fun BackupScreen(
             )
         }
     }
+    if (confirmingUndo && overview?.preRestoreSavedAt != null) {
+        UndoConfirmDialog(
+            savedAt = BackupFormat.dateTime(overview.preRestoreSavedAt),
+            onConfirm = {
+                confirmingUndo = false
+                onUndo()
+            },
+            onDismiss = { confirmingUndo = false },
+        )
+    }
+}
+
+@Composable
+private fun UndoConfirmDialog(
+    savedAt: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.undo_confirm_title)) },
+        text = { Text(stringResource(R.string.undo_confirm_text, savedAt)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.undo_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
 }
 
 @Composable
@@ -187,8 +254,9 @@ private fun WarningStrip() {
 }
 
 @Composable
-private fun ExportRow(
-    counts: BackupCounts,
+private fun ActionRow(
+    title: String,
+    supporting: String,
     onClick: () -> Unit,
 ) {
     Card(
@@ -200,8 +268,8 @@ private fun ExportRow(
     ) {
         ListItem(
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            headlineContent = { Text(stringResource(R.string.backup_export_row)) },
-            supportingContent = { Text(summary(counts)) },
+            headlineContent = { Text(title) },
+            supportingContent = { Text(supporting) },
         )
     }
 }

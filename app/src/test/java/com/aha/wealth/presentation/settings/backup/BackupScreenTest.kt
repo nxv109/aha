@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 /** S-B1 of F-017 (prototype `SettingsBackup.dc.html`, copy as the spec rewrote it). */
 @RunWith(RobolectricTestRunner::class)
@@ -33,6 +34,8 @@ class BackupScreenTest {
                     overview = overview,
                     onBack = { calls += "back" },
                     onExport = { calls += "export" },
+                    onRestore = { calls += "restore" },
+                    onUndo = { calls += "undo" },
                 )
             }
         }
@@ -127,5 +130,61 @@ class BackupScreenTest {
 
         composeRule.onNodeWithText("Sao lưu và khôi phục").assertIsDisplayed()
         composeRule.onNodeWithText("Chưa sao lưu lần nào").assertDoesNotExist()
+    }
+
+    @Test
+    fun theRestoreRowWarnsThatItOverwritesEverythingAndOpensThePicker() {
+        show(BackupOverview(null, null, counts))
+
+        composeRule.onNodeWithText("Khôi phục từ file").assertIsDisplayed()
+        composeRule.onNodeWithText("Ghi đè toàn bộ dữ liệu hiện tại").assertIsDisplayed()
+        composeRule.onNodeWithText("Khôi phục từ file").performClick()
+
+        assertEquals(listOf("restore"), calls)
+    }
+
+    @Test
+    fun withoutASelfBackupThereIsNoWayBack() {
+        show(BackupOverview(null, null, counts))
+
+        composeRule.onNodeWithText("Quay lại dữ liệu trước lần khôi phục").assertDoesNotExist()
+    }
+
+    @Test
+    fun withASelfBackupTheUndoRowSaysWhenItWasMade() {
+        show(BackupOverview(null, null, counts, preRestoreSavedAt = LocalDateTime.of(2026, 12, 8, 9, 5)))
+
+        composeRule.onNodeWithText("Quay lại dữ liệu trước lần khôi phục").assertIsDisplayed()
+        composeRule.onNodeWithText("Bản tự lưu lúc 09:05 08/12/2026").assertIsDisplayed()
+    }
+
+    @Test
+    fun undoAsksFirstAndOnlyGoesBackWhenConfirmed() {
+        show(BackupOverview(null, null, counts, preRestoreSavedAt = LocalDateTime.of(2026, 12, 8, 9, 5)))
+
+        composeRule.onNodeWithText("Quay lại dữ liệu trước lần khôi phục").performClick()
+
+        composeRule.onNodeWithText("Quay lại dữ liệu trước lần khôi phục?").assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Dữ liệu hiện tại sẽ được thay bằng bản tự lưu lúc 09:05 08/12/2026.",
+            ).assertIsDisplayed()
+        assertEquals(emptyList<String>(), calls)
+
+        composeRule.onNodeWithText("Quay lại").performClick()
+
+        assertEquals(listOf("undo"), calls)
+        composeRule.onNodeWithText("Quay lại dữ liệu trước lần khôi phục?").assertDoesNotExist()
+    }
+
+    @Test
+    fun cancellingTheUndoDialogChangesNothing() {
+        show(BackupOverview(null, null, counts, preRestoreSavedAt = LocalDateTime.of(2026, 12, 8, 9, 5)))
+
+        composeRule.onNodeWithText("Quay lại dữ liệu trước lần khôi phục").performClick()
+        composeRule.onNodeWithText("Huỷ").performClick()
+
+        assertEquals(emptyList<String>(), calls)
+        composeRule.onNodeWithText("Quay lại dữ liệu trước lần khôi phục?").assertDoesNotExist()
     }
 }

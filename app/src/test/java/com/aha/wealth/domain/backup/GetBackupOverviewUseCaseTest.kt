@@ -36,10 +36,13 @@ class GetBackupOverviewUseCaseTest {
         }
     }
 
+    private val filesDir by lazy { folder.newFolder("files") }
+    private val workDir by lazy { folder.newFolder("work") }
+
     private fun overview() =
         GetBackupOverviewUseCase(
             BackupCounter(),
-            BackupPaths(database, folder.newFolder("work"), folder.newFolder("files")),
+            BackupPaths(database, workDir, filesDir),
             settings,
             clock,
             zone,
@@ -99,5 +102,24 @@ class GetBackupOverviewUseCaseTest {
                 BackupCounts(assets = 3, platforms = 2, valuations = 0, transactions = 0, goals = 0),
                 overview()().counts,
             )
+        }
+
+    @Test
+    fun theSelfBackupTimeShowsOnlyWhileTheFileIsThere() =
+        runTest {
+            settings.preRestoreSnapshotAt = today.atTime(8, 5).toInstant(ZoneOffset.UTC).toEpochMilli()
+            assertNull(overview()().preRestoreSavedAt)
+
+            File(filesDir, "pre-restore.db").writeText("x")
+
+            assertEquals(today.atTime(8, 5), overview()().preRestoreSavedAt)
+        }
+
+    @Test
+    fun aSelfBackupFileWithoutATimeIsNotOffered() =
+        runTest {
+            File(filesDir, "pre-restore.db").writeText("x")
+
+            assertNull(overview()().preRestoreSavedAt)
         }
 }

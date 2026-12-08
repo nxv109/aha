@@ -307,16 +307,16 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - Sau khởi động lại: `restore_notice` còn thì sau khi qua màn khoá và vào S0, hiện snackbar rồi xoá khoá.
 
 **Acceptance criteria:**
-- [ ] Ba hộp thoại lỗi đúng chữ từng loại và đều có "Dữ liệu hiện tại không bị thay đổi."; "Chọn file khác" mở lại trình chọn.
-- [ ] Sai mật khẩu → lỗi dưới ô, ô xoá, nhập lại được.
-- [ ] Hộp thoại xác nhận ghi đủ hai bộ số.
-- [ ] Trong lúc kiểm / khôi phục, màn hiện tiến trình và không cho bấm lại (B14).
-- [ ] "Quay lại dữ liệu trước…" hiện / không hiện đúng theo `pre_restore_snapshot_at`.
-- [ ] Snackbar sau khởi động lại hiện đúng chữ rồi biến mất; không hiện lại ở lần mở kế.
+- [x] Ba hộp thoại lỗi đúng chữ từng loại và đều có "Dữ liệu hiện tại không bị thay đổi."; "Chọn file khác" mở lại trình chọn.
+- [x] Sai mật khẩu → lỗi dưới ô, ô xoá, nhập lại được.
+- [x] Hộp thoại xác nhận ghi đủ hai bộ số.
+- [x] Trong lúc kiểm / khôi phục, màn hiện tiến trình và không cho bấm lại (B14).
+- [x] "Quay lại dữ liệu trước…" hiện / không hiện đúng theo `pre_restore_snapshot_at`.
+- [x] Snackbar sau khởi động lại hiện đúng chữ rồi biến mất; không hiện lại ở lần mở kế. (ViewModel có test; chữ snackbar trong `AhaApp` kiểm trên máy ở T13.)
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T4, T7.
 
