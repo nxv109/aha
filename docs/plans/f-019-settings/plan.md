@@ -240,9 +240,10 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 - `AhaApp`: `LaunchedEffect` đọc `consume()` và `navigate(QuickUpdateRoutes.QUICK_UPDATE)`. `AhaApp` chỉ được vẽ khi `Unlocked`, nên điều hướng luôn đi sau màn khoá.
 
 **Acceptance criteria:**
-- [ ] Flow Hilt: mở `MainActivity` với extra đích khi đang khoá → màn khoá; nhập PIN → màn cập nhật nhanh.
-- [ ] App đang mở và đã mở khoá, nhận `onNewIntent` → vào thẳng cập nhật nhanh. Đích dùng xong thì bỏ: xoay màn hoặc khoá rồi mở lại không mở lại màn cập nhật nhanh.
-- [ ] Extra lạ (không phải `quick-update`) bị bỏ qua.
+- [x] Flow Hilt: mở `MainActivity` với extra đích khi đang khoá → màn khoá; nhập PIN → màn cập nhật nhanh.
+- [x] App đang mở và đã mở khoá, nhận `onNewIntent` → vào thẳng cập nhật nhanh. Đích dùng xong thì bỏ: xoay màn hoặc khoá rồi mở lại không mở lại màn cập nhật nhanh.
+- [x] Extra lạ (không phải `quick-update`) bị bỏ qua.
+- Ghi chú: ViewModel tên `PendingDestinationViewModel`, nhận chuỗi đích (`MainActivity` đọc extra rồi xoá khỏi intent). `MainActivity.onNewIntent` để `public` cho test gọi được, giống cách Android gọi khi app đang mở. Điều hướng dùng `launchSingleTop`.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*PendingDestinationTest" --tests "*ReminderNavigationFlowTest"` + cổng.
 
