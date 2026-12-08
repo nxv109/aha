@@ -13,6 +13,7 @@ import com.aha.wealth.domain.quickupdate.QuickUpdateRules
 import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.domain.quickupdate.SaveQuickUpdateUseCase
+import com.aha.wealth.domain.reminder.ReminderNotifier
 import com.aha.wealth.presentation.asset.detail.decimal
 import com.aha.wealth.presentation.asset.detail.digits
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,6 +37,7 @@ class QuickUpdateViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     observeRows: ObserveQuickUpdateRowsUseCase,
     private val saveQuickUpdate: SaveQuickUpdateUseCase,
+    private val reminder: ReminderNotifier,
     private val clock: Clock,
     private val zoneId: ZoneId,
 ) : ViewModel() {
@@ -137,6 +139,8 @@ class QuickUpdateViewModel @Inject constructor(
             when (val result = saveQuickUpdate(draft.value)) {
                 is QuickUpdateResult.Saved -> {
                     QuickUpdateDraftCodec.clear(savedStateHandle)
+                    // R5 of F-019: the update the reminder asked for is done; the next count starts from now.
+                    reminder.cancel()
                     saved.value = result.summary
                 }
 

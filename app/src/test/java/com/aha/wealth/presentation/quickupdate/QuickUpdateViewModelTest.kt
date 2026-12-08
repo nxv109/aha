@@ -22,6 +22,7 @@ import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.domain.quickupdate.SaveQuickUpdateUseCase
 import com.aha.wealth.domain.quickupdate.depositRow
 import com.aha.wealth.domain.quickupdate.stockRow
+import com.aha.wealth.domain.reminder.FakeReminderNotifier
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -41,6 +42,7 @@ class QuickUpdateViewModelTest {
     private lateinit var assets: InMemoryAssetRepository
 
     private val handle = SavedStateHandle()
+    private val reminder = FakeReminderNotifier()
 
     private fun viewModel(vararg rows: QuickUpdateRow): QuickUpdateViewModel {
         val assets = InMemoryAssetRepository(rows.map { it.asset }, rows.map { it.current })
@@ -66,6 +68,7 @@ class QuickUpdateViewModelTest {
                 fixedAssetClock,
                 testZone,
             ),
+            reminder,
             fixedAssetClock,
             testZone,
         )
@@ -211,6 +214,32 @@ class QuickUpdateViewModelTest {
                 viewModel.uiState.first { it is QuickUpdateUiState.Saved },
             )
             assertEquals(4, assets.valuations.size)
+        }
+
+    @Test
+    fun aSavedQuickUpdateTakesTheReminderAwayOnce() =
+        runTest {
+            val viewModel = viewModel(depositRow("sav"))
+            viewModel.loaded()
+            viewModel.onAmountChange("sav", "1")
+
+            viewModel.save()
+            viewModel.uiState.first { it is QuickUpdateUiState.Saved }
+
+            assertEquals(listOf("cancel"), reminder.calls)
+        }
+
+    @Test
+    fun aSaveThatDoesNotGoThroughLeavesTheReminder() =
+        runTest {
+            val viewModel = viewModel(stockRow("fpt"))
+            viewModel.loaded()
+            viewModel.onPriceChange("fpt", "0")
+
+            viewModel.save()
+            viewModel.editing()
+
+            assertEquals(emptyList<String>(), reminder.calls)
         }
 
     @Test

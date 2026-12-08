@@ -258,8 +258,8 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 **Description:** `QuickUpdateViewModel.save()`: khi `SaveQuickUpdateUseCase` trả về đã lưu thì gọi `ReminderNotifier.cancel()`. Mốc đếm mới tự có từ R2.
 
 **Acceptance criteria:**
-- [ ] Lưu thành công → `cancel()` được gọi đúng một lần; lưu lỗi → không gọi.
-- [ ] Test cũ của `QuickUpdateViewModelTest` vẫn xanh (thêm đồ giả notifier vào chỗ dựng ViewModel; `grep -rn "QuickUpdateViewModel(" app/src/test` ra 1 chỗ, các flow test dựng qua Hilt).
+- [x] Lưu thành công → `cancel()` được gọi đúng một lần; lưu lỗi → không gọi.
+- [x] Test cũ của `QuickUpdateViewModelTest` vẫn xanh (thêm đồ giả notifier vào chỗ dựng ViewModel; `grep -rn "QuickUpdateViewModel(" app/src/test` ra 1 chỗ, các flow test dựng qua Hilt).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.quickupdate.*"` + cổng.
 
