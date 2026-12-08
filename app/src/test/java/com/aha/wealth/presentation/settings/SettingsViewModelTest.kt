@@ -1,8 +1,14 @@
 package com.aha.wealth.presentation.settings
 
+import com.aha.wealth.domain.backup.AutoBackupPeriod
+import com.aha.wealth.domain.backup.InMemoryAutoBackupSettings
 import com.aha.wealth.domain.backup.InMemoryBackupSettings
 import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.lock.InMemoryDeviceSettings
+import com.aha.wealth.domain.reminder.FakeNotificationAccess
+import com.aha.wealth.domain.reminder.InMemoryReminderSettings
+import com.aha.wealth.domain.reminder.NotificationPrompt
+import com.aha.wealth.domain.reminder.RecordingReminderScheduler
 import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
 import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import com.aha.wealth.presentation.lock.FakeBiometricAvailability
@@ -23,18 +29,38 @@ class SettingsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    private val access = FakeNotificationAccess()
+    private val scheduler = RecordingReminderScheduler()
+    private val guard = ExternalFlowGuard()
+    private val reminderSettings = InMemoryReminderSettings()
+
+    private fun newViewModel(
+        settings: InMemoryAppSettingsRepository = InMemoryAppSettingsRepository(),
+        backup: InMemoryBackupSettings = InMemoryBackupSettings(),
+        auto: InMemoryAutoBackupSettings = InMemoryAutoBackupSettings(),
+    ) = SettingsViewModel(
+        settings,
+        InMemoryDeviceSettings(),
+        FakeBiometricAvailability(),
+        BiometricPromptLauncher(FakeSystemBiometricPrompt(), guard),
+        backup,
+        auto,
+        access,
+        scheduler,
+        guard,
+        NotificationPrompt(settings, access, reminderSettings, guard),
+        ZoneOffset.UTC,
+    )
+
     @Test
     fun theSwitchSavesTheHideSetting() =
         runTest {
             val settings = InMemoryAppSettingsRepository()
             val viewModel =
-                SettingsViewModel(
-                    settings,
-                    InMemoryDeviceSettings(),
-                    FakeBiometricAvailability(),
-                    BiometricPromptLauncher(FakeSystemBiometricPrompt(), ExternalFlowGuard()),
-                    InMemoryBackupSettings(),
-                    ZoneOffset.UTC,
+                newViewModel(
+                    settings = settings,
+                    backup = InMemoryBackupSettings(),
+                    auto = InMemoryAutoBackupSettings(),
                 )
 
             viewModel.setHideAmounts(true)
@@ -48,13 +74,10 @@ class SettingsViewModelTest {
     fun theLastBackupDateIsTheLocalDayOfTheLastExportAndFollowsRefresh() {
         val backup = InMemoryBackupSettings()
         val viewModel =
-            SettingsViewModel(
-                InMemoryAppSettingsRepository(),
-                InMemoryDeviceSettings(),
-                FakeBiometricAvailability(),
-                BiometricPromptLauncher(FakeSystemBiometricPrompt(), ExternalFlowGuard()),
-                backup,
-                ZoneOffset.UTC,
+            newViewModel(
+                settings = InMemoryAppSettingsRepository(),
+                backup = backup,
+                auto = InMemoryAutoBackupSettings(),
             )
         assertNull(viewModel.lastBackupDate.value)
 
@@ -68,4 +91,128 @@ class SettingsViewModelTest {
 
         assertEquals(LocalDate.of(2026, 12, 8), viewModel.lastBackupDate.value)
     }
+
+    @Test
+    fun theAutomaticBackupPeriodFollowsRefresh() {
+        val auto = InMemoryAutoBackupSettings()
+        val viewModel =
+            newViewModel(settings = InMemoryAppSettingsRepository(), backup = InMemoryBackupSettings(), auto = auto)
+        assertEquals(AutoBackupPeriod.OFF, viewModel.autoBackupPeriod.value)
+
+        // Turned on in S-B4, then back to Settings.
+        auto.period = AutoBackupPeriod.MONTHLY
+        viewModel.refresh()
+
+        assertEquals(AutoBackupPeriod.MONTHLY, viewModel.autoBackupPeriod.value)
+    }
+
+    @Test
+    fun theReminderRowFollowsTheSettingWhereverItChanges() =
+        runTest {
+            val settings = InMemoryAppSettingsRepository()
+            val viewModel = newViewModel(settings = settings)
+            assertEquals(ReminderRow(days = 30, notificationsAllowed = true), viewModel.reminder.value)
+
+            // A restored backup brings its own value.
+            settings.reminderDays.value = 60
+
+            assertEquals(60, viewModel.reminder.value.days)
+        }
+
+    @Test
+    fun choosingDaysSavesThemAndTurnsTheCheckOnAndOffTurnsItOff() =
+        runTest {
+            val settings = InMemoryAppSettingsRepository()
+            val viewModel = newViewModel(settings = settings)
+
+            viewModel.setReminderDays(45)
+            assertEquals(45, settings.reminderDays.value)
+
+            viewModel.setReminderDays(0)
+            assertEquals(0, settings.reminderDays.value)
+            assertEquals(listOf(true, false), scheduler.syncs)
+        }
+
+    @Test
+    fun thePermissionIsReadAgainWhenSettingsComesBack() {
+        val viewModel = newViewModel()
+        access.enabled = false
+        assertTrue(viewModel.reminder.value.notificationsAllowed)
+
+        viewModel.refresh()
+
+        assertFalse(viewModel.reminder.value.notificationsAllowed)
+    }
+
+    @Test
+    fun timeInTheNotificationSettingsIsNotBackgroundTimeAndComingBackReadsThePermission() {
+        access.enabled = false
+        val viewModel = newViewModel()
+
+        viewModel.onOpenNotificationSettings()
+        assertTrue(guard.inProgress)
+
+        access.enabled = true
+        viewModel.onBackFromNotificationSettings()
+
+        assertFalse(guard.inProgress)
+        assertTrue(viewModel.reminder.value.notificationsAllowed)
+    }
+
+    @Test
+    fun savingDaysOnADeviceThatCanStillAskOffersTheExplanation() =
+        runTest {
+            access.enabled = false
+            access.canAsk = true
+            val viewModel = newViewModel()
+
+            viewModel.setReminderDays(45)
+
+            assertEquals(45, viewModel.notificationPrompt.value)
+        }
+
+    @Test
+    fun turningTheReminderOffOffersNothing() =
+        runTest {
+            access.canAsk = true
+            val viewModel = newViewModel()
+
+            viewModel.setReminderDays(0)
+
+            assertNull(viewModel.notificationPrompt.value)
+        }
+
+    @Test
+    fun onceAskedSavingDaysAgainOffersNothingAndTheRowStillWarns() =
+        runTest {
+            access.enabled = false
+            access.canAsk = true
+            val viewModel = newViewModel()
+            viewModel.setReminderDays(45)
+            viewModel.onNotificationsLater()
+            assertNull(viewModel.notificationPrompt.value)
+
+            viewModel.setReminderDays(60)
+
+            assertNull(viewModel.notificationPrompt.value)
+            assertTrue(viewModel.reminder.value.blocked)
+        }
+
+    @Test
+    fun theAnswerEndsTheLockGuardAndReadsThePermissionAgain() =
+        runTest {
+            access.enabled = false
+            access.canAsk = true
+            val viewModel = newViewModel()
+            viewModel.setReminderDays(30)
+
+            viewModel.onNotificationsAsk()
+            assertTrue(guard.inProgress)
+            access.enabled = true
+            viewModel.onNotificationsAnswered()
+
+            assertFalse(guard.inProgress)
+            assertNull(viewModel.notificationPrompt.value)
+            assertTrue(viewModel.reminder.value.notificationsAllowed)
+        }
 }

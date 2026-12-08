@@ -3,10 +3,15 @@ package com.aha.wealth.presentation.settings
 import androidx.fragment.app.FragmentActivity
 import com.aha.wealth.core.security.BiometricResult
 import com.aha.wealth.core.security.BiometricStatus
+import com.aha.wealth.domain.backup.InMemoryAutoBackupSettings
 import com.aha.wealth.domain.backup.InMemoryBackupSettings
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.lock.InMemoryDeviceSettings
+import com.aha.wealth.domain.reminder.FakeNotificationAccess
+import com.aha.wealth.domain.reminder.InMemoryReminderSettings
+import com.aha.wealth.domain.reminder.NotificationPrompt
+import com.aha.wealth.domain.reminder.RecordingReminderScheduler
 import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
 import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import com.aha.wealth.presentation.lock.FakeBiometricAvailability
@@ -42,6 +47,16 @@ class SecuritySettingsViewModelTest {
             sensor,
             BiometricPromptLauncher(prompt, guard),
             backup,
+            InMemoryAutoBackupSettings(),
+            FakeNotificationAccess(),
+            RecordingReminderScheduler(),
+            guard,
+            NotificationPrompt(
+                InMemoryAppSettingsRepository(),
+                FakeNotificationAccess(),
+                InMemoryReminderSettings(),
+                guard,
+            ),
             ZoneOffset.UTC,
         )
 

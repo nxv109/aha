@@ -33,10 +33,26 @@ fun AhaApp(
     navController: NavHostController = rememberNavController(),
     amountVisibility: AmountVisibilityViewModel = hiltViewModel(),
     restoreNotice: RestoreNoticeViewModel = hiltViewModel(),
+    pendingDestination: PendingDestinationViewModel = hiltViewModel(),
 ) {
+    PendingDestinationEffect(pendingDestination, navController)
     val visibility by amountVisibility.visibility.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalAmountVisibility provides visibility) {
         AhaScaffold(navController, restoreNotice)
+    }
+}
+
+/** R6 of F-019: this runs only once the lock is open, because the lock gate draws [AhaApp] only then. */
+@Composable
+private fun PendingDestinationEffect(
+    viewModel: PendingDestinationViewModel,
+    navController: NavHostController,
+) {
+    val destination by viewModel.destination.collectAsStateWithLifecycle()
+    LaunchedEffect(destination) {
+        val route = destination ?: return@LaunchedEffect
+        navController.navigate(route) { launchSingleTop = true }
+        viewModel.consume()
     }
 }
 

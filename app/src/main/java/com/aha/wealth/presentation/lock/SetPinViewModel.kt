@@ -9,6 +9,7 @@ import com.aha.wealth.core.security.BiometricStatus
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.PinEntry
 import com.aha.wealth.domain.lock.SetPinUseCase
+import com.aha.wealth.domain.reminder.NotificationPrompt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +25,7 @@ class SetPinViewModel @Inject constructor(
     private val settings: DeviceSettings,
     private val availability: BiometricAvailability,
     private val biometric: BiometricPromptLauncher,
+    private val notificationPrompt: NotificationPrompt,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SetPinUiState())
     val uiState: StateFlow<SetPinUiState> = _uiState.asStateFlow()
@@ -55,7 +57,7 @@ class SetPinViewModel @Inject constructor(
 
     /** "Để sau": the app opens with the fingerprint left off. */
     fun onFingerprintLater() {
-        _uiState.update { it.copy(offerFingerprint = false, isDone = true) }
+        viewModelScope.launch { moveOn() }
     }
 
     /** "Bật": only a fingerprint the system recognises switches it on; any other end leaves it off, with no error. */
@@ -66,8 +68,23 @@ class SetPinViewModel @Inject constructor(
             biometric.authenticate(activity) { result ->
                 prompting = false
                 if (result == BiometricResult.Success) settings.biometricEnabled = true
-                _uiState.update { it.copy(offerFingerprint = false, isDone = true) }
+                viewModelScope.launch { moveOn() }
             }
+    }
+
+    /** R7 "Để sau": the app opens and the explanation is not offered again. */
+    fun onNotificationsLater() {
+        notificationPrompt.onLater()
+        openApp()
+    }
+
+    /** R7 "Cho phép": Android's permission dialog is about to open. */
+    fun onNotificationsAsk() = notificationPrompt.onAsk()
+
+    /** Android's dialog closed; whatever the answer, the app opens. */
+    fun onNotificationsAnswered() {
+        notificationPrompt.onAnswered()
+        openApp()
     }
 
     /** The screen is going away (or the activity is being rebuilt): close a prompt that is still open. */
@@ -75,7 +92,8 @@ class SetPinViewModel @Inject constructor(
         closePrompt?.invoke()
     }
 
-    private fun canType() = _uiState.value.let { !it.isDone && !it.offerFingerprint } && !saving
+    private fun canType() =
+        _uiState.value.let { !it.isDone && !it.offerFingerprint && it.notificationPromptDays == null } && !saving
 
     private fun onEntryComplete() {
         val typed = entry.digits
@@ -106,10 +124,23 @@ class SetPinViewModel @Inject constructor(
         viewModelScope.launch {
             setPin(pin)
             first = null
+            if (availability.status() == BiometricStatus.Available) {
+                _uiState.update { it.copy(offerFingerprint = true) }
+            } else {
+                moveOn()
+            }
             saving = false
-            val offer = availability.status() == BiometricStatus.Available
-            _uiState.update { it.copy(offerFingerprint = offer, isDone = !offer) }
         }
+    }
+
+    /** After the PIN and the fingerprint question: the notification explanation (R7 of F-019), or the app. */
+    private suspend fun moveOn() {
+        val days = notificationPrompt.daysToAsk()
+        _uiState.update { it.copy(offerFingerprint = false, notificationPromptDays = days, isDone = days == null) }
+    }
+
+    private fun openApp() {
+        _uiState.update { it.copy(notificationPromptDays = null, isDone = true) }
     }
 
     private fun startOver() {

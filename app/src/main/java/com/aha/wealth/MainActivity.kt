@@ -1,30 +1,60 @@
 package com.aha.wealth
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.aha.wealth.core.designsystem.AhaTheme
+import com.aha.wealth.core.navigation.AppDestination
 import com.aha.wealth.core.security.SecureWindow
 import com.aha.wealth.domain.lock.AppLockManager
+import com.aha.wealth.domain.reminder.SyncReminderScheduleUseCase
 import com.aha.wealth.presentation.AhaApp
+import com.aha.wealth.presentation.PendingDestinationViewModel
 import com.aha.wealth.presentation.lock.AppLockGate
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
     @Inject lateinit var appLockManager: AppLockManager
 
+    @Inject lateinit var syncReminderSchedule: SyncReminderScheduleUseCase
+
+    private val destinations: PendingDestinationViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // A rebuilt activity has already taken its intent's destination and synced the reminder (R4, R6 of F-019).
+        // Every start of the app, the restart after a restore too, opens a fresh activity.
+        if (savedInstanceState == null) {
+            takeDestination(intent)
+            lifecycleScope.launch { syncReminderSchedule() }
+        }
         SecureWindow.apply(window, resources.getBoolean(R.bool.secure_window))
         setContent {
             AhaTheme {
                 AppLockGate(appLockManager) { AhaApp() }
             }
         }
+    }
+
+    /** Public so a test can hand it a reminder's intent, as Android does when the app is already open. */
+    public override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        takeDestination(intent)
+    }
+
+    /** R6 of F-019: the route a reminder asked for waits in [destinations] until the app is unlocked and drawn. */
+    private fun takeDestination(intent: Intent) {
+        destinations.offer(intent.getStringExtra(AppDestination.EXTRA))
+        intent.removeExtra(AppDestination.EXTRA)
     }
 
     override fun onStart() {

@@ -12,5 +12,7 @@ data class SetPinUiState(
     val errorCount: Int = 0,
     /** The PIN is stored and the phone can read a fingerprint: ask whether to open with it before the app opens (L9). */
     val offerFingerprint: Boolean = false,
+    /** R7 of F-019: the reminder days for the notification explanation, shown last before the app opens. */
+    val notificationPromptDays: Int? = null,
     val isDone: Boolean = false,
 )

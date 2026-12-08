@@ -8,4 +8,10 @@ interface AppSettingsRepository {
     fun observeHideAmounts(): Flow<Boolean>
 
     suspend fun setHideAmounts(hide: Boolean)
+
+    /** F-019 R1: the days without a quick update before the reminder; [UpdateReminderDays.OFF] when it is off. */
+    fun observeReminderDays(): Flow<Int>
+
+    /** Only [UpdateReminderDays.OFF] or one of [UpdateReminderDays.CHOICES]. */
+    suspend fun setReminderDays(days: Int)
 }

@@ -21,6 +21,10 @@ interface QuickUpdateDao {
     @Query("SELECT * FROM quick_update WHERE id = :id")
     suspend fun get(id: String): QuickUpdateEntity?
 
+    /** R2 of F-019: when the owner last saved a quick update, whatever day it was for; null when never. */
+    @Query("SELECT MAX(saved_at) FROM quick_update")
+    suspend fun latestSavedAt(): Long?
+
     /** D7 of F-007: the quick update of the newest day, the last saved one when two share it. */
     @Query("SELECT * FROM quick_update ORDER BY valuation_date DESC, saved_at DESC LIMIT 1")
     fun observeLatest(): Flow<QuickUpdateEntity?>

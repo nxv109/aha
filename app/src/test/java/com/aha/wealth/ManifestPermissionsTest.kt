@@ -39,6 +39,7 @@ class ManifestPermissionsTest {
          * `USE_BIOMETRIC` and `USE_FINGERPRINT` are merged in by `androidx.biometric` (F-018). The other four are
          * merged in by `androidx.work` for the automatic backup (F-023): they let a periodic job survive a reboot and
          * run while the device is idle. All four are normal permissions, so Android asks the user nothing.
+         * `POST_NOTIFICATIONS` is the update reminder's (F-021, approved in C1); Android 13+ asks the user for it.
          */
         val ALLOWED =
             listOf(
@@ -48,6 +49,7 @@ class ManifestPermissionsTest {
                 "android.permission.WAKE_LOCK",
                 "android.permission.ACCESS_NETWORK_STATE",
                 "android.permission.FOREGROUND_SERVICE",
+                "android.permission.POST_NOTIFICATIONS",
             )
     }
 }

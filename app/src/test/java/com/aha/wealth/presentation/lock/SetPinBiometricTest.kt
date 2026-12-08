@@ -8,6 +8,7 @@ import com.aha.wealth.domain.lock.InMemoryDeviceSettings
 import com.aha.wealth.domain.lock.MutableClock
 import com.aha.wealth.domain.lock.SetPinUseCase
 import com.aha.wealth.domain.lock.fastHasher
+import com.aha.wealth.domain.reminder.neverAskingNotificationPrompt
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -37,6 +38,7 @@ class SetPinBiometricTest {
             settings,
             sensor,
             BiometricPromptLauncher(prompt, guard),
+            neverAskingNotificationPrompt(),
         )
 
     private val state get() = viewModel.uiState.value

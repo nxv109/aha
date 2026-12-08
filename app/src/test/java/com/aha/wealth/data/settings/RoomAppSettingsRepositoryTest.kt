@@ -6,14 +6,20 @@ import app.cash.turbine.test
 import com.aha.wealth.core.database.AhaDatabase
 import com.aha.wealth.core.database.withAhaSetup
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** F-009: `hide_amounts` in `app_setting`; a missing or unreadable value means amounts are shown. */
+/**
+ * F-009: `hide_amounts` in `app_setting`; a missing or unreadable value means amounts are shown.
+ * F-019 R1: `update_reminder_days`; a missing value means 30 days.
+ */
 class RoomAppSettingsRepositoryTest {
     private val database =
         Room
@@ -55,5 +61,43 @@ class RoomAppSettingsRepositoryTest {
             dao.upsert(AppSettingEntity("hide_amounts", "abc"))
 
             assertFalse(repository.observeHideAmounts().first())
+        }
+
+    @Test
+    fun aMissingReminderValueMeansThirtyDays() =
+        runTest {
+            assertEquals(30, repository.observeReminderDays().first())
+        }
+
+    @Test
+    fun changingTheReminderIsSavedAndEmittedAgain() =
+        runTest {
+            repository.observeReminderDays().test {
+                assertEquals(30, awaitItem())
+
+                repository.setReminderDays(60)
+                assertEquals(60, awaitItem())
+                assertEquals(AppSettingEntity("update_reminder_days", "60"), dao.get("update_reminder_days"))
+
+                repository.setReminderDays(0)
+                assertEquals(0, awaitItem())
+                assertEquals(AppSettingEntity("update_reminder_days", "0"), dao.get("update_reminder_days"))
+            }
+        }
+
+    @Test
+    fun aReminderValueThatIsNotOfferedIsRefusedAndNothingIsSaved() =
+        runTest {
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { repository.setReminderDays(7) } }
+
+            assertNull(dao.get("update_reminder_days"))
+        }
+
+    @Test
+    fun anUnreadableReminderValueMeansThirtyDays() =
+        runTest {
+            dao.upsert(AppSettingEntity("update_reminder_days", "abc"))
+
+            assertEquals(30, repository.observeReminderDays().first())
         }
 }

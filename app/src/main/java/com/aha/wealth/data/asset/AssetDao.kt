@@ -81,6 +81,10 @@ interface AssetDao {
     @Query("SELECT COUNT(*) FROM valuation WHERE asset_id = :assetId")
     suspend fun valuationCount(assetId: String): Int
 
+    /** R3c of F-019: whether any asset at all is tracked. */
+    @Query("SELECT EXISTS(SELECT 1 FROM asset WHERE status = 'TRACKED')")
+    suspend fun hasTracked(): Boolean
+
     @Query("SELECT COUNT(*) FROM asset WHERE platform_id = :platformId AND status = 'TRACKED'")
     suspend fun trackedCount(platformId: String): Int
 

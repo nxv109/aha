@@ -1,5 +1,7 @@
 package com.aha.wealth.presentation.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,10 +51,12 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
+import com.aha.wealth.domain.backup.AutoBackupPeriod
 import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.lock.findActivity
 import com.aha.wealth.presentation.platform.list.GroupedRow
+import com.aha.wealth.presentation.settings.backup.periodLabel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -63,12 +67,16 @@ fun SettingsRoute(
     onOpenCategories: () -> Unit,
     onOpenChangePin: () -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenAutoBackup: () -> Unit,
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val security by viewModel.security.collectAsStateWithLifecycle()
     val lastBackupDate by viewModel.lastBackupDate.collectAsStateWithLifecycle()
+    val autoBackupPeriod by viewModel.autoBackupPeriod.collectAsStateWithLifecycle()
+    val reminder by viewModel.reminder.collectAsStateWithLifecycle()
+    val notificationPrompt by viewModel.notificationPrompt.collectAsStateWithLifecycle()
     val activity = LocalContext.current.findActivity() as? FragmentActivity
     // The sensor may have changed while another screen was in front (a fingerprint enrolled in Android).
     LifecycleResumeEffect(Unit) {
@@ -77,6 +85,11 @@ fun SettingsRoute(
     }
     DisposableEffect(Unit) { onDispose { viewModel.cancelBiometric() } }
     val context = LocalContext.current
+    // The result is only "the owner came back": the permission is read again then (F-021).
+    val notificationSettings =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            viewModel.onBackFromNotificationSettings()
+        }
     val versionName =
         remember(context) {
             context.packageManager
@@ -93,6 +106,14 @@ fun SettingsRoute(
         onOpenChangePin = onOpenChangePin,
         onOpenBackup = onOpenBackup,
         lastBackupDate = lastBackupDate,
+        autoBackupPeriod = autoBackupPeriod,
+        onOpenAutoBackup = onOpenAutoBackup,
+        reminder = reminder,
+        onReminderDaysChange = viewModel::setReminderDays,
+        onOpenNotificationSettings = {
+            viewModel.onOpenNotificationSettings()
+            notificationSettings.launch(notificationSettingsIntent(context.packageName))
+        },
         pinChanged = pinChanged,
         onPinChangedShown = onPinChangedShown,
         onHideAmounts = viewModel::setHideAmounts,
@@ -102,11 +123,20 @@ fun SettingsRoute(
         },
         onAutoLockChange = viewModel::setAutoLock,
     )
+    notificationPrompt?.let { days ->
+        NotificationPermissionPrompt(
+            days = days,
+            onLater = viewModel::onNotificationsLater,
+            onAsk = viewModel::onNotificationsAsk,
+            onAnswered = viewModel::onNotificationsAnswered,
+        )
+    }
 }
 
 /**
- * S-S1 of F-019: only the rows of features already built (F-009 display, F-008 and F-004 data, about). Every later
- * feature adds its own group or row. The "Ẩn số tiền" switch shows the one hide setting the app provides (F-009 H1).
+ * S-S1 of F-019: only the rows of features already built. The data group follows the spec's order: backup, automatic
+ * backup (F-017), then stale thresholds (F-008) and asset groups (F-004). The "Ẩn số tiền" switch shows the one hide
+ * setting the app provides (F-009 H1).
  */
 @Composable
 fun SettingsScreen(
@@ -118,6 +148,11 @@ fun SettingsScreen(
     onOpenChangePin: () -> Unit,
     onOpenBackup: () -> Unit,
     lastBackupDate: LocalDate?,
+    autoBackupPeriod: AutoBackupPeriod,
+    onOpenAutoBackup: () -> Unit,
+    reminder: ReminderRow,
+    onReminderDaysChange: (Int) -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
     onHideAmounts: (Boolean) -> Unit,
@@ -127,6 +162,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     var autoLockDialog by rememberSaveable { mutableStateOf(false) }
+    var reminderDialog by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val pinChangedText = stringResource(R.string.lock_pin_changed)
     val scope = rememberCoroutineScope()
@@ -169,16 +205,20 @@ fun SettingsScreen(
                 }
             }
             SecuritySection(security, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
+            ReminderSection(reminder) { reminderDialog = true }
             Section(stringResource(R.string.settings_section_data)) {
-                GroupedRow(0, 3) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
-                GroupedRow(1, 3) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
-                GroupedRow(2, 3) {
+                GroupedRow(0, 4) {
                     NavRow(
                         label = stringResource(R.string.backup_title),
                         onClick = onOpenBackup,
                         supporting = backupSupporting(lastBackupDate),
                     )
                 }
+                GroupedRow(1, 4) {
+                    ValueRow(stringResource(R.string.auto_row), periodLabel(autoBackupPeriod), onOpenAutoBackup)
+                }
+                GroupedRow(2, 4) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
+                GroupedRow(3, 4) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
             }
             Section(stringResource(R.string.settings_section_about)) {
                 GroupedRow(0, 2) { InfoRow(stringResource(R.string.settings_version), versionName) }
@@ -191,6 +231,18 @@ fun SettingsScreen(
             }
             Footer()
         }
+    }
+    if (reminderDialog) {
+        ReminderDialog(
+            current = reminder.days,
+            notificationsAllowed = reminder.notificationsAllowed,
+            onSave = {
+                onReminderDaysChange(it)
+                reminderDialog = false
+            },
+            onDismiss = { reminderDialog = false },
+            onOpenNotificationSettings = onOpenNotificationSettings,
+        )
     }
     if (autoLockDialog) {
         AutoLockDialog(
