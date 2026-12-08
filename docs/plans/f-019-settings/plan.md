@@ -123,11 +123,11 @@ Theo `/nxv:build auto` thì làm tuần tự theo số.
 - Mốc R2: `anchor` là `saved_at` lớn nhất, hoặc `lock_setup_at` khi chưa có lượt cập nhật nhanh. Use case chọn mốc ở T3; policy nhận mốc đã chọn.
 
 **Acceptance criteria:**
-- [ ] Ngưỡng 30: mốc 29 ngày trước → null; 30 ngày → 30. Đếm theo ngày lịch (mốc 23:59 hôm trước tính là 1 ngày).
-- [ ] 08:59 → null; 09:00 → báo; 20:59 → báo; 21:00 → null.
-- [ ] Tắt (0), không có tài sản `TRACKED`, không có quyền → null.
-- [ ] Đã nhắc sau mốc 6 ngày trước → null; 7 ngày trước → báo (số ngày thật, ví dụ 37). Lần nhắc trước mốc → báo.
-- [ ] Mốc và `now` ở hai múi giờ khác nhau: đếm theo ngày của múi giờ máy.
+- [x] Ngưỡng 30: mốc 29 ngày trước → null; 30 ngày → 30. Đếm theo ngày lịch (mốc 23:59 hôm trước tính là 1 ngày).
+- [x] 08:59 → null; 09:00 → báo; 20:59 → báo; 21:00 → null.
+- [x] Tắt (0), không có tài sản `TRACKED`, không có quyền → null.
+- [x] Đã nhắc sau mốc 6 ngày trước → null; 7 ngày trước → báo (số ngày thật, ví dụ 37). Lần nhắc trước mốc → báo.
+- [x] Mốc và `now` ở hai múi giờ khác nhau: đếm theo ngày của múi giờ máy.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*ReminderPolicyTest"` + cổng.
 
