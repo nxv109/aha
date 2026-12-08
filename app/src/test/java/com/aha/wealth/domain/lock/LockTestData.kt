@@ -20,3 +20,9 @@ class InMemoryDeviceSettings : DeviceSettings {
     override var lockoutUntil: Long = 0
     override var lockSetupAt: Long = 0
 }
+
+class FakeMonotonicClock(
+    var now: Long = 0L,
+) : MonotonicClock {
+    override fun elapsedMillis(): Long = now
+}

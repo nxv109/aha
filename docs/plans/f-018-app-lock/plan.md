@@ -258,16 +258,16 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - L7: `AppLockGate` bọc `AhaApp` trong `SaveableStateHolder`; khi khoá, cây `AhaApp` rời composition, trạng thái điều hướng và sheet đang mở được giữ, mở khoá về đúng chỗ.
 
 **Acceptance criteria:**
-- [ ] L5 ở biên cho cả ba ngưỡng: 59,999 s không khoá, 60 s khoá; `IMMEDIATE` khoá ở mọi lần quay lại; tiến trình mới luôn khoá.
-- [ ] L6: bật cờ, rời 2 phút, quay lại → không khoá; tắt cờ rồi rời > 60 s → khoá.
-- [ ] Luồng Hilt: ở S7, `onStop` + đồng hồ giả +61 s + `onStart` → màn khoá → PIN đúng → về S7; +30 s → không khoá.
-- [ ] Mở một sheet (ví dụ `ValuationSheet` ở S7), qua khoá, mở khoá → sheet còn mở. Nếu sheet nào mất trạng thái, ghi lại và sửa ở màn đó (không đổi spec).
-- [ ] Màn khoá không để lại node nào của `AhaApp` trong cây semantics (trình đọc màn hình).
+- [x] L5 ở biên cho cả ba ngưỡng: 59,999 s không khoá, 60 s khoá; `IMMEDIATE` khoá ở mọi lần quay lại; tiến trình mới luôn khoá.
+- [x] L6: bật cờ, rời 2 phút, quay lại → không khoá; tắt cờ rồi rời > 60 s → khoá.
+- [x] Luồng Hilt: ở S7, `onStop` + đồng hồ giả +61 s + `onStart` → màn khoá → PIN đúng → về S7; +30 s → không khoá.
+- [x] Mở một sheet (ví dụ `ValuationSheet` ở S7), qua khoá, mở khoá → sheet còn mở. Nếu sheet nào mất trạng thái, ghi lại và sửa ở màn đó (không đổi spec).
+- [x] Màn khoá không để lại node nào của `AhaApp` trong cây semantics (trình đọc màn hình).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.lock.AutoLock*"`
-- [ ] `./gradlew testDebugUnitTest --tests "*AutoLockFlowTest"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.lock.AutoLock*"`
+- [x] `./gradlew testDebugUnitTest --tests "*AutoLockFlowTest"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T6.
 

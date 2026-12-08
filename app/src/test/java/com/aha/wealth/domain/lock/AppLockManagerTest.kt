@@ -5,11 +5,29 @@ import org.junit.Test
 
 class AppLockManagerTest {
     private val settings = InMemoryDeviceSettings()
+    private val monotonic = FakeMonotonicClock()
+    private val externalFlow = ExternalFlowGuard()
 
-    private fun manager(policy: LockStartPolicy = ProcessStartLockPolicy()) = AppLockManager(settings, policy)
+    private fun manager(policy: LockStartPolicy = ProcessStartLockPolicy()) =
+        AppLockManager(settings, policy, monotonic, externalFlow)
 
     private fun givenPin() {
         settings.pin = PinRecord(byteArrayOf(1), byteArrayOf(2), iterations = 1)
+    }
+
+    private val alwaysOpen =
+        object : LockStartPolicy {
+            override fun initialState(hasPin: Boolean) = AppLockState.Unlocked
+        }
+
+    /** An unlocked app that leaves the screen, stays away [awayMillis] and comes back. */
+    private fun AppLockManager.leaveAndReturn(
+        awayMillis: Long,
+        changingConfigurations: Boolean = false,
+    ) {
+        onStop(changingConfigurations)
+        monotonic.now += awayMillis
+        onStart()
     }
 
     @Test
@@ -45,11 +63,113 @@ class AppLockManagerTest {
 
     @Test
     fun theStartPolicyDecidesTheStartingState() {
-        val alwaysOpen =
-            object : LockStartPolicy {
-                override fun initialState(hasPin: Boolean) = AppLockState.Unlocked
-            }
-
         assertEquals(AppLockState.Unlocked, manager(alwaysOpen).state.value)
+    }
+
+    @Test
+    fun comingBackAfterAMinuteLocksTheApp() {
+        val manager = manager(alwaysOpen)
+
+        manager.leaveAndReturn(awayMillis = 60_000)
+
+        assertEquals(AppLockState.Locked, manager.state.value)
+    }
+
+    @Test
+    fun comingBackWithinAMinuteLeavesTheAppOpen() {
+        val manager = manager(alwaysOpen)
+
+        manager.leaveAndReturn(awayMillis = 59_999)
+
+        assertEquals(AppLockState.Unlocked, manager.state.value)
+    }
+
+    @Test
+    fun theChosenAutoLockTimeIsReadWhenTheAppComesBack() {
+        val manager = manager(alwaysOpen)
+        settings.autoLock = AutoLock.FIVE_MINUTES
+
+        manager.leaveAndReturn(awayMillis = 120_000)
+        assertEquals(AppLockState.Unlocked, manager.state.value)
+
+        manager.leaveAndReturn(awayMillis = 300_000)
+        assertEquals(AppLockState.Locked, manager.state.value)
+    }
+
+    @Test
+    fun immediateLocksOnTheVeryNextReturn() {
+        val manager = manager(alwaysOpen)
+        settings.autoLock = AutoLock.IMMEDIATE
+
+        manager.leaveAndReturn(awayMillis = 0)
+
+        assertEquals(AppLockState.Locked, manager.state.value)
+    }
+
+    @Test
+    fun timeSpentInAnExternalFlowDoesNotCountAsBackground() {
+        val manager = manager(alwaysOpen)
+
+        externalFlow.begin()
+        manager.onStop(changingConfigurations = false)
+        monotonic.now += 120_000
+        manager.onStart()
+        externalFlow.end()
+
+        assertEquals(AppLockState.Unlocked, manager.state.value)
+    }
+
+    @Test
+    fun anExternalFlowThatEndedBeforeTheAppLeftNoLongerProtectsIt() {
+        val manager = manager(alwaysOpen)
+        externalFlow.begin()
+        externalFlow.end()
+
+        manager.leaveAndReturn(awayMillis = 60_000)
+
+        assertEquals(AppLockState.Locked, manager.state.value)
+    }
+
+    @Test
+    fun aRotationIsNotLeavingTheAppEvenWithImmediate() {
+        val manager = manager(alwaysOpen)
+        settings.autoLock = AutoLock.IMMEDIATE
+
+        manager.leaveAndReturn(awayMillis = 10, changingConfigurations = true)
+
+        assertEquals(AppLockState.Unlocked, manager.state.value)
+    }
+
+    @Test
+    fun aFirstStartWithoutAStopChangesNothing() {
+        val manager = manager(alwaysOpen)
+
+        manager.onStart()
+
+        assertEquals(AppLockState.Unlocked, manager.state.value)
+    }
+
+    @Test
+    fun anAppThatIsAlreadyLockedOrNeedsSetupStaysThatWay() {
+        givenPin()
+        val locked = manager()
+        locked.leaveAndReturn(awayMillis = 600_000)
+        assertEquals(AppLockState.Locked, locked.state.value)
+
+        settings.pin = null
+        val needsSetup = manager()
+        needsSetup.leaveAndReturn(awayMillis = 600_000)
+        assertEquals(AppLockState.NeedsSetup, needsSetup.state.value)
+    }
+
+    @Test
+    fun anUnlockedAppIsOnlyLockedByAFreshAbsence() {
+        val manager = manager(alwaysOpen)
+        manager.leaveAndReturn(awayMillis = 60_000)
+        manager.onUnlocked()
+
+        manager.onStart()
+
+        assertEquals(AppLockState.Unlocked, manager.state.value)
     }
 }

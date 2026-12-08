@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.lock
 import com.aha.wealth.core.security.LockModule
 import com.aha.wealth.domain.lock.AppLockState
 import com.aha.wealth.domain.lock.LockStartPolicy
+import com.aha.wealth.domain.lock.MonotonicClock
 import com.aha.wealth.domain.lock.ProcessStartLockPolicy
 import dagger.Binds
 import dagger.Module
@@ -23,9 +24,20 @@ class TestLockStart @Inject constructor() : LockStartPolicy {
         if (realLock) ProcessStartLockPolicy().initialState(hasPin) else AppLockState.Unlocked
 }
 
+/** The time the app has spent in the background, set by the test instead of waited for. */
+@Singleton
+class TestMonotonicClock @Inject constructor() : MonotonicClock {
+    var now = 0L
+
+    override fun elapsedMillis() = now
+}
+
 @Module
 @TestInstallIn(components = [SingletonComponent::class], replaces = [LockModule::class])
 abstract class TestLockModule {
     @Binds
     abstract fun bindLockStartPolicy(policy: TestLockStart): LockStartPolicy
+
+    @Binds
+    abstract fun bindMonotonicClock(clock: TestMonotonicClock): MonotonicClock
 }

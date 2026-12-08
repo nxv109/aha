@@ -26,4 +26,15 @@ class MainActivity : FragmentActivity() {
             }
         }
     }
+
+    override fun onStart() {
+        // Before super: the collectors that draw the app start on ON_START, and must already see a lock.
+        appLockManager.onStart()
+        super.onStart()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        appLockManager.onStop(isChangingConfigurations)
+    }
 }

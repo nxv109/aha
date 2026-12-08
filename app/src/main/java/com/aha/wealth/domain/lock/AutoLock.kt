@@ -1,4 +1,10 @@
 package com.aha.wealth.domain.lock
 
-/** How long the app may stay in the background before it locks again (L5). The thresholds arrive with the policy. */
-enum class AutoLock { IMMEDIATE, ONE_MINUTE, FIVE_MINUTES }
+/** How long the app may stay in the background before it locks again (L5). */
+enum class AutoLock(
+    val thresholdMillis: Long,
+) {
+    IMMEDIATE(0),
+    ONE_MINUTE(60_000),
+    FIVE_MINUTES(300_000),
+}
