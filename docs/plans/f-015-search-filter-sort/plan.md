@@ -107,10 +107,15 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
   - Thứ tự nhóm theo tổng giảm dần tính trên tài sản còn lại (F5, phần thứ tự nhóm). `sharePercent` tính trên `total` sau lọc.
 
 **Acceptance criteria (dữ liệu mẫu của spec):**
-- [ ] "tiet kiem" → hai sổ tiết kiệm, `count` 2; "tcbs" → FPT, E1VFVN30; "fpt tcbs" → FPT; "dao han" → "Sổ tiết kiệm 12 tháng"; "xyz" → rỗng.
-- [ ] Nhóm "Cổ phiếu" → FPT; nền tảng TCBS → FPT, E1VFVN30; "Chưa phân bổ" → chỉ tài sản không có phân bổ; một mục tiêu → chỉ tài sản có phân bổ vào nó; kết hợp tìm + nền tảng + nhóm.
-- [ ] `STOPPED` → chỉ "Vàng nhẫn", chip chỉ có "Vàng", không có tổng; `ALL` → nhóm `TRACKED` rồi phần đã ngừng; tổng chỉ cộng `TRACKED`.
-- [ ] Đang chọn "Tiền gửi" rồi đổi sang `STOPPED` → `effectiveCategoryId` về `null`.
+- [x] "tiet kiem" → hai sổ tiết kiệm, `count` 2; "tcbs" → FPT, E1VFVN30; "fpt tcbs" → FPT; "dao han" → "Sổ tiết kiệm 12 tháng"; "xyz" → rỗng.
+- [x] Nhóm "Cổ phiếu" → FPT; nền tảng TCBS → FPT, E1VFVN30; "Chưa phân bổ" → chỉ tài sản không có phân bổ; một mục tiêu → chỉ tài sản có phân bổ vào nó; kết hợp tìm + nền tảng + nhóm.
+- [x] `STOPPED` → chỉ "Vàng nhẫn", chip chỉ có "Vàng", không có tổng; `ALL` → nhóm `TRACKED` rồi phần đã ngừng; tổng chỉ cộng `TRACKED`.
+- [x] Đang chọn "Tiền gửi" rồi đổi sang `STOPPED` → `effectiveCategoryId` về `null`.
+
+- Ghi chú:
+  - `AssetFilter.apply` nhận danh sách phẳng `AssetListItem` cùng bản đồ nhóm, không nhận `AssetOverview`. `AssetOverview` không có nhóm của tài sản đã ngừng; danh sách phẳng cũng giúp dữ liệu test viết thẳng được.
+  - Chip nhóm xếp theo `sortOrder` của nhóm (thứ tự trong "Nhóm tài sản"), không theo tổng như thẻ nhóm, để chip không đổi chỗ khi giá trị đổi.
+  - Nhóm của tài sản đã ngừng (trạng thái `STOPPED`) có tổng nhưng không có tỉ lệ %.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*AssetFilterTest"` + cổng.
 
