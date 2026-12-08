@@ -2,6 +2,8 @@ package com.aha.wealth.data.backup
 
 import android.content.Context
 import com.aha.wealth.core.database.AHA_DATABASE_NAME
+import com.aha.wealth.core.database.AHA_DATABASE_VERSION
+import com.aha.wealth.domain.backup.SchemaVersionProvider
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,4 +20,7 @@ object BackupDataModule {
     fun provideBackupPaths(
         @ApplicationContext context: Context,
     ): BackupPaths = BackupPaths(context.getDatabasePath(AHA_DATABASE_NAME), context.cacheDir)
+
+    @Provides
+    fun provideSchemaVersionProvider(): SchemaVersionProvider = SchemaVersionProvider { AHA_DATABASE_VERSION }
 }

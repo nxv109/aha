@@ -37,11 +37,13 @@ fun SQLiteConnection.insertSampleData() {
         Triple("v4", "a3", "NULL"),
     )) {
         execSQL(
-            "INSERT INTO valuation VALUES ('$id', '$assetId', 20000, NULL, NULL, '50000000', 'VND', 'MANUAL', 8, $quickUpdate)",
+            "INSERT INTO valuation VALUES ('$id', '$assetId', 20000, NULL, NULL, '50000000', 'VND', 'MANUAL', 8, " +
+                "$quickUpdate)",
         )
     }
     execSQL(
-        "INSERT INTO goal VALUES ('g1', 'Nhà', 'nha', '1000000000', 'VND', '2030-12', 'mua nhà', 'ACTIVE', NULL, 9, 10)",
+        "INSERT INTO goal VALUES ('g1', 'Nhà', 'nha', '1000000000', 'VND', '2030-12', 'mua nhà', 'ACTIVE', " +
+            "NULL, 9, 10)",
     )
     execSQL("INSERT INTO goal_allocation VALUES ('g1', 'a2', 40, 11, 12)")
     execSQL(

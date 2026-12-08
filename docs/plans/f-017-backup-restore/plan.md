@@ -249,14 +249,14 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - **Spike Room 3:** cách ép Room chạy migration và đọc `PRAGMA` trên file tạm; lối lùi: Room chỉ để chạy migration, `PRAGMA` qua driver thô.
 
 **Acceptance criteria:**
-- [ ] Đúng thứ tự lỗi: file `.xlsx` → `NotAhaFile`; `schemaVersion = current + 1` → `NewerApp` (không hỏi mật khẩu); sai mật khẩu → `WrongPassword` (nhập lại được, không giới hạn lần); thân bị cắt → `Corrupt`; DB tạm hỏng `integrity_check` → `Corrupt`.
-- [ ] **Backup từ schema v2 nâng lên v8:** fixture dựng bằng `MigrationTestHelper.createDatabase(2)` → xuất → kiểm → số dòng đúng sau migration.
-- [ ] `aha.db` thật không đổi (so băm file trước và sau).
-- [ ] File tạm không còn sau mọi đường (thành công và từng loại lỗi).
+- [x] Đúng thứ tự lỗi: file `.xlsx` → `NotAhaFile`; `schemaVersion = current + 1` → `NewerApp` (không hỏi mật khẩu); sai mật khẩu → `WrongPassword` (nhập lại được, không giới hạn lần); thân bị cắt → `Corrupt`; DB tạm hỏng `integrity_check` → `Corrupt`.
+- [x] **Backup từ schema v2 nâng lên v8:** fixture dựng bằng `MigrationTestHelper.createDatabase(2)` → xuất → kiểm → số dòng đúng sau migration.
+- [x] `aha.db` thật không đổi (so băm file trước và sau).
+- [x] File tạm không còn sau mọi đường (thành công và từng loại lỗi).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*InspectBackup*" --tests "*BackupVerifier*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*InspectBackup*" --tests "*BackupVerifier*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T1, T2.
 
