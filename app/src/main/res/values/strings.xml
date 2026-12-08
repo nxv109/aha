@@ -103,6 +103,13 @@
     <string name="settings_section_display">Hiển thị</string>
     <string name="settings_section_security">Bảo mật</string>
     <string name="settings_change_pin">Đổi mã PIN</string>
+    <string name="settings_fingerprint">Mở bằng vân tay</string>
+    <string name="settings_fingerprint_supporting">Dùng vân tay thay cho mã PIN</string>
+    <string name="settings_fingerprint_not_enrolled">Máy chưa đăng ký vân tay</string>
+    <string name="settings_auto_lock">Tự khoá sau</string>
+    <string name="settings_auto_lock_immediate">Ngay khi rời ứng dụng</string>
+    <string name="settings_auto_lock_one_minute">1 phút</string>
+    <string name="settings_auto_lock_five_minutes">5 phút</string>
     <string name="settings_hide_amounts">Ẩn số tiền</string>
     <string name="settings_hide_amounts_supporting">Che mọi số tiền bằng ••••••. Đổi nhanh bằng nút con mắt ở Tổng quan.</string>
     <string name="settings_section_data">Dữ liệu</string>

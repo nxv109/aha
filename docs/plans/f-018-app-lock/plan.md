@@ -388,13 +388,13 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - `SettingsViewModel` nhận `DeviceSettings` và `BiometricAvailability`.
 
 **Acceptance criteria:**
-- [ ] Ba trạng thái của công tắc vân tay (ẩn, mờ, dùng được) đều có test.
-- [ ] Đổi ngưỡng ghi `auto_lock`; có hiệu lực ở lần rời app kế (luồng "Ngay khi rời ứng dụng" → rời rồi quay lại ngay → khoá).
-- [ ] `SettingsScreenTest` và `SettingsViewModelTest` cũ vẫn xanh (chỗ tạo ViewModel đổi: `grep -rn "SettingsViewModel(" app/src` để đếm).
+- [x] Ba trạng thái của công tắc vân tay (ẩn, mờ, dùng được) đều có test.
+- [x] Đổi ngưỡng ghi `auto_lock`; có hiệu lực ở lần rời app kế (luồng "Ngay khi rời ứng dụng" → rời rồi quay lại ngay → khoá).
+- [x] `SettingsScreenTest` và `SettingsViewModelTest` cũ vẫn xanh (chỗ tạo ViewModel đổi: `grep -rn "SettingsViewModel(" app/src` để đếm).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "*Settings*"`
-- [ ] Cổng đầy đủ.
+- [x] `./gradlew testDebugUnitTest --tests "*Settings*"`
+- [x] Cổng đầy đủ.
 
 **Blocked by:** T7, T9, T11.
 

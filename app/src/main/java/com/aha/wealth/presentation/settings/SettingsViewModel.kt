@@ -1,18 +1,84 @@
 package com.aha.wealth.presentation.settings
 
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aha.wealth.core.security.BiometricAvailability
+import com.aha.wealth.core.security.BiometricResult
+import com.aha.wealth.core.security.BiometricStatus
+import com.aha.wealth.domain.lock.AutoLock
+import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.settings.AppSettingsRepository
+import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settings: AppSettingsRepository,
+    private val device: DeviceSettings,
+    private val availability: BiometricAvailability,
+    private val biometric: BiometricPromptLauncher,
 ) : ViewModel() {
+    private val _security = MutableStateFlow(readSecurity())
+    val security: StateFlow<SecuritySettings> = _security.asStateFlow()
+
+    private var prompting = false
+    private var closePrompt: (() -> Unit)? = null
+
     /** F-009: the "Ẩn số tiền" switch saves the same setting as the eye on S0 (H1). */
     fun setHideAmounts(hide: Boolean) {
         viewModelScope.launch { settings.setHideAmounts(hide) }
     }
+
+    /** The sensor can change while Settings is open behind another screen (a fingerprint enrolled in Android). */
+    fun refresh() {
+        _security.value = readSecurity()
+    }
+
+    /** L9: only a fingerprint the system recognises switches it on. */
+    fun turnFingerprintOn(activity: FragmentActivity) {
+        if (_security.value.fingerprint != FingerprintRow.Usable || prompting) return
+        prompting = true
+        closePrompt =
+            biometric.authenticate(activity) { result ->
+                prompting = false
+                if (result == BiometricResult.Success) {
+                    device.biometricEnabled = true
+                    refresh()
+                }
+            }
+    }
+
+    fun turnFingerprintOff() {
+        device.biometricEnabled = false
+        refresh()
+    }
+
+    /** The screen is going away (or the activity is being rebuilt): close a prompt that is still open. */
+    fun cancelBiometric() {
+        closePrompt?.invoke()
+    }
+
+    /** L5: counts from the next time the app is left. */
+    fun setAutoLock(value: AutoLock) {
+        device.autoLock = value
+        refresh()
+    }
+
+    private fun readSecurity() =
+        SecuritySettings(
+            fingerprint =
+                when (availability.status()) {
+                    BiometricStatus.NoHardware -> FingerprintRow.Hidden
+                    BiometricStatus.NotEnrolled -> FingerprintRow.NotEnrolled
+                    BiometricStatus.Available -> FingerprintRow.Usable
+                },
+            fingerprintOn = device.biometricEnabled,
+            autoLock = device.autoLock,
+        )
 }
