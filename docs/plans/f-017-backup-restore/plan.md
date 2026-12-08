@@ -151,13 +151,13 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 - `RestartApp` (Android): `startActivity(launch intent, NEW_TASK | CLEAR_TASK)` rồi thoát tiến trình. **Spike trên máy thật** (Android 13+): intent có sống sau khi thoát không; nếu không, dùng activity phụ ở tiến trình riêng. Ghi kết quả vào mục "Quyết định khởi động lại" cuối plan.
 
 **Acceptance criteria:**
-- [ ] Mô phỏng dừng ở từng bước (sau khi ghi `aha.db.restore`, sau khi ghi cờ, sau khi xoá `-wal`, sau khi đổi tên): lần mở sau luôn ra DB mới hoàn chỉnh hoặc DB cũ nguyên vẹn, không nửa cũ nửa mới.
-- [ ] Gọi `completePending` khi không có cờ → không đổi gì.
-- [ ] Trên máy thật: bấm khôi phục (cầu nối tạm hoặc test thủ công) → app tự mở lại, không kẹt.
+- [x] Mô phỏng dừng ở từng bước (sau khi ghi `aha.db.restore`, sau khi ghi cờ, sau khi xoá `-wal`, sau khi đổi tên): lần mở sau luôn ra DB mới hoàn chỉnh hoặc DB cũ nguyên vẹn, không nửa cũ nửa mới.
+- [x] Gọi `completePending` khi không có cờ → không đổi gì.
+- [x] Trên máy thật: bấm khôi phục (cầu nối tạm hoặc test thủ công) → app tự mở lại, không kẹt.
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.DatabaseSwapperTest"`
-- [ ] Cổng đầy đủ; spike trên máy thật (bật `stay awake` khi test, tắt khi xong).
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.backup.DatabaseSwapperTest"`
+- [x] Cổng đầy đủ; spike trên máy thật (bật `stay awake` khi test, tắt khi xong).
 
 **Blocked by:** None — can start now.
 
@@ -539,4 +539,6 @@ Bằng chứng (`DatabaseSnapshotterTest`, Robolectric, file thật): Room 3 đa
 
 ## Quyết định khởi động lại tiến trình (ghi ở T6)
 
-_Chưa có. Ghi ở đây cách khởi động lại đã chọn và kết quả trên máy thật (model, bản Android)._
+**Chọn `RestartApp`:** `startActivity(launch intent, NEW_TASK | CLEAR_TASK)` rồi `Process.killProcess(myPid())`. Không cần activity phụ ở tiến trình riêng.
+
+Spike trên máy thật (model Z2461, Android 15, bản debug, 2026-12-08): từ một `MainActivity` mới mở, chụp DB bằng `DatabaseSnapshotter`, `DatabaseSwapper.stage`, `RestartApp.restart()` → tiến trình mới (pid 27435 → 27455) tự mở lại `MainActivity` và là activity đang hiện, không kẹt. Cờ đã được xử lý ở `AhaApplication.onCreate` (`aha.db.restore`, `aha.db.restore_pending` và `-wal` đều biến mất, `aha.db` 4 KB + WAL 455 KB thành một file 136 KB). Số dòng từng bảng trước và sau khớp nhau (platform 2, asset_category 9, app_setting 1, các bảng còn lại 0). Code spike là tạm và đã gỡ, không nằm trong commit. Chưa thử trên Android 13 / 14.
