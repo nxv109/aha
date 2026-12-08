@@ -25,4 +25,14 @@ data class AssetQuery(
     val goal: GoalFilter = GoalFilter.All,
     val status: StatusFilter = StatusFilter.TRACKED,
     val sort: AssetSort = AssetSort.VALUE,
-)
+) {
+    /** F10: the choices in the sheet that differ from the default; the search and the group chip do not count. */
+    val activeFilterCount: Int
+        get() =
+            listOf(
+                platformId != null,
+                goal != GoalFilter.All,
+                status != StatusFilter.TRACKED,
+                sort != AssetSort.VALUE,
+            ).count { it }
+}

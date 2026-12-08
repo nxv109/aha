@@ -142,10 +142,12 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
   - `flowOn(Dispatchers.Default)`, dispatcher tiêm vào để test (F12).
 
 **Acceptance criteria:**
-- [ ] "Cập nhật lâu nhất": trong Tiền gửi, "Sổ tiết kiệm online" (15/10/2026) đứng trước "Sổ tiết kiệm 12 tháng" (01/12/2026); "Tên A–Z": "Sổ tiết kiệm 12 tháng" đứng trước; thứ tự nhóm vẫn theo tổng.
-- [ ] Số bộ lọc: mặc định 0; nền tảng TCBS → 1; thêm sắp xếp "Tên A–Z" → 2; chip nhóm và chữ tìm → không tăng.
-- [ ] Lựa chọn nền tảng có nền tảng đã lưu trữ còn tài sản, không có nền tảng không có tài sản; mục tiêu theo M12; không có mục tiêu nào → không có nhóm "Mục tiêu".
-- [ ] Use case: dữ liệu đổi (thêm tài sản, thêm phân bổ) → kết quả mới phát ra mà không đổi `query`.
+- [x] "Cập nhật lâu nhất": trong Tiền gửi, "Sổ tiết kiệm online" (15/10/2026) đứng trước "Sổ tiết kiệm 12 tháng" (01/12/2026); "Tên A–Z": "Sổ tiết kiệm 12 tháng" đứng trước; thứ tự nhóm vẫn theo tổng.
+- [x] Số bộ lọc: mặc định 0; nền tảng TCBS → 1; thêm sắp xếp "Tên A–Z" → 2; chip nhóm và chữ tìm → không tăng.
+- [x] Lựa chọn nền tảng có nền tảng đã lưu trữ còn tài sản, không có nền tảng không có tài sản; mục tiêu theo M12; không có mục tiêu nào → không có nhóm "Mục tiêu".
+- [x] Use case: dữ liệu đổi (thêm tài sản, thêm phân bổ) → kết quả mới phát ra mà không đổi `query`.
+
+- Ghi chú: `FilterAssetsUseCase` trả `AssetSearchResult(overview, filtered, options)`; `overview` giữ lại để S4 biết khi nào là trạng thái trống của F-002. Mục tiêu không `ACTIVE` xếp chung theo lần đổi trạng thái gần nhất, như `ObserveAssetAllocationsUseCase` đang làm.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.asset.filter.*"` + cổng.
 
@@ -156,7 +158,7 @@ Critical path: T1 → T2 → T3 → T4 → T5 → T6 → T7 (một chuỗi, làm
 **Estimated scope:** M.
 
 ### Checkpoint: Domain
-- [ ] Cổng xanh; độ phủ `domain` ≥ 90% dòng, ≥ 80% nhánh; mọi quy tắc F1–F10 có test.
+- [x] Cổng xanh (gói `domain/asset/filter`: 114/114 dòng, 57/58 nhánh); độ phủ `domain` ≥ 90% dòng, ≥ 80% nhánh; mọi quy tắc F1–F10 có test.
 
 ### Phase 2: Giao diện
 

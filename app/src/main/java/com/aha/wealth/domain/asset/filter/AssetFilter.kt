@@ -8,6 +8,8 @@ import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.SharePercent
 import com.aha.wealth.domain.goal.GoalAllocation
 import java.math.BigDecimal
+import java.text.Collator
+import java.util.Locale
 
 /** What S4 shows for one [AssetQuery]. */
 data class FilteredAssets(
@@ -26,6 +28,17 @@ data class FilteredAssets(
 
 /** F2, F4, F6, F7, F8 of F-015. Pure, so it runs off the main thread wherever its caller runs it. */
 object AssetFilter {
+    private val collator = Collator.getInstance(Locale.forLanguageTag("vi-VN"))
+    private val byName = compareBy<AssetListItem, String>(collator) { it.asset.name }
+
+    /** F5: the order inside each group; equal values or days fall back to the name. */
+    private fun orderOf(sort: AssetSort): Comparator<AssetListItem> =
+        when (sort) {
+            AssetSort.VALUE -> compareByDescending<AssetListItem> { it.current.value }.then(byName)
+            AssetSort.NAME -> byName
+            AssetSort.OLDEST_UPDATE -> compareBy<AssetListItem> { it.current.valuationDate }.then(byName)
+        }
+
     fun apply(
         items: List<AssetListItem>,
         categories: Map<String, AssetCategory>,
@@ -53,7 +66,11 @@ object AssetFilter {
                     goalMatches(query.goal, allocated[item.asset.id].orEmpty()) &&
                     TextSearch.matchesEveryWord(query.text, listOf(item.asset.name, item.platformName, item.asset.note))
             }
-        val (tracked, stopped) = matched.partition { it.asset.status == AssetStatus.TRACKED }
+        val (tracked, stopped) =
+            matched.sortedWith(orderOf(query.sort)).partition {
+                it.asset.status ==
+                    AssetStatus.TRACKED
+            }
         val total = tracked.sumOf { it.current.value }
         val onlyStopped = query.status == StatusFilter.STOPPED
         return FilteredAssets(
