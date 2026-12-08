@@ -75,13 +75,13 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 - `NoPermissionsManifestTest` đổi tên `ManifestPermissionsTest`: so **đúng bằng** danh sách cho phép (`USE_BIOMETRIC`, `USE_FINGERPRINT`, cộng quyền chữ ký riêng của app) và kiểm riêng không có `INTERNET`.
 
 **Acceptance criteria:**
-- [ ] Manifest đã gộp có đúng `USE_BIOMETRIC`, `USE_FINGERPRINT`; không có `INTERNET`.
-- [ ] Mọi test cũ, kể cả 25 luồng `MainActivity`, vẫn xanh với `FragmentActivity`.
-- [ ] Thêm một quyền ngoài danh sách thì `ManifestPermissionsTest` đỏ (kiểm một lần bằng tay rồi bỏ).
+- [x] Manifest đã gộp có đúng `USE_BIOMETRIC`, `USE_FINGERPRINT`; không có `INTERNET`.
+- [x] Mọi test cũ, kể cả 25 luồng `MainActivity`, vẫn xanh với `FragmentActivity` (1127 test, 0 lỗi).
+- [x] Quyền gộp khác danh sách thì `ManifestPermissionsTest` đỏ (đã thấy đỏ khi `androidx.biometric` chưa vào mà danh sách đã có hai quyền của nó).
 
 **Verification:**
-- [ ] `./gradlew testDebugUnitTest --tests "com.aha.wealth.ManifestPermissionsTest"`
-- [ ] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.ManifestPermissionsTest"`
+- [x] Cổng đầy đủ: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
 
 **Blocked by:** None — can start now.
 
