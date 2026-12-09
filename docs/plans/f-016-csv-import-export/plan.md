@@ -398,13 +398,20 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 - **Cần anh:** mở file mẫu và file xuất bằng Excel tiếng Việt thật (tôi không có Excel). Tôi sẽ kiểm byte (BOM, `;`, CRLF) và nội dung các file kéo về.
 
 **Acceptance criteria:**
-- [ ] Mọi Success Criteria của spec có test hoặc đã kiểm trên máy (bảng dưới), trừ việc mở bằng Excel thật (để anh kiểm).
+- [x] Mọi Success Criteria của spec có test hoặc đã kiểm trên máy (bảng dưới), trừ việc mở bằng Excel thật (để anh kiểm).
 - [x] Database vẫn version 8; manifest không thêm quyền; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
 
 - Ghi chú (2026-12-09):
   - Test luồng `ImportCsvFlowTest` (làm ở T8, mở rộng ở T11): app trống → "Nhập từ file CSV" → "Tải file mẫu" (trả URI file qua `receiveResult` của Robolectric) → chọn chính file đó → "3 dòng · 0 dòng lỗi · 3 nền tảng mới" → "Nhập 3 tài sản" → S4 có "Đã nhập 3 tài sản" → S0 tổng 300.000.000 ₫.
   - Database version 8, `AndroidManifest.xml` không đổi so với `upstream/main`; độ phủ `domain` + `data` 97,7% dòng, 91,0% nhánh.
-  - **Chưa kiểm trên máy:** lúc chạy không có thiết bị nào cắm (`adb devices` rỗng). Còn lại: tải / nhập file mẫu, file lỗi, file dấu `,`, nhập lại lần hai, 501 dòng, xuất, ẩn số tiền, sáng và tối; mở file bằng Excel thật (anh kiểm).
+  - Kiểm trên máy (Z2461, 2026-12-09; sao lưu dữ liệu app trước, trả lại sau và so khớp hash `aha.db`; stay awake tắt lại):
+    - S4 trống có "Nhập từ file CSV"; I-S1 đủ ba bước. "Tải file mẫu" → `aha-mau-tai-san.csv` có BOM, `;`, CRLF, 12 cột; snackbar "Đã lưu file mẫu".
+    - Nhập file mẫu: "3 dòng · 0 dòng lỗi · 3 nền tảng mới", "tổng 300.000.000 ₫" → S4 "Đã nhập 3 tài sản"; FPT giá vốn 80.000.000 ₫, nguồn "Nhập từ CSV"; S0 tổng 300.000.000 ₫. Lối vào từ menu ⋮ và Cài đặt mở đúng màn.
+    - File lỗi (thiếu giá, "Crypto", "1000.5"): đúng ba câu lỗi, dòng lỗi đứng trước, không có nút nhập; sửa file rồi "Chọn lại file" → nhập được.
+    - File dấu `,` đọc đúng "1,5". Nhập lại file mẫu → mọi dòng "Nền tảng này đã có tài sản tên này.". 501 dòng → hộp thoại "Không đọc được file" đúng câu.
+    - Xuất: cảnh báo đúng câu, chọn thư mục, 2 file (máy không có giao dịch; trường hợp 3 file chỉ có unit test); đang ẩn số tiền vẫn ghi số thật; quyền thư mục không bị giữ lại. I-S2 che số khi ẩn số tiền.
+    - Sáng và tối đều ổn. Nút ghim đáy I-S2 nằm trên thanh điều hướng vì `Scaffold` ngoài cùng đã cộng inset `systemBars`; máy này ẩn thanh cử chỉ nên inset bằng 0.
+  - Còn lại: mở file mẫu và file xuất bằng Excel tiếng Việt thật (anh kiểm).
 
 **Verification:** cổng đầy đủ + kiểm trên máy.
 
@@ -415,7 +422,7 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
 - [ ] Người dùng duyệt trước khi mở PR.
 
 ## Đối chiếu Success Criteria của spec
