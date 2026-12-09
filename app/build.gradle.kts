@@ -28,8 +28,11 @@ android {
         debug {
             applicationIdSuffix = ".debug"
         }
+        // R8 shrinks and obfuscates the real app (MVP release R5); keep rules go in proguard-rules.pro only when needed.
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 

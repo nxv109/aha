@@ -127,9 +127,13 @@ Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ s�
 - Thêm `:app:minifyReleaseWithR8` vào lệnh cổng ở `CLAUDE.md`.
 
 **Acceptance criteria:**
-- [ ] `./gradlew :app:minifyReleaseWithR8` xanh mà không cần khoá ký.
-- [ ] `app/build/outputs/mapping/release/mapping.txt` được tạo.
-- [ ] `CLAUDE.md` ghi lệnh cổng mới; cổng mới xanh.
+- [x] `./gradlew :app:minifyReleaseWithR8` xanh mà không cần khoá ký.
+- [x] `app/build/outputs/mapping/release/mapping.txt` được tạo.
+- [x] `CLAUDE.md` ghi lệnh cổng mới; cổng mới xanh.
+
+- Ghi chú (2026-12-09):
+  - R8 chạy được ngay, không cần luật keep nào; `app/proguard-rules.pro` chỉ có chú thích.
+  - `minifyReleaseWithR8` chỉ ra `mapping.prt`. `mapping.txt` có sau `assembleRelease`, sau bước ghép mapping của Compose. `lintVitalRelease` trong `assembleRelease` qua.
 
 **Verification:** cổng mới (`… assembleDebug :app:minifyReleaseWithR8`).
 

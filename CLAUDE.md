@@ -25,7 +25,7 @@ Then:
 ## Project
 
 - Android app (Kotlin, Compose, Room), offline-first. Module `app/`; specs in `docs/specs/`, plans in `docs/plans/`, PRD in `aha_wealth_tracker_prd.md`.
-- Gate before a PR: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
+- Gate before a PR: `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug :app:minifyReleaseWithR8`
 - Format: `./gradlew spotlessApply` (ktlint, per `.editorconfig`).
 
 ## Language
