@@ -193,7 +193,7 @@ Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ s�
 7. gắn tag.
 
 **Acceptance criteria:**
-- [ ] Đủ 7 mục trên. Mọi lệnh trong file đã chạy được ở T4, hoặc ở T9 cho bước cài. (Bước cài và chuyển dữ liệu chạy ở T9; tích sau T9.)
+- [x] Đủ 7 mục trên. Mọi lệnh trong file đã chạy được ở T4, hoặc ở T9 cho bước cài. (Bước cài và chuyển dữ liệu chạy ở T9.)
 - [x] Không có đường dẫn hay mật khẩu thật của máy dev.
 
 - Ghi chú (2026-12-09): tên màn và câu chữ trong file đối chiếu với `strings.xml` ("Sao lưu và khôi phục", "Xuất file sao lưu", "Khôi phục từ file", "Ghi đè toàn bộ dữ liệu?", "Mở bằng vân tay", "Sao lưu tự động"). `retrace` có ở `cmdline-tools/latest/bin/`.
@@ -215,7 +215,9 @@ Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ s�
 Tôi không xem, không in và không ghi lại mật khẩu.
 
 **Acceptance criteria:**
-- [ ] `./gradlew assembleRelease` (không có `-P`) ra APK; `apksigner verify --print-certs` in chứng chỉ của khoá anh.
+- [x] `./gradlew assembleRelease` (không có `-P`) ra APK; `apksigner verify --print-certs` in chứng chỉ của khoá anh.
+
+- Ghi chú (09/12/2026): anh nhờ tôi làm. Keystore `~/keys/aha-release.jks` (PKCS12, alias `aha`, RSA 4096, 10000 ngày, DN "CN=Aha" để không lộ tên ai trong APK). Mật khẩu sinh ngẫu nhiên bằng `openssl`, đưa cho `keytool` qua biến môi trường và ghi thẳng vào `~/.gradle/gradle.properties` (quyền 600); keystore PKCS12 dùng một mật khẩu cho cả keystore và khoá. Không ai in hay đọc mật khẩu; log build không chứa nó (đếm bằng `grep -cF` ra 0). Chứng chỉ: SHA-256 `6522896a…b45c4b91f`. **Anh cần tự cất một bản `aha-release.jks` cùng mật khẩu trong `~/.gradle/gradle.properties` vào trình quản lý mật khẩu (R2).**
 
 **Verification:** lệnh trên.
 
@@ -315,9 +317,17 @@ Tôi không xem, không in và không ghi lại mật khẩu.
 6. Đối chiếu bước cuối với Open Questions: giữ dữ liệu diễn tập hay gỡ để anh bắt đầu sạch.
 
 **Acceptance criteria:**
-- [ ] C2: chứng chỉ khoá thật. C3: quyền đúng danh sách cho phép, không `INTERNET`. C4: `com.aha.wealth`, "Aha", 1.0.0 / 1, không `debuggable`.
-- [ ] Ba con số trước và sau khớp nhau.
-- [ ] File `.aha` thử được xoá khỏi máy sau khi khớp. Cài đặt máy trả về như đã ghi ở T7; stay awake = 0.
+- [x] C2: chứng chỉ khoá thật. C3: quyền đúng danh sách cho phép, không `INTERNET`. C4: `com.aha.wealth`, "Aha", 1.0.0 / 1, không `debuggable`.
+- [x] Ba con số trước và sau khớp nhau.
+- [x] File `.aha` thử được xoá khỏi máy sau khi khớp. Cài đặt máy trả về như đã ghi ở T7; stay awake = 0.
+
+**Ghi chú kết quả (09/12/2026, máy Z2461):**
+- C2: "CN=Aha" (khoá thật, V2). C3: đúng 7 quyền cho phép cùng quyền `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, không `INTERNET`. C4: `com.aha.wealth`, "Aha", 1.0.0 / 1, không `application-debuggable`; trên máy `pkgFlags` không có `DEBUGGABLE`.
+- S8 + R4: ở bản khoá thử, ghi 419.750.000 ₫ · 6 tài sản · 2 giao dịch (dòng phụ "6 tài sản · 5 nền tảng · 6 mốc định giá · 2 giao dịch · 1 mục tiêu"); xuất `aha-backup-2026-12-09.aha` có mật khẩu; mở thử tới "Ghi đè toàn bộ dữ liệu?" rồi Huỷ. Gỡ app, cài APK khoá thật, đặt PIN, khôi phục → snackbar "Đã khôi phục từ aha-backup-2026-12-09.aha" (bản sửa T11), ba con số khớp. Sao lưu tự động về "Tắt" như R4 nói; bật lại → ghi ngay một file.
+- A6 (gỡ cài rồi khôi phục) **đạt**: chính là lượt trên.
+- Open Question đã chốt: anh chọn bắt đầu sạch. Đã gỡ bản diễn tập và bản "Aha (debug)", xoá `/sdcard/AhaSmokeT7/` (mọi file `.aha`, CSV, `.xlsx` thử), `/sdcard/Download/aha-mau-tai-san.csv` (bản 14:26) và `/sdcard/ui.xml`; cài lại đúng APK khoá thật, chưa đặt PIN. Để nguyên `/sdcard/aha_ui.xml` (06/12, không rõ nguồn).
+- APK và `mapping.txt` của bản đang cài (trùng byte) đã cất ở `~/aha-releases/1.0.0/` theo mục 5 của `docs/release.md`.
+- Cài đặt máy trả về như ghi ở T7; stay awake = 0.
 
 **Verification:** kiểm trên máy thật; lệnh `apksigner` / `aapt2`.
 
@@ -349,8 +359,8 @@ Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
 **Estimated scope:** XS.
 
 ### Checkpoint: Kiểm trên máy
-- [ ] S1–S10, C1–C5, A1–A6 đạt hoặc có lỗi đã báo.
-- [ ] Máy trả về đúng cài đặt cũ.
+- [x] S1–S10, C1–C5, A1–A6 đạt hoặc có lỗi đã báo. (Lỗi A4 đã sửa ở T11.)
+- [x] Máy trả về đúng cài đặt cũ.
 - [ ] Người dùng xem kết quả trước khi mở PR.
 
 ### Phase 3: Hoàn tất
@@ -398,5 +408,5 @@ Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
 
 ## Open Questions
 
-- **Cuối T9, máy giữ dữ liệu diễn tập hay bắt đầu sạch?** Đề xuất: gỡ rồi cài lại bản release sạch, để anh tự đặt PIN và nhập dữ liệu thật (trên máy hiện không có dữ liệu thật). Hỏi lại anh ở T9.
+- **Cuối T9, máy giữ dữ liệu diễn tập hay bắt đầu sạch?** Đề xuất: gỡ rồi cài lại bản release sạch, để anh tự đặt PIN và nhập dữ liệu thật (trên máy hiện không có dữ liệu thật). Hỏi lại anh ở T9. **Đã chốt (09/12/2026): bắt đầu sạch.**
 - **Tag `v1.0.0` gắn ở đâu?** CLAUDE.md cấm push thẳng lên `upstream`. Đề xuất: sau khi merge, anh tạo tag và GitHub Release trên `upstream`; tôi chuẩn bị nội dung release notes. Hỏi lại anh ở T10.
