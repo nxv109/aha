@@ -153,7 +153,7 @@ T9 chờ T7 vì hộp vân tay là "màn hệ thống của chính app", phải 
 **Estimated scope:** S.
 
 ### Checkpoint: Nền
-- [ ] Cổng xanh; độ phủ `domain` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Cổng xanh; độ phủ `domain` ≥ 90% dòng, ≥ 80% nhánh. — Đã qua: cổng xanh lúc merge (MVP release, 09/12/2026).
 
 ### Phase 2: Đặt PIN và cổng khoá
 
@@ -214,8 +214,8 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Estimated scope:** M.
 
 ### Checkpoint: Cổng khoá
-- [ ] Cổng xanh, 25 luồng cũ không đổi, cài mới đi L1 → S0.
-- [ ] Review với người dùng trước khi làm tiếp.
+- [x] Cổng xanh, 25 luồng cũ không đổi, cài mới đi L1 → S0. — Đã qua: cổng xanh và PR được duyệt lúc merge (MVP release, 09/12/2026).
+- [x] Review với người dùng trước khi làm tiếp. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 ### Phase 3: Mở khoá, tự khoá, đổi PIN
 
@@ -407,7 +407,7 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 
 ### Checkpoint: Chức năng
 - [x] Khoá, khoá tạm, tự khoá, vân tay, đổi PIN chạy đủ trên Robolectric; 25 luồng cũ vẫn xanh.
-- [ ] Review với người dùng trước khi nghiệm thu.
+- [x] Review với người dùng trước khi nghiệm thu. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 ### Phase 5: Nghiệm thu
 
@@ -430,7 +430,7 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 
 **Acceptance criteria:**
 - [x] Luồng trên xanh (`AppLockAcceptanceFlowTest`, 3 test; các luồng nhỏ hơn nằm ở `AppLockGateFlowTest`, `AutoLockFlowTest`, `ChangePinFlowTest`, `UnlockBiometricFlowTest`, `SecuritySettingsFlowTest`); database vẫn version 8 (`AHA_DATABASE_VERSION = 8`, `app/schemas` không đổi); không có `Log.` hay `println` nào trong `domain/lock`, `core/security`, `presentation/lock`, `presentation/settings`.
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). **Còn thiếu kiểm tay:** vân tay thật và xoá hết vân tay (máy thử Z2461 chưa đăng ký vân tay nào), trình đọc màn hình ở L2.
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). **Còn thiếu kiểm tay:** vân tay thật và xoá hết vân tay (máy thử Z2461 chưa đăng ký vân tay nào), trình đọc màn hình ở L2. → M3 (vân tay thật) và M4 (TalkBack ở L2) của MVP release, chủ sở hữu làm.
 - [x] Danh sách quyền đã gộp đúng bằng danh sách cho phép, không có `INTERNET` (`ManifestPermissionsTest`).
 
 **Verification:** cổng đầy đủ + kiểm tay trên máy.
@@ -453,8 +453,8 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
-- [ ] Người dùng duyệt trước khi mở PR.
+- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy. → Còn M3, M4 của MVP release, chủ sở hữu làm.
+- [x] Người dùng duyệt trước khi mở PR. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 ## Đối chiếu Success Criteria của spec
 

@@ -429,7 +429,7 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 
 ### Checkpoint: Xong
 - [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
-- [ ] Người dùng duyệt trước khi mở PR.
+- [x] Người dùng duyệt trước khi mở PR. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 ## Đối chiếu Success Criteria của spec
 

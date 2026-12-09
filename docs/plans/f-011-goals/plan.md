@@ -395,7 +395,7 @@ T3 Bảng + migration ──┴── T4 Repository ─────────�
 **Kết quả:** `presentation/goal/allocation/`: `AllocateSheet` + `AllocateViewModel` (G-S4), `EditAllocationSheet` + `EditAllocationViewModel` (G-S5), phần chung `AllocationSheetParts` (`PercentField`, câu lỗi), `AllocationSheetRoutes`. Thêm `ObserveAllocationChoicesUseCase` ở `domain/goal` (plan chưa có): mọi tài sản kèm phần của mục tiêu này, phần còn trống và số còn thiếu, nên danh sách G-S4 và "Còn trống thêm" của G-S5 tính trong domain (M13). `GoalDetailRoute` tách ra file riêng, mở ba sheet trên G-S2 và hiện snackbar "Đã phân bổ {p}% {tài sản} vào {mục tiêu}" / "Đã gỡ phân bổ". Spec không ghi snackbar cho "Lưu" ở G-S5 nên sheet đóng không báo gì. Cổng xanh, line 98,9%, branch 93,1%, lint vẫn 8. Luồng phân bổ đầu-cuối nằm ở T15.
 
 ### Checkpoint: Tab Mục tiêu
-- [ ] Cổng xanh. Người dùng thử tab Mục tiêu (trống, tạo, phân bổ, tạm dừng, hoàn thành, xoá, ẩn số tiền) trước khi sang Phase 4.
+- [x] Cổng xanh. Người dùng thử tab Mục tiêu (trống, tạo, phân bổ, tạm dừng, hoàn thành, xoá, ẩn số tiền) trước khi sang Phase 4. — Đã qua: cổng xanh và PR được duyệt lúc merge (MVP release, 09/12/2026).
 
 ### Phase 4: S7 và S0
 

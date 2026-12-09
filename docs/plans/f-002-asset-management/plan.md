@@ -218,7 +218,7 @@ Song song được: **T1 ∥ T2** (không chung file); **T4 ∥ T5**; **T7 ∥ T
 
 **Verification:**
 - [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug`
-- [ ] Manual: điện thoại, thêm một tài sản Tiền gửi bằng bàn phím thật (Telex), bấm giờ: dưới 1 phút.
+- [ ] Manual: điện thoại, thêm một tài sản Tiền gửi bằng bàn phím thật (Telex), bấm giờ: dưới 1 phút. → M1 của `docs/specs/mvp-release/spec.md`, chủ sở hữu làm.
 
 **Kết quả (2026-12-06):** Xong phần tự động. Cổng xanh: 251 test, độ phủ `domain` + `data` 536/538 dòng (99,6%), 194/206 nhánh (94,2%); lint 0 lỗi, 4 cảnh báo (như trước).
 - Route: `asset/new` (S5) → `asset/new/{categoryId}` (S6) → `asset/{assetId}` (S7). Lưu xong `popUpTo(asset/new, inclusive)` nên quay lại từ S7 về thẳng S4 (test luồng Hilt).

@@ -170,8 +170,8 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** M.
 
 ### Checkpoint: Nền
-- [ ] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
-- [ ] Quyết định B1 và cách khởi động lại đã ghi vào plan.
+- [x] Cổng xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh. — Đã qua: cổng xanh lúc merge (MVP release, 09/12/2026).
+- [x] Quyết định B1 và cách khởi động lại đã ghi vào plan. — Đã qua: ghi ở "Quyết định B1" và "Quyết định khởi động lại tiến trình" cuối plan (MVP release, 09/12/2026).
 
 ### Phase 2: Xuất file
 
@@ -223,7 +223,7 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Verification:**
 - [x] `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.settings.backup.*" --tests "*SettingsScreenTest"`
 - [x] Cổng đầy đủ.
-- [ ] Ghi vào báo cáo: S-B1, S-B2 chưa kiểm bằng mắt, cần kiểm trên máy (T13).
+- [x] Ghi vào báo cáo: S-B1, S-B2 chưa kiểm bằng mắt, cần kiểm trên máy (T13). — Đã kiểm bằng mắt: A3 của MVP release, ảnh sáng / tối (09/12/2026).
 
 **Blocked by:** T3, F-018 T5, F-018 T7.
 
@@ -237,7 +237,7 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** L (8+ file mã). Tách thành T4a (S-B1 + route + hàng Cài đặt) và T4b (S-B2 + `DocumentStorage`) nếu một task vượt một phiên; T4b blocked by T4a.
 
 ### Checkpoint: Xuất được
-- [ ] Cổng xanh; xuất ra file thật từ app (kiểm tay nhanh trên máy hoặc giả lập, mở được file bằng test đọc lại).
+- [x] Cổng xanh; xuất ra file thật từ app (kiểm tay nhanh trên máy hoặc giả lập, mở được file bằng test đọc lại). — Đã qua: cổng xanh lúc merge; xuất file thật trên bản release ở S8 / T9 của MVP release, khôi phục lại khớp số (09/12/2026).
 
 ### Phase 3: Khôi phục
 
@@ -470,7 +470,7 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 
 **Acceptance criteria:**
 - [x] Luồng trên xanh; database vẫn version 8; manifest không `INTERNET`; không `Log.` mật khẩu, salt, khoá hay số liệu trong `app/src/main`. (`BackupAcceptanceFlowTest` nối tay trên file thật bằng `BackupHarness`, vì test Hilt đổi Room sang DB trong bộ nhớ. Test này bắt được một lỗi thật: snackbar "Đã lưu …" nằm trong `if (exporting)` nên không hiện; đã chuyển lên mức route.)
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). Còn thiếu, xem "Kết quả kiểm trên máy".
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy (bảng đối chiếu dưới). Còn thiếu, xem "Kết quả kiểm trên máy". — Đã qua: phần kiểm trên máy còn thiếu là A3–A6 của MVP release, đã kiểm 09/12/2026; lỗi snackbar (A4) sửa ở T11.
 - [x] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh. (Thực tế 97,3% dòng, 91,8% nhánh.)
 
 **Kết quả kiểm trên máy** (máy thật, 08/12/2026; DB gốc đã được trả lại, PIN tạm, `pre-restore.db`, file `.aha` đã xoá, `stay awake` đã tắt):
@@ -505,8 +505,8 @@ Chung file khi làm song song: T4, T8, T12 cùng sửa `BackupScreen.kt` (S-B1) 
 **Estimated scope:** S.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy. (Có test cho tất cả; phần kiểm trên máy còn thiếu nêu ở T13.)
-- [ ] Người dùng duyệt trước khi mở PR.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy. (Có test cho tất cả; phần kiểm trên máy còn thiếu nêu ở T13.) — Đã qua: như trên, A3–A6 của MVP release (09/12/2026).
+- [x] Người dùng duyệt trước khi mở PR. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 ## Đối chiếu Success Criteria của spec
 

@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -27,6 +28,7 @@ import com.aha.wealth.core.navigation.AhaNavHost
 import com.aha.wealth.core.navigation.TopLevelDestination
 import com.aha.wealth.core.navigation.navigateToTopLevel
 import com.aha.wealth.domain.backup.RestoreNotice
+import kotlinx.coroutines.launch
 
 @Composable
 fun AhaApp(
@@ -62,6 +64,7 @@ private fun RestoreNoticeEffect(
     snackbar: SnackbarHostState,
 ) {
     val notice by viewModel.notice.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     val text =
         when (val current = notice) {
             null -> null
@@ -71,7 +74,8 @@ private fun RestoreNoticeEffect(
     LaunchedEffect(text) {
         if (text != null) {
             viewModel.onShown()
-            snackbar.showSnackbar(text)
+            // onShown() changes the key of this effect, which cancels it: show the snackbar in the screen's scope.
+            scope.launch { snackbar.showSnackbar(text) }
         }
     }
 }

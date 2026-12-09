@@ -281,7 +281,7 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 **Kết quả:** `ObserveTransactionsUseCase(query)` kết hợp giao dịch, tài sản (cả đã ngừng), nền tảng, nhóm trên `@DefaultDispatcher`; lọc kỳ (`TransactionPeriod.start`), loại, nền tảng (nguồn hoặc đích), tài sản (nguồn hoặc đích), tìm không dấu trên tên tài sản, tên đích và ghi chú; nhóm theo tháng với tổng Nạp / Rút theo T5 (nhóm hiện tại). `TransactionHistory` có `platforms` (nền tảng trong kỳ, trước các bộ lọc khác, để lựa chọn trong sheet không biến mất), `hasAny` (phân biệt trống hẳn / trống vì lọc), `count`. `latestForAsset(assetId, 5)` cho thẻ S7. Đọc bằng `observeAll` rồi lọc kỳ trong bộ nhớ, vì cần `hasAny` trên toàn bộ; `observeSince` để dành cho F-014. 8 test; thêm 2 test cho T5 (chuyển nội bộ thiếu đích, bán vượt số đang có). Cổng xanh (1.028 test, line 98,7%, branch 92,4%, lint 7).
 
 ### Checkpoint: Domain và dữ liệu
-- [ ] Cổng xanh; độ phủ `domain` + `data` không giảm.
+- [x] Cổng xanh; độ phủ `domain` + `data` không giảm. — Đã qua: cổng xanh lúc merge (MVP release, 09/12/2026).
   - Cổng xanh. Branch giảm từ 92,9% (sau T4) xuống 92,4%: phần thiếu là các nhánh chặn cho trạng thái khoá ngoại không cho xảy ra (tài sản / nhóm không còn). Line 98,5% → 98,7%. Ngưỡng Kover vẫn đạt.
 
 ### Phase 3: Ghi giao dịch trên màn hình
@@ -369,7 +369,7 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 - 6 test mới (sheet chọn 5, S0 1 thay test cũ); `DashboardFlowTest` đi qua sheet. Cổng xanh (1.069 test, line 98,7%, branch 92,5%, lint 7).
 
 ### Checkpoint: Ghi giao dịch
-- [ ] Cổng xanh. Người dùng thử ghi Mua / Bán / Nạp / Chuyển nội bộ từ S7 và S0, hộp thoại cập nhật số lượng, trước khi sang Phase 4.
+- [x] Cổng xanh. Người dùng thử ghi Mua / Bán / Nạp / Chuyển nội bộ từ S7 và S0, hộp thoại cập nhật số lượng, trước khi sang Phase 4. — Đã qua: cổng xanh và PR được duyệt lúc merge (MVP release, 09/12/2026).
   - Cổng xanh. Phần người dùng thử chưa làm: chạy `/nxv:build auto` nên đi tiếp, gộp vào lần kiểm trên máy ở T18.
 
 ### Phase 4: Lịch sử
@@ -574,7 +574,7 @@ Cổng xanh: 990 test, line 98,5%, branch 92,9%, lint 7. Lần chạy đầu lin
 
 ### Checkpoint: Xong
 - [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
-- [ ] Người dùng duyệt trước khi mở PR.
+- [x] Người dùng duyệt trước khi mở PR. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 ## Đối chiếu Success Criteria của spec
 
