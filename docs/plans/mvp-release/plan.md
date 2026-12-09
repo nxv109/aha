@@ -102,8 +102,8 @@ Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ s�
 **Description:** `versionName = "1.0.0"`; `versionCode` giữ 1. Cập nhật `DashboardFlowTest.kt:392`, chỗ duy nhất đọc phiên bản thật.
 
 **Acceptance criteria:**
-- [ ] `DashboardFlowTest` chờ "1.0.0" và xanh. Thấy test đỏ khi `versionName` còn "0.1.0".
-- [ ] `aapt2 dump badging` bản debug: `versionCode='1' versionName='1.0.0'`.
+- [x] `DashboardFlowTest` chờ "1.0.0" và xanh. Thấy test đỏ khi `versionName` còn "0.1.0".
+- [x] `aapt2 dump badging` bản debug: `versionCode='1' versionName='1.0.0'`.
 
 **Verification:** cổng đầy đủ.
 

@@ -389,7 +389,7 @@ class DashboardFlowTest {
         composeRule.onNodeWithContentDescription("Cài đặt").performClick()
 
         waitFor(hasText("Cấu trúc dữ liệu"))
-        composeRule.onNode(hasText("Phiên bản") and hasText("0.1.0")).assertExists()
+        composeRule.onNode(hasText("Phiên bản") and hasText("1.0.0")).assertExists()
         composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v8")).assertExists()
         composeRule.onNode(hasText("Tổng quan") and tabRole).assertDoesNotExist()
         composeRule.onNode(hasText("Ngưỡng số liệu cũ") and hasClickAction()).performClick()
