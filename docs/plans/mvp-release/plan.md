@@ -192,8 +192,10 @@ Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ s�
 7. gắn tag.
 
 **Acceptance criteria:**
-- [ ] Đủ 7 mục trên. Mọi lệnh trong file đã chạy được ở T4, hoặc ở T9 cho bước cài.
-- [ ] Không có đường dẫn hay mật khẩu thật của máy dev.
+- [ ] Đủ 7 mục trên. Mọi lệnh trong file đã chạy được ở T4, hoặc ở T9 cho bước cài. (Bước cài và chuyển dữ liệu chạy ở T9; tích sau T9.)
+- [x] Không có đường dẫn hay mật khẩu thật của máy dev.
+
+- Ghi chú (2026-12-09): tên màn và câu chữ trong file đối chiếu với `strings.xml` ("Sao lưu và khôi phục", "Xuất file sao lưu", "Khôi phục từ file", "Ghi đè toàn bộ dữ liệu?", "Mở bằng vân tay", "Sao lưu tự động"). `retrace` có ở `cmdline-tools/latest/bin/`.
 
 **Verification:** đọc đối chiếu với Success Criteria của spec; lệnh khớp T4.
 
