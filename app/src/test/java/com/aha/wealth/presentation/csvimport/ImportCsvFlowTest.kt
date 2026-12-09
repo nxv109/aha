@@ -30,7 +30,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 
-/** F-016 on the real app: the three ways into I-S1, and an import of the template back to S4 with its snackbar. */
+/**
+ * F-016 on the real app: the three ways into I-S1, and an import of the template on an empty app back to S4 with its
+ * snackbar, then S0's total.
+ */
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
 @Config(application = HiltTestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
@@ -111,7 +114,7 @@ class ImportCsvFlowTest {
         tab("Tài sản").assertIsDisplayed()
 
         tab("Tổng quan").performClick()
-        waitFor(hasContentDescription("Cài đặt"))
+        waitFor(hasText("300.000.000\u00A0₫", substring = true))
         tab("Tài sản").performClick()
         waitFor("Sổ tiết kiệm 12 tháng")
         composeRule.onNodeWithText("Đã nhập 3 tài sản").assertDoesNotExist()

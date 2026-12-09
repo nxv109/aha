@@ -399,7 +399,12 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 
 **Acceptance criteria:**
 - [ ] Mọi Success Criteria của spec có test hoặc đã kiểm trên máy (bảng dưới), trừ việc mở bằng Excel thật (để anh kiểm).
-- [ ] Database vẫn version 8; manifest không thêm quyền; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+- [x] Database vẫn version 8; manifest không thêm quyền; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
+
+- Ghi chú (2026-12-09):
+  - Test luồng `ImportCsvFlowTest` (làm ở T8, mở rộng ở T11): app trống → "Nhập từ file CSV" → "Tải file mẫu" (trả URI file qua `receiveResult` của Robolectric) → chọn chính file đó → "3 dòng · 0 dòng lỗi · 3 nền tảng mới" → "Nhập 3 tài sản" → S4 có "Đã nhập 3 tài sản" → S0 tổng 300.000.000 ₫.
+  - Database version 8, `AndroidManifest.xml` không đổi so với `upstream/main`; độ phủ `domain` + `data` 97,7% dòng, 91,0% nhánh.
+  - **Chưa kiểm trên máy:** lúc chạy không có thiết bị nào cắm (`adb devices` rỗng). Còn lại: tải / nhập file mẫu, file lỗi, file dấu `,`, nhập lại lần hai, 501 dòng, xuất, ẩn số tiền, sáng và tối; mở file bằng Excel thật (anh kiểm).
 
 **Verification:** cổng đầy đủ + kiểm trên máy.
 
