@@ -360,9 +360,17 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 - `SettingsScreen` thêm dòng "Xuất dữ liệu ra CSV".
 
 **Acceptance criteria:**
-- [ ] Robolectric: thư mục giả ghi được hai file rồi hỏng ở file thứ ba → hai file đầu bị xoá, kết quả là lỗi.
-- [ ] Hộp thoại có câu "File CSV không mã hoá: ai có file đều đọc được số liệu."; "Huỷ" không mở trình chọn; "Chọn thư mục" mở trình chọn với `ExternalFlowGuard` đang bật.
-- [ ] Đang ẩn số tiền → file xuất vẫn có số thật.
+- [x] Robolectric: thư mục giả ghi được hai file rồi hỏng ở file thứ ba → hai file đầu bị xoá, kết quả là lỗi.
+- [x] Hộp thoại có câu "File CSV không mã hoá: ai có file đều đọc được số liệu."; "Huỷ" không mở trình chọn; "Chọn thư mục" mở trình chọn với `ExternalFlowGuard` đang bật.
+- [x] Đang ẩn số tiền → file xuất vẫn có số thật.
+
+- Ghi chú:
+  - Lớp ghi đặt tên `data/csv/DocumentCsvFolder.kt` (tránh trùng tên lớp `data/backup/DocumentFolder`); MIME `text/csv`; không giữ quyền thư mục.
+  - ViewModel và hộp thoại ở `presentation/settings/csvexport/`; `SettingsRoute` giữ snackbar chung cho S-S1 và E-S1, dòng "Xuất dữ liệu ra CSV" gọi thẳng `ExportCsvViewModel.start`.
+  - Tiến trình "Đang xuất…" là hộp thoại không đóng được bằng nút back hay chạm ngoài.
+  - `FolderProvider` (test sao lưu) thêm `failOn` để hỏng đúng ở một tên file.
+  - Test luồng Hilt `ExportCsvFlowTest`: bật "Ẩn số tiền" → xuất → "Đã xuất 2 file CSV", file tài sản có `200000000`.
+  - `SettingsScreenTest`: thứ tự dòng đo bằng `positionInRoot` (không bị khung cuộn cắt) vì nhóm "Dữ liệu" thêm hai dòng đẩy "Cấu trúc dữ liệu" xuống dưới màn hình.
 
 **Verification:** test `DocumentFolder`, ViewModel, hộp thoại + cổng.
 

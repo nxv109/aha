@@ -792,4 +792,13 @@
     <string name="import_done">Đã nhập %1$d tài sản</string>
     <string name="import_from_csv_file">Nhập từ file CSV</string>
     <string name="settings_import_csv">Nhập tài sản từ CSV</string>
+    <!-- F-020 E-S1 -->
+    <string name="settings_export_csv">Xuất dữ liệu ra CSV</string>
+    <string name="export_csv_title">Xuất dữ liệu ra CSV?</string>
+    <string name="export_csv_body_two">Aha ghi 2 file (tài sản, mốc định giá) vào thư mục bạn chọn. File CSV không mã hoá: ai có file đều đọc được số liệu.</string>
+    <string name="export_csv_body_three">Aha ghi 3 file (tài sản, mốc định giá, giao dịch) vào thư mục bạn chọn. File CSV không mã hoá: ai có file đều đọc được số liệu.</string>
+    <string name="export_csv_choose_folder">Chọn thư mục</string>
+    <string name="export_csv_progress">Đang xuất…</string>
+    <string name="export_csv_done">Đã xuất %1$d file CSV</string>
+    <string name="export_csv_failed">Không ghi được file. Thử chọn thư mục khác.</string>
 </resources>

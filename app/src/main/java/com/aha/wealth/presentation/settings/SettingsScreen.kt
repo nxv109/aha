@@ -57,6 +57,8 @@ import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.lock.findActivity
 import com.aha.wealth.presentation.platform.list.GroupedRow
 import com.aha.wealth.presentation.settings.backup.periodLabel
+import com.aha.wealth.presentation.settings.csvexport.ExportCsvFlow
+import com.aha.wealth.presentation.settings.csvexport.ExportCsvViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -72,7 +74,9 @@ fun SettingsRoute(
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
+    exportViewModel: ExportCsvViewModel = hiltViewModel(),
 ) {
+    val snackbar = remember { SnackbarHostState() }
     val security by viewModel.security.collectAsStateWithLifecycle()
     val lastBackupDate by viewModel.lastBackupDate.collectAsStateWithLifecycle()
     val autoBackupPeriod by viewModel.autoBackupPeriod.collectAsStateWithLifecycle()
@@ -110,6 +114,7 @@ fun SettingsRoute(
         autoBackupPeriod = autoBackupPeriod,
         onOpenAutoBackup = onOpenAutoBackup,
         onOpenImportCsv = onOpenImportCsv,
+        onExportCsv = exportViewModel::start,
         reminder = reminder,
         onReminderDaysChange = viewModel::setReminderDays,
         onOpenNotificationSettings = {
@@ -124,7 +129,9 @@ fun SettingsRoute(
             if (on) activity?.let(viewModel::turnFingerprintOn) else viewModel.turnFingerprintOff()
         },
         onAutoLockChange = viewModel::setAutoLock,
+        snackbar = snackbar,
     )
+    ExportCsvFlow(exportViewModel, snackbar)
     notificationPrompt?.let { days ->
         NotificationPermissionPrompt(
             days = days,
@@ -137,8 +144,8 @@ fun SettingsRoute(
 
 /**
  * S-S1 of F-019: only the rows of features already built. The data group follows the spec's order: backup, automatic
- * backup (F-017), then stale thresholds (F-008) and asset groups (F-004). The "Ẩn số tiền" switch shows the one hide
- * setting the app provides (F-009 H1).
+ * backup (F-017), the CSV import and export (F-016, F-020), then stale thresholds (F-008) and asset groups (F-004).
+ * The "Ẩn số tiền" switch shows the one hide setting the app provides (F-009 H1).
  */
 @Composable
 fun SettingsScreen(
@@ -153,6 +160,7 @@ fun SettingsScreen(
     autoBackupPeriod: AutoBackupPeriod,
     onOpenAutoBackup: () -> Unit,
     onOpenImportCsv: () -> Unit,
+    onExportCsv: () -> Unit,
     reminder: ReminderRow,
     onReminderDaysChange: (Int) -> Unit,
     onOpenNotificationSettings: () -> Unit,
@@ -163,10 +171,10 @@ fun SettingsScreen(
     onFingerprintChange: (Boolean) -> Unit,
     onAutoLockChange: (AutoLock) -> Unit,
     modifier: Modifier = Modifier,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var autoLockDialog by rememberSaveable { mutableStateOf(false) }
     var reminderDialog by rememberSaveable { mutableStateOf(false) }
-    val snackbar = remember { SnackbarHostState() }
     val pinChangedText = stringResource(R.string.lock_pin_changed)
     val scope = rememberCoroutineScope()
     LaunchedEffect(pinChanged) {
@@ -210,19 +218,20 @@ fun SettingsScreen(
             SecuritySection(security, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
             ReminderSection(reminder) { reminderDialog = true }
             Section(stringResource(R.string.settings_section_data)) {
-                GroupedRow(0, 5) {
+                GroupedRow(0, 6) {
                     NavRow(
                         label = stringResource(R.string.backup_title),
                         onClick = onOpenBackup,
                         supporting = backupSupporting(lastBackupDate),
                     )
                 }
-                GroupedRow(1, 5) {
+                GroupedRow(1, 6) {
                     ValueRow(stringResource(R.string.auto_row), periodLabel(autoBackupPeriod), onOpenAutoBackup)
                 }
-                GroupedRow(2, 5) { NavRow(stringResource(R.string.settings_import_csv), onOpenImportCsv) }
-                GroupedRow(3, 5) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
-                GroupedRow(4, 5) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
+                GroupedRow(2, 6) { NavRow(stringResource(R.string.settings_import_csv), onOpenImportCsv) }
+                GroupedRow(3, 6) { NavRow(stringResource(R.string.settings_export_csv), onExportCsv) }
+                GroupedRow(4, 6) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
+                GroupedRow(5, 6) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
             }
             Section(stringResource(R.string.settings_section_about)) {
                 GroupedRow(0, 2) { InfoRow(stringResource(R.string.settings_version), versionName) }

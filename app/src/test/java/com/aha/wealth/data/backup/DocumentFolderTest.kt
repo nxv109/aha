@@ -64,7 +64,7 @@ class FolderProvider : DocumentsProvider() {
         mimeType: String,
         displayName: String,
     ): String {
-        if (failCreate) throw FileNotFoundException("no space")
+        if (failCreate || displayName == failOn) throw FileNotFoundException("no space")
         File(directory, displayName).createNewFile()
         return displayName
     }
@@ -107,6 +107,9 @@ class FolderProvider : DocumentsProvider() {
             )
         lateinit var directory: File
         var failCreate = false
+
+        /** The one file name that cannot be created, for a write that breaks halfway (C9 of F-016). */
+        var failOn: String? = null
         var failListing = false
     }
 }
