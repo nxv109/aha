@@ -88,8 +88,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 - `CsvReadResult` và `CsvRow(lineNumber, cells)` đặt ở `domain/csvimport/CsvTable.kt` để domain dùng.
 
 **Acceptance criteria:**
-- [ ] BOM có / không, `;` và `,`, ô có ngoặc kép, `""`, xuống dòng trong ô, dòng trống, CRLF → đúng ô và đúng số dòng; byte sai UTF-8 → `NotUtf8`.
-- [ ] `CsvWriter` rồi `CsvReader` đọc lại ra đúng các ô (kể cả ô có `;`, `"` và xuống dòng); file bắt đầu bằng BOM, dòng kết thúc CRLF.
+- [x] BOM có / không, `;` và `,`, ô có ngoặc kép, `""`, xuống dòng trong ô, dòng trống, CRLF → đúng ô và đúng số dòng; byte sai UTF-8 → `NotUtf8`.
+- [x] `CsvWriter` rồi `CsvReader` đọc lại ra đúng các ô (kể cả ô có `;`, `"` và xuống dòng); file bắt đầu bằng BOM, dòng kết thúc CRLF.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.data.csv.*"` + cổng.
 
