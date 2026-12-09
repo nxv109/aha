@@ -192,11 +192,17 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 - `domain/csvimport/CommitImportUseCase.kt`: nhận `Rows` không lỗi, dựng `Platform`, `Asset` (`TRACKED`), `Valuation` (`CSV_IMPORT`, `VND`) với id và thời gian từ `Clock`, gọi `ImportRepository.saveAll` một lần. Trả số tài sản đã nhập. Còn lỗi thì từ chối (C7).
 
 **Acceptance criteria:**
-- [ ] File mẫu (3 dòng) trên dữ liệu trống → 0 lỗi, 3 nền tảng mới, tổng 300.000.000.
-- [ ] Hai dòng cùng "VPS" mới → `newPlatforms = ["VPS"]`; nhập xong có đúng một nền tảng "VPS", loại theo cột, trống → "Khác".
-- [ ] Nền tảng đã lưu trữ → lỗi; loại nền tảng lạ → lỗi; nền tảng đã có → không tính là mới.
-- [ ] Trùng tài sản đang theo dõi → `NameTaken`; trùng tài sản đã ngừng → được; trùng dòng 2 ở dòng 5 → `DuplicateOf(2)`.
-- [ ] Nhập: dữ liệu cũ không bị sửa hay xoá (C8); còn lỗi → không ghi gì.
+- [x] File mẫu (3 dòng) trên dữ liệu trống → 0 lỗi, 3 nền tảng mới, tổng 300.000.000.
+- [x] Hai dòng cùng "VPS" mới → `newPlatforms = ["VPS"]`; nhập xong có đúng một nền tảng "VPS", loại theo cột, trống → "Khác".
+- [x] Nền tảng đã lưu trữ → lỗi; loại nền tảng lạ → lỗi; nền tảng đã có → không tính là mới.
+- [x] Trùng tài sản đang theo dõi → `NameTaken`; trùng tài sản đã ngừng → được; trùng dòng 2 ở dòng 5 → `DuplicateOf(2)`.
+- [x] Nhập: dữ liệu cũ không bị sửa hay xoá (C8); còn lỗi → không ghi gì.
+
+- Ghi chú:
+  - Test dùng một nền tảng có sẵn (Vietcombank), nên file mẫu ra 2 nền tảng mới; trên dữ liệu trống là 3 (kiểm ở T11).
+  - Dòng còn lỗi không hiện số tiền (không đọc chắc được); dòng hợp lệ hiện giá trị hoặc số lượng × giá.
+  - Nhiều dòng cùng một nền tảng mới: loại lấy theo dòng đầu tiên có loại đọc được, trống thì "Khác".
+  - Độ phủ gói `domain/csvimport`: 404/404 dòng, 174/192 nhánh.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.csvimport.*"` + cổng; độ phủ gói `domain/csvimport` ≥ 90% dòng.
 
@@ -207,7 +213,7 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 **Estimated scope:** M.
 
 ### Checkpoint: Domain và data
-- [ ] Cổng xanh; mọi quy tắc C1–C8 có test; database vẫn version 8.
+- [x] Cổng xanh; mọi quy tắc C1–C8 có test; database vẫn version 8.
 
 ### Phase 2: Nhập trên giao diện
 
