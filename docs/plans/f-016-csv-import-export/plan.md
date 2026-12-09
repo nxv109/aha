@@ -229,8 +229,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 - Bind Hilt.
 
 **Acceptance criteria:**
-- [ ] Robolectric: ghi mẫu vào một URI `file://` rồi đọc lại bằng `read` → bảng 12 cột, 4 dòng; đưa qua `PreviewImportUseCase` → 3 dòng hợp lệ.
-- [ ] URI không mở được → `Unreadable` (không ném lỗi ra ngoài); không log nội dung file (C11).
+- [x] Robolectric: ghi mẫu vào một URI `file://` rồi đọc lại bằng `read` → bảng 12 cột, 4 dòng; đưa qua `PreviewImportUseCase` → 3 dòng hợp lệ.
+- [x] URI không mở được → `Unreadable` (không ném lỗi ra ngoài); không log nội dung file (C11).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*SafCsvDocumentsTest"` + cổng.
 
