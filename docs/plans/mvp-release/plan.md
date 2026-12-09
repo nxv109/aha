@@ -284,8 +284,16 @@ Tôi không xem, không in và không ghi lại mật khẩu.
 - Kiểm xong, trả các cài đặt máy về như đã ghi ở T7.
 
 **Acceptance criteria:**
-- [ ] A1–A5 có kết quả và ảnh, ghi vào ghi chú của task.
-- [ ] Lỗi tìm ra: báo và hỏi, không tự sửa trong task này.
+- [x] A1–A5 có kết quả và ảnh, ghi vào ghi chú của task.
+- [x] Lỗi tìm ra: báo và hỏi, không tự sửa trong task này.
+
+**Ghi chú kết quả (09/12/2026, máy Z2461, bản debug `com.aha.wealth.debug`):** ảnh chụp để ngoài repo, trong thư mục tạm của phiên.
+- A1 **đạt.** Cài bản debug 0.1.0 (build ở commit 40127a3: đã có hậu tố `.debug`, chưa đổi phiên bản), đặt PIN, khôi phục file `.aha` của T7 → 6 tài sản, 419.750.000 ₫. `adb install -r` bản 1.0.0 đè lên → PIN và dữ liệu giữ nguyên. Đi lại: F-002 tạo "Xe may" 20.000.000 ₫; F-006 thêm mốc 01/12 (giá trị hiện tại vẫn theo mốc 09/12), mở mốc → "Xoá mốc" → hỏi "Xoá mốc ngày 01/12/2026?" → xoá đúng; F-005 sửa một khoản, "Các khoản còn lại không đổi", "Lưu (7)" → "1 đã sửa · 6 không đổi", 439.750.000 → 441.750.000 ₫.
+- A2 **đạt.** Bật ẩn số, `am force-stop`, mở lại, nhập PIN rồi chụp liên tục mỗi 0,33 giây: khung đang tải không có số, các khung sau trùng byte với ảnh đang ẩn. Code: `AmountVisibilityViewModel` và `LocalAmountVisibility` mặc định HIDDEN cho tới khi đọc xong cài đặt (H2). Nút mắt: hiện số là mắt mở ("Ẩn số tiền"), ẩn số là mắt gạch ("Hiện số tiền"), dùng màu theme ở cả sáng và tối.
+- A3 **có ảnh:** S-B1 sáng / tối; S-B2 sáng / tối; S-B3 ô mật khẩu sáng / tối, "Mật khẩu không đúng." (sáng), "Ghi đè toàn bộ dữ liệu?" sáng / tối (đủ số tài sản, nền tảng, mốc của file và của dữ liệu hiện tại, "Ghi đè" màu `error`); hộp thoại "Không thể khôi phục" sáng / tối. Bằng mắt không thấy chữ bị cắt hay màu sai; anh vẫn nên xem lại trên máy.
+- A4 **không đạt — lỗi.** Sau "Ghi đè", app khởi động lại, mở khoá xong không thấy snackbar "Đã khôi phục từ …": tái hiện 2 lần, lần hai chụp 10 khung trong 3,4 giây sau khi mở khoá, không khung nào có snackbar. Nguyên nhân nhiều khả năng ở `RestoreNoticeEffect` (`presentation/AhaApp.kt`): `viewModel.onShown()` đặt notice = null trước `snackbar.showSnackbar(text)`, khoá `text` của `LaunchedEffect` đổi thành null nên coroutine đang hiện snackbar bị huỷ. Snackbar "Đã quay lại dữ liệu trước lần khôi phục" dùng chung đoạn này nên cũng bị. Chưa sửa: chờ anh quyết, sửa là một task riêng.
+- A5 **đạt.** File `.aha` cắt còn 70 KB: đọc được header, nhập mật khẩu → "File bị hỏng hoặc không đầy đủ" / "Kiểm tra toàn vẹn thất bại. …" / "Dữ liệu hiện tại không bị thay đổi.". File `.xlsx` → "Không phải file sao lưu của Aha" / "Chỉ nhận file .aha do Aha xuất ra.". Nút "Chọn file khác" mở lại trình chọn.
+- Cài đặt máy đã trả về như ghi ở T7 (xoay tự động bật, `user_rotation` 0, stay awake 0, chế độ tối tắt). Bản debug vẫn cài trên máy, chỉ chứa dữ liệu thử.
 
 **Verification:** kiểm trên máy thật, bản debug.
 
