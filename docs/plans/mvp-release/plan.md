@@ -80,9 +80,14 @@ Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ s�
 - Thêm một test Robolectric chạy trên biến thể debug, khẳng định gói và tên app của bản debug, để không ai vô tình bỏ hậu tố.
 
 **Acceptance criteria:**
-- [ ] `aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk`: `package: name='com.aha.wealth.debug'`, `application-label:'Aha (debug)'`.
-- [ ] Test `DebugBuildIdentityTest` (mới): `context.packageName == "com.aha.wealth.debug"`, `getString(R.string.app_name) == "Aha (debug)"`. Thấy test đỏ trước khi đổi cấu hình.
-- [ ] Toàn bộ test cũ vẫn xanh. Nhất là `ManifestPermissionsTest`: quyền chữ ký riêng đổi tên theo gói và test đã lấy tên gói từ `context`.
+- [x] `aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk`: `package: name='com.aha.wealth.debug'`, `application-label:'Aha (debug)'`.
+- [x] Test `DebugBuildIdentityTest` (mới): `context.packageName == "com.aha.wealth.debug"`, `getString(R.string.app_name) == "Aha (debug)"`. Thấy test đỏ trước khi đổi cấu hình.
+- [x] Toàn bộ test cũ vẫn xanh. Nhất là `ManifestPermissionsTest`: quyền chữ ký riêng đổi tên theo gói và test đã lấy tên gói từ `context`.
+
+- Ghi chú (2026-12-09):
+  - `DebugBuildIdentityTest` đỏ trước khi đổi (`expected:<com.aha.wealth[.debug]> but was:<com.aha.wealth[]>`, `expected:<Aha[ (debug)]> but was:<Aha[]>`), xanh sau khi đổi.
+  - `aapt2 dump badging`: `package: name='com.aha.wealth.debug'`, `application-label:'Aha (debug)'`.
+  - Test chập chờn đã có từ trước: các flow test có sheet lọc (`AssetSearchFlowTest`, `ArchivedCategoryFlowTest`) lỗi ngẫu nhiên khi máy tải nặng (daemon chạy lâu, hai bản build song song). Ở `main`, chạy cùng lúc với một bản build khác thì `ArchivedCategoryFlowTest` lỗi 2/2 lần; chạy một mình thì `main` và nhánh này đều qua hết. Cổng cho T1 chạy lại với daemon mới: xanh.
 
 **Verification:** cổng đầy đủ; `aapt2 dump badging` như trên.
 

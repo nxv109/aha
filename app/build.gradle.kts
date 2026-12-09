@@ -24,6 +24,10 @@ android {
     }
 
     buildTypes {
+        // Installs next to the real app, so testing on the owner's phone never touches the real data (MVP release R3).
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = false
         }
