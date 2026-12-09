@@ -361,7 +361,7 @@ Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
 ### Checkpoint: Kiểm trên máy
 - [x] S1–S10, C1–C5, A1–A6 đạt hoặc có lỗi đã báo. (Lỗi A4 đã sửa ở T11.)
 - [x] Máy trả về đúng cài đặt cũ.
-- [ ] Người dùng xem kết quả trước khi mở PR.
+- [x] Người dùng xem kết quả trước khi mở PR. (09/12/2026)
 
 ### Phase 3: Hoàn tất
 
@@ -393,7 +393,7 @@ Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
 
 ### Checkpoint: Xong
 - [ ] Mọi Success Criteria của spec đạt, trừ M1–M5 để anh làm.
-- [ ] Người dùng duyệt trước khi mở PR.
+- [x] Người dùng duyệt trước khi mở PR. (09/12/2026)
 
 ## Risks and Mitigations
 
