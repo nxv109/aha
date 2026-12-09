@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
@@ -60,6 +61,8 @@ class SettingsScreenTest {
                         lastBackupDate = lastBackupDate,
                         autoBackupPeriod = autoBackupPeriod,
                         onOpenAutoBackup = { calls += "auto-backup" },
+                        onOpenImportCsv = { calls += "import-csv" },
+                        onExportCsv = { calls += "export-csv" },
                         reminder = reminder,
                         onReminderDaysChange = { calls += "reminder:$it" },
                         onOpenNotificationSettings = { calls += "notification-settings" },
@@ -79,7 +82,8 @@ class SettingsScreenTest {
         composeRule
             .onNodeWithText(text, useUnmergedTree = true)
             .fetchSemanticsNode()
-            .boundsInRoot.top
+            // Not clipped by the scrolling viewport, so rows below the fold keep their place.
+            .positionInRoot.y
 
     @Test
     fun theDisplayDataAndAboutGroupsComeInOrderWithTheirRowsAndValues() {
@@ -98,6 +102,8 @@ class SettingsScreenTest {
                 "Dữ liệu",
                 "Sao lưu và khôi phục",
                 "Sao lưu tự động",
+                "Nhập tài sản từ CSV",
+                "Xuất dữ liệu ra CSV",
                 "Ngưỡng số liệu cũ",
                 "Nhóm tài sản",
                 "Giới thiệu",
@@ -105,12 +111,13 @@ class SettingsScreenTest {
                 "Cấu trúc dữ liệu",
             )
         assertEquals(order, order.sortedBy { top(it) })
-        composeRule.onNode(hasText("Phiên bản") and hasText("0.1.0")).assertIsDisplayed()
-        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v5")).assertIsDisplayed()
+        composeRule.onNode(hasText("Phiên bản") and hasText("0.1.0")).performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasText("Cấu trúc dữ liệu") and hasText("v5")).performScrollTo().assertIsDisplayed()
         composeRule
             .onNodeWithText(
                 "Dữ liệu chỉ nằm trên máy này. Aha dùng được khi không có mạng và không gửi số liệu của bạn đi đâu.",
-            ).assertIsDisplayed()
+            ).performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -197,9 +204,11 @@ class SettingsScreenTest {
 
         composeRule.onNode(hasClickAction() and hasText("Ngưỡng số liệu cũ")).performClick()
         composeRule.onNode(hasClickAction() and hasText("Nhóm tài sản")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Nhập tài sản từ CSV")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Xuất dữ liệu ra CSV")).performClick()
         composeRule.onNodeWithContentDescription("Quay lại").performClick()
 
-        assertEquals(listOf("thresholds", "categories", "back"), calls)
+        assertEquals(listOf("thresholds", "categories", "import-csv", "export-csv", "back"), calls)
     }
 
     @Test

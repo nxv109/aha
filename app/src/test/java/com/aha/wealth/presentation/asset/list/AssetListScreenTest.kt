@@ -45,6 +45,7 @@ class AssetListScreenTest {
     val composeRule = createComposeRule()
 
     private var addClicks = 0
+    private var importClicks = 0
     private val opened = mutableListOf<String>()
 
     private fun item(
@@ -118,6 +119,7 @@ class AssetListScreenTest {
                     onCategory = {},
                     onOpenFilters = {},
                     onClearAll = {},
+                    onImportCsv = { importClicks++ },
                 )
             }
         }
@@ -164,6 +166,8 @@ class AssetListScreenTest {
             ).assertIsDisplayed()
         composeRule.onNodeWithText("Thêm tài sản đầu tiên").performClick()
         assertEquals(1, addClicks)
+        composeRule.onNodeWithText("Nhập từ file CSV").performClick()
+        assertEquals(1, importClicks)
     }
 
     @Test

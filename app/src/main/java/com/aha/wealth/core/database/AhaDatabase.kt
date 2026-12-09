@@ -7,6 +7,7 @@ import com.aha.wealth.data.asset.AssetDao
 import com.aha.wealth.data.asset.AssetEntity
 import com.aha.wealth.data.asset.CategoryDao
 import com.aha.wealth.data.asset.ValuationEntity
+import com.aha.wealth.data.csvimport.ImportDao
 import com.aha.wealth.data.goal.GoalAllocationEntity
 import com.aha.wealth.data.goal.GoalDao
 import com.aha.wealth.data.goal.GoalEntity
@@ -51,4 +52,6 @@ abstract class AhaDatabase : RoomDatabase() {
     abstract fun goalDao(): GoalDao
 
     abstract fun transactionDao(): TransactionDao
+
+    abstract fun importDao(): ImportDao
 }

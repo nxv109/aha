@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +40,7 @@ fun AssetListRoute(
     onAddAsset: () -> Unit,
     onOpenAsset: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onImportCsv: () -> Unit = {},
     viewModel: AssetListViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -52,6 +54,7 @@ fun AssetListRoute(
         onOpenFilters = { showFilters = true },
         onClearAll = viewModel::clearAll,
         modifier = modifier,
+        onImportCsv = onImportCsv,
     )
     if (showFilters) {
         AssetFilterSheet(state = state, viewModel = viewModel, onDismiss = { showFilters = false })
@@ -69,6 +72,7 @@ fun AssetListScreen(
     onOpenFilters: () -> Unit,
     onClearAll: () -> Unit,
     modifier: Modifier = Modifier,
+    onImportCsv: () -> Unit = {},
 ) {
     val result = state.result
     Box(modifier = modifier.fillMaxSize()) {
@@ -78,7 +82,7 @@ fun AssetListScreen(
             }
 
             result.overview.isEmpty -> {
-                EmptyAssets(onAddAsset)
+                EmptyAssets(onAddAsset, onImportCsv)
             }
 
             else -> {
@@ -160,7 +164,10 @@ private fun Summary(
 }
 
 @Composable
-private fun EmptyAssets(onAddAsset: () -> Unit) {
+private fun EmptyAssets(
+    onAddAsset: () -> Unit,
+    onImportCsv: () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = AhaSpace.xl),
         verticalArrangement = Arrangement.spacedBy(AhaSpace.lg, Alignment.CenterVertically),
@@ -178,6 +185,7 @@ private fun EmptyAssets(onAddAsset: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Button(onClick = onAddAsset) { Text(stringResource(R.string.asset_add_first)) }
+        OutlinedButton(onClick = onImportCsv) { Text(stringResource(R.string.import_from_csv_file)) }
     }
 }
 
