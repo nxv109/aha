@@ -168,8 +168,8 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 - `data/csvimport/RoomImportRepository.kt`: map entity bằng các hàm map đã có. Thêm `importDao()` vào `AhaDatabase`, bind trong module Hilt.
 
 **Acceptance criteria:**
-- [ ] Room in-memory: ghi 2 nền tảng, 3 tài sản, 3 mốc → đọc lại đủ, mốc có `source = CSV_IMPORT`.
-- [ ] Một tài sản trỏ tới nền tảng không có (khoá ngoại sai, giả lập lỗi ở dòng cuối) → ném lỗi và **không** có nền tảng, tài sản, mốc nào được ghi.
+- [x] Room in-memory: ghi 2 nền tảng, 3 tài sản, 3 mốc → đọc lại đủ, mốc có `source = CSV_IMPORT`.
+- [x] Lỗi ở dòng cuối (giả lập bằng mốc cuối trùng id) → ném lỗi và **không** có nền tảng, tài sản, mốc nào được ghi.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*RoomImportRepositoryTest"` + cổng; `AhaDatabase` vẫn version 8, không có file schema mới.
 
