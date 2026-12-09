@@ -9,6 +9,12 @@ plugins {
     alias(libs.plugins.kover)
 }
 
+// MVP release R1: the release key lives outside the repo; its path and passwords come from ~/.gradle/gradle.properties.
+val releaseSigning =
+    listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+        .associateWith { providers.gradleProperty("aha.release.$it").orNull }
+val releaseSigningReady = releaseSigning.values.none { it.isNullOrBlank() }
+
 android {
     namespace = "com.aha.wealth"
     compileSdk {
@@ -23,6 +29,15 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        create("release") {
+            releaseSigning["storeFile"]?.let { storeFile = file(it) }
+            storePassword = releaseSigning["storePassword"]
+            keyAlias = releaseSigning["keyAlias"]
+            keyPassword = releaseSigning["keyPassword"]
+        }
+    }
+
     buildTypes {
         // Installs next to the real app, so testing on the owner's phone never touches the real data (MVP release R3).
         debug {
@@ -33,6 +48,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseSigningReady) signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -55,6 +71,21 @@ android {
         }
     }
 }
+
+// Without the key, packaging the release stops here: never an unsigned or debug-signed release APK (MVP release R1).
+// R8, tests and lint do not package, so they still run without the key.
+val checkReleaseSigning by tasks.registering {
+    val ready = releaseSigningReady
+    doLast {
+        if (!ready) {
+            throw GradleException(
+                "Release signing is not configured: set aha.release.storeFile, aha.release.storePassword, " +
+                    "aha.release.keyAlias and aha.release.keyPassword in ~/.gradle/gradle.properties.",
+            )
+        }
+    }
+}
+tasks.named { it == "packageRelease" || it == "bundleRelease" }.configureEach { dependsOn(checkReleaseSigning) }
 
 room3 {
     schemaDirectory("$projectDir/schemas")

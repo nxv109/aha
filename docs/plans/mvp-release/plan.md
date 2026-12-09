@@ -151,13 +151,20 @@ Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ s�
 - Task này gắn vào `packageRelease` và `bundleRelease` (xem Architecture Decisions).
 
 **Acceptance criteria:**
-- [ ] C1: không có property → `./gradlew assembleRelease` dừng, output có câu `Release signing is not configured: …` của R1.
-- [ ] Có property của keystore thử (truyền bằng `-P`):
+- [x] C1: không có property → `./gradlew assembleRelease` dừng, output có câu `Release signing is not configured: …` của R1.
+- [x] Có property của keystore thử (truyền bằng `-P`):
   - `assembleRelease` ra `app-release.apk`;
   - `apksigner verify --print-certs` in chứng chỉ của khoá thử, không có "Android Debug".
-- [ ] Không có property: `./gradlew :app:minifyReleaseWithR8` và cổng vẫn xanh.
-- [ ] Chạy `assembleRelease` hai lần liền thì lần hai báo `Configuration cache entry reused`.
-- [ ] Mật khẩu không xuất hiện trong output Gradle (`--info` grep mật khẩu thử: 0 dòng).
+- [x] Không có property: `./gradlew :app:minifyReleaseWithR8` và cổng vẫn xanh.
+- [x] Chạy `assembleRelease` hai lần liền thì lần hai báo `Configuration cache entry reused`.
+- [x] Mật khẩu không xuất hiện trong output Gradle (`--info` grep mật khẩu thử: 0 dòng).
+
+- Ghi chú (2026-12-09):
+  - Trước khi sửa: `assembleRelease` không có khoá vẫn "thành công" và ra `app-release-unsigned.apk`.
+  - C1: `Execution failed for task ':app:checkReleaseSigning'` với đúng câu của R1.
+  - Khoá thử (`-P`): `app-release.apk` (không còn file `-unsigned`); `apksigner`: `V2 Signer: certificate DN: CN=Aha Test Key`; `aapt2 dump badging`: `com.aha.wealth`, "Aha", 1.0.0 / 1, không có `application-debuggable`; `aapt2 dump permissions`: đúng 7 quyền cho phép, không `INTERNET`.
+  - Lần hai: `Configuration cache entry reused`. `--info` không có dòng nào chứa mật khẩu thử.
+  - Cổng (không có khoá, có `:app:minifyReleaseWithR8`): xanh.
 
 **Verification:** các lệnh trên, kết quả ghi vào ghi chú của task; cổng đầy đủ.
 
