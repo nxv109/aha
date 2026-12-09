@@ -115,10 +115,12 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
   - kiểm `Empty`, `TooManyRows` (> 500 dòng dữ liệu).
 
 **Acceptance criteria:**
-- [ ] "1.234.567", "1234567", "1,5", "0,000125", " 200.000.000 ₫ " được; "1000.5", "1,234,567", "-5", "1.23", "" bị chặn.
-- [ ] "05/12/2026", "2026-12-05" được; "31/02/2026", "5/12/26" bị chặn.
-- [ ] Tên trong `CsvVocabulary` trùng với `strings.xml` (test Robolectric đọc `R.string`).
-- [ ] Tiêu đề "ten;NHOM;Nền tảng;…" (không dấu, hoa thường, thứ tự khác, cột lạ) được nhận; thiếu "Nền tảng" → `MissingColumns(["Nền tảng"])`; 500 dòng được, 501 → `TooManyRows`; chỉ có tiêu đề → `Empty`.
+- [x] "1.234.567", "1234567", "1,5", "0,000125", " 200.000.000 ₫ " được; "1000.5", "1,234,567", "-5", "1.23", "" bị chặn.
+- [x] "05/12/2026", "2026-12-05" được; "31/02/2026", "5/12/26" bị chặn.
+- [x] Tên trong `CsvVocabulary` trùng với `strings.xml` (test Robolectric đọc `R.string`).
+- [x] Tiêu đề "ten;NHOM;Nền tảng;…" (không dấu, hoa thường, thứ tự khác, cột lạ) được nhận; thiếu "Nền tảng" → `MissingColumns(["Nền tảng"])`; 500 dòng được, 501 → `TooManyRows`; chỉ có tiêu đề → `Empty`.
+
+- Ghi chú: cột "Nguồn" của file xuất theo spec ("nhập tay" / "nhập file" / "API"), khác nhãn trong app ("Nhập tay" / "Nhập từ CSV" / "Cập nhật tự động"), nên không nằm trong test so với `strings.xml`; T9 thêm các tên còn lại của file xuất.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.csvimport.*"` + cổng.
 
