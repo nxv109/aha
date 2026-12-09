@@ -15,4 +15,11 @@ sealed interface CsvReadResult {
     data object NotUtf8 : CsvReadResult
 
     data object Unreadable : CsvReadResult
+
+    /** Over [MAX_BYTES]: far more than 500 rows, most likely not the CSV meant; never read into memory. */
+    data object TooLarge : CsvReadResult
+
+    companion object {
+        const val MAX_BYTES = 2 * 1024 * 1024
+    }
 }

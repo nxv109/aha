@@ -27,6 +27,7 @@ class PreviewImportUseCase @Inject constructor(
             when (read) {
                 CsvReadResult.NotUtf8 -> return ImportPreview.Failed(FileError.NotUtf8)
                 CsvReadResult.Unreadable -> return ImportPreview.Failed(FileError.Unreadable)
+                CsvReadResult.TooLarge -> return ImportPreview.Failed(FileError.TooLarge)
                 is CsvReadResult.Table -> read
             }
         val ready =

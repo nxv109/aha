@@ -104,6 +104,13 @@ class ImportCsvScreenTest {
     }
 
     @Test
+    fun aFileTooLargeToReadSaysTheLimit() {
+        show(ImportCsvUiState(fileError = FileError.TooLarge))
+
+        composeRule.onNodeWithText("File quá lớn. Chọn file CSV dưới 2 MB.").assertIsDisplayed()
+    }
+
+    @Test
     fun rowsWithErrorsComeFirstAndNothingCanBeImported() {
         show(
             ImportCsvUiState(

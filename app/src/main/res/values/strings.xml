@@ -749,6 +749,7 @@
     <string name="import_file_error_not_utf8">File không phải UTF-8. Trong Excel, chọn Lưu thành → CSV UTF-8.</string>
     <string name="import_file_error_missing">File thiếu cột: %1$s.</string>
     <string name="import_file_error_too_many">File có hơn 500 dòng. Chia thành nhiều file.</string>
+    <string name="import_file_error_too_large">File quá lớn. Chọn file CSV dưới 2 MB.</string>
     <string name="import_file_error_empty">File không có dữ liệu.</string>
     <string name="import_file_error_unreadable">Không mở được file. Thử chọn lại.</string>
     <string name="import_pick_another">Chọn file khác</string>

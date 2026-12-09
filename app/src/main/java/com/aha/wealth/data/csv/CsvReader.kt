@@ -2,6 +2,7 @@ package com.aha.wealth.data.csv
 
 import com.aha.wealth.domain.csvimport.CsvReadResult
 import com.aha.wealth.domain.csvimport.CsvRow
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
@@ -13,21 +14,38 @@ import java.nio.charset.CodingErrorAction
  */
 object CsvReader {
     private val BOM = Char(0xFEFF)
+    private const val BUFFER_SIZE = 8 * 1024
 
     fun read(input: InputStream): CsvReadResult {
+        val bytes = readAtMost(input, CsvReadResult.MAX_BYTES) ?: return CsvReadResult.TooLarge
         val text =
             try {
                 Charsets.UTF_8
                     .newDecoder()
                     .onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(input.readBytes()))
+                    .decode(ByteBuffer.wrap(bytes))
                     .toString()
                     .removePrefix(BOM.toString())
             } catch (_: CharacterCodingException) {
                 return CsvReadResult.NotUtf8
             }
         return CsvReadResult.Table(parse(text, separatorOf(text)).filter { row -> row.cells.any { it.isNotBlank() } })
+    }
+
+    /** The whole stream, or null as soon as it passes [limit] bytes: a wrongly picked video must not fill memory. */
+    private fun readAtMost(
+        input: InputStream,
+        limit: Int,
+    ): ByteArray? {
+        val bytes = ByteArrayOutputStream()
+        val buffer = ByteArray(BUFFER_SIZE)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) return bytes.toByteArray()
+            bytes.write(buffer, 0, count)
+            if (bytes.size() > limit) return null
+        }
     }
 
     /** Counts `;` and `,` outside quotes in the first record. */

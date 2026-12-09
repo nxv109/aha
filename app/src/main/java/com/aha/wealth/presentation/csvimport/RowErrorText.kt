@@ -59,6 +59,10 @@ fun fileErrorText(error: FileError): String =
             stringResource(R.string.import_file_error_too_many)
         }
 
+        FileError.TooLarge -> {
+            stringResource(R.string.import_file_error_too_large)
+        }
+
         is FileError.MissingColumns -> {
             stringResource(R.string.import_file_error_missing, error.columns.joinToString(", ") { it.title })
         }

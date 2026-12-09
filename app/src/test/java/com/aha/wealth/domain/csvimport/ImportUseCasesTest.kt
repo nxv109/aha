@@ -102,6 +102,7 @@ class ImportUseCasesTest {
         runTest {
             assertEquals(ImportPreview.Failed(FileError.NotUtf8), preview(CsvReadResult.NotUtf8))
             assertEquals(ImportPreview.Failed(FileError.Unreadable), preview(CsvReadResult.Unreadable))
+            assertEquals(ImportPreview.Failed(FileError.TooLarge), preview(CsvReadResult.TooLarge))
             assertEquals(ImportPreview.Failed(FileError.Empty), previewOf())
         }
 

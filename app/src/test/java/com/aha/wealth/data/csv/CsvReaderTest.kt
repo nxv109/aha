@@ -66,4 +66,20 @@ class CsvReaderTest {
 
         assertEquals(CsvReadResult.NotUtf8, CsvReader.read(latin1.inputStream()))
     }
+
+    @Test
+    fun aFileOverTwoMegabytesIsNotReadIntoMemory() {
+        val twoMegabytes = 2 * 1024 * 1024
+        val bigger = ByteArray(twoMegabytes + 1) { 'a'.code.toByte() }
+
+        assertEquals(CsvReadResult.TooLarge, CsvReader.read(bigger.inputStream()))
+    }
+
+    @Test
+    fun aFileOfExactlyTwoMegabytesIsRead() {
+        val twoMegabytes = 2 * 1024 * 1024
+        val exact = ByteArray(twoMegabytes) { 'a'.code.toByte() }
+
+        assertEquals(1, (CsvReader.read(exact.inputStream()) as CsvReadResult.Table).rows.size)
+    }
 }

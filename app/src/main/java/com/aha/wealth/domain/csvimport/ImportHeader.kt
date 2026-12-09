@@ -29,6 +29,8 @@ sealed interface FileError {
 
     data object TooManyRows : FileError
 
+    data object TooLarge : FileError
+
     data class MissingColumns(
         val columns: List<ImportColumn>,
     ) : FileError
