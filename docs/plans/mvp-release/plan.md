@@ -380,8 +380,8 @@ Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
 **Acceptance criteria:**
 - [x] Không còn mục chưa tích nào trong `docs/plans/*/plan.md` mà không có lý do hoặc không trỏ về A/M.
 - [x] Bảng DoD trong spec: cột "Còn thiếu" chỉ còn M1–M5.
-- [ ] PR mở, nội dung tiếng Anh, không dấu vết AI.
-- [ ] Tag `v1.0.0` nằm đúng commit merge.
+- [x] PR mở, nội dung tiếng Anh, không dấu vết AI. (nxv109/aha#24, merge 09/12/2026)
+- [x] Tag `v1.0.0` nằm đúng commit merge. (`d49dc00`, cây file trùng đầu nhánh đã kiểm; release "Aha 1.0.0", không đính kèm APK; anh gắn bằng tài khoản `nxv109`, 09/12/2026)
 
 **Verification:** `grep -c "^\s*- \[ \]" docs/plans/*/plan.md` đối chiếu từng dòng còn lại; cổng mới xanh.
 
@@ -392,7 +392,7 @@ Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
 **Estimated scope:** M (nhiều file, chỉ sửa tài liệu).
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đạt, trừ M1–M5 để anh làm.
+- [x] Mọi Success Criteria của spec đạt, trừ M1–M5 để anh làm.
 - [x] Người dùng duyệt trước khi mở PR. (09/12/2026)
 
 ## Risks and Mitigations

@@ -205,7 +205,7 @@ Cách dừng build khi thiếu property (R1) chọn ở plan. Cách đó phải 
 - [x] `docs/release.md` có: tạo và cất khoá (R1, R2), build và kiểm APK (Commands), chuyển sang bản release (R4), tăng phiên bản và gắn tag (R6).
 - [x] Bảng đối chiếu DoD không còn ô "Còn thiếu" nào ngoài các mục M1–M5 của chủ sở hữu. A1–A6 đã kiểm và ghi kết quả.
 - [x] Các mục chưa tích trong plan cũ: mục đã qua thì tích kèm lý do; mục kiểm tay thì trỏ về A1–A6 / M1–M5 của spec này.
-- [ ] Tag `v1.0.0` được gắn lên commit merge của bản phát hành, sau khi chủ sở hữu duyệt.
+- [x] Tag `v1.0.0` được gắn lên commit merge của bản phát hành, sau khi chủ sở hữu duyệt.
 
 ## Open Questions
 
