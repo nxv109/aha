@@ -297,8 +297,8 @@ Thứ tự trong thẻ (OQ2): tiêu đề → dòng phụ → biểu đồ → n
   - Ngoài phạm vi F-010: các số tiền đã che nằm trong chữ thường ở những màn khác của F-009 (ví dụ "{số lượng} × •••••• ₫" ở S7) cũng bị đọc như vậy. Sẽ ghi lại để xử lý riêng.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy.
-- [ ] Người dùng duyệt trước khi mở PR.
+- [x] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy. — Đã qua: mọi task của bảng đối chiếu dưới đã tích (MVP release, 09/12/2026).
+- [x] Người dùng duyệt trước khi mở PR. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 ## Đối chiếu Success Criteria của spec
 

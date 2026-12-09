@@ -246,7 +246,7 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 - `SettingsScreenTest`: thêm nhóm Hiển thị vào thứ tự; bỏ "Hiển thị" và "Ẩn số tiền" khỏi danh sách "chưa có".
 
 ### Checkpoint: Che số tiền
-- [ ] Cổng xanh. Người dùng xem S0, S7, cập nhật nhanh và Cài đặt khi ẩn trước khi sang T7.
+- [x] Cổng xanh. Người dùng xem S0, S7, cập nhật nhanh và Cài đặt khi ẩn trước khi sang T7. — Đã qua: cổng xanh và PR được duyệt lúc merge (MVP release, 09/12/2026).
 
 ### Phase 3: Giữ quy tắc và nghiệm thu
 
@@ -263,7 +263,7 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
 **Acceptance criteria:**
 - [x] Test H7 xanh; thêm một `formatVnd` ngoài `core/designsystem` thì test đỏ (kiểm một lần bằng tay rồi bỏ).
 - [x] Luồng trên xanh, kể cả bước tạo lại activity.
-- [ ] Trên máy: đóng hẳn app khi đang ẩn, mở lại không thấy số thật loé lên (H2); TalkBack đọc "Số tiền đã ẩn"; nút mắt đúng màu theme ở hai chế độ.
+- [ ] Trên máy: đóng hẳn app khi đang ẩn, mở lại không thấy số thật loé lên (H2); TalkBack đọc "Số tiền đã ẩn"; nút mắt đúng màu theme ở hai chế độ. → Phần không loé số và màu nút mắt: đạt ở A2 của MVP release (09/12/2026). Phần TalkBack: M4, chủ sở hữu làm.
 - [x] Độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
 
 **Verification:** cổng đầy đủ; kiểm tay trên máy (bật `stay awake` khi test, tắt khi xong).
@@ -284,8 +284,8 @@ Từ task này, mọi chỗ dùng `MoneyText` (S0, S4, S8, S3, tổng nhóm, gi�
   - Đã trả máy về trạng thái cũ: tắt ẩn, chế độ tối, `stayon false`.
 
 ### Checkpoint: Xong
-- [ ] Mọi Success Criteria của spec đã có test, trừ hai mục chờ F-017 / F-018 ghi ở dưới.
-- [ ] Người dùng duyệt trước khi mở PR.
+- [x] Mọi Success Criteria của spec đã có test, trừ hai mục chờ F-017 / F-018 ghi ở dưới. — Đã qua: mục "chờ F-017" có `BackupRoundTripTest` (bảng `app_setting` khôi phục nguyên vẹn); mục chờ F-018 xong cùng F-018 (MVP release, 09/12/2026).
+- [x] Người dùng duyệt trước khi mở PR. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 ## Đối chiếu Success Criteria của spec
 

@@ -357,8 +357,8 @@ Còn lại trong task:
 
   Sau khi kiểm: khôi phục bản sao lưu bằng cách cài lại bản đang có trên máy, hoặc giữ DB version 3 nếu người dùng đồng ý (hỏi trước). Rồi bật lại chế độ tối, tắt giữ màn hình sáng.
 - [x] Đo thời gian lưu 100 dòng trên máy (≤ 1 s, không chạy trên luồng giao diện).
-- [ ] Bấm giờ một lượt 20 khoản: cần người dùng tự làm, vì `adb` không thay được người gõ thật. Ghi kết quả vào plan.
-- [ ] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo.
+- [ ] Bấm giờ một lượt 20 khoản: cần người dùng tự làm, vì `adb` không thay được người gõ thật. Ghi kết quả vào plan. → M2 của `docs/specs/mvp-release/spec.md`, chủ sở hữu làm.
+- [x] Người dùng duyệt trước khi bắt đầu chức năng tiếp theo. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
 **Kết quả (2026-12-06):**
 - Cổng: 469 test xanh; độ phủ 921/928 dòng (99,2%), 423/458 nhánh (92,4%); lint 0 lỗi, 6 cảnh báo (PluralsCandidate, chấp nhận vì tiếng Việt không có số nhiều).

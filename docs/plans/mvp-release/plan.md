@@ -378,8 +378,8 @@ Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
 - **Tag:** sau khi anh merge, gắn tag `v1.0.0` lên commit merge — hỏi trước, xem Open Questions.
 
 **Acceptance criteria:**
-- [ ] Không còn mục chưa tích nào trong `docs/plans/*/plan.md` mà không có lý do hoặc không trỏ về A/M.
-- [ ] Bảng DoD trong spec: cột "Còn thiếu" chỉ còn M1–M5.
+- [x] Không còn mục chưa tích nào trong `docs/plans/*/plan.md` mà không có lý do hoặc không trỏ về A/M.
+- [x] Bảng DoD trong spec: cột "Còn thiếu" chỉ còn M1–M5.
 - [ ] PR mở, nội dung tiếng Anh, không dấu vết AI.
 - [ ] Tag `v1.0.0` nằm đúng commit merge.
 

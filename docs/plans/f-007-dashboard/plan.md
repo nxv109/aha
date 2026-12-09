@@ -137,7 +137,7 @@ Có thể chạy song song: T1, T3, T5, T6, T8 (không sửa chung file). Trong 
 **Acceptance criteria:**
 - [x] Giá trị hiện tại của cả 100 tài sản và tổng đều đúng.
 - [x] Query plan dùng index.
-- [ ] Nếu query plan **không** đạt: dừng, báo kết quả và hỏi trước khi thêm index (Ask first). Không tự đổi schema.
+- [x] Nếu query plan **không** đạt: dừng, báo kết quả và hỏi trước khi thêm index (Ask first). Không tự đổi schema. — Không xảy ra: query plan đã đạt (MVP release, 09/12/2026).
 
 **Verification:** cổng đầy đủ.
 

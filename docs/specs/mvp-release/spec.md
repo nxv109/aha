@@ -46,18 +46,18 @@ Không làm:
 
 | # | Điều kiện của PRD §14 | Bằng chứng | Còn thiếu |
 |---|------------------------|------------|-----------|
-| D1 | Tạo và quản lý account (nền tảng), asset, goal | F-001, F-002, F-004, F-011; `AddPlatformFlowTest`, `PlatformLifecycleFlowTest`, `AddAssetFlowTest`, `AssetLifecycleFlowTest`, `GoalAcceptanceFlowTest` | Smoke trên bản release (S1) |
-| D2 | Ghi nhận và xem lại giao dịch | F-013; `RecordTransactionUseCaseTest`, `TransactionAcceptanceFlowTest`, `ObserveTransactionsUseCaseTest` | Smoke (S4) |
-| D3 | Cập nhật và xem lịch sử định giá | F-005, F-006; `QuickUpdateFlowTest`, `AddValuationFlowTest`, `EditValuationFlowTest` | Bấm giờ 20 khoản ≤ 3 phút (M2) |
+| D1 | Tạo và quản lý account (nền tảng), asset, goal | F-001, F-002, F-004, F-011; `AddPlatformFlowTest`, `PlatformLifecycleFlowTest`, `AddAssetFlowTest`, `AssetLifecycleFlowTest`, `GoalAcceptanceFlowTest`; smoke S1, S3 đạt trên bản release (09/12/2026) | — |
+| D2 | Ghi nhận và xem lại giao dịch | F-013; `RecordTransactionUseCaseTest`, `TransactionAcceptanceFlowTest`, `ObserveTransactionsUseCaseTest`; smoke S4 đạt | — |
+| D3 | Cập nhật và xem lịch sử định giá | F-005, F-006; `QuickUpdateFlowTest`, `AddValuationFlowTest`, `EditValuationFlowTest`; smoke S2, A1 đạt | Bấm giờ 20 khoản ≤ 3 phút (M2) |
 | D4 | Dashboard tổng hợp đúng | F-007, F-008, F-010; `ObserveDashboardUseCaseTest`, `DashboardFlowTest`, `ObserveWealthHistoryUseCaseTest` | — |
 | D5 | Phân bổ vào mục tiêu không tính trùng | F-011 (kèm F-012): tổng % của một tài sản ≤ 100%, phân bổ không đổi tổng tài sản; `AllocateUseCaseTest`, `SetAssetAllocationsUseCaseTest`, `ObserveGoalSharesUseCaseTest` | — |
 | D6 | Chuyển nội bộ không làm tăng tổng tài sản | F-013 D-1 (giao dịch không đổi giá trị hiện tại), chuyển nội bộ không tính là nạp/rút; `RecordTransactionUseCaseTest`, `TransactionRulesTest`, `CashFlowClassifierTest`, `ObserveCashFlowReportUseCaseTest` | — |
 | D7 | Sửa / huỷ giao dịch cập nhật đúng dữ liệu dẫn xuất | F-013 (giá vốn bình quân tính lại); `UpdateTransactionUseCaseTest`, `CancelTransactionUseCaseTest` | — |
-| D8 | Báo cáo đối soát được với dữ liệu gốc | F-014; `ObserveCashFlowReportUseCaseTest`, `ObserveCostValueReportUseCaseTest`, `ReportsAcceptanceFlowTest`; xuất CSV (F-020) cho đối soát ngoài app | Mở file CSV bằng Excel thật (M5) |
-| D9 | Chạy offline cho chức năng cốt lõi | Không xin `INTERNET` (`ManifestPermissionsTest`, chạy trên bản debug) | Kiểm quyền trên chính APK release (C3) |
-| D10 | Backup và restore đã được kiểm thử | F-017, F-023; `ExportBackupUseCaseTest`, `RestoreBackupUseCaseTest`, `BackupAcceptanceFlowTest`, `RestoreFlowTest`; kiểm trên máy 08/12/2026 | Backup / restore trên bản release (S8, chính là R4); các mục F-017 chưa kiểm trên máy (A4–A6) |
-| D11 | Có khoá app và bảo vệ dữ liệu | F-018, F-009; `AppLockAcceptanceFlowTest`, `AutoLockFlowTest`, `UnlockBiometricFlowTest`, `HideAmountsFlowTest` | Vân tay thật, TalkBack (M3, M4); chặn chụp màn hình trên bản release (C4) |
-| D12 | Không còn lỗi nghiêm trọng đã biết về tính đúng của số liệu | Không có issue mở ở `nxv109/aha` (09/12/2026) | Nếu smoke hay kiểm tay tìm ra lỗi: báo, hỏi rồi mới sửa, thành task riêng |
+| D8 | Báo cáo đối soát được với dữ liệu gốc | F-014; `ObserveCashFlowReportUseCaseTest`, `ObserveCostValueReportUseCaseTest`, `ReportsAcceptanceFlowTest`; xuất CSV (F-020) cho đối soát ngoài app; smoke S5, S9 đạt | Mở file CSV bằng Excel thật (M5) |
+| D9 | Chạy offline cho chức năng cốt lõi | Không xin `INTERNET` (`ManifestPermissionsTest`, chạy trên bản debug); C3 trên chính APK release ký khoá thật: không `INTERNET` | — |
+| D10 | Backup và restore đã được kiểm thử | F-017, F-023; `ExportBackupUseCaseTest`, `RestoreBackupUseCaseTest`, `BackupAcceptanceFlowTest`, `RestoreFlowTest`; kiểm trên máy 08/12/2026; S8 / R4 trên bản release khoá thật khớp ba con số, S10, A3–A6 đạt (lỗi snackbar A4 sửa ở T11, `RestoreNoticeFlowTest`) | — |
+| D11 | Có khoá app và bảo vệ dữ liệu | F-018, F-009; `AppLockAcceptanceFlowTest`, `AutoLockFlowTest`, `UnlockBiometricFlowTest`, `HideAmountsFlowTest`; smoke S6, S7, A2 đạt; C5: ảnh chụp bản release ra đen | Vân tay thật, TalkBack (M3, M4) |
+| D12 | Không còn lỗi nghiêm trọng đã biết về tính đúng của số liệu | Không có issue mở ở `nxv109/aha` (09/12/2026). Smoke và kiểm tay tìm ra một lỗi hiển thị (snackbar sau khôi phục không hiện), không sai số liệu; đã sửa ở T11 | — |
 
 ## Kiểm trên bản release
 
@@ -196,15 +196,15 @@ Cách dừng build khi thiếu property (R1) chọn ở plan. Cách đó phải 
 
 ## Success Criteria
 
-- [ ] Không có property ký → `./gradlew assembleRelease` dừng với câu ở R1 (C1).
-- [ ] Có property ký → `assembleRelease` ra `app-release.apk`. R8 và thu gọn tài nguyên đã bật; APK ký bằng khoá release (C2); quyền đúng danh sách cho phép, không `INTERNET` (C3); `com.aha.wealth`, "Aha", 1.0.0 / 1, không debuggable (C4).
-- [ ] Bản debug là `com.aha.wealth.debug`, nhãn "Aha (debug)", cài song song với bản release (C4).
-- [ ] Cổng trước PR có `:app:minifyReleaseWithR8` và xanh; `CLAUDE.md` ghi lệnh mới.
-- [ ] Smoke S1–S10 và C5 đạt trên bản release, chạy trên máy thật.
-- [ ] Quy trình R4 làm xong trên máy thật: tổng tài sản, số tài sản, số giao dịch trước và sau khớp nhau.
-- [ ] `docs/release.md` có: tạo và cất khoá (R1, R2), build và kiểm APK (Commands), chuyển sang bản release (R4), tăng phiên bản và gắn tag (R6).
-- [ ] Bảng đối chiếu DoD không còn ô "Còn thiếu" nào ngoài các mục M1–M5 của chủ sở hữu. A1–A6 đã kiểm và ghi kết quả.
-- [ ] Các mục chưa tích trong plan cũ: mục đã qua thì tích kèm lý do; mục kiểm tay thì trỏ về A1–A6 / M1–M5 của spec này.
+- [x] Không có property ký → `./gradlew assembleRelease` dừng với câu ở R1 (C1).
+- [x] Có property ký → `assembleRelease` ra `app-release.apk`. R8 và thu gọn tài nguyên đã bật; APK ký bằng khoá release (C2); quyền đúng danh sách cho phép, không `INTERNET` (C3); `com.aha.wealth`, "Aha", 1.0.0 / 1, không debuggable (C4).
+- [x] Bản debug là `com.aha.wealth.debug`, nhãn "Aha (debug)", cài song song với bản release (C4).
+- [x] Cổng trước PR có `:app:minifyReleaseWithR8` và xanh; `CLAUDE.md` ghi lệnh mới.
+- [x] Smoke S1–S10 và C5 đạt trên bản release, chạy trên máy thật.
+- [x] Quy trình R4 làm xong trên máy thật: tổng tài sản, số tài sản, số giao dịch trước và sau khớp nhau.
+- [x] `docs/release.md` có: tạo và cất khoá (R1, R2), build và kiểm APK (Commands), chuyển sang bản release (R4), tăng phiên bản và gắn tag (R6).
+- [x] Bảng đối chiếu DoD không còn ô "Còn thiếu" nào ngoài các mục M1–M5 của chủ sở hữu. A1–A6 đã kiểm và ghi kết quả.
+- [x] Các mục chưa tích trong plan cũ: mục đã qua thì tích kèm lý do; mục kiểm tay thì trỏ về A1–A6 / M1–M5 của spec này.
 - [ ] Tag `v1.0.0` được gắn lên commit merge của bản phát hành, sau khi chủ sở hữu duyệt.
 
 ## Open Questions
