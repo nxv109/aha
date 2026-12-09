@@ -336,7 +336,9 @@ Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
 **Acceptance criteria:**
 - [x] Test luồng (Hilt, Robolectric): có `RestoreNotice.Restored` trước khi mở app → S0 hiện "Đã khôi phục từ {tên file}", và thông báo đã được xoá khỏi cài đặt. Test đỏ trước khi sửa.
 - [x] Cùng như vậy cho `RestoreNotice.Undone`.
-- [ ] Kiểm lại trên máy bằng bản debug: khôi phục xong, mở khoá thấy snackbar.
+- [x] Kiểm lại trên máy bằng bản debug: khôi phục xong, mở khoá thấy snackbar.
+
+- Ghi chú (09/12/2026): cổng đầy đủ xanh. Trên máy Z2461, cài bản debug đã sửa đè lên, khôi phục `aha-auto-2026-12-09-1429.aha`, mở khoá → snackbar "Đã khôi phục từ aha-auto-2026-12-09-1429.aha" hiện ở các khung chụp 1,3–2,7 giây sau khi mở khoá. Đóng hẳn app, mở lại → không hiện nữa. Cài đặt máy đã trả về (stay awake = 0).
 
 **Verification:** cổng đầy đủ; kiểm trên máy.
 
