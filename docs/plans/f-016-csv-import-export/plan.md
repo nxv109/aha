@@ -328,8 +328,14 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
   - không đọc trạng thái ẩn số tiền (C10).
 
 **Acceptance criteria:**
-- [ ] Có tài sản đã ngừng (trạng thái và ngày ngừng), giao dịch đã huỷ ("Đã huỷ"), số lẻ `0,5`, giá trị `1234567`, ngày ISO; đúng thứ tự cột và dòng.
-- [ ] Không có giao dịch → 2 file; có → 3 file với tên `aha-tai-san-2026-12-09.csv`, `aha-moc-dinh-gia-…`, `aha-giao-dich-…`.
+- [x] Có tài sản đã ngừng (trạng thái và ngày ngừng), giao dịch đã huỷ ("Đã huỷ"), số lẻ `0,5`, giá trị `1234567`, ngày ISO; đúng thứ tự cột và dòng.
+- [x] Không có giao dịch → 2 file; có → 3 file với tên `aha-tai-san-2026-12-09.csv`, `aha-moc-dinh-gia-…`, `aha-giao-dich-…`.
+
+- Ghi chú:
+  - `ExportCsvUseCase.fileCount()` cho E-S1 biết 2 hay 3 file trước khi chọn thư mục.
+  - Mốc định giá đọc theo từng tài sản (`observeValuations`), vì repo không có truy vấn lấy mọi mốc; vài trăm tài sản vẫn nhẹ.
+  - Tên "Nguồn", trạng thái giao dịch và phân loại dòng tiền nằm trong `CsvVocabulary` (từ riêng của file, khác nhãn app nên không so với `strings.xml`).
+  - Phân loại "Nạp" / "Rút" theo `countsAsInvestment` **hiện tại** của nhóm, như báo cáo dòng tiền.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.csvexport.*"` + cổng.
 

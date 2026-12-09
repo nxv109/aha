@@ -5,7 +5,10 @@ import com.aha.wealth.core.common.TextSearch
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.asset.ValuationSource
 import com.aha.wealth.domain.platform.PlatformType
+import com.aha.wealth.domain.transaction.CashFlow
+import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.domain.transaction.TransactionType
 
 /**
@@ -81,6 +84,27 @@ object CsvVocabulary {
         when (status) {
             AssetStatus.TRACKED -> "Đang theo dõi"
             AssetStatus.STOPPED -> "Đã ngừng theo dõi"
+        }
+
+    /** F-020's own words for the files: they differ from the app's labels ("Nhập tay", "Nhập từ CSV" …). */
+    fun sourceName(source: ValuationSource): String =
+        when (source) {
+            ValuationSource.MANUAL -> "nhập tay"
+            ValuationSource.CSV_IMPORT -> "nhập file"
+            ValuationSource.API -> "API"
+        }
+
+    fun transactionStatusName(status: TransactionStatus): String =
+        when (status) {
+            TransactionStatus.ACTIVE -> "Hiệu lực"
+            TransactionStatus.CANCELED -> "Đã huỷ"
+        }
+
+    fun cashFlowName(flow: CashFlow): String =
+        when (flow) {
+            CashFlow.IN -> "Nạp"
+            CashFlow.OUT -> "Rút"
+            CashFlow.NONE -> "Không tính"
         }
 
     /** C4: a default group by its name key (case does not matter, marks do). */
