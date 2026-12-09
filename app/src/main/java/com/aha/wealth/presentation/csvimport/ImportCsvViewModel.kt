@@ -113,7 +113,8 @@ class ImportCsvViewModel
         fun importAll() {
             val step = _uiState.value.step as? ImportStep.Preview ?: return
             if (_uiState.value.isBusy || !step.preview.isReady) return
-            busy {
+            _uiState.update { it.copy(isBusy = true) }
+            viewModelScope.launch {
                 val event =
                     try {
                         ImportCsvEvent.Imported(commit(step.preview))
@@ -122,6 +123,8 @@ class ImportCsvViewModel
                     } catch (_: RuntimeException) {
                         ImportCsvEvent.ImportFailed
                     }
+                // Saved: the screen is closing and stays busy, or a second tap would save the file again.
+                if (event == ImportCsvEvent.ImportFailed) _uiState.update { it.copy(isBusy = false) }
                 _events.send(event)
             }
         }

@@ -129,6 +129,21 @@ class ImportCsvViewModelTest {
         }
 
     @Test
+    fun aSecondTapAfterTheImportSavedNothingMoreWhileTheScreenCloses() =
+        runTest {
+            viewModel.onFilePicked("content://picked")
+
+            viewModel.events.test {
+                viewModel.importAll()
+                assertEquals(ImportCsvEvent.Imported(3), awaitItem())
+                viewModel.importAll()
+                expectNoEvents()
+            }
+            assertEquals(3, saved.size)
+            assertTrue(viewModel.uiState.value.isBusy)
+        }
+
+    @Test
     fun aPreviewWithErrorsIsNotImported() =
         runTest {
             documents.file = CsvReadResult.Table(template.rows.take(1) + CsvRow(2, listOf("FPT", "Crypto", "TCBS")))
