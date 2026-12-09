@@ -108,13 +108,17 @@ class PreviewImportUseCase @Inject constructor(
             }
         }
 
+    /** I-S2 shows a row's amounts, errors or not, unless an amount cell or the method they follow is wrong. */
+    private fun amountsKnown(errors: List<RowError>) =
+        errors.none { it is RowError.BadNumber || it is RowError.BadMethod || it in AMOUNT_ERRORS }
+
     private fun previewRow(
         check: RowCheck,
         platformId: String?,
         isNewPlatform: Boolean,
         errors: List<RowError>,
     ): PreviewRow {
-        val valid = errors.isEmpty()
+        val valid = amountsKnown(errors)
         return PreviewRow(
             line = check.line,
             name = check.name,
@@ -129,5 +133,18 @@ class PreviewImportUseCase @Inject constructor(
             input = check.input,
             platformId = platformId,
         )
+    }
+
+    private companion object {
+        val AMOUNT_ERRORS =
+            setOf(
+                RowError.QuantityMissing,
+                RowError.QuantityInvalid,
+                RowError.QuantityTooPrecise,
+                RowError.PriceMissing,
+                RowError.PriceInvalid,
+                RowError.ValueMissing,
+                RowError.ValueInvalid,
+            )
     }
 }

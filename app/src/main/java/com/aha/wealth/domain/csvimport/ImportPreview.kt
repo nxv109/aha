@@ -36,7 +36,7 @@ data class PreviewRow(
     val categoryName: String,
     val platformName: String,
     val isNewPlatform: Boolean,
-    /** Amounts are known only for a row without errors. */
+    /** Amounts are known unless an amount cell of the row is wrong. */
     val quantity: BigDecimal?,
     val unit: AssetUnit?,
     val unitPrice: BigDecimal?,

@@ -116,15 +116,20 @@ class ImportCsvScreenTest {
     fun rowsWithErrorsComeFirstAndNothingCanBeImported() {
         show(
             ImportCsvUiState(
-                step = preview(listOf("Bitcoin", "Crypto", "Binance", "", "Tổng giá trị", "", "", "", "1000.5")),
+                step =
+                    preview(
+                        listOf("Bitcoin", "Crypto", "Binance", "", "Tổng giá trị", "", "", "", "1000.5"),
+                        listOf("Ví lạnh", "Tiền gửi", "Binance", "Sàn crypto", "Tổng giá trị", "", "", "", "2.000.000"),
+                    ),
             ),
         )
 
-        composeRule.onNodeWithText("4 dòng · 1 dòng lỗi · 4 nền tảng mới").assertIsDisplayed()
+        composeRule.onNodeWithText("5 dòng · 2 dòng lỗi · 4 nền tảng mới").assertIsDisplayed()
         composeRule
             .onNodeWithText("Sửa các dòng lỗi trong file rồi chọn lại. Aha chỉ nhập khi mọi dòng đều đúng.")
             .assertIsDisplayed()
         composeRule.onNodeWithText("Không có nhóm «Crypto».").assertIsDisplayed()
+        composeRule.onNodeWithText("2.000.000\u00A0₫").assertIsDisplayed()
         composeRule.onNodeWithText("Số «1000.5» không đúng dạng (ví dụ 1.234.567 hoặc 1,5).").assertIsDisplayed()
         val errorRow =
             composeRule

@@ -7,7 +7,7 @@ import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.normalized
 import java.math.BigDecimal
 
-/** The amounts of a checked row, read the way the asset form reads them. Only for rows without errors. */
+/** The amounts of a checked row, read the way the asset form reads them. Only for rows whose amount cells are right. */
 object ImportAmounts {
     fun quantity(input: NewAssetInput): BigDecimal? = input.quantity.takeIf { isQuantityPrice(input) }?.let(::amount)
 

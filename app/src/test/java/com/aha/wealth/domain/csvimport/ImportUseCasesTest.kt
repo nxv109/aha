@@ -155,6 +155,26 @@ class ImportUseCasesTest {
         }
 
     @Test
+    fun aRowWithErrorsStillShowsItsAmountsWhenItsAmountCellsAreRight() =
+        runTest {
+            val rows =
+                rowsOf(
+                    "Ví lạnh;Crypto;Vietcombank;;;;;;5.000.000;;;",
+                    "FPT;Cổ phiếu;ngân hàng cũ;;;cổ phiếu;100;85.000;;;;",
+                    "Bitcoin;Crypto;Vietcombank;;;;;;1000.5;;;",
+                ).rows
+            val unknownGroup = rows.single { it.line == 2 }
+            val archivedPlatform = rows.single { it.line == 3 }
+            val badNumber = rows.single { it.line == 4 }
+
+            assertEquals(BigDecimal("5000000"), unknownGroup.value)
+            assertEquals(BigDecimal("100"), archivedPlatform.quantity)
+            assertEquals(BigDecimal("85000"), archivedPlatform.unitPrice)
+            assertEquals(BigDecimal("8500000"), archivedPlatform.value)
+            assertEquals(null, badNumber.value)
+        }
+
+    @Test
     fun anArchivedPlatformABadTypeOrALongNewNameIsAnError() =
         runTest {
             val rows =
@@ -186,7 +206,7 @@ class ImportUseCasesTest {
             assertEquals(listOf(RowError.NameTaken), rows.rows[0].errors)
             assertEquals(listOf(RowError.DuplicateOf(4)), rows.rows[1].errors)
             assertEquals(emptyList<RowError>(), rows.rows[2].errors)
-            assertEquals(null, rows.rows[0].value)
+            assertEquals(BigDecimal("1"), rows.rows[0].value)
         }
 
     @Test
