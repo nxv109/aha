@@ -64,7 +64,8 @@ Toàn bộ thay đổi code nằm ở cấu hình build và tài liệu; không 
 | 6 | T6 Chủ sở hữu tạo khoá thật | T4 | T7 (phần smoke) |
 | 6 | T7 Smoke bản release, khoá thử | T4 | T6 |
 | 7 | T9 Diễn tập R4 và kiểm C1–C4 trên APK khoá thật | T6, T7 | — |
-| 8 | T10 Ghi kết quả, tích mục cũ, PR, tag | T5, T8, T9 | — |
+| 7 | T11 Sửa snackbar sau khi khôi phục (lỗi A4) | T8 | T9 |
+| 8 | T10 Ghi kết quả, tích mục cũ, PR, tag | T5, T8, T9, T11 | — |
 
 Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ sở hữu, chạy song song T7).
 
@@ -326,6 +327,25 @@ Tôi không xem, không in và không ghi lại mật khẩu.
 
 **Estimated scope:** S.
 
+#### Task 11: Sửa snackbar sau khi khôi phục (lỗi A4)
+
+Thêm ngày 09/12/2026, sau khi anh chọn sửa trong nhánh này.
+
+**Description:** sau khi khôi phục hoặc quay lại dữ liệu cũ, app khởi động lại nhưng snackbar "Đã khôi phục từ {tên file}" / "Đã quay lại dữ liệu trước lần khôi phục" không hiện (T8, A4). Trong `RestoreNoticeEffect`, `onShown()` đặt notice = null, khoá của `LaunchedEffect` đổi nên coroutine đang chạy `showSnackbar` bị huỷ. Cách sửa: vẫn xoá thông báo ngay (chỉ nói một lần, kể cả khi app bị tắt giữa chừng), nhưng hiện snackbar trong scope của màn hình để nó không bị huỷ khi khoá đổi.
+
+**Acceptance criteria:**
+- [x] Test luồng (Hilt, Robolectric): có `RestoreNotice.Restored` trước khi mở app → S0 hiện "Đã khôi phục từ {tên file}", và thông báo đã được xoá khỏi cài đặt. Test đỏ trước khi sửa.
+- [x] Cùng như vậy cho `RestoreNotice.Undone`.
+- [ ] Kiểm lại trên máy bằng bản debug: khôi phục xong, mở khoá thấy snackbar.
+
+**Verification:** cổng đầy đủ; kiểm trên máy.
+
+**Blocked by:** T8.
+
+**Files likely touched:** `app/src/main/java/com/aha/wealth/presentation/AhaApp.kt`, `app/src/test/java/com/aha/wealth/presentation/RestoreNoticeFlowTest.kt` (mới).
+
+**Estimated scope:** XS.
+
 ### Checkpoint: Kiểm trên máy
 - [ ] S1–S10, C1–C5, A1–A6 đạt hoặc có lỗi đã báo.
 - [ ] Máy trả về đúng cài đặt cũ.
@@ -353,7 +373,7 @@ Tôi không xem, không in và không ghi lại mật khẩu.
 
 **Verification:** `grep -c "^\s*- \[ \]" docs/plans/*/plan.md` đối chiếu từng dòng còn lại; cổng mới xanh.
 
-**Blocked by:** T5, T8, T9.
+**Blocked by:** T5, T8, T9, T11.
 
 **Files likely touched:** `docs/plans/f-002…f-019/plan.md` (14 file, chỉ dòng checkbox và ghi chú), `docs/specs/mvp-release/spec.md`, `docs/plans/mvp-release/plan.md`.
 
