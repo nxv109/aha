@@ -293,8 +293,16 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
   - `SettingsScreen` nhóm "Dữ liệu" thêm dòng "Nhập tài sản từ CSV".
 
 **Acceptance criteria:**
-- [ ] Ba lối vào đều mở `import/csv`.
-- [ ] Nhập xong → tab Tài sản (mục "Tài sản") hiện "Đã nhập 3 tài sản" một lần; quay lại tab đó lần nữa không hiện lại.
+- [x] Ba lối vào đều mở `import/csv`.
+- [x] Nhập xong → tab Tài sản (mục "Tài sản") hiện "Đã nhập 3 tài sản" một lần; quay lại tab đó lần nữa không hiện lại.
+
+- Ghi chú:
+  - Không cần `ImportNotice` singleton: số tài sản vừa nhập giữ trong `AhaNavHost` bằng `rememberSaveable` (cùng cách `openGoalForm`, `historyAssetId`); tab Tài sản hiện snackbar rồi xoá số ngay (cùng cách "Đã đổi mã PIN" ở S-S1).
+  - Nhập xong: bỏ màn nhập khỏi back stack rồi mới `navigateToTopLevel(ASSETS)`, để tab Tài sản không khôi phục lại màn nhập; mục đang chọn chuyển về "Tài sản".
+  - Snackbar của tab Tài sản nằm trên nút "+" để không che nút.
+  - Nút chính của I-S2 ("Nhập {n} tài sản" / "Chọn lại file") chuyển vào `bottomBar` của Scaffold: snackbar "Đã lưu file mẫu" trước đó từng che nút.
+  - Dòng "Nhập tài sản từ CSV" ở Cài đặt nằm sau "Sao lưu tự động" (không có bản mẫu).
+  - Test luồng Hilt `ImportCsvFlowTest`: ba lối vào; tải mẫu → chọn chính file đó → "3 dòng · 0 dòng lỗi · 3 nền tảng mới" → "Nhập 3 tài sản" → S4 có "Đã nhập 3 tài sản", sang tab khác rồi quay lại không hiện lại.
 
 **Verification:** test UI của S4, Cài đặt, tab Tài sản + cổng.
 

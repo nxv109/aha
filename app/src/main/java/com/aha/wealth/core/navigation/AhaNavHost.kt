@@ -33,6 +33,8 @@ fun AhaNavHost(
     var openGoalForm by rememberSaveable { mutableStateOf(false) }
     // F-013: "Xem tất cả" on S7 opens the history tab on that asset.
     var historyAssetId by rememberSaveable { mutableStateOf<String?>(null) }
+    // F-016: an import just saved; the assets tab says "Đã nhập {n} tài sản" once.
+    var importedCount by rememberSaveable { mutableStateOf<Int?>(null) }
     NavHost(
         navController = navController,
         startDestination = TopLevelDestination.OVERVIEW.route,
@@ -69,12 +71,21 @@ fun AhaNavHost(
                 onAddAsset = { navController.navigate(AssetRoutes.ADD) },
                 onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
                 onQuickUpdate = { navController.navigate(QuickUpdateRoutes.QUICK_UPDATE) },
+                onImportCsv = { navController.navigate(ImportRoutes.CSV) },
+                importedCount = importedCount,
+                onImportedShown = { importedCount = null },
             )
         }
         composable(ImportRoutes.CSV) {
             ImportCsvRoute(
                 onBack = { navController.popBackStack() },
-                onImported = { navController.popBackStack() },
+                onImported = { count ->
+                    importedCount = count
+                    assetsSection = AssetsSection.ASSETS
+                    // Off the back stack first: the assets tab must not bring the import screen back.
+                    navController.popBackStack()
+                    navController.navigateToTopLevel(TopLevelDestination.ASSETS)
+                },
             )
         }
         composable(QuickUpdateRoutes.QUICK_UPDATE) {

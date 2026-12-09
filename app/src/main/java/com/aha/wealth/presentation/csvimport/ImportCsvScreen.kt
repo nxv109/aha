@@ -107,12 +107,17 @@ fun ImportCsvScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = { AhaTopAppBar(title = stringResource(R.string.import_title), onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            (state.step as? ImportStep.Preview)?.let {
+                ImportPreviewAction(it.preview, state.isBusy, onPickFile, onImport)
+            }
+        },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (state.isBusy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             when (val step = state.step) {
                 ImportStep.Guide -> ImportGuide(state.isBusy, onSaveTemplate, onPickFile)
-                is ImportStep.Preview -> ImportPreviewContent(step, state.isBusy, onPickFile, onImport)
+                is ImportStep.Preview -> ImportPreviewContent(step)
             }
         }
     }

@@ -789,4 +789,7 @@
     <string name="import_error_number">Số «%1$s» không đúng dạng (ví dụ 1.234.567 hoặc 1,5).</string>
     <string name="import_error_name_taken">Nền tảng này đã có tài sản tên này.</string>
     <string name="import_error_duplicate">Trùng với dòng %1$d.</string>
+    <string name="import_done">Đã nhập %1$d tài sản</string>
+    <string name="import_from_csv_file">Nhập từ file CSV</string>
+    <string name="settings_import_csv">Nhập tài sản từ CSV</string>
 </resources>

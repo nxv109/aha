@@ -33,6 +33,7 @@ internal fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
             onOpenChangePin = { navController.navigate(SettingsRoutes.CHANGE_PIN) },
             onOpenBackup = { navController.navigate(SettingsRoutes.BACKUP) },
             onOpenAutoBackup = { navController.navigate(SettingsRoutes.BACKUP_AUTO) },
+            onOpenImportCsv = { navController.navigate(ImportRoutes.CSV) },
             pinChanged = pinChanged,
             onPinChangedShown = { entry.savedStateHandle[SettingsRoutes.PIN_CHANGED] = false },
         )

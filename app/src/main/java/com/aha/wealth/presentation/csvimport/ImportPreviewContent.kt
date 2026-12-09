@@ -24,85 +24,92 @@ import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.rememberMoneyFormatter
+import com.aha.wealth.domain.csvimport.ImportPreview
 
 /** I-S2: the picked file, rows with errors first; saving is offered only when no row has an error (C7). */
 @Composable
 fun ImportPreviewContent(
     step: ImportStep.Preview,
+    modifier: Modifier = Modifier,
+) {
+    val preview = step.preview
+    val money = rememberMoneyFormatter()
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding =
+            PaddingValues(
+                start = AhaSpace.screenPadding,
+                top = AhaSpace.sm,
+                end = AhaSpace.screenPadding,
+                bottom = AhaSpace.lg,
+            ),
+        verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
+                if (step.fileName.isNotEmpty()) Text(step.fileName, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text =
+                        stringResource(
+                            R.string.import_summary,
+                            preview.rows.size,
+                            preview.errorCount,
+                            preview.newPlatforms.size,
+                        ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        item {
+            if (preview.isReady) {
+                Strip(
+                    text =
+                        stringResource(
+                            R.string.import_ready_strip,
+                            preview.rows.size,
+                            money(preview.total),
+                        ),
+                    container = MaterialTheme.colorScheme.surfaceContainer,
+                    content = MaterialTheme.colorScheme.onSurface,
+                )
+            } else {
+                Strip(
+                    text = stringResource(R.string.import_errors_strip),
+                    container = MaterialTheme.colorScheme.errorContainer,
+                    content = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+        }
+        items(preview.rows, key = { it.line }) { ImportRowItem(it) }
+    }
+}
+
+/** I-S2's one action, under the list and below any snackbar: import when every row is right, else pick again. */
+@Composable
+fun ImportPreviewAction(
+    preview: ImportPreview.Rows,
     isBusy: Boolean,
     onPickAgain: () -> Unit,
     onImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val preview = step.preview
-    val money = rememberMoneyFormatter()
-    Column(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding =
-                PaddingValues(
-                    start = AhaSpace.screenPadding,
-                    top = AhaSpace.sm,
-                    end = AhaSpace.screenPadding,
-                    bottom = AhaSpace.lg,
-                ),
-            verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
-        ) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
-                    if (step.fileName.isNotEmpty()) Text(step.fileName, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        text =
-                            stringResource(
-                                R.string.import_summary,
-                                preview.rows.size,
-                                preview.errorCount,
-                                preview.newPlatforms.size,
-                            ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            item {
-                if (preview.isReady) {
-                    Strip(
-                        text =
-                            stringResource(
-                                R.string.import_ready_strip,
-                                preview.rows.size,
-                                money(preview.total),
-                            ),
-                        container = MaterialTheme.colorScheme.surfaceContainer,
-                        content = MaterialTheme.colorScheme.onSurface,
-                    )
-                } else {
-                    Strip(
-                        text = stringResource(R.string.import_errors_strip),
-                        container = MaterialTheme.colorScheme.errorContainer,
-                        content = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                }
-            }
-            items(preview.rows, key = { it.line }) { ImportRowItem(it) }
-        }
-        Button(
-            onClick = if (preview.isReady) onImport else onPickAgain,
-            enabled = !isBusy,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.md)
-                    .height(AhaSize.buttonHeight),
-        ) {
-            Text(
-                if (preview.isReady) {
-                    stringResource(R.string.import_commit, preview.rows.size)
-                } else {
-                    stringResource(R.string.import_pick_again)
-                },
-            )
-        }
+    Button(
+        onClick = if (preview.isReady) onImport else onPickAgain,
+        enabled = !isBusy,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = AhaSpace.screenPadding, vertical = AhaSpace.md)
+                .height(AhaSize.buttonHeight),
+    ) {
+        Text(
+            if (preview.isReady) {
+                stringResource(R.string.import_commit, preview.rows.size)
+            } else {
+                stringResource(R.string.import_pick_again)
+            },
+        )
     }
 }
 

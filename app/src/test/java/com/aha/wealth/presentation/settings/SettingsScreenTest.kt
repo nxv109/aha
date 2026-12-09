@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
@@ -60,6 +61,7 @@ class SettingsScreenTest {
                         lastBackupDate = lastBackupDate,
                         autoBackupPeriod = autoBackupPeriod,
                         onOpenAutoBackup = { calls += "auto-backup" },
+                        onOpenImportCsv = { calls += "import-csv" },
                         reminder = reminder,
                         onReminderDaysChange = { calls += "reminder:$it" },
                         onOpenNotificationSettings = { calls += "notification-settings" },
@@ -98,6 +100,7 @@ class SettingsScreenTest {
                 "Dữ liệu",
                 "Sao lưu và khôi phục",
                 "Sao lưu tự động",
+                "Nhập tài sản từ CSV",
                 "Ngưỡng số liệu cũ",
                 "Nhóm tài sản",
                 "Giới thiệu",
@@ -110,7 +113,8 @@ class SettingsScreenTest {
         composeRule
             .onNodeWithText(
                 "Dữ liệu chỉ nằm trên máy này. Aha dùng được khi không có mạng và không gửi số liệu của bạn đi đâu.",
-            ).assertIsDisplayed()
+            ).performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test
@@ -197,9 +201,10 @@ class SettingsScreenTest {
 
         composeRule.onNode(hasClickAction() and hasText("Ngưỡng số liệu cũ")).performClick()
         composeRule.onNode(hasClickAction() and hasText("Nhóm tài sản")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Nhập tài sản từ CSV")).performClick()
         composeRule.onNodeWithContentDescription("Quay lại").performClick()
 
-        assertEquals(listOf("thresholds", "categories", "back"), calls)
+        assertEquals(listOf("thresholds", "categories", "import-csv", "back"), calls)
     }
 
     @Test

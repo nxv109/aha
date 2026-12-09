@@ -68,6 +68,7 @@ fun SettingsRoute(
     onOpenChangePin: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenAutoBackup: () -> Unit,
+    onOpenImportCsv: () -> Unit,
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -108,6 +109,7 @@ fun SettingsRoute(
         lastBackupDate = lastBackupDate,
         autoBackupPeriod = autoBackupPeriod,
         onOpenAutoBackup = onOpenAutoBackup,
+        onOpenImportCsv = onOpenImportCsv,
         reminder = reminder,
         onReminderDaysChange = viewModel::setReminderDays,
         onOpenNotificationSettings = {
@@ -150,6 +152,7 @@ fun SettingsScreen(
     lastBackupDate: LocalDate?,
     autoBackupPeriod: AutoBackupPeriod,
     onOpenAutoBackup: () -> Unit,
+    onOpenImportCsv: () -> Unit,
     reminder: ReminderRow,
     onReminderDaysChange: (Int) -> Unit,
     onOpenNotificationSettings: () -> Unit,
@@ -207,18 +210,19 @@ fun SettingsScreen(
             SecuritySection(security, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
             ReminderSection(reminder) { reminderDialog = true }
             Section(stringResource(R.string.settings_section_data)) {
-                GroupedRow(0, 4) {
+                GroupedRow(0, 5) {
                     NavRow(
                         label = stringResource(R.string.backup_title),
                         onClick = onOpenBackup,
                         supporting = backupSupporting(lastBackupDate),
                     )
                 }
-                GroupedRow(1, 4) {
+                GroupedRow(1, 5) {
                     ValueRow(stringResource(R.string.auto_row), periodLabel(autoBackupPeriod), onOpenAutoBackup)
                 }
-                GroupedRow(2, 4) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
-                GroupedRow(3, 4) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
+                GroupedRow(2, 5) { NavRow(stringResource(R.string.settings_import_csv), onOpenImportCsv) }
+                GroupedRow(3, 5) { NavRow(stringResource(R.string.stale_thresholds_title), onOpenStaleThresholds) }
+                GroupedRow(4, 5) { NavRow(stringResource(R.string.category_list_title), onOpenCategories) }
             }
             Section(stringResource(R.string.settings_section_about)) {
                 GroupedRow(0, 2) { InfoRow(stringResource(R.string.settings_version), versionName) }
