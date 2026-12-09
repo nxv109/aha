@@ -2,6 +2,7 @@ package com.aha.wealth.data.csv
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import com.aha.wealth.core.common.DefaultDispatcher
 import com.aha.wealth.domain.csvimport.CsvDocuments
 import com.aha.wealth.domain.csvimport.CsvReadResult
@@ -27,6 +28,20 @@ class SafCsvDocuments @Inject constructor(
             } catch (_: SecurityException) {
                 CsvReadResult.Unreadable
             }
+        }
+
+    override suspend fun displayName(ref: String): String? =
+        withContext(dispatcher) {
+            val uri = Uri.parse(ref)
+            val fromProvider =
+                try {
+                    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) it.getString(0) else null
+                    }
+                } catch (_: RuntimeException) {
+                    null
+                }
+            fromProvider ?: uri.lastPathSegment
         }
 
     override suspend fun writeTemplate(ref: String): Boolean =

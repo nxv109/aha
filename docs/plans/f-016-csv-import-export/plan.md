@@ -261,10 +261,18 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
 - Route `ImportRoutes.CSV = "import/csv"` gắn vào `AhaNavHost`.
 
 **Acceptance criteria:**
-- [ ] I-S1 có đủ ba bước và dòng phụ; bấm "Chọn file CSV" → phát sự kiện mở trình chọn, `ExternalFlowGuard` đang bật.
-- [ ] Lỗi cả file → hộp thoại đúng câu ("File thiếu cột: Nền tảng." …), không có xem trước.
-- [ ] I-S2 còn lỗi: dòng lỗi đứng trước, có đủ câu lỗi, dải lỗi, có "Chọn lại file", không có nút nhập. Hết lỗi: "Sẵn sàng nhập 3 tài sản, tổng 300.000.000 ₫.", nút "Nhập 3 tài sản"; nền tảng mới có nhãn "Mới".
-- [ ] Đang ẩn số tiền → số ở I-S2 bị che.
+- [x] I-S1 có đủ ba bước và dòng phụ; bấm "Chọn file CSV" → phát sự kiện mở trình chọn, `ExternalFlowGuard` đang bật.
+- [x] Lỗi cả file → hộp thoại đúng câu ("File thiếu cột: Nền tảng." …), không có xem trước.
+- [x] I-S2 còn lỗi: dòng lỗi đứng trước, có đủ câu lỗi, dải lỗi, có "Chọn lại file", không có nút nhập. Hết lỗi: "Sẵn sàng nhập 3 tài sản, tổng 300.000.000 ₫.", nút "Nhập 3 tài sản"; nền tảng mới có nhãn "Mới".
+- [x] Đang ẩn số tiền → số ở I-S2 bị che.
+
+- Ghi chú:
+  - Trạng thái gọn hơn mô tả: `step` = `Guide` / `Preview`, cộng `fileError` (hộp thoại nằm trên bước đang có) và `isBusy` (thanh tiến trình, khoá nút).
+  - Trình chọn file dùng `*/*` như khôi phục bản sao lưu (file CSV từ Drive / Zalo hay có MIME lạ).
+  - UI I-S2 đặt ở `ImportPreviewContent.kt` (tránh trùng tên với `domain/csvimport/ImportPreview`), thẻ một dòng ở `ImportRowItem.kt`, ba bước I-S1 ở `ImportGuide.kt`.
+  - `CsvDocuments` thêm `displayName(ref)` (giống `DocumentStorage.displayName`) để I-S2 hiện tên file.
+  - Câu tự thêm (spec không có): "Tên nền tảng tối đa 50 ký tự.", "Không mở được file. Thử chọn lại." (C1, file không mở được), "Không lưu được file mẫu. Thử chọn nơi khác.", "Không nhập được. Chưa có tài sản nào được lưu." (lỗi khi ghi, C7).
+  - Nút quay lại ở I-S2 thoát màn (không về I-S1); "Chọn lại file" mở lại trình chọn.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.csvimport.*"` + cổng.
 

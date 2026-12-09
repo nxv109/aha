@@ -19,6 +19,7 @@ import com.aha.wealth.presentation.asset.form.AssetEditRoute
 import com.aha.wealth.presentation.asset.form.AssetFormRoute
 import com.aha.wealth.presentation.assets.AssetsSection
 import com.aha.wealth.presentation.assets.AssetsTabScreen
+import com.aha.wealth.presentation.csvimport.ImportCsvRoute
 import com.aha.wealth.presentation.dashboard.DashboardRoute
 import com.aha.wealth.presentation.quickupdate.QuickUpdateRoute
 
@@ -68,6 +69,12 @@ fun AhaNavHost(
                 onAddAsset = { navController.navigate(AssetRoutes.ADD) },
                 onOpenAsset = { navController.navigate(AssetRoutes.detail(it)) },
                 onQuickUpdate = { navController.navigate(QuickUpdateRoutes.QUICK_UPDATE) },
+            )
+        }
+        composable(ImportRoutes.CSV) {
+            ImportCsvRoute(
+                onBack = { navController.popBackStack() },
+                onImported = { navController.popBackStack() },
             )
         }
         composable(QuickUpdateRoutes.QUICK_UPDATE) {

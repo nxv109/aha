@@ -79,4 +79,15 @@ class SafCsvDocumentsTest {
             )
             assertFalse(documents.writeTemplate(Uri.fromFile(File(folder.root, "no/such/folder/x.csv")).toString()))
         }
+
+    @Test
+    fun aFileWithoutAProviderNameIsCalledByItsLastPathSegment() =
+        runTest {
+            val documents = documents(StandardTestDispatcher(testScheduler))
+
+            assertEquals(
+                "tai-san.csv",
+                documents.displayName(Uri.fromFile(File(folder.root, "tai-san.csv")).toString()),
+            )
+        }
 }
