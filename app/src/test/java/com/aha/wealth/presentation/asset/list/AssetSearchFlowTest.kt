@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -98,6 +99,14 @@ class AssetSearchFlowTest {
         waitFor(hasText("Lọc và sắp xếp"))
     }
 
+    /** The sheet's text leaves before its window does; a tap in between is lost, so wait for the window too. */
+    private fun waitForSheetClosed() {
+        waitGone(hasText("Lọc và sắp xếp"))
+        composeRule.waitUntil(
+            timeoutMillis = 5_000,
+        ) { composeRule.onAllNodes(isRoot()).fetchSemanticsNodes().size == 1 }
+    }
+
     private fun chip(label: String) = composeRule.onNode(hasText(label) and isSelectable())
 
     @Test
@@ -111,7 +120,7 @@ class AssetSearchFlowTest {
         composeRule.onNodeWithText("E1VFVN30").assertExists()
 
         composeRule.onNodeWithText("Xem 2 tài sản").performClick()
-        waitGone(hasText("Lọc và sắp xếp"))
+        waitForSheetClosed()
         composeRule.onNodeWithText("Lọc · 1").assertExists()
         composeRule.onNodeWithText("90.000.000", substring = true, useUnmergedTree = true).assertExists()
     }
@@ -128,7 +137,7 @@ class AssetSearchFlowTest {
         chip("TCBS").assertIsNotSelected()
 
         composeRule.onNodeWithContentDescription("Đóng bộ lọc").performClick()
-        waitGone(hasText("Lọc và sắp xếp"))
+        waitForSheetClosed()
         composeRule.onNodeWithText("Lọc").assertExists()
         chip("Cổ phiếu").assertIsSelected()
         composeRule.onNodeWithText("FPT").assertExists()
@@ -156,7 +165,7 @@ class AssetSearchFlowTest {
         openFilters()
         chip("TCBS").performClick()
         composeRule.onNodeWithText("Xem 2 tài sản").performClick()
-        waitGone(hasText("Lọc và sắp xếp"))
+        waitForSheetClosed()
 
         composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).performClick()
         waitFor(hasText("Tổng tài sản"))
@@ -174,7 +183,7 @@ class AssetSearchFlowTest {
         openFilters()
         chip("Cập nhật lâu nhất").performClick()
         composeRule.onNodeWithText("Xem 1 tài sản").performClick()
-        waitGone(hasText("Lọc và sắp xếp"))
+        waitForSheetClosed()
 
         composeRule.activityRule.scenario.recreate()
 
