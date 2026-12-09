@@ -412,6 +412,12 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
     - Xuất: cảnh báo đúng câu, chọn thư mục, 2 file (máy không có giao dịch; trường hợp 3 file chỉ có unit test); đang ẩn số tiền vẫn ghi số thật; quyền thư mục không bị giữ lại. I-S2 che số khi ẩn số tiền.
     - Sáng và tối đều ổn. Nút ghim đáy I-S2 nằm trên thanh điều hướng vì `Scaffold` ngoài cùng đã cộng inset `systemBars`; máy này ẩn thanh cử chỉ nên inset bằng 0.
   - Còn lại: mở file mẫu và file xuất bằng Excel tiếng Việt thật (anh kiểm).
+  - Sửa sau review (2026-12-09), mỗi việc có test viết trước:
+    - File chọn trên 2 MB không đọc vào bộ nhớ, báo "File quá lớn. Chọn file CSV dưới 2 MB." (câu anh chọn). Trước đó, chọn nhầm một video lớn có thể làm app văng vì hết bộ nhớ.
+    - Nhập xong, màn giữ trạng thái bận tới khi đóng, nên chạm lần hai không ghi file thêm lần nữa.
+    - C11: kiểm dòng khi nhập và dựng file khi xuất chạy trên `@DefaultDispatcher`, không chạy trên luồng giao diện.
+    - I-S2: dòng lỗi vẫn hiện giá trị hoặc "{số lượng} {đơn vị} × {giá}" khi các ô số đọc được.
+    - Kiểm lại trên máy: dòng lỗi "Crypto" hiện 5.000.000 ₫, dòng có "1000.5" không hiện số; file CSV 3 MB và một video 156 MB đều báo "File quá lớn", app không văng.
 
 **Verification:** cổng đầy đủ + kiểm trên máy.
 
