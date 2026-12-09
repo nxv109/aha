@@ -142,9 +142,15 @@ Critical path: T2 → T3 → T5 → T6 → T7 → T8 → T10 → T11. Làm lần
   - Đổi số sang chuỗi `DecimalInput` hiểu, dựng `NewAssetInput` (với `platformId` tạm), gọi `AssetValidation.validate`, gom mọi lỗi.
 
 **Acceptance criteria:**
-- [ ] Mỗi câu lỗi dòng trong spec (trừ nền tảng và trùng, để T5) có một test đưa ra đúng `RowError`; một dòng có nhiều lỗi thì báo đủ.
-- [ ] Nhóm mặc định, nhóm tự tạo, nhóm tự tạo đã lưu trữ, "Crypto" không có; "tiền gửi" (chữ thường) khớp "Tiền gửi".
-- [ ] Mặc định: "Vàng" thiếu cách định giá → số lượng × giá; "Cổ phiếu" thiếu đơn vị → cổ phiếu; "Vàng" thiếu đơn vị → lỗi đơn vị (nhóm có ba đơn vị); ngày trống → hôm nay (đồng hồ giả).
+- [x] Mỗi câu lỗi dòng trong spec (trừ nền tảng và trùng, để T5) có một test đưa ra đúng `RowError`; một dòng có nhiều lỗi thì báo đủ.
+- [x] Nhóm mặc định, nhóm tự tạo, nhóm tự tạo đã lưu trữ, "Crypto" không có; "tiền gửi" (chữ thường) khớp "Tiền gửi".
+- [x] Mặc định: "Vàng" thiếu cách định giá → số lượng × giá; "Cổ phiếu" thiếu đơn vị → cổ phiếu; "Vàng" thiếu đơn vị → lỗi đơn vị (nhóm có ba đơn vị); ngày trống → hôm nay (đồng hồ giả).
+
+- Ghi chú:
+  - `RowError` là danh sách phẳng, mỗi lỗi ứng với một câu của I-S2, thay vì bọc `AssetError`. Lỗi vẫn do `AssetValidation` (quy tắc của form) phát hiện; `ImportValidator` chỉ đổi sang câu có tên nhóm, đơn vị… mà file ghi.
+  - Thêm hai câu spec chưa có: "Thiếu nhóm." (ô nhóm trống) và "Thiếu đơn vị." (số lượng × giá, nhóm có nhiều đơn vị, ô đơn vị trống). Cùng kiểu với "Thiếu tên." / "Thiếu nền tảng.".
+  - Lỗi trong một dòng xếp theo thứ tự cột.
+  - Một ô đã báo lỗi (trống, số sai dạng) được thay bằng giá trị tạm trước khi gọi quy tắc của form, để không báo hai lần.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "*ImportValidatorTest"` + cổng.
 
