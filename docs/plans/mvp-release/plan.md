@@ -175,8 +175,8 @@ Critical path: T1 → T2 → T3 → T4 → T7 → T9 → T10 (T6 cần chủ s�
 **Estimated scope:** S.
 
 ### Checkpoint: Cấu hình build
-- [ ] Cổng mới xanh; bản debug là `com.aha.wealth.debug` "Aha (debug)" 1.0.0.
-- [ ] Bản release build được với khoá thử, dừng đúng câu khi thiếu khoá.
+- [x] Cổng mới xanh; bản debug là `com.aha.wealth.debug` "Aha (debug)" 1.0.0.
+- [x] Bản release build được với khoá thử, dừng đúng câu khi thiếu khoá.
 
 ### Phase 2: Tài liệu và kiểm trên máy
 
@@ -241,10 +241,26 @@ Tôi không xem, không in và không ghi lại mật khẩu.
 - **Lỗi tìm ra** (crash vì R8, màn sai): ghi lại kèm `adb logcat` và `retrace` bằng `mapping.txt`, rồi báo và hỏi trước khi sửa. Mỗi lỗi là một task riêng.
 
 **Acceptance criteria:**
-- [ ] S1–S7, S9, S10 đạt; kết quả từng bước ghi vào ghi chú của task.
-- [ ] S10: sau khi bật nhắc cập nhật và sao lưu tự động, `adb shell dumpsys jobscheduler` có job của `com.aha.wealth`.
-- [ ] C5: ảnh chụp đen.
-- [ ] `adb logcat` không có `FATAL EXCEPTION` của `com.aha.wealth` trong suốt lượt smoke.
+- [x] S1–S7, S9, S10 đạt; kết quả từng bước ghi vào ghi chú của task.
+- [x] S10: sau khi bật nhắc cập nhật và sao lưu tự động, `adb shell dumpsys jobscheduler` có job của `com.aha.wealth`.
+- [x] C5: ảnh chụp đen.
+- [x] `adb logcat` không có `FATAL EXCEPTION` của `com.aha.wealth` trong suốt lượt smoke.
+
+**Ghi chú kết quả (09/12/2026, máy Z2461, `app-release.apk` 1.0.0 ký khoá thử "CN=Aha Test Key"):**
+- Trước khi gỡ: database bản cũ trùng sha đã sao lưu, 0 tài sản → gỡ, cài bản release. Cài đặt máy đã ghi: xoay tự động bật, `user_rotation` 0, stay awake 0, chế độ tối tắt.
+- `uiautomator dump` đọc được cửa sổ có FLAG_SECURE. Bản release không cho `run-as`, nên mọi bằng chứng lấy từ cây giao diện.
+- C5: `screencap` ra ảnh đen, chỉ còn thanh trạng thái của hệ thống.
+- S1: đặt PIN, cho phép thông báo → S0 "Chưa có tài sản nào". Thêm nền tảng VCB, "Tiet kiem VCB" 100.000.000 ₫; nền tảng SSI, FPT 100 × 120.000 ₫ → S0 112.000.000 ₫ (89,3% / 10,7%).
+- S2: sửa VCB thành 101.000.000, FPT "Không đổi", lưu (2) → "1 đã sửa · 1 không đổi", 112.000.000 → 113.000.000 ₫.
+- S3: "Quỹ khẩn cấp" 100.000.000 ₫, phân bổ 50% VCB → 50.500.000 ₫, 50%; tổng tài sản vẫn 113.000.000 ₫.
+- S4: Mua 10 FPT × 125.000 ₫ (tiền mới từ ngoài vào), đồng ý cập nhật số lượng 110 → tổng 114.750.000 ₫. Chuyển nội bộ cần đích là tài sản "tổng giá trị" khác (đúng quy tắc trong `TransactionDraft`), nên thêm "Vi tien mat" 5.000.000 ₫ rồi chuyển 2.000.000 ₫ VCB → ví. Cả hai hiện ở Lịch sử; huỷ giao dịch chuyển → "Đã huỷ", tổng tháng còn "Nạp +1.250.000 ₫".
+- S5: dòng tiền nạp 1.250.000 ₫, rút 0 ₫, ròng +1.250.000 ₫. Thêm giá vốn FPT 13.000.000 ₫ → lãi/lỗ ước tính +750.000 ₫, +5,8%.
+- S6: bật ẩn số → mọi số thành "••••••"; `am force-stop`, mở lại qua PIN → vẫn che.
+- S7: về màn hình chính 70 giây, mở lại → màn nhập PIN. PIN sai → "Mã PIN không đúng. Còn 4 lần thử." (khớp `lock_wrong_pin_left`).
+- S9: "Tải file mẫu" lưu `aha-mau-tai-san.csv` vào Download; nhập chính file đó → "3 dòng · 0 dòng lỗi · 3 nền tảng mới", sau khi nhập: 6 tài sản, 419.750.000 ₫. Xuất CSV vào thư mục mới `AhaSmokeT7` → đủ 3 file: 6 tài sản, 6 mốc định giá, 2 giao dịch (một "Đã huỷ").
+- S10: bật sao lưu tự động (thư mục `AhaSmokeT7`, mật khẩu thử) → ghi ngay một file `.aha`; "Sao lưu ngay" ghi thêm một file. "Sao lưu ngay" chạy `AutoBackupWorker` qua WorkManager, nên Hilt tạo được worker sau R8. `dumpsys jobscheduler` có 2 job `SystemJobService` của `com.aha.wealth`: nhắc cập nhật (đã chạy một lần ngay sau khi cài) và sao lưu hằng tuần (+7 ngày).
+- Logcat: bộ đệm `crash` trống từ lúc cài (14:08) đến hết lượt smoke; không có `FATAL EXCEPTION`.
+- Còn để lại trên máy cho T9 (xoá ở T9): dữ liệu smoke trong app, thư mục `/sdcard/AhaSmokeT7/`, `/sdcard/Download/aha-mau-tai-san.csv` (bản 14:26). Stay awake và khoá xoay vẫn đang bật cho T8.
 
 **Verification:** kiểm trên máy thật, bản release.
 
