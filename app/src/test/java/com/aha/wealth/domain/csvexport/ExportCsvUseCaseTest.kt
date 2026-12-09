@@ -18,8 +18,13 @@ import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.domain.transaction.sampleValuation
 import com.aha.wealth.domain.transaction.testTransaction
+import com.aha.wealth.testing.HeldDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
@@ -108,11 +113,37 @@ class ExportCsvUseCaseTest {
             folder,
             clock,
             testZone,
+            Dispatchers.Unconfined,
         )
 
     private val export = exportWith()
 
     private fun file(prefix: String) = written.single { it.name.startsWith(prefix) }
+
+    @Test
+    fun theFilesAreBuiltOnTheBackgroundDispatcherAwayFromTheCaller() =
+        runTest {
+            val background = HeldDispatcher()
+            val offMain =
+                ExportCsvUseCase(
+                    categories,
+                    platforms,
+                    assets,
+                    InMemoryTransactionRepository(assets, emptyList()),
+                    folder,
+                    clock,
+                    testZone,
+                    background,
+                )
+
+            val result = async { offMain("content://folder") }
+            runCurrent()
+            assertFalse(result.isCompleted)
+            assertTrue(written.isEmpty())
+
+            background.runAll()
+            assertEquals(ExportResult.Written(2), result.await())
+        }
 
     @Test
     fun withoutTransactionsTwoFilesAreWritten() =

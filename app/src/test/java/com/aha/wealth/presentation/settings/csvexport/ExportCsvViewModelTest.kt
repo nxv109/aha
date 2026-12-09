@@ -16,6 +16,7 @@ import com.aha.wealth.domain.transaction.sampleAssets
 import com.aha.wealth.domain.transaction.sampleValuations
 import com.aha.wealth.domain.transaction.testTransaction
 import com.aha.wealth.testing.MainDispatcherRule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,6 +59,7 @@ class ExportCsvViewModelTest {
                     override fun nowMillis() = 0L
                 },
                 testZone,
+                Dispatchers.Unconfined,
             ),
             guard,
         )

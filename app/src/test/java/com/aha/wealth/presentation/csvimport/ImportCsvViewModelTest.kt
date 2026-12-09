@@ -20,6 +20,7 @@ import com.aha.wealth.domain.lock.ExternalFlowGuard
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.testing.MainDispatcherRule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -71,6 +72,7 @@ class ImportCsvViewModelTest {
                 InMemoryAssetRepository(),
                 fixedAssetClock,
                 testZone,
+                Dispatchers.Unconfined,
             ),
             CommitImportUseCase(repository, sequentialIds(), fixedAssetClock),
             guard,

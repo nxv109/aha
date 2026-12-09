@@ -1,6 +1,7 @@
 package com.aha.wealth.domain.csvimport
 
 import com.aha.wealth.core.common.Clock
+import com.aha.wealth.core.common.DefaultDispatcher
 import com.aha.wealth.core.common.NameNormalizer
 import com.aha.wealth.domain.asset.AssetCategoryRepository
 import com.aha.wealth.domain.asset.AssetRepository
@@ -9,7 +10,9 @@ import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
 import com.aha.wealth.domain.platform.PlatformValidation
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
@@ -21,8 +24,12 @@ class PreviewImportUseCase @Inject constructor(
     private val assets: AssetRepository,
     private val clock: Clock,
     private val zoneId: ZoneId,
+    @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
-    suspend operator fun invoke(read: CsvReadResult): ImportPreview {
+    /** C11: up to 500 rows are checked away from the main thread. */
+    suspend operator fun invoke(read: CsvReadResult): ImportPreview = withContext(dispatcher) { check(read) }
+
+    private suspend fun check(read: CsvReadResult): ImportPreview {
         val table =
             when (read) {
                 CsvReadResult.NotUtf8 -> return ImportPreview.Failed(FileError.NotUtf8)

@@ -19,7 +19,11 @@ import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
+import com.aha.wealth.testing.HeldDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,7 +49,14 @@ class ImportUseCasesTest {
             ),
         )
     private val preview =
-        PreviewImportUseCase(InMemoryAssetCategoryRepository(), platforms, assets, fixedAssetClock, testZone)
+        PreviewImportUseCase(
+            InMemoryAssetCategoryRepository(),
+            platforms,
+            assets,
+            fixedAssetClock,
+            testZone,
+            Dispatchers.Unconfined,
+        )
 
     /** Writes what the import repository gets into the in-memory repositories, all or nothing. */
     private val written =
@@ -95,6 +106,29 @@ class ImportUseCasesTest {
             assertEquals(AssetUnit.SHARE, fpt.unit)
             assertEquals(BigDecimal("85000"), fpt.unitPrice)
             assertEquals(BigDecimal("85000000"), fpt.value)
+        }
+
+    @Test
+    fun rowsAreCheckedOnTheBackgroundDispatcherAwayFromTheCaller() =
+        runTest {
+            val background = HeldDispatcher()
+            val offMain =
+                PreviewImportUseCase(
+                    InMemoryAssetCategoryRepository(),
+                    platforms,
+                    assets,
+                    fixedAssetClock,
+                    testZone,
+                    background,
+                )
+            val rows = (listOf(title) + template).mapIndexed { index, line -> CsvRow(index + 1, line.split(";")) }
+
+            val result = async { offMain(CsvReadResult.Table(rows)) }
+            runCurrent()
+            assertFalse(result.isCompleted)
+
+            background.runAll()
+            assertTrue((result.await() as ImportPreview.Rows).isReady)
         }
 
     @Test

@@ -21,6 +21,7 @@ import com.aha.wealth.domain.csvimport.TemplateRows
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.assertNoAmountShown
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -49,6 +50,7 @@ class ImportCsvScreenTest {
                 InMemoryAssetRepository(),
                 fixedAssetClock,
                 testZone,
+                Dispatchers.Unconfined,
             )
         return ImportStep.Preview("tai-san.csv", runBlocking { use(read) } as ImportPreview.Rows)
     }

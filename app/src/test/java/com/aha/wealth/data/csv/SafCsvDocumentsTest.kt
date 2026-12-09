@@ -11,6 +11,7 @@ import com.aha.wealth.domain.csvimport.ImportPreview
 import com.aha.wealth.domain.csvimport.PreviewImportUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -62,6 +63,7 @@ class SafCsvDocumentsTest {
                     InMemoryAssetRepository(),
                     fixedAssetClock,
                     testZone,
+                    Dispatchers.Unconfined,
                 )(read) as ImportPreview.Rows
             assertTrue(preview.isReady)
             assertEquals(3, preview.rows.size)
