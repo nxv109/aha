@@ -4,11 +4,15 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,6 +81,8 @@ internal fun AmountTextField(
         suffix = { Text(stringResource(R.string.asset_form_currency_symbol)) },
         isError = shownError != null,
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = imeAction),
+        keyboardActions = KeyboardActions(onAny = { field.onAction() }),
         visualTransformation = AmountExpressionTransformation,
         shape = RoundedCornerShape(AhaRadius.input),
         supportingText = { Text(shownError ?: preview.orEmpty()) },
@@ -103,17 +109,19 @@ private fun rememberAmountField(
     val send = rememberUpdatedState(onValueChange)
     val next = rememberUpdatedState(onImeAction)
     val focusManager = LocalFocusManager.current
-    val action = if (imeAction == ImeAction.Next) KeypadAction.NEXT else KeypadAction.DONE
-    return remember(action) { AmountField(expression, action, { send.value(it) }, { next.value }, focusManager) }
+    val action = rememberUpdatedState(if (imeAction == ImeAction.Next) KeypadAction.NEXT else KeypadAction.DONE)
+    return remember { AmountField(expression, action, { send.value(it) }, { next.value }, focusManager) }
 }
 
 private class AmountField(
-    private val text: androidx.compose.runtime.MutableState<String>,
-    override val action: KeypadAction,
+    private val text: MutableState<String>,
+    private val actionState: State<KeypadAction>,
     private val send: (String) -> Unit,
     private val next: () -> (() -> Unit)?,
     private val focusManager: FocusManager,
 ) : AmountFieldHandle {
+    override val action: KeypadAction get() = actionState.value
+
     val expression: String get() = text.value
 
     @get:StringRes

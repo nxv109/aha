@@ -34,6 +34,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
+import com.aha.wealth.core.designsystem.AmountKeypadHost
+import com.aha.wealth.core.designsystem.commitAmountsThen
 import com.aha.wealth.presentation.asset.form.DiscardDialog
 import com.aha.wealth.presentation.settings.backup.ExportBackupSheet
 import java.time.LocalDate
@@ -176,25 +178,27 @@ private fun QuickUpdateList(
         if (state.errorFocusRequest > 0) state.firstErrorField()?.let { focus.requester(it).requestFocus() }
     }
     // Like S6: the list and "Lưu (n)" sit above the keyboard, so the field being typed in stays in view.
-    Column(modifier = Modifier.fillMaxSize().imePadding()) {
-        // A plain scrolling column keeps every field composed, so "Tiếp" can reach a card off screen.
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
-            verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
-        ) {
-            UpdateDateHeader(state, actions.onDateChange)
-            state.cards.forEach { PlatformCard(it, focus, actions) }
-            if (state.canMarkRest) {
-                OutlinedButton(onClick = actions.onMarkRestUnchanged, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.quick_update_rest_unchanged))
+    AmountKeypadHost(Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().imePadding()) {
+            // A plain scrolling column keeps every field composed, so "Tiếp" can reach a card off screen.
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
+                verticalArrangement = Arrangement.spacedBy(AhaSpace.cardGap),
+            ) {
+                UpdateDateHeader(state, actions.onDateChange)
+                state.cards.forEach { PlatformCard(it, focus, actions) }
+                if (state.canMarkRest) {
+                    OutlinedButton(onClick = actions.onMarkRestUnchanged, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.quick_update_rest_unchanged))
+                    }
                 }
             }
+            SaveBar(state.progress.done, commitAmountsThen(actions.onSave))
         }
-        SaveBar(state.progress.done, actions.onSave)
     }
 }
 
