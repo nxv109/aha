@@ -7,6 +7,8 @@ import androidx.compose.ui.test.performClick
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.transaction.FollowUpValuation
+import com.aha.wealth.domain.transaction.sampleValuationDate
+import com.aha.wealth.domain.transaction.sampleValuations
 import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -47,6 +49,50 @@ class FollowUpDialogTest {
         composeRule.onNodeWithText("Không").performClick()
 
         assertEquals(listOf("update", "no"), calls)
+    }
+
+    @Test
+    fun aBackfilledBuyAsksWhetherTheValuationAlreadyHoldsIt() {
+        val current = sampleValuations.first()
+        show(
+            FollowUpOffer(
+                "fpt",
+                AssetUnit.SHARE,
+                FollowUpValuation.Quantity(BigDecimal("1100"), BigDecimal("85000"), sampleValuationDate, current),
+            ),
+        )
+
+        composeRule.onNodeWithText("Giao dịch này đã nằm trong số lượng hiện tại chưa?").assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Mốc ngày 01/12/2026 đang ghi 1.000 cổ phiếu, mới hơn ngày giao dịch. " +
+                    "Nếu chưa, Aha sẽ sửa mốc đó thành 1.100 × 85.000 ₫ = 93.500.000 ₫.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithText("Chưa, cộng thêm").performClick()
+        composeRule.onNodeWithText("Đã có").performClick()
+
+        assertEquals(listOf("update", "no"), calls)
+    }
+
+    @Test
+    fun aBackfilledDepositAsksWhetherTheValuationAlreadyHoldsIt() {
+        val current = sampleValuations[1]
+        show(
+            FollowUpOffer(
+                "fund-b",
+                null,
+                FollowUpValuation.Value(BigDecimal("60000000"), sampleValuationDate, current),
+            ),
+        )
+
+        composeRule.onNodeWithText("Giao dịch này đã nằm trong giá trị hiện tại chưa?").assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Mốc ngày 01/12/2026 đang ghi 50.000.000 ₫, mới hơn ngày giao dịch. " +
+                    "Nếu chưa, Aha sẽ sửa mốc đó thành 60.000.000 ₫.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithText("Đã có").assertIsDisplayed()
+        composeRule.onNodeWithText("Chưa, cộng thêm").assertIsDisplayed()
     }
 
     @Test
