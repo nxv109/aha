@@ -19,7 +19,7 @@
 
 | Tính năng | Ô |
 |---|---|
-| F-002 thêm / sửa tài sản | Giá trị hiện tại (`TOTAL_VALUE`), Giá 1 {đơn vị}, Giá vốn |
+| F-002 thêm / sửa tài sản | Giá trị hiện tại (`TOTAL_VALUE`), Giá hiện tại 1 {đơn vị}, Giá vốn |
 | F-005 cập nhật nhanh | Số tiền, Giá 1 {đơn vị} |
 | F-006 sheet cập nhật giá / sửa mốc | Số tiền, Giá 1 {đơn vị} |
 | F-011 mục tiêu | Số tiền đích |
