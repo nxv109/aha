@@ -33,6 +33,12 @@ class IconResourcesTest {
             "ic_visibility_off" to R.drawable.ic_visibility_off,
             "ic_settings" to R.drawable.ic_settings,
             "ic_info" to R.drawable.ic_info,
+            "ic_chevron_down" to R.drawable.ic_chevron_down,
+            "ic_chevron_up" to R.drawable.ic_chevron_up,
+            "ic_calendar" to R.drawable.ic_calendar,
+            "ic_edit" to R.drawable.ic_edit,
+            "ic_fingerprint" to R.drawable.ic_fingerprint,
+            "ic_backspace" to R.drawable.ic_backspace,
         )
 
     private val directional = setOf("ic_back", "ic_chevron_right")

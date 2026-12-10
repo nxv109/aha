@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -17,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
@@ -62,7 +61,7 @@ internal fun GoalMonthField(
         onValueChange = {},
         readOnly = true,
         label = { Text(stringResource(R.string.goal_form_month)) },
-        trailingIcon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
+        trailingIcon = { Icon(painterResource(R.drawable.ic_calendar), contentDescription = null) },
         isError = error != null,
         singleLine = true,
         shape = RoundedCornerShape(AhaRadius.input),

@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -147,7 +145,7 @@ internal fun DateField(
         onValueChange = {},
         readOnly = true,
         label = { Text(label) },
-        trailingIcon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
+        trailingIcon = { Icon(painterResource(R.drawable.ic_calendar), contentDescription = null) },
         isError = error != null,
         singleLine = true,
         shape = RoundedCornerShape(AhaRadius.input),
