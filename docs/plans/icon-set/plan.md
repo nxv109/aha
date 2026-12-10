@@ -1,6 +1,6 @@
 # Implementation Plan: Đổi bộ icon theo prototype
 
-**Trạng thái:** Đã duyệt 2026-12-10; nhóm B và cả hai Open Questions chọn theo đề xuất. T1 xong 2026-12-10.
+**Trạng thái:** Đã duyệt 2026-12-10; nhóm B và cả hai Open Questions chọn theo đề xuất. T1–T4 xong 2026-12-10. T5: đã chụp trên máy các màn Mở khoá, Tổng quan, Tài sản, Nền tảng, Thêm nền tảng, Chi tiết tài sản, Lọc, Mục tiêu, Lịch sử, Báo cáo, Cài đặt; vẽ lại `ic_platform_gold_vault` và `ic_platform_other` sau khi xem. Còn chờ người duyệt xem icon nhóm B và theme tối.
 
 Nguồn: prototype trong [`docs/design/prototype/`](../../design/prototype/). Bản trong repo trùng với canvas thiết kế; đã so `Main`, `AssetList`, `Settings` ngày 2026-12-10.
 
