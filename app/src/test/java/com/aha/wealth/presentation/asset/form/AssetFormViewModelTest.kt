@@ -142,6 +142,54 @@ class AssetFormViewModelTest {
     }
 
     @Test
+    fun theWorkedOutValueOfGoldCanBecomeTheCostBasis() {
+        val viewModel = viewModel("gold")
+        viewModel.onQuantityChange("5")
+        viewModel.onUnitPriceChange("8500000")
+
+        viewModel.useValueAsCostBasis()
+
+        assertEquals("42500000", viewModel.uiState.value.draft.costBasis)
+    }
+
+    @Test
+    fun onceTheCostBasisMatchesTheValueNothingIsOfferedUntilTheValueMovesAgain() {
+        val viewModel = viewModel("gold")
+        viewModel.onQuantityChange("5")
+        viewModel.onUnitPriceChange("8500000")
+        viewModel.useValueAsCostBasis()
+
+        assertNull(viewModel.uiState.value.costBasisOffer)
+
+        viewModel.onQuantityChange("6")
+
+        assertEquals("42500000", viewModel.uiState.value.draft.costBasis)
+        assertEquals(BigDecimal("51000000"), viewModel.uiState.value.costBasisOffer)
+    }
+
+    @Test
+    fun cashHasNoCostBasisToOffer() {
+        val viewModel = viewModel("cash")
+        viewModel.onTotalValueChange("30000000")
+
+        viewModel.useValueAsCostBasis()
+
+        assertFalse(viewModel.uiState.value.asksForCostBasis)
+        assertNull(viewModel.uiState.value.costBasisOffer)
+        assertEquals("", viewModel.uiState.value.draft.costBasis)
+    }
+
+    @Test
+    fun theTypedAmountOfADepositCanBecomeTheCostBasis() {
+        val viewModel = viewModel("deposit")
+        viewModel.onTotalValueChange("200000000")
+
+        viewModel.useValueAsCostBasis()
+
+        assertEquals("200000000", viewModel.uiState.value.draft.costBasis)
+    }
+
+    @Test
     fun aValidDepositIsSavedAndItsIdReported() =
         runTest {
             val assets = InMemoryAssetRepository()

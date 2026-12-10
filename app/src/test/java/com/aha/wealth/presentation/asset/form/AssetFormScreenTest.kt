@@ -5,10 +5,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.navigation.AssetRoutes
@@ -28,6 +30,7 @@ import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.testing.AmountsVisible
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,6 +105,27 @@ class AssetFormScreenTest {
         text("Nguồn định giá: nhập tay").assertIsDisplayed()
         text("Thông tin thêm (tuỳ chọn)").performScrollTo().assertIsDisplayed()
         text("Ghi chú").assertDoesNotExist()
+    }
+
+    @Test
+    fun theCostBasisSitsBetweenTheAmountAndTheDateWhileTheOptionalPartHoldsOnlyTheNote() {
+        show(state(moreExpanded = true))
+
+        val amount = text("Số dư gốc").fetchSemanticsNode().positionInRoot.y
+        val cost = text("Giá vốn (tổng số tiền đã bỏ ra)").fetchSemanticsNode().positionInRoot.y
+        val date = text("06/12/2026").fetchSemanticsNode().positionInRoot.y
+        val more = text("Thông tin thêm (tuỳ chọn)").fetchSemanticsNode().positionInRoot.y
+        assertTrue("amount < cost < date < more", amount < cost && cost < date && date < more)
+        text("Ghi chú").performScrollTo().assertIsDisplayed()
+        assertEquals(1, composeRule.onAllNodesWithText("Giá vốn (tổng số tiền đã bỏ ra)").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun cashHasNoCostBasisField() {
+        show(state(categoryId = "cash", moreExpanded = true))
+
+        text("Ghi chú").performScrollTo().assertIsDisplayed()
+        text("Giá vốn (tổng số tiền đã bỏ ra)").assertDoesNotExist()
     }
 
     @Test
@@ -228,7 +252,7 @@ class AssetFormScreenTest {
         text("Nhập số lượng và giá để tính").performScrollTo().assertIsDisplayed()
 
         field("Số lượng").performTextInput("1000")
-        field("Giá 1 cổ phiếu").performTextInput("85000")
+        field("Giá hiện tại 1 cổ phiếu").performTextInput("85000")
 
         field("Số lượng").assert(hasText("1.000"))
         text("1.000 cổ phiếu × 85.000\u00A0₫").performScrollTo().assertIsDisplayed()
@@ -240,10 +264,75 @@ class AssetFormScreenTest {
         showWithViewModel("stock", amountsHidden = true)
 
         field("Số lượng").performTextInput("1000")
-        field("Giá 1 cổ phiếu").performTextInput("85000")
+        field("Giá hiện tại 1 cổ phiếu").performTextInput("85000")
 
         text("1.000 cổ phiếu × 85.000\u00A0₫").performScrollTo().assertIsDisplayed()
         text("85.000.000\u00A0₫").performScrollTo().assertIsDisplayed()
+    }
+
+    private val costBasis = "Giá vốn (tổng số tiền đã bỏ ra)"
+    private val costQuestion = "Bạn mua với đúng giá hiện tại?"
+
+    private fun typeGold(
+        quantity: String,
+        price: String,
+    ) {
+        field("Số lượng").performTextReplacement(quantity)
+        field("Giá hiện tại 1 chỉ").performTextReplacement(price)
+    }
+
+    @Test
+    fun nothingIsOfferedAsCostBasisUntilThereIsAValue() {
+        showWithViewModel("gold")
+        field(costBasis).performScrollTo().assertIsDisplayed()
+
+        field("Số lượng").performTextInput("5")
+
+        text(costQuestion).assertDoesNotExist()
+    }
+
+    @Test
+    fun theWorkedOutValueIsOfferedAsCostBasisAndFillsItOnTap() {
+        showWithViewModel("gold")
+        typeGold("5", "8500000")
+
+        text(costQuestion).performScrollTo().assertIsDisplayed()
+        text("Dùng 42.500.000 ₫ làm giá vốn").performScrollTo().performClick()
+
+        field(costBasis).assert(hasText("42.500.000"))
+        text(costQuestion).assertDoesNotExist()
+    }
+
+    @Test
+    fun aValueChangedAfterTheFillKeepsTheCostBasisAndIsOfferedAgain() {
+        showWithViewModel("gold")
+        typeGold("5", "8500000")
+        text("Dùng 42.500.000 ₫ làm giá vốn").performScrollTo().performClick()
+
+        field("Số lượng").performTextReplacement("6")
+
+        field(costBasis).assert(hasText("42.500.000"))
+        text("Dùng 51.000.000 ₫ làm giá vốn").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun theOfferReplacesACostBasisTypedBefore() {
+        showWithViewModel("gold")
+        field(costBasis).performTextInput("35000000")
+        typeGold("5", "8500000")
+
+        text("Dùng 42.500.000 ₫ làm giá vốn").performScrollTo().performClick()
+
+        field(costBasis).assert(hasText("42.500.000"))
+    }
+
+    @Test
+    fun whileAmountsAreHiddenTheOfferStillShowsItsNumber() {
+        showWithViewModel("deposit", amountsHidden = true)
+
+        field("Số dư gốc").performTextInput("200000000")
+
+        text("Dùng 200.000.000 ₫ làm giá vốn").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -254,7 +343,7 @@ class AssetFormScreenTest {
 
         text("Số lượng × giá").performClick()
 
-        field("NAV / CCQ").performScrollTo().assertIsDisplayed()
+        field("NAV / CCQ hiện tại").performScrollTo().assertIsDisplayed()
         field("Số lượng").performTextInput("10")
         field("Số lượng").assert(hasText("CCQ"))
     }
@@ -268,15 +357,16 @@ class AssetFormScreenTest {
     }
 
     @Test
-    fun goldOffersThreeUnitsAndPricesPerChiFirst() {
+    fun goldOffersThreeUnitsAndAsksForTodaysPricePerChiFirst() {
         showWithViewModel("gold")
 
         listOf("chỉ", "lượng", "gram").forEach { text(it).performScrollTo().assertIsDisplayed() }
-        field("Giá 1 chỉ").performScrollTo().assertIsDisplayed()
+        field("Giá hiện tại 1 chỉ").performScrollTo().assertIsDisplayed()
+        text("Giá thị trường hôm nay, không phải giá lúc mua.").performScrollTo().assertIsDisplayed()
 
         text("gram").performClick()
 
-        field("Giá 1 gram").performScrollTo().assertIsDisplayed()
+        field("Giá hiện tại 1 gram").performScrollTo().assertIsDisplayed()
     }
 
     @Test

@@ -75,7 +75,7 @@ class CreateCategoryFlowTest {
     @Test
     fun theNewGroupOpensTheAssetFormWithItsMethodAndBackLeadsToThePicker() {
         composeRule.onNodeWithText("Số lượng × giá").assertIsSelected()
-        field("Giá 1 đơn vị").assertExists()
+        field("Giá hiện tại 1 đơn vị").assertExists()
 
         pressBack()
 
@@ -95,7 +95,7 @@ class CreateCategoryFlowTest {
         field("Tên tài sản").performTextInput("Bitcoin")
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         field("Số lượng").performTextInput("2")
-        field("Giá 1 đơn vị").performTextInput("1000000")
+        field("Giá hiện tại 1 đơn vị").performTextInput("1000000")
         composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
 
         waitFor(hasText("Lịch sử định giá"))

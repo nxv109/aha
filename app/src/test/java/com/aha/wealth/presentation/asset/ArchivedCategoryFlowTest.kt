@@ -169,7 +169,7 @@ class ArchivedCategoryFlowTest {
         field("Tên tài sản").performTextInput("Bitcoin")
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         field("Số lượng").performTextInput("2")
-        field("Giá 1 đơn vị").performTextInput("1000000")
+        field("Giá hiện tại 1 đơn vị").performTextInput("1000000")
         composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
 
         waitFor(hasText("Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác."))

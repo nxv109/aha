@@ -14,6 +14,7 @@ import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
 import com.aha.wealth.domain.asset.testPlatform
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,6 +102,23 @@ class AssetEditScreenTest {
         listOf("Số lượng", "Giá trị hiện tại", "Ngày định giá", "Tổng giá trị", "Thêm tài sản").forEach {
             assertEquals(it, 0, count(it))
         }
+    }
+
+    @Test
+    fun editingCashKeepsItsCostBasisInTheOptionalSectionWithNoOffer() {
+        show(
+            categoryId = "cash",
+            categories = listOf("cash"),
+            units = emptyList(),
+            unit = null,
+            method = ValuationMethod.TOTAL_VALUE,
+        )
+
+        val more = text("Thông tin thêm (tuỳ chọn)").fetchSemanticsNode().positionInRoot.y
+        val cost = text("Giá vốn (tổng số tiền đã bỏ ra)").fetchSemanticsNode().positionInRoot.y
+        assertTrue("the cost basis sits in the optional section", more < cost)
+        assertEquals(1, count("Giá vốn (tổng số tiền đã bỏ ra)"))
+        assertEquals(0, count("Bạn mua với đúng giá hiện tại?"))
     }
 
     @Test

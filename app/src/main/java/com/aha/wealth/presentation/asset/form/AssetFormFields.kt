@@ -47,6 +47,8 @@ internal fun AssetTextField(
     error: String?,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
+    /** A line under the field, replaced by [error] while there is one. */
+    hint: String? = null,
     maxCount: Int? = null,
     numeric: NumericInput? = null,
     suffix: String? = null,
@@ -71,7 +73,7 @@ internal fun AssetTextField(
             onImeAction?.let { action -> KeyboardActions(onAny = { action() }) } ?: KeyboardActions.Default,
         visualTransformation = if (numeric != null) AmountVisualTransformation else VisualTransformation.None,
         shape = RoundedCornerShape(AhaRadius.input),
-        supportingText = { SupportingLine(error, maxCount?.let { PlatformValidation.charCount(value) to it }) },
+        supportingText = { SupportingLine(error ?: hint, maxCount?.let { PlatformValidation.charCount(value) to it }) },
         modifier = modifier.fillMaxWidth().semantics { if (error != null) error(error) },
     )
 }
@@ -85,11 +87,11 @@ internal enum class NumericInput(
 
 @Composable
 private fun SupportingLine(
-    error: String?,
+    message: String?,
     count: Pair<Int, Int>?,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
-        Text(text = error.orEmpty(), modifier = Modifier.weight(1f))
+        Text(text = message.orEmpty(), modifier = Modifier.weight(1f))
         count?.let { (used, max) ->
             Text(
                 text = stringResource(R.string.platform_char_count, used, max),

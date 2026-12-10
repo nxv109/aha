@@ -100,7 +100,7 @@ class AddAssetFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("FPT")
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextInput("1000")
-        composeRule.onNode(hasSetTextAction() and hasText("Giá 1 cổ phiếu")).performTextInput("85000")
+        composeRule.onNode(hasSetTextAction() and hasText("Giá hiện tại 1 cổ phiếu")).performTextInput("85000")
         composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
 
         waitFor(hasText("Lịch sử định giá"))

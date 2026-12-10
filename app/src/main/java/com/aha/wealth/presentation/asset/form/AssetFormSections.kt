@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.withStyle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.rememberEnteredMoneyFormatter
 import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetValidation
 import com.aha.wealth.presentation.asset.categoryColor
@@ -85,14 +87,8 @@ internal fun MoreSection(
         )
     }
     if (state.moreExpanded) {
-        AssetTextField(
-            value = state.draft.costBasis,
-            onValueChange = actions.onCostBasisChange,
-            label = stringResource(R.string.asset_form_cost_basis),
-            placeholder = stringResource(R.string.asset_form_cost_basis_hint),
-            error = state.errors.messageFor(AssetField.COST_BASIS),
-            numeric = NumericInput.AMOUNT,
-        )
+        // The add form asks for the cost basis up front instead (CostBasisSection).
+        if (state.isEdit) CostBasisField(state, actions)
         AssetTextField(
             value = state.draft.note,
             onValueChange = actions.onNoteChange,
@@ -102,6 +98,46 @@ internal fun MoreSection(
             singleLine = false,
         )
     }
+}
+
+/** The add form's cost basis, between the value and the date, for invested groups only. */
+@Composable
+internal fun CostBasisSection(
+    state: AssetFormUiState,
+    actions: AssetFormActions,
+) {
+    CostBasisField(state, actions)
+    state.costBasisOffer?.let { offer ->
+        Column {
+            Text(
+                text = stringResource(R.string.asset_form_cost_basis_offer_question),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // F-009 H6: an amount worked out from the form's own fields shows even while amounts are hidden.
+            TextButton(
+                onClick = actions.onUseValueAsCostBasis,
+                modifier = Modifier.heightIn(min = AhaSize.touchTarget),
+            ) {
+                Text(stringResource(R.string.asset_form_cost_basis_offer, rememberEnteredMoneyFormatter()(offer)))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CostBasisField(
+    state: AssetFormUiState,
+    actions: AssetFormActions,
+) {
+    AssetTextField(
+        value = state.draft.costBasis,
+        onValueChange = actions.onCostBasisChange,
+        label = stringResource(R.string.asset_form_cost_basis),
+        placeholder = stringResource(R.string.asset_form_cost_basis_hint),
+        error = state.errors.messageFor(AssetField.COST_BASIS),
+        numeric = NumericInput.AMOUNT,
+    )
 }
 
 @Composable
