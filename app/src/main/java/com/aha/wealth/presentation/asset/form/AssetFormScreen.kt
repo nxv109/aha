@@ -65,6 +65,7 @@ fun AssetFormRoute(
                 onBack = viewModel::requestExit,
                 onConfirmDiscard = viewModel::confirmDiscard,
                 onDismissDiscard = viewModel::dismissDiscard,
+                onUseValueAsCostBasis = viewModel::useValueAsCostBasis,
             ),
     )
 }
@@ -193,6 +194,7 @@ fun AssetFormScreen(
                             modifier = Modifier.padding(top = AhaSpace.sm),
                         )
                     }
+                    if (state.asksForCostBasis) CostBasisSection(state, actions)
                     DateField(
                         draft.valuationDate,
                         state.errors.messageFor(AssetField.DATE),

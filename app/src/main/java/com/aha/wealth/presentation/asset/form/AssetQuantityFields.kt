@@ -71,11 +71,12 @@ internal fun QuantityPriceFields(
         onValueChange = actions.onUnitPriceChange,
         label =
             if (state.categoryId == "fund") {
-                stringResource(R.string.asset_form_unit_price_fund)
+                stringResource(R.string.asset_form_current_unit_price_fund)
             } else {
-                stringResource(R.string.asset_form_unit_price, unitLabel)
+                stringResource(R.string.asset_form_current_unit_price, unitLabel)
             },
         error = state.errors.messageFor(AssetField.PRICE),
+        hint = stringResource(R.string.asset_form_current_unit_price_hint),
         numeric = NumericInput.AMOUNT,
     )
     CurrentValueBox(state, unitLabel)

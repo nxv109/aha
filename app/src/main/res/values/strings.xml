@@ -354,6 +354,9 @@
     <string name="asset_form_unit">Đơn vị</string>
     <string name="asset_form_unit_price">Giá 1 %1$s</string>
     <string name="asset_form_unit_price_fund">NAV / CCQ</string>
+    <string name="asset_form_current_unit_price">Giá hiện tại 1 %1$s</string>
+    <string name="asset_form_current_unit_price_fund">NAV / CCQ hiện tại</string>
+    <string name="asset_form_current_unit_price_hint">Giá thị trường hôm nay, không phải giá lúc mua.</string>
     <string name="asset_form_current_value">Giá trị hiện tại</string>
     <string name="asset_form_value_formula">%1$s %2$s × %3$s</string>
     <string name="asset_form_value_missing">Nhập số lượng và giá để tính</string>
@@ -362,6 +365,8 @@
     <string name="asset_form_more">Thông tin thêm (tuỳ chọn)</string>
     <string name="asset_form_cost_basis">Giá vốn (tổng số tiền đã bỏ ra)</string>
     <string name="asset_form_cost_basis_hint">Để trống nếu không nhớ</string>
+    <string name="asset_form_cost_basis_offer_question">Bạn mua với đúng giá hiện tại?</string>
+    <string name="asset_form_cost_basis_offer">Dùng %1$s làm giá vốn</string>
     <string name="asset_form_note">Ghi chú</string>
     <string name="asset_form_save">Lưu</string>
     <string name="asset_error_name_empty">Nhập tên để dễ nhận ra tài sản này.</string>

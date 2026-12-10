@@ -75,6 +75,23 @@ data class AssetFormUiState(
             val unitPrice = DecimalInput.parse(draft.unitPrice)?.takeIf { it.signum() > 0 } ?: return null
             return ValuationMath.value(quantity, unitPrice)
         }
+
+    /** Whether the add form shows the cost basis field up front: only for invested groups (cash has none). */
+    val asksForCostBasis: Boolean
+        get() = !isEdit && category?.countsAsInvestment == true
+
+    /** What "Dùng … làm giá vốn" puts in the cost basis field, or null while the add form offers nothing. */
+    val costBasisOffer: BigDecimal?
+        get() {
+            if (!asksForCostBasis) return null
+            val value =
+                if (draft.valuationMethod == ValuationMethod.QUANTITY_PRICE) {
+                    currentValue
+                } else {
+                    DecimalInput.parse(draft.totalValue)?.takeIf { it.signum() > 0 }
+                } ?: return null
+            return value.takeUnless { DecimalInput.parse(draft.costBasis)?.compareTo(it) == 0 }
+        }
 }
 
 class AssetFormActions(
@@ -95,4 +112,5 @@ class AssetFormActions(
     val onBack: () -> Unit,
     val onConfirmDiscard: () -> Unit,
     val onDismissDiscard: () -> Unit,
+    val onUseValueAsCostBasis: () -> Unit = {},
 )

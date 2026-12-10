@@ -55,6 +55,8 @@ internal fun AmountTextField(
     placeholder: String? = null,
     imeAction: ImeAction = ImeAction.Default,
     onImeAction: (() -> Unit)? = null,
+    /** A line under the field while it shows neither an error nor a preview. */
+    hint: String? = null,
 ) {
     val field = rememberAmountField(value, onValueChange, imeAction, onImeAction)
     DisposableEffect(keypad, field) {
@@ -85,7 +87,7 @@ internal fun AmountTextField(
         keyboardActions = KeyboardActions(onAny = { field.onAction() }),
         visualTransformation = AmountExpressionTransformation,
         shape = RoundedCornerShape(AhaRadius.input),
-        supportingText = { Text(shownError ?: preview.orEmpty()) },
+        supportingText = { Text(shownError ?: preview ?: hint.orEmpty()) },
         modifier =
             modifier
                 .bringIntoViewRequester(bringIntoView)

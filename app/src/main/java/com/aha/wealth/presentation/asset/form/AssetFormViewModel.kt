@@ -112,6 +112,11 @@ class AssetFormViewModel @Inject constructor(
 
     fun onDateChange(date: LocalDate) = edit { copy(valuationDate = date) }
 
+    fun useValueAsCostBasis() {
+        val offer = state.value.costBasisOffer ?: return
+        edit { copy(costBasis = offer.toPlainString()) }
+    }
+
     override fun validate(
         current: AssetFormUiState,
         draft: AssetDraft,

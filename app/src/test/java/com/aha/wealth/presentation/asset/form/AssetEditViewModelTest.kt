@@ -21,6 +21,7 @@ import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -95,6 +96,14 @@ class AssetEditViewModelTest {
         assertTrue(state.moreExpanded)
         assertFalse(state.hasChanges)
         assertEquals(listOf("tcb", "vcb"), state.platforms.map { it.id }.sorted())
+    }
+
+    @Test
+    fun theEditFormKeepsTheCostBasisInTheOptionalSectionWithNothingToOffer() {
+        val state = viewModel().uiState.value
+
+        assertFalse(state.asksForCostBasis)
+        assertNull(state.costBasisOffer)
     }
 
     @Test

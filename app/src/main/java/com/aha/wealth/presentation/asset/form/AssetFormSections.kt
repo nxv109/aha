@@ -27,10 +27,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.rememberEnteredMoneyFormatter
 import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.domain.asset.AssetValidation
 import com.aha.wealth.presentation.asset.categoryColor
@@ -85,14 +87,8 @@ internal fun MoreSection(
         )
     }
     if (state.moreExpanded) {
-        AssetTextField(
-            value = state.draft.costBasis,
-            onValueChange = actions.onCostBasisChange,
-            label = stringResource(R.string.asset_form_cost_basis),
-            placeholder = stringResource(R.string.asset_form_cost_basis_hint),
-            error = state.errors.messageFor(AssetField.COST_BASIS),
-            numeric = NumericInput.AMOUNT,
-        )
+        // The add form asks for the cost basis up front instead (CostBasisSection).
+        if (state.isEdit) CostBasisField(state, actions)
         AssetTextField(
             value = state.draft.note,
             onValueChange = actions.onNoteChange,
@@ -102,6 +98,53 @@ internal fun MoreSection(
             singleLine = false,
         )
     }
+}
+
+/** The add form's cost basis, between the value and the date, for invested groups only. */
+@Composable
+internal fun CostBasisSection(
+    state: AssetFormUiState,
+    actions: AssetFormActions,
+) {
+    val offer = state.costBasisOffer
+    // The question takes the field's own supporting line, so the link sits right under it.
+    CostBasisField(state, actions, hint = offer?.let { stringResource(R.string.asset_form_cost_basis_offer_question) })
+    if (offer != null) {
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier =
+                Modifier
+                    .heightIn(min = AhaSize.touchTarget)
+                    .clickable(role = Role.Button, onClick = actions.onUseValueAsCostBasis)
+                    // The field's supporting line is inset by 16dp; the link text lines up with it.
+                    .padding(horizontal = AhaSpace.lg),
+        ) {
+            // F-009 H6: an amount worked out from the form's own fields shows even while amounts are hidden.
+            Text(
+                text = stringResource(R.string.asset_form_cost_basis_offer, rememberEnteredMoneyFormatter()(offer)),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                textDecoration = TextDecoration.Underline,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CostBasisField(
+    state: AssetFormUiState,
+    actions: AssetFormActions,
+    hint: String? = null,
+) {
+    AssetTextField(
+        value = state.draft.costBasis,
+        onValueChange = actions.onCostBasisChange,
+        label = stringResource(R.string.asset_form_cost_basis),
+        placeholder = stringResource(R.string.asset_form_cost_basis_hint),
+        error = state.errors.messageFor(AssetField.COST_BASIS),
+        hint = hint,
+        numeric = NumericInput.AMOUNT,
+    )
 }
 
 @Composable

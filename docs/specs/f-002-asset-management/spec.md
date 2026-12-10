@@ -4,6 +4,7 @@
 |----------|------|--------|
 | 1 | 2026-12-05 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1), bản mẫu `AddAsset` / `AssetList` / `AssetDetail` và vòng hỏi đáp F-002 (16 câu, chủ sản phẩm chấp nhận cả 16 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm bốn điểm tự điền |
 | 2 | 2026-12-10 | CR F-027: ô số tiền dùng bàn phím tính toán của F-027 thay cho bàn phím số |
+| 3 | 2026-12-10 | CR (không có ticket, chủ sản phẩm duyệt 2026-12-10): người dùng hiểu nhầm "Giá 1 chỉ" là giá vốn. S6 khi thêm: nhãn "Giá hiện tại 1 {đơn vị}" kèm dòng phụ; ô Giá vốn ra khỏi "Thông tin thêm", có link "Dùng {giá trị} làm giá vốn"; Tiền mặt không có ô Giá vốn khi thêm. Form sửa giữ như cũ. Lệch bản mẫu `AddAsset.dc.html` |
 
 ## Objective
 
@@ -139,12 +140,13 @@ Câu chữ lấy từ bản mẫu, đổi "Tài khoản" thành **"Nền tảng"
   1. **Tên tài sản**, bộ đếm `x/50`, gợi ý theo nhóm như bản mẫu ("Ví dụ: Ví chi tiêu", "Mã cổ phiếu", "Tên quỹ", "Ví dụ: Căn hộ"...).
   2. **Nền tảng**: chọn một trong các nền tảng đang hoạt động. Mặc định khi thêm: nền tảng của tài sản cùng nhóm được tạo gần nhất; chưa có thì trống. Nút "+ Nền tảng mới" mở S2 (form nền tảng của F-001); lưu xong quay về S6 với nền tảng vừa tạo được chọn sẵn, dữ liệu đã nhập giữ nguyên.
   3. **Cách định giá** (chỉ khi thêm, chỉ với nhóm đổi được): "Tổng giá trị" | "Số lượng × giá", mặc định theo nhóm. Khi sửa: hiện dạng chữ, không đổi được.
-  4. `QUANTITY_PRICE`: **Số lượng** (phân cách thập phân ","), **Đơn vị** (chọn từ danh sách của nhóm; một đơn vị thì chỉ hiện chữ), **Giá 1 {đơn vị}** (quỹ mở: "NAV / CCQ").
+  4. `QUANTITY_PRICE`: **Số lượng** (phân cách thập phân ","), **Đơn vị** (chọn từ danh sách của nhóm; một đơn vị thì chỉ hiện chữ), **Giá hiện tại 1 {đơn vị}** (quỹ mở: "NAV / CCQ hiện tại"), dòng phụ "Giá thị trường hôm nay, không phải giá lúc mua." Các màn khác (cập nhật giá, cập nhật nhanh, giao dịch) giữ nhãn "Giá 1 {đơn vị}".
      `TOTAL_VALUE`: một ô số tiền, nhãn theo nhóm: Tiền mặt "Số dư", Tiền gửi "Số dư gốc", Bất động sản "Giá trị ước tính", các nhóm khác "Giá trị hiện tại".
   5. Ô **Giá trị hiện tại** (chỉ đọc, khi thêm): `QUANTITY_PRICE` hiện "{số lượng} {đơn vị} × {giá}" và kết quả; thiếu số thì "Nhập số lượng và giá để tính".
-  6. **Ngày định giá** (khi thêm): mặc định hôm nay, chọn được ngày trước đó. Dòng phụ "Nguồn định giá: nhập tay".
-  7. **Thông tin thêm (tuỳ chọn)**, mặc định thu gọn khi thêm, mở sẵn khi sửa: **Giá vốn** (tổng số tiền đã bỏ ra; gợi ý "Để trống nếu không nhớ"), **Ghi chú** (bộ đếm `x/500`).
-  Khi sửa, mục 4–6 không hiện (A4); riêng **Đơn vị** hiện khi A4 cho đổi.
+  6. **Giá vốn** (khi thêm, chỉ nhóm `counts_as_investment`; Tiền mặt không có ô này): tổng số tiền đã bỏ ra, gợi ý "Để trống nếu không nhớ". Khi đã có giá trị hiện tại (mục 4–5) lớn hơn 0 và ô Giá vốn khác giá trị đó (kể cả để trống), dưới ô hiện "Bạn mua với đúng giá hiện tại?" và nút dạng link "Dùng {giá trị} làm giá vốn". Chạm → ô Giá vốn thành giá trị đó, câu hỏi và link ẩn. Đổi số lượng, giá hay số tiền sau đó thì ô Giá vốn giữ số cũ; hai số lệch nhau nên link hiện lại với số mới. Link luôn hiện số thật, kể cả khi đang ẩn số tiền (F-009 H6).
+  7. **Ngày định giá** (khi thêm): mặc định hôm nay, chọn được ngày trước đó. Dòng phụ "Nguồn định giá: nhập tay".
+  8. **Thông tin thêm (tuỳ chọn)**, mặc định thu gọn khi thêm, mở sẵn khi sửa: **Ghi chú** (bộ đếm `x/500`); khi sửa có thêm **Giá vốn** (như mục 6 nhưng không có link) trước Ghi chú.
+  Khi sửa, mục 4–7 không hiện (A4); riêng **Đơn vị** hiện khi A4 cho đổi.
 - Ô số tiền hiện dấu chấm phân cách hàng nghìn ngay khi gõ, bàn phím tính toán (F-027).
 - Nút "Lưu": kiểm tra khi bấm; sau lần bấm đầu, lỗi cập nhật ngay khi sửa. Lỗi dưới trường tương ứng:
   - Tên trống → "Nhập tên để dễ nhận ra tài sản này."
@@ -265,6 +267,9 @@ object ValuationMath {
 - [x] Ngày định giá ngày mai bị chặn; ngày hôm qua lưu được và hiện đúng ở S7.
 - [x] "+ Nền tảng mới" → tạo "TCBS" → quay về form, "TCBS" được chọn, tên và số đã nhập còn nguyên.
 - [x] Lưu xong, bấm quay lại từ S7 về S4 (không qua S5, S6).
+- [ ] Thêm vàng: nhãn "Giá hiện tại 1 chỉ" và dòng phụ "Giá thị trường hôm nay, không phải giá lúc mua."; ô Giá vốn hiện ngay, không nằm trong "Thông tin thêm".
+- [ ] 5 chỉ × 8.500.000 → dưới ô Giá vốn hiện "Bạn mua với đúng giá hiện tại?" và "Dùng 42.500.000 ₫ làm giá vốn"; chạm → ô Giá vốn thành 42.500.000, link ẩn. Đổi số lượng thành 6 → Giá vốn vẫn 42.500.000, link hiện "Dùng 51.000.000 ₫ làm giá vốn".
+- [ ] Chưa có giá trị (thiếu số lượng hay giá, hoặc số tiền trống) → không có câu hỏi và link. Thêm Tiền mặt → không có ô Giá vốn.
 
 **Danh sách và nền tảng**
 - [x] S4 gom theo nhóm, đầu thẻ đúng số tài sản, tổng và %; thẻ xếp theo tổng giảm dần.
