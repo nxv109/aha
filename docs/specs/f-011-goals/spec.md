@@ -4,6 +4,7 @@
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1, F-011, F-012, luồng §4.5, glossary "Mục tiêu", "Phân bổ"), PRD (§5.4, §5.5, FR-06), bản mẫu `Goals.dc.html` (+ `GoalsDetail`, `GoalsCreate`), `AssetDetail.dc.html`, `Main.dc.html`, `AddAsset.dc.html` bước 3, và vòng hỏi đáp đợt C (G1–G13, chủ sản phẩm chấp nhận cả 13 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm các điểm tự điền |
 | 2 | 2026-12-06 | Cập nhật theo code sau F-007 → F-010: database version 6 → 7; M10 dùng `AssetTimeline` của F-010; tab S0 thêm vào `AllocationTab`; ô số tiền dùng `AmountVisualTransformation`; cách mở G-S3 từ G-S6 theo `assetsSection` của `AhaNavHost`; ghi rõ số tiền nào bị che theo H4–H6 của F-009; tiêu chí "hạn 11/2026" chuyển xuống domain vì bộ chọn tháng không cho chọn tháng đã qua. Không đổi quy tắc nghiệp vụ |
+| 3 | 2026-12-10 | CR F-027: ô "Số tiền mục tiêu" dùng bàn phím tính toán của F-027 thay cho bàn phím số |
 
 ## Objective
 
@@ -111,7 +112,7 @@ Câu chữ lấy từ bản mẫu khi có, đổi theo các quyết định ở 
 
 **G-S3 — Sheet "Tạo mục tiêu" / "Sửa mục tiêu".** Bản mẫu: `GoalsCreate.dc.html`.
 - Chỉ khi tạo: chip gợi ý "Quỹ khẩn cấp", "Nghỉ hưu", "Tích luỹ dài hạn", "Mua xe" (chạm điền vào ô tên).
-- "Tên mục tiêu" (gợi ý "Ví dụ: Nghỉ hưu sớm") · "Số tiền mục tiêu" (ô số tiền như S6: `AmountVisualTransformation` ở `presentation/asset/form`, dấu chấm hàng nghìn, bàn phím số) · "Hạn (tuỳ chọn)": chạm mở hộp thoại chọn tháng và năm (hai danh sách cuộn, không cho chọn tháng đã qua theo M2), có nút "Bỏ hạn" · "Mô tả (tuỳ chọn)", nhiều dòng.
+- "Tên mục tiêu" (gợi ý "Ví dụ: Nghỉ hưu sớm") · "Số tiền mục tiêu" (ô số tiền như S6: `AmountVisualTransformation` ở `presentation/asset/form`, dấu chấm hàng nghìn, bàn phím tính toán F-027) · "Hạn (tuỳ chọn)": chạm mở hộp thoại chọn tháng và năm (hai danh sách cuộn, không cho chọn tháng đã qua theo M2), có nút "Bỏ hạn" · "Mô tả (tuỳ chọn)", nhiều dòng.
 - Lỗi (kiểm khi bấm, sau lần đầu cập nhật khi sửa): "Đặt tên cho mục tiêu." · "Tên mục tiêu tối đa 50 ký tự." · "Đã có mục tiêu tên này." · "Nhập số tiền mục tiêu lớn hơn 0." · "Hạn phải từ tháng này trở đi." · "Mô tả tối đa 500 ký tự."
 - Nút "Tạo mục tiêu" / "Lưu". Tạo xong: sheet đóng, mở G-S2 của mục tiêu mới, snackbar "Đã tạo mục tiêu {tên}". Sửa xong: snackbar "Đã lưu mục tiêu".
 - Đóng khi đã sửa → "Bỏ thay đổi?" (Bỏ / Tiếp tục sửa), như S6.

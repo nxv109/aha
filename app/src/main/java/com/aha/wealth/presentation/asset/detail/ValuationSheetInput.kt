@@ -19,7 +19,8 @@ internal fun Valuation.toInput(date: LocalDate) =
         date = date,
     )
 
-internal fun String.digits() = filter(Char::isDigit)
+/** The digits of a money field. A leading minus from a negative keypad result (F-027) is kept, so the field fails its check. */
+internal fun String.amountDigits(): String = (if (startsWith('-')) "-" else "") + filter(Char::isDigit)
 
 /** Digits with at most one decimal comma; a dot from the keypad's decimal key counts as the comma. */
 internal fun String.decimal(): String {

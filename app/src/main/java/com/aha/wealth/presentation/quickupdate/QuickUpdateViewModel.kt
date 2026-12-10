@@ -14,8 +14,8 @@ import com.aha.wealth.domain.quickupdate.QuickUpdateSummary
 import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.domain.quickupdate.SaveQuickUpdateUseCase
 import com.aha.wealth.domain.reminder.ReminderNotifier
+import com.aha.wealth.presentation.asset.detail.amountDigits
 import com.aha.wealth.presentation.asset.detail.decimal
-import com.aha.wealth.presentation.asset.detail.digits
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -115,7 +115,7 @@ class QuickUpdateViewModel @Inject constructor(
     fun onAmountChange(
         assetId: String,
         text: String,
-    ) = editRow(assetId) { _, row -> type(row, text.digits()) }
+    ) = editRow(assetId) { _, row -> type(row, text.amountDigits()) }
 
     fun onQuantityChange(
         assetId: String,
@@ -125,7 +125,7 @@ class QuickUpdateViewModel @Inject constructor(
     fun onPriceChange(
         assetId: String,
         text: String,
-    ) = editRow(assetId) { typed, row -> type(row, typed.first, text.digits()) }
+    ) = editRow(assetId) { typed, row -> type(row, typed.first, text.amountDigits()) }
 
     fun onToggleUnchanged(assetId: String) = editRow(assetId) { _, row -> toggleUnchanged(row) }
 

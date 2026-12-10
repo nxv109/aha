@@ -29,6 +29,8 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
+import com.aha.wealth.core.designsystem.AmountKeypadHost
+import com.aha.wealth.core.designsystem.commitAmountsThen
 import com.aha.wealth.domain.asset.AssetValidation
 import com.aha.wealth.domain.asset.ValuationMethod
 
@@ -143,68 +145,69 @@ fun AssetFormScreen(
     ) { padding ->
         if (state.isLoading) return@Scaffold
         val draft = state.draft
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
-            verticalArrangement = Arrangement.spacedBy(AhaSpace.xs),
-        ) {
-            if (state.categories.size > 1) {
-                CategoryChooser(state.category, state.categories, actions.onCategoryChange)
-            } else {
-                CategoryLine(state.category, Modifier.padding(bottom = AhaSpace.sm))
-            }
-            state.errors.messageFor(AssetField.CATEGORY)?.let {
-                Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            }
-            AssetTextField(
-                value = draft.name,
-                onValueChange = actions.onNameChange,
-                label = stringResource(R.string.asset_form_name),
-                placeholder = stringResource(namePlaceholderRes(state.category)),
-                error = state.errors.messageFor(AssetField.NAME),
-                maxCount = AssetValidation.NAME_MAX_LENGTH,
-            )
-            PlatformChips(
-                platforms = state.platforms,
-                selectedId = draft.platformId,
-                onSelect = actions.onPlatformChange,
-                onAddPlatform = actions.onAddPlatform,
-                error = state.errors.messageFor(AssetField.PLATFORM),
-            )
-            if (state.isEdit) {
-                EditValuationFields(state, actions)
-            } else {
-                if (state.canChangeMethod) MethodSelector(draft.valuationMethod, actions.onMethodChange)
-                if (draft.valuationMethod == ValuationMethod.QUANTITY_PRICE) {
-                    QuantityPriceFields(state, actions)
+        AmountKeypadHost(Modifier.fillMaxSize().padding(padding)) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
+                verticalArrangement = Arrangement.spacedBy(AhaSpace.xs),
+            ) {
+                if (state.categories.size > 1) {
+                    CategoryChooser(state.category, state.categories, actions.onCategoryChange)
                 } else {
-                    AssetTextField(
-                        value = draft.totalValue,
-                        onValueChange = actions.onTotalValueChange,
-                        label = stringResource(amountLabelRes(state.categoryId)),
-                        error = state.errors.messageFor(AssetField.AMOUNT),
-                        numeric = NumericInput.AMOUNT,
-                        modifier = Modifier.padding(top = AhaSpace.sm),
+                    CategoryLine(state.category, Modifier.padding(bottom = AhaSpace.sm))
+                }
+                state.errors.messageFor(AssetField.CATEGORY)?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+                AssetTextField(
+                    value = draft.name,
+                    onValueChange = actions.onNameChange,
+                    label = stringResource(R.string.asset_form_name),
+                    placeholder = stringResource(namePlaceholderRes(state.category)),
+                    error = state.errors.messageFor(AssetField.NAME),
+                    maxCount = AssetValidation.NAME_MAX_LENGTH,
+                )
+                PlatformChips(
+                    platforms = state.platforms,
+                    selectedId = draft.platformId,
+                    onSelect = actions.onPlatformChange,
+                    onAddPlatform = actions.onAddPlatform,
+                    error = state.errors.messageFor(AssetField.PLATFORM),
+                )
+                if (state.isEdit) {
+                    EditValuationFields(state, actions)
+                } else {
+                    if (state.canChangeMethod) MethodSelector(draft.valuationMethod, actions.onMethodChange)
+                    if (draft.valuationMethod == ValuationMethod.QUANTITY_PRICE) {
+                        QuantityPriceFields(state, actions)
+                    } else {
+                        AssetTextField(
+                            value = draft.totalValue,
+                            onValueChange = actions.onTotalValueChange,
+                            label = stringResource(amountLabelRes(state.categoryId)),
+                            error = state.errors.messageFor(AssetField.AMOUNT),
+                            numeric = NumericInput.AMOUNT,
+                            modifier = Modifier.padding(top = AhaSpace.sm),
+                        )
+                    }
+                    if (state.asksForCostBasis) CostBasisSection(state, actions)
+                    DateField(
+                        draft.valuationDate,
+                        state.errors.messageFor(AssetField.DATE),
+                        onClick = { pickingDate = true },
                     )
                 }
-                if (state.asksForCostBasis) CostBasisSection(state, actions)
-                DateField(
-                    draft.valuationDate,
-                    state.errors.messageFor(AssetField.DATE),
-                    onClick = { pickingDate = true },
-                )
+                MoreSection(state, actions)
+                Button(
+                    onClick = commitAmountsThen(actions.onSave),
+                    enabled = !state.isSaving,
+                    modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.lg).heightIn(min = AhaSize.buttonHeight),
+                ) { Text(stringResource(R.string.asset_form_save)) }
             }
-            MoreSection(state, actions)
-            Button(
-                onClick = actions.onSave,
-                enabled = !state.isSaving,
-                modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.lg).heightIn(min = AhaSize.buttonHeight),
-            ) { Text(stringResource(R.string.asset_form_save)) }
         }
     }
     if (pickingDate) {

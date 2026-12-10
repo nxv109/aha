@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AmountKeypadHost
+import com.aha.wealth.core.designsystem.commitAmountsThen
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.form.DiscardDialog
@@ -84,33 +86,38 @@ fun ValuationSheetContent(
     modifier: Modifier = Modifier,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
-        verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
-    ) {
-        Text(
-            text = stringResource(sheetTitle(state)),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        ValuationNumberFields(state, actions)
-        ValuationDateLine(state) { picking = true }
-        NewValueBox(state)
-        Button(onClick = actions.onSave, modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.sm)) {
-            Text(stringResource(saveLabel(state)))
-        }
-        // V4: the only valuation of an asset cannot be deleted.
-        if (state.isEdit && state.canDelete) {
-            TextButton(
-                onClick = actions.onDelete,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth(),
+    AmountKeypadHost(modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
+            verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+        ) {
+            Text(
+                text = stringResource(sheetTitle(state)),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+            ValuationNumberFields(state, actions)
+            ValuationDateLine(state) { picking = true }
+            NewValueBox(state)
+            Button(
+                onClick = commitAmountsThen(actions.onSave),
+                modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.sm),
             ) {
-                Text(stringResource(R.string.valuation_delete))
+                Text(stringResource(saveLabel(state)))
+            }
+            // V4: the only valuation of an asset cannot be deleted.
+            if (state.isEdit && state.canDelete) {
+                TextButton(
+                    onClick = actions.onDelete,
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.valuation_delete))
+                }
             }
         }
     }

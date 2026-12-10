@@ -9,6 +9,7 @@ import com.aha.wealth.domain.goal.GoalInput
 import com.aha.wealth.domain.goal.GoalRepository
 import com.aha.wealth.domain.goal.GoalResult
 import com.aha.wealth.domain.goal.UpdateGoalUseCase
+import com.aha.wealth.presentation.asset.detail.amountDigits
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,7 +59,7 @@ class GoalFormViewModel @Inject constructor(
     fun onNameChange(text: String) = edit { copy(name = text) }
 
     /** M1: the target is a whole amount, so only digits are kept. */
-    fun onTargetChange(text: String) = edit { copy(targetAmount = text.filter(Char::isDigit)) }
+    fun onTargetChange(text: String) = edit { copy(targetAmount = text.amountDigits()) }
 
     fun onMonthChange(month: YearMonth?) = edit { copy(targetMonth = month) }
 

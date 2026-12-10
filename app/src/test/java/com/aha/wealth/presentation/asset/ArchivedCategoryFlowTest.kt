@@ -122,7 +122,10 @@ class ArchivedCategoryFlowTest {
     /** F-015: stopped assets are reached through "Lọc" and the "Đã ngừng theo dõi" status. */
     private fun showStoppedAssets(count: Int) {
         composeRule.onNodeWithContentDescription("Lọc và sắp xếp", substring = true).performClick()
+        waitFor(hasText("Đã ngừng theo dõi") and hasClickAction(), unmerged = false)
         composeRule.onNode(hasText("Đã ngừng theo dõi") and hasClickAction()).performClick()
+        // The button's count goes through the ViewModel; wait in the merged tree performClick searches.
+        waitFor(hasText("Xem $count tài sản"), unmerged = false)
         composeRule.onNodeWithText("Xem $count tài sản").performClick()
         waitFor(hasText("$count tài sản đã ngừng theo dõi"))
     }

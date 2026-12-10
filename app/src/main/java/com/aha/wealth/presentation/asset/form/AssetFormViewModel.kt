@@ -15,6 +15,7 @@ import com.aha.wealth.domain.asset.CreateAssetUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
+import com.aha.wealth.presentation.asset.detail.amountDigits
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -105,9 +106,9 @@ class AssetFormViewModel @Inject constructor(
 
     fun onQuantityChange(text: String) = edit { copy(quantity = text.decimal()) }
 
-    fun onUnitPriceChange(text: String) = edit { copy(unitPrice = text.digits()) }
+    fun onUnitPriceChange(text: String) = edit { copy(unitPrice = text.amountDigits()) }
 
-    fun onTotalValueChange(text: String) = edit { copy(totalValue = text.digits()) }
+    fun onTotalValueChange(text: String) = edit { copy(totalValue = text.amountDigits()) }
 
     fun onDateChange(date: LocalDate) = edit { copy(valuationDate = date) }
 

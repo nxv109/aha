@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.LocalAmountKeypad
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformValidation
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -56,19 +57,25 @@ internal fun AssetTextField(
     imeAction: ImeAction = ImeAction.Default,
     onImeAction: (() -> Unit)? = null,
 ) {
-    val suffixText =
-        suffix ?: if (numeric == NumericInput.AMOUNT) stringResource(R.string.asset_form_currency_symbol) else null
+    if (numeric == NumericInput.AMOUNT) {
+        val keypad = checkNotNull(LocalAmountKeypad.current) { "A money field needs an AmountKeypadHost (F-027)" }
+        AmountTextField(value, onValueChange, label, error, keypad, modifier, placeholder, imeAction, onImeAction, hint)
+        return
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
-        suffix = suffixText?.let { { Text(it) } },
+        suffix = suffix?.let { { Text(it) } },
         isError = error != null,
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
         keyboardOptions =
-            KeyboardOptions(keyboardType = numeric?.keyboardType ?: KeyboardType.Text, imeAction = imeAction),
+            KeyboardOptions(
+                keyboardType = if (numeric == NumericInput.QUANTITY) KeyboardType.Decimal else KeyboardType.Text,
+                imeAction = imeAction,
+            ),
         keyboardActions =
             onImeAction?.let { action -> KeyboardActions(onAny = { action() }) } ?: KeyboardActions.Default,
         visualTransformation = if (numeric != null) AmountVisualTransformation else VisualTransformation.None,
@@ -78,12 +85,8 @@ internal fun AssetTextField(
     )
 }
 
-internal enum class NumericInput(
-    val keyboardType: KeyboardType,
-) {
-    AMOUNT(KeyboardType.Number),
-    QUANTITY(KeyboardType.Decimal),
-}
+/** AMOUNT: typed on the amount keypad (F-027). QUANTITY: the system decimal keyboard. */
+internal enum class NumericInput { AMOUNT, QUANTITY }
 
 @Composable
 private fun SupportingLine(

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isNotSelected
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -109,6 +110,20 @@ class AssetSearchFlowTest {
 
     private fun chip(label: String) = composeRule.onNode(hasText(label) and isSelectable())
 
+    /**
+     * The sheet's state goes through the ViewModel, so its button label and chips settle a frame after a tap.
+     * Wait in the merged tree, the one performClick and the chip asserts search.
+     */
+    private fun waitForMerged(matcher: SemanticsMatcher) =
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+        }
+
+    private fun show(label: String) {
+        waitForMerged(hasText(label))
+        composeRule.onNodeWithText(label).performClick()
+    }
+
     @Test
     fun aPlatformChipFiltersTheListBehindAndShowClosesTheSheet() {
         openFilters()
@@ -119,7 +134,7 @@ class AssetSearchFlowTest {
         composeRule.onNodeWithText("FPT").assertExists()
         composeRule.onNodeWithText("E1VFVN30").assertExists()
 
-        composeRule.onNodeWithText("Xem 2 tài sản").performClick()
+        show("Xem 2 tài sản")
         waitForSheetClosed()
         composeRule.onNodeWithText("Lọc · 1").assertExists()
         composeRule.onNodeWithText("90.000.000", substring = true, useUnmergedTree = true).assertExists()
@@ -134,6 +149,7 @@ class AssetSearchFlowTest {
         waitFor(hasText("Xem 1 tài sản"))
 
         composeRule.onNodeWithText("Đặt lại").performClick()
+        waitForMerged(hasText("TCBS") and isSelectable() and isNotSelected())
         chip("TCBS").assertIsNotSelected()
 
         composeRule.onNodeWithContentDescription("Đóng bộ lọc").performClick()
@@ -164,7 +180,7 @@ class AssetSearchFlowTest {
     fun theTotalOnTheOverviewBringsBackTheListWithItsFilters() {
         openFilters()
         chip("TCBS").performClick()
-        composeRule.onNodeWithText("Xem 2 tài sản").performClick()
+        show("Xem 2 tài sản")
         waitForSheetClosed()
 
         composeRule.onNode(hasText("Tổng quan") and isSelectable() and tabRole).performClick()
@@ -182,7 +198,7 @@ class AssetSearchFlowTest {
         waitGone(hasText("E1VFVN30"))
         openFilters()
         chip("Cập nhật lâu nhất").performClick()
-        composeRule.onNodeWithText("Xem 1 tài sản").performClick()
+        show("Xem 1 tài sản")
         waitForSheetClosed()
 
         composeRule.activityRule.scenario.recreate()

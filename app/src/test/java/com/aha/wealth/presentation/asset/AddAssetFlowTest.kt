@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import com.aha.wealth.MainActivity
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.platform.PlatformRepository
+import com.aha.wealth.testing.pressAmountKeys
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -109,5 +110,28 @@ class AddAssetFlowTest {
             .onNodeWithText("Định giá 85.000\u00A0₫ / cổ phiếu · $today · nhập tay", useUnmergedTree = true)
             .assertExists()
         composeRule.onNodeWithText("1.000 cổ phiếu", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun aPriceTypedAsAnExpressionOnTheKeypadIsSavedAsItsResult() {
+        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
+        waitFor(hasText("Thêm tài sản đầu tiên"))
+        composeRule.onNode(hasText("Thêm tài sản đầu tiên"), useUnmergedTree = true).performClick()
+        waitFor(hasText("Chọn loại tài sản"))
+        composeRule.onNodeWithText("Cổ phiếu", useUnmergedTree = true).performClick()
+
+        waitFor(hasText("Vietcombank"))
+        composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("FPT")
+        composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextInput("1000")
+        composeRule.onNode(hasSetTextAction() and hasText("Giá hiện tại 1 cổ phiếu")).performClick()
+        composeRule.pressAmountKeys("1", "7", "0", "000", "chia", "2")
+        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+
+        waitFor(hasText("Lịch sử định giá"))
+        val today = AssetFormat.date(LocalDate.now())
+        composeRule
+            .onNodeWithText("Định giá 85.000\u00A0₫ / cổ phiếu · $today · nhập tay", useUnmergedTree = true)
+            .assertExists()
     }
 }
