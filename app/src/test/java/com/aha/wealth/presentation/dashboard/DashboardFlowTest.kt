@@ -86,7 +86,8 @@ class DashboardFlowTest {
         waitFor(hasText("Thêm tài sản đầu tiên để thấy tổng tài sản của bạn."))
         composeRule.onNode(hasText("Thêm tài sản đầu tiên"), useUnmergedTree = true).performClick()
 
-        waitFor(hasText("Chọn loại tài sản"))
+        // The categories load after the title, so wait for the row itself.
+        waitFor(hasText("Tiền gửi"))
         composeRule.onNodeWithText("Tiền gửi", useUnmergedTree = true).performClick()
         waitFor(hasText("Vietcombank"))
         composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("Sổ tiết kiệm 12 tháng")
