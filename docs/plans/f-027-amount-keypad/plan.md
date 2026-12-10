@@ -1,6 +1,6 @@
 # Implementation Plan: F-027 — Bàn phím tính toán cho ô tiền
 
-**Trạng thái:** Đã duyệt 2026-12-10. Đang làm: xong T1–T8.
+**Trạng thái:** Đã duyệt 2026-12-10. Đang làm: xong T1–T9 phần tự động; còn xem trên máy Z2461 (bản debug đang khoá PIN, chờ người dùng mở).
 
 Spec: [`docs/specs/f-027-amount-keypad/spec.md`](../../specs/f-027-amount-keypad/spec.md) (rev 1, đã duyệt 2026-12-10) · Spec liên quan: [`f-002`](../../specs/f-002-asset-management/spec.md), [`f-005`](../../specs/f-005-quick-update/spec.md) (CR F-027), [`f-009`](../../specs/f-009-hide-amounts/spec.md) (H6) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) (rev 3)
 

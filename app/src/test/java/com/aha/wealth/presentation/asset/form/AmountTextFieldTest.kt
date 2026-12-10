@@ -2,6 +2,7 @@ package com.aha.wealth.presentation.asset.form
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,9 +20,12 @@ import androidx.compose.ui.test.performTextInput
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.AmountKeypadHost
 import com.aha.wealth.core.designsystem.AmountKeypadState
+import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountKeypad
+import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -187,5 +191,46 @@ class AmountTextFieldTest {
         assertEquals(true, committed)
         shown("6").assertExists()
         assertEquals("6", first)
+    }
+
+    @Test
+    fun whileAmountsAreHiddenTheFieldAndItsPreviewShowRealNumbers() {
+        composeRule.setContent {
+            AhaTheme {
+                CompositionLocalProvider(LocalAmountVisibility provides AmountVisibility.HIDDEN) {
+                    AmountKeypadHost(Modifier.fillMaxSize()) {
+                        AssetTextField(
+                            value = first,
+                            onValueChange = { first = it },
+                            label = "Số tiền",
+                            error = null,
+                            numeric = NumericInput.AMOUNT,
+                        )
+                    }
+                }
+            }
+        }
+
+        field("Số tiền").performTextInput("1000+2000")
+
+        shown("1.000 + 2.000").assertExists()
+        composeRule.onNodeWithText("= 3.000\u00A0₫").assertIsDisplayed()
+    }
+
+    @Test
+    fun aMoneyFieldOutsideAKeypadHostFailsFast() {
+        assertThrows(IllegalStateException::class.java) {
+            composeRule.setContent {
+                AhaTheme {
+                    AssetTextField(
+                        value = "",
+                        onValueChange = {},
+                        label = "Số tiền",
+                        error = null,
+                        numeric = NumericInput.AMOUNT,
+                    )
+                }
+            }
+        }
     }
 }
