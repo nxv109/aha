@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
@@ -106,21 +106,26 @@ internal fun CostBasisSection(
     state: AssetFormUiState,
     actions: AssetFormActions,
 ) {
-    CostBasisField(state, actions)
-    state.costBasisOffer?.let { offer ->
-        Column {
-            Text(
-                text = stringResource(R.string.asset_form_cost_basis_offer_question),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    val offer = state.costBasisOffer
+    // The question takes the field's own supporting line, so the link sits right under it.
+    CostBasisField(state, actions, hint = offer?.let { stringResource(R.string.asset_form_cost_basis_offer_question) })
+    if (offer != null) {
+        Box(
+            contentAlignment = Alignment.CenterStart,
+            modifier =
+                Modifier
+                    .heightIn(min = AhaSize.touchTarget)
+                    .clickable(role = Role.Button, onClick = actions.onUseValueAsCostBasis)
+                    // The field's supporting line is inset by 16dp; the link text lines up with it.
+                    .padding(horizontal = AhaSpace.lg),
+        ) {
             // F-009 H6: an amount worked out from the form's own fields shows even while amounts are hidden.
-            TextButton(
-                onClick = actions.onUseValueAsCostBasis,
-                modifier = Modifier.heightIn(min = AhaSize.touchTarget),
-            ) {
-                Text(stringResource(R.string.asset_form_cost_basis_offer, rememberEnteredMoneyFormatter()(offer)))
-            }
+            Text(
+                text = stringResource(R.string.asset_form_cost_basis_offer, rememberEnteredMoneyFormatter()(offer)),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                textDecoration = TextDecoration.Underline,
+            )
         }
     }
 }
@@ -129,6 +134,7 @@ internal fun CostBasisSection(
 private fun CostBasisField(
     state: AssetFormUiState,
     actions: AssetFormActions,
+    hint: String? = null,
 ) {
     AssetTextField(
         value = state.draft.costBasis,
@@ -136,6 +142,7 @@ private fun CostBasisField(
         label = stringResource(R.string.asset_form_cost_basis),
         placeholder = stringResource(R.string.asset_form_cost_basis_hint),
         error = state.errors.messageFor(AssetField.COST_BASIS),
+        hint = hint,
         numeric = NumericInput.AMOUNT,
     )
 }

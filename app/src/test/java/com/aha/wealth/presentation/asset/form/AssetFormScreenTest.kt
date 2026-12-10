@@ -1,6 +1,7 @@
 package com.aha.wealth.presentation.asset.form
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.navigation.AssetRoutes
@@ -289,6 +291,29 @@ class AssetFormScreenTest {
         field("Số lượng").performTextInput("5")
 
         text(costQuestion).assertDoesNotExist()
+    }
+
+    @Test
+    fun theOfferSitsAsTheCostBasisSupportingLineWithTheLinkAlignedUnderIt() {
+        showWithViewModel("gold")
+        typeGold("5", "8500000")
+        text(costQuestion).performScrollTo()
+
+        val priceField = field("Giá hiện tại 1 chỉ").fetchSemanticsNode().boundsInRoot
+        val hint = text("Giá thị trường hôm nay, không phải giá lúc mua.").fetchSemanticsNode().boundsInRoot
+        val costField = field(costBasis).fetchSemanticsNode().boundsInRoot
+        val question = text(costQuestion).fetchSemanticsNode().boundsInRoot
+        val link = text("Dùng 42.500.000 ₫ làm giá vốn").fetchSemanticsNode().boundsInRoot
+
+        assertEquals(
+            "question under its field like the price hint",
+            hint.top - priceField.bottom,
+            question.top - costField.bottom,
+            1f,
+        )
+        assertEquals("question lines up with the hint", hint.left, question.left, 1f)
+        assertEquals("link text lines up with the question", question.left, link.left, 1f)
+        composeRule.onNodeWithText("Dùng 42.500.000\u00A0₫ làm giá vốn").assertHeightIsAtLeast(48.dp)
     }
 
     @Test
