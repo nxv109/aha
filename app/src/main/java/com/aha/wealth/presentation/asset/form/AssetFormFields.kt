@@ -59,7 +59,18 @@ internal fun AssetTextField(
 ) {
     if (numeric == NumericInput.AMOUNT) {
         val keypad = checkNotNull(LocalAmountKeypad.current) { "A money field needs an AmountKeypadHost (F-027)" }
-        AmountTextField(value, onValueChange, label, error, keypad, modifier, placeholder, imeAction, onImeAction, hint)
+        AmountTextField(
+            value,
+            onValueChange,
+            label,
+            error,
+            keypad,
+            modifier.fillMaxWidth(),
+            placeholder,
+            imeAction,
+            onImeAction,
+            hint,
+        )
         return
     }
     OutlinedTextField(

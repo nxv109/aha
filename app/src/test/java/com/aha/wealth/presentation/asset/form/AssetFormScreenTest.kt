@@ -324,6 +324,18 @@ class AssetFormScreenTest {
     }
 
     @Test
+    fun moneyFieldsSpanTheFormLikeTheOtherFields() {
+        showWithViewModel("gold")
+
+        val quantity = field("Số lượng").fetchSemanticsNode().boundsInRoot
+        val price = field("Giá hiện tại 1 chỉ").fetchSemanticsNode().boundsInRoot
+        val costField = field(costBasis).fetchSemanticsNode().boundsInRoot
+
+        assertEquals("price field width", quantity.width, price.width, 1f)
+        assertEquals("cost basis field width", quantity.width, costField.width, 1f)
+    }
+
+    @Test
     fun theWorkedOutValueIsOfferedAsCostBasisAndFillsItOnTap() {
         showWithViewModel("gold")
         typeGold("5", "8500000")
