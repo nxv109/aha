@@ -15,6 +15,7 @@ import com.aha.wealth.domain.transaction.TransactionInput
 import com.aha.wealth.domain.transaction.TransactionResult
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.domain.transaction.sampleAssets
+import com.aha.wealth.domain.transaction.sampleValuationDate
 import com.aha.wealth.domain.transaction.sampleValuations
 import com.aha.wealth.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
@@ -127,12 +128,32 @@ class TransactionFollowUpViewModelTest {
         }
 
     @Test
-    fun aTransactionBeforeTheValuationOffersNothing() =
+    fun addingABackfilledBuyReplacesTheCurrentValuation() =
+        runTest {
+            viewModel.onRecorded(recorded("fpt", buy100.copy(date = LocalDate.of(2026, 11, 30))))
+            viewModel.onMessageShown()
+
+            viewModel.confirm()
+
+            val valuations = assets.observeValuations("fpt").first()
+            assertEquals(1, valuations.size)
+            assertEquals(sampleValuationDate, valuations.single().valuationDate)
+            assertEquals(0, BigDecimal("1100").compareTo(valuations.single().quantity))
+            assertEquals(0, BigDecimal("85000").compareTo(valuations.single().unitPrice))
+            assertEquals(
+                FollowUpMessage.ValuationSaved(BigDecimal("93500000"), sampleValuationDate),
+                viewModel.state.value.message,
+            )
+        }
+
+    @Test
+    fun decliningABackfilledBuyKeepsTheCurrentValuation() =
         runTest {
             viewModel.onRecorded(recorded("fpt", buy100.copy(date = LocalDate.of(2026, 11, 30))))
 
-            assertNull(viewModel.state.value.offer)
-            assertEquals(FollowUpMessage.Recorded(TransactionType.BUY, "FPT"), viewModel.state.value.message)
+            viewModel.dismiss()
+
+            assertEquals(sampleValuations.first(), assets.observeValuations("fpt").first().single())
         }
 
     @Test

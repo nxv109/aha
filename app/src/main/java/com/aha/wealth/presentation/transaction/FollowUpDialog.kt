@@ -17,7 +17,10 @@ import com.aha.wealth.domain.transaction.FollowUpValuation
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.asset.labelRes
 
-/** T7: "Cập nhật số lượng thành {X}?" or "Cập nhật giá trị thành {Y}?"; the numbers come from what was just typed (H6). */
+/**
+ * T7: "Cập nhật số lượng thành {X}?" or "Cập nhật giá trị thành {Y}?"; for a backfilled transaction, whether the
+ * current valuation already holds it. The numbers come from what was just typed (H6).
+ */
 @Composable
 fun FollowUpDialog(
     offer: FollowUpOffer,
@@ -26,32 +29,59 @@ fun FollowUpDialog(
 ) {
     val money = rememberEnteredMoneyFormatter()
     val date = AssetFormat.date(offer.valuation.date)
+    val unit = offer.unit?.let { stringResource(it.labelRes) }.orEmpty()
+    val replaces = offer.valuation.replaces
     val (title, text) =
         when (val valuation = offer.valuation) {
             is FollowUpValuation.Quantity -> {
                 val quantity = AssetFormat.quantity(valuation.quantity)
-                val unit = offer.unit?.let { stringResource(it.labelRes) }.orEmpty()
-                stringResource(R.string.follow_up_quantity_title, quantity, unit) to
-                    stringResource(
-                        R.string.follow_up_quantity_text,
-                        date,
-                        quantity,
-                        money(valuation.unitPrice),
-                        money(valuation.value),
-                    )
+                val price = money(valuation.unitPrice)
+                val sum = money(valuation.value)
+                if (replaces == null) {
+                    stringResource(R.string.follow_up_quantity_title, quantity, unit) to
+                        stringResource(R.string.follow_up_quantity_text, date, quantity, price, sum)
+                } else {
+                    val held = replaces.quantity?.let(AssetFormat::quantity).orEmpty()
+                    stringResource(R.string.follow_up_backfill_quantity_title) to
+                        stringResource(
+                            R.string.follow_up_backfill_quantity_text,
+                            date,
+                            held,
+                            unit,
+                            quantity,
+                            price,
+                            sum,
+                        )
+                }
             }
 
             is FollowUpValuation.Value -> {
-                stringResource(R.string.follow_up_value_title, money(valuation.value)) to
-                    stringResource(R.string.follow_up_value_text, date)
+                if (replaces == null) {
+                    stringResource(R.string.follow_up_value_title, money(valuation.value)) to
+                        stringResource(R.string.follow_up_value_text, date)
+                } else {
+                    stringResource(R.string.follow_up_backfill_value_title) to
+                        stringResource(
+                            R.string.follow_up_backfill_value_text,
+                            date,
+                            money(replaces.value),
+                            money(valuation.value),
+                        )
+                }
             }
+        }
+    val (confirm, decline) =
+        if (replaces == null) {
+            R.string.follow_up_update to R.string.follow_up_decline
+        } else {
+            R.string.follow_up_backfill_add to R.string.follow_up_backfill_decline
         }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(text) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.follow_up_update)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.follow_up_decline)) } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(decline)) } },
     )
 }
 

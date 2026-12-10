@@ -4,14 +4,19 @@ import com.aha.wealth.domain.asset.Valuation
 import java.math.BigDecimal
 import java.time.LocalDate
 
-/** T7: the valuation a new transaction suggests adding with one tap. */
+/**
+ * T7: the valuation a new transaction suggests adding with one tap. [replaces] is the current valuation when the
+ * transaction is backfilled (dated before it): the offer keeps that valuation's day, so adding it replaces it (V2).
+ */
 sealed interface FollowUpValuation {
     val date: LocalDate
+    val replaces: Valuation?
 
     data class Quantity(
         val quantity: BigDecimal,
         val unitPrice: BigDecimal,
         override val date: LocalDate,
+        override val replaces: Valuation? = null,
     ) : FollowUpValuation {
         val value: BigDecimal get() = quantity * unitPrice
     }
@@ -19,21 +24,25 @@ sealed interface FollowUpValuation {
     data class Value(
         val value: BigDecimal,
         override val date: LocalDate,
+        override val replaces: Valuation? = null,
     ) : FollowUpValuation
 
     companion object {
-        /** Null when the transaction asks nothing: older than [current], another type, or nothing would be left. */
+        /** Null when the transaction asks nothing: another type, or nothing would be left. */
         fun of(
             tx: AssetTransaction,
             current: Valuation,
         ): FollowUpValuation? {
-            if (tx.date.isBefore(current.valuationDate)) return null
+            val backfilled = tx.date.isBefore(current.valuationDate)
+            val replaces = current.takeIf { backfilled }
+            val date = if (backfilled) current.valuationDate else tx.date
             return when (tx.type) {
                 TransactionType.BUY, TransactionType.SELL -> {
                     val held = current.quantity ?: return null
                     val traded = tx.quantity ?: return null
+                    val price = (if (backfilled) current.unitPrice else tx.unitPrice) ?: return null
                     val left = if (tx.type == TransactionType.BUY) held + traded else held - traded
-                    if (left.signum() > 0 && tx.unitPrice != null) Quantity(left, tx.unitPrice, tx.date) else null
+                    if (left.signum() > 0) Quantity(left, price, date, replaces) else null
                 }
 
                 TransactionType.DEPOSIT, TransactionType.WITHDRAW -> {
@@ -45,7 +54,7 @@ sealed interface FollowUpValuation {
                         } else {
                             current.value - tx.amount
                         }
-                    if (left.signum() >= 0) Value(left, tx.date) else null
+                    if (left.signum() >= 0) Value(left, date, replaces) else null
                 }
 
                 else -> {

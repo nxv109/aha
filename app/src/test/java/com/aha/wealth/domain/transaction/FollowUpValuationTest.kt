@@ -76,8 +76,39 @@ class FollowUpValuationTest {
     }
 
     @Test
-    fun aTransactionOlderThanTheValuationAsksNothing() {
-        assertNull(FollowUpValuation.of(trade(BUY, "100", date = LocalDate.of(2026, 11, 30)), fptNow))
+    fun aBackfilledTradeOffersToReplaceTheValuationAtItsDateAndPrice() {
+        val november = LocalDate.of(2026, 11, 30)
+
+        assertEquals(
+            FollowUpValuation.Quantity(BigDecimal("1100"), BigDecimal("85000"), firstOfDecember, replaces = fptNow),
+            FollowUpValuation.of(trade(BUY, "100", date = november), fptNow),
+        )
+        assertEquals(
+            FollowUpValuation.Quantity(BigDecimal("800"), BigDecimal("85000"), firstOfDecember, replaces = fptNow),
+            FollowUpValuation.of(trade(SELL, "200", date = november), fptNow),
+        )
+        assertNull(FollowUpValuation.of(trade(SELL, "1000", date = november), fptNow))
+    }
+
+    @Test
+    fun aBackfilledDepositOrWithdrawalOffersToReplaceTheValuationAtItsDate() {
+        val november = LocalDate.of(2026, 11, 30)
+
+        assertEquals(
+            FollowUpValuation.Value(BigDecimal("60000000"), firstOfDecember, replaces = fundNow),
+            FollowUpValuation.of(testTransaction(DEPOSIT, "10000000", assetId = "fund", date = november), fundNow),
+        )
+        assertEquals(
+            FollowUpValuation.Value(BigDecimal("40000000"), firstOfDecember, replaces = fundNow),
+            FollowUpValuation.of(testTransaction(WITHDRAW, "10000000", assetId = "fund", date = november), fundNow),
+        )
+        assertNull(
+            FollowUpValuation.of(testTransaction(WITHDRAW, "50000001", assetId = "fund", date = november), fundNow),
+        )
+    }
+
+    @Test
+    fun aValuationOnOrAfterTheTransactionDayIsNotReplaced() {
         assertEquals(
             FollowUpValuation.Quantity(BigDecimal("1100"), BigDecimal("90000"), firstOfDecember),
             FollowUpValuation.of(trade(BUY, "100", date = firstOfDecember), fptNow),

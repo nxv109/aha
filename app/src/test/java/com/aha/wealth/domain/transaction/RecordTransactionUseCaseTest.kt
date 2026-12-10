@@ -124,11 +124,11 @@ class RecordTransactionUseCaseTest {
         }
 
     @Test
-    fun aTransactionOlderThanTheCurrentValuationSuggestsNothing() =
+    fun aTransactionOlderThanTheCurrentValuationOffersToReplaceIt() =
         runTest {
             val result = record("fpt", buyFpt.copy(date = LocalDate.of(2026, 11, 30))) as TransactionResult.Saved
 
-            assertNull(result.followUp)
+            assertEquals(sampleValuations.first(), result.followUp?.replaces)
             assertEquals(BigDecimal("89013500"), assets.get("fpt")!!.costBasis)
         }
 
