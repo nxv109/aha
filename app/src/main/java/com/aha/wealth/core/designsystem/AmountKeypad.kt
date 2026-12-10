@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -158,6 +159,7 @@ private fun RowScope.Key(
             Modifier
                 .weight(weight)
                 .height(AhaSize.touchTarget)
+                .focusProperties { canFocus = false }
                 .clip(MaterialTheme.shapes.medium)
                 .background(background)
                 .combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)

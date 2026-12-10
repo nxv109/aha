@@ -26,8 +26,8 @@ fun AmountKeypadHost(
     val active = state.active
     // Composed only while open, so it is the newest Back callback and runs before the screen's own.
     if (active != null) BackHandler { focusManager.clearFocus() }
-    Column(modifier.pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }) {
-        Box(Modifier.weight(1f, fill = false)) {
+    Column(modifier) {
+        Box(Modifier.weight(1f, fill = false).pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }) {
             CompositionLocalProvider(LocalAmountKeypad provides state, content = content)
         }
         if (active != null) {

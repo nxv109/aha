@@ -1,6 +1,6 @@
 # Implementation Plan: F-027 — Bàn phím tính toán cho ô tiền
 
-**Trạng thái:** Đã duyệt 2026-12-10. Đang làm: xong T1–T4.
+**Trạng thái:** Đã duyệt 2026-12-10. Đang làm: xong T1–T5.
 
 Spec: [`docs/specs/f-027-amount-keypad/spec.md`](../../specs/f-027-amount-keypad/spec.md) (rev 1, đã duyệt 2026-12-10) · Spec liên quan: [`f-002`](../../specs/f-002-asset-management/spec.md), [`f-005`](../../specs/f-005-quick-update/spec.md) (CR F-027), [`f-009`](../../specs/f-009-hide-amounts/spec.md) (H6) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) (rev 3)
 
@@ -118,7 +118,7 @@ T6, T7, T8 độc lập với nhau sau T5.
 
 ### Checkpoint: Bàn phím và ô tiền
 - [ ] Cổng xanh; test cũ của mọi màn vẫn xanh (chưa có màn nào dùng host).
-- [ ] Đã xem trên Z2461 rằng bàn phím hệ thống không mở (AD5).
+- [ ] Đã xem trên Z2461 rằng bàn phím hệ thống không mở (AD5). Chuyển sang ngay sau T6: cần một màn có host mới mở được ô tiền mới trên máy.
 
 ### Phase 3: Gắn vào từng nơi
 

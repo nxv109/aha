@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.LocalAmountKeypad
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformValidation
 import com.aha.wealth.presentation.asset.AssetFormat
@@ -54,6 +55,11 @@ internal fun AssetTextField(
     imeAction: ImeAction = ImeAction.Default,
     onImeAction: (() -> Unit)? = null,
 ) {
+    val keypad = LocalAmountKeypad.current
+    if (numeric == NumericInput.AMOUNT && keypad != null) {
+        AmountTextField(value, onValueChange, label, error, keypad, modifier, placeholder, imeAction, onImeAction)
+        return
+    }
     val suffixText =
         suffix ?: if (numeric == NumericInput.AMOUNT) stringResource(R.string.asset_form_currency_symbol) else null
     OutlinedTextField(
