@@ -180,6 +180,29 @@ class AssetFormViewModelTest {
     }
 
     @Test
+    fun anEmptyOrZeroAmountOffersNoCostBasis() {
+        val viewModel = viewModel("deposit")
+        assertNull(viewModel.uiState.value.costBasisOffer)
+
+        viewModel.onTotalValueChange("0")
+
+        assertNull(viewModel.uiState.value.costBasisOffer)
+    }
+
+    @Test
+    fun aPriceChangedAfterTheFillIsOfferedAgain() {
+        val viewModel = viewModel("gold")
+        viewModel.onQuantityChange("5")
+        viewModel.onUnitPriceChange("8500000")
+        viewModel.useValueAsCostBasis()
+
+        viewModel.onUnitPriceChange("9000000")
+
+        assertEquals("42500000", viewModel.uiState.value.draft.costBasis)
+        assertEquals(BigDecimal("45000000"), viewModel.uiState.value.costBasisOffer)
+    }
+
+    @Test
     fun theTypedAmountOfADepositCanBecomeTheCostBasis() {
         val viewModel = viewModel("deposit")
         viewModel.onTotalValueChange("200000000")
