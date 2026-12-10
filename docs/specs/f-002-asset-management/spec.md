@@ -3,6 +3,7 @@
 | Revision | Date | Change |
 |----------|------|--------|
 | 1 | 2026-12-05 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1), bản mẫu `AddAsset` / `AssetList` / `AssetDetail` và vòng hỏi đáp F-002 (16 câu, chủ sản phẩm chấp nhận cả 16 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm bốn điểm tự điền |
+| 2 | 2026-12-10 | CR F-027: ô số tiền dùng bàn phím tính toán của F-027 thay cho bàn phím số |
 
 ## Objective
 
@@ -144,7 +145,7 @@ Câu chữ lấy từ bản mẫu, đổi "Tài khoản" thành **"Nền tảng"
   6. **Ngày định giá** (khi thêm): mặc định hôm nay, chọn được ngày trước đó. Dòng phụ "Nguồn định giá: nhập tay".
   7. **Thông tin thêm (tuỳ chọn)**, mặc định thu gọn khi thêm, mở sẵn khi sửa: **Giá vốn** (tổng số tiền đã bỏ ra; gợi ý "Để trống nếu không nhớ"), **Ghi chú** (bộ đếm `x/500`).
   Khi sửa, mục 4–6 không hiện (A4); riêng **Đơn vị** hiện khi A4 cho đổi.
-- Ô số tiền hiện dấu chấm phân cách hàng nghìn ngay khi gõ, bàn phím số.
+- Ô số tiền hiện dấu chấm phân cách hàng nghìn ngay khi gõ, bàn phím tính toán (F-027).
 - Nút "Lưu": kiểm tra khi bấm; sau lần bấm đầu, lỗi cập nhật ngay khi sửa. Lỗi dưới trường tương ứng:
   - Tên trống → "Nhập tên để dễ nhận ra tài sản này."
   - Tên > 50 → "Tên tối đa 50 ký tự"

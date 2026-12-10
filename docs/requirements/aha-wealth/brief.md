@@ -4,6 +4,7 @@
 |----------|------|--------|
 | 1 | 2026-12-05 | Bản nháp đầu từ `aha_wealth_tracker_prd.md` v0.2, `README.md` và buổi discovery với chủ sản phẩm; bổ sung sau builder check (xác nhận "Không đổi", ngưỡng số liệu cũ theo nhóm, phạm vi nạp/rút) |
 | 2 | 2026-12-06 | Cập nhật khi viết spec F-008 → F-023: trả lời Q-001, Q-002, Q-004; Q-003 hoãn tới lần nhập CSV đầu; xác nhận các giả định §10, mục tiêu 20 khoản ≤ 3 phút và F-022; F-024 bỏ khỏi Phase 1 |
+| 3 | 2026-12-10 | Thêm F-027 (bàn phím tính toán cho ô tiền), từ yêu cầu của chủ sản phẩm; spec `docs/specs/f-027-amount-keypad/spec.md` |
 
 > Chủ sản phẩm đồng thời là người dùng duy nhất và người phát triển. "Confirmed" trong brief này nghĩa là chủ sản phẩm đã nói hoặc đã chấp nhận đề xuất.
 
@@ -74,6 +75,7 @@
 | F-024 | Mã hoá database trên máy | — | Won't | Database mã hoá bằng khoá trong Android Keystore. Không làm ở Phase 1: trái NFR Security (dựa vào mã hoá thiết bị) | Confirmed (2026-12-06) |
 | F-025 | Nợ phải trả và tài sản ròng | Chủ sở hữu | Won't | — | Confirmed: Q-001 = B |
 | F-026 | Đa tiền tệ | Chủ sở hữu | Won't | — | Confirmed: Q-002 = A |
+| F-027 | Bàn phím tính toán cho ô tiền | Chủ sở hữu | Should | Mọi ô tiền dùng bàn phím của app có + − × ÷ thay cho bàn phím số của hệ thống; ô hiện biểu thức và kết quả xem trước; lưu con số cuối, làm tròn half-up đến đồng. Không áp dụng cho ô số lượng, ô % | Confirmed (2026-12-10) |
 
 ## 6. Non-functional Requirements
 
