@@ -39,6 +39,13 @@ class IconResourcesTest {
             "ic_edit" to R.drawable.ic_edit,
             "ic_fingerprint" to R.drawable.ic_fingerprint,
             "ic_backspace" to R.drawable.ic_backspace,
+            "ic_platform_bank" to R.drawable.ic_platform_bank,
+            "ic_platform_securities" to R.drawable.ic_platform_securities,
+            "ic_platform_fund" to R.drawable.ic_platform_fund,
+            "ic_platform_e_wallet" to R.drawable.ic_platform_e_wallet,
+            "ic_platform_cash" to R.drawable.ic_platform_cash,
+            "ic_platform_gold_vault" to R.drawable.ic_platform_gold_vault,
+            "ic_platform_other" to R.drawable.ic_platform_other,
         )
 
     private val directional = setOf("ic_back", "ic_chevron_right")

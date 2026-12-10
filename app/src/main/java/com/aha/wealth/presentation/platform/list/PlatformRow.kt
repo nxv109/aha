@@ -36,7 +36,12 @@ internal fun PlatformRow(
         amount = item.holdings.totalValue,
         share = item.sharePercent?.let { stringResource(R.string.asset_share_percent, AssetFormat.percent(it)) },
         onClick = onClick,
-        leading = { Icon(platform.type.icon, contentDescription = stringResource(platform.type.labelRes)) },
+        leading = {
+            Icon(
+                painterResource(platform.type.icon),
+                contentDescription = stringResource(platform.type.labelRes),
+            )
+        },
         showChevron = showChevron,
     )
 }
