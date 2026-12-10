@@ -16,8 +16,8 @@ import com.aha.wealth.domain.transaction.TransactionStatus
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.domain.transaction.UpdateTransactionUseCase
 import com.aha.wealth.domain.transaction.costBasisWithout
+import com.aha.wealth.presentation.asset.detail.amountDigits
 import com.aha.wealth.presentation.asset.detail.decimal
-import com.aha.wealth.presentation.asset.detail.digits
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -97,11 +97,11 @@ class RecordTransactionViewModel @Inject constructor(
 
     fun onQuantityChange(text: String) = edit { copy(quantity = text.decimal()) }
 
-    fun onUnitPriceChange(text: String) = edit { copy(unitPrice = text.digits()) }
+    fun onUnitPriceChange(text: String) = edit { copy(unitPrice = text.amountDigits()) }
 
-    fun onFeeChange(text: String) = edit { copy(fee = text.digits()) }
+    fun onFeeChange(text: String) = edit { copy(fee = text.amountDigits()) }
 
-    fun onAmountChange(text: String) = edit { copy(amount = text.digits()) }
+    fun onAmountChange(text: String) = edit { copy(amount = text.amountDigits()) }
 
     fun onExternalMoneyChange(on: Boolean) = edit { copy(externalMoney = on) }
 

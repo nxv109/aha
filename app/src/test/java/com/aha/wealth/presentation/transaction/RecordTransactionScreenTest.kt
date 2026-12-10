@@ -1,6 +1,13 @@
 package com.aha.wealth.presentation.transaction
 
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -14,7 +21,11 @@ import com.aha.wealth.domain.transaction.sampleCash
 import com.aha.wealth.domain.transaction.sampleFpt
 import com.aha.wealth.domain.transaction.sampleValuations
 import com.aha.wealth.testing.AmountsVisible
+import com.aha.wealth.testing.amountKey
+import com.aha.wealth.testing.pressAmountKeys
+import com.aha.wealth.testing.textField
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,7 +36,7 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class RecordTransactionScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val calls = mutableListOf<String>()
 
@@ -186,6 +197,77 @@ class RecordTransactionScreenTest {
 
         composeRule.onNodeWithText("Sửa giao dịch").assertIsDisplayed()
         composeRule.onNodeWithText("FPT").performClick()
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    private fun showTyping(initial: RecordTransactionState): () -> RecordTransactionState {
+        var current by mutableStateOf(initial)
+        composeRule.setContent {
+            AmountsVisible {
+                RecordTransactionScreen(
+                    current,
+                    actions.copy(
+                        onAmountChange = { current = current.copy(draft = current.draft.copy(amount = it)) },
+                        onUnitPriceChange = { current = current.copy(draft = current.draft.copy(unitPrice = it)) },
+                        onSave = { calls += "save:${current.draft.amount}" },
+                    ),
+                )
+            }
+        }
+        return { current }
+    }
+
+    private fun pressBack() {
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun anAmountTypedOnTheKeypadIsWorkedOutAndSaved() {
+        showTyping(state(TransactionInput(TransactionType.OTHER, testToday)))
+
+        composeRule.textField("Số tiền").performClick()
+        composeRule.pressAmountKeys("5", "000", "000", "cộng", "2", "000", "000")
+        composeRule.onNodeWithText("Lưu giao dịch").performScrollTo().performClick()
+
+        assertEquals(listOf("save:7000000"), calls)
+        composeRule.textField("7.000.000").assertExists()
+    }
+
+    @Test
+    fun aDivisionByZeroStopsTheSave() {
+        showTyping(state(TransactionInput(TransactionType.OTHER, testToday)))
+
+        composeRule.textField("Số tiền").performClick()
+        composeRule.pressAmountKeys("1", "000", "chia", "0")
+        composeRule.onNodeWithText("Lưu giao dịch").performScrollTo().performClick()
+
+        assertEquals(emptyList<String>(), calls)
+        composeRule.onNodeWithText("Không chia được cho 0.").assertExists()
+    }
+
+    @Test
+    fun theBuySumFollowsAPriceTypedAsAnExpression() {
+        val current = showTyping(state(TransactionInput(TransactionType.BUY, testToday, quantity = "100")))
+
+        composeRule.textField("90.000").assertDoesNotExist()
+        composeRule.onNode(hasSetTextAction() and hasText("Giá 1 cổ phiếu")).performClick()
+        composeRule.pressAmountKeys("4", "5", "000", "nhân", "2")
+
+        assertEquals("90000", current().draft.unitPrice)
+        val sums = composeRule.onAllNodes(hasText("9.000.000", substring = true) and !hasSetTextAction())
+        assertTrue(sums.fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun backWithTheKeypadOpenOnlyClosesTheKeypad() {
+        showTyping(state(TransactionInput(TransactionType.OTHER, testToday)))
+        composeRule.textField("Số tiền").performClick()
+        composeRule.amountKey("Xong").assertIsDisplayed()
+
+        pressBack()
+
+        composeRule.amountKey("Xong").assertDoesNotExist()
         assertEquals(emptyList<String>(), calls)
     }
 }

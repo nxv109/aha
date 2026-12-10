@@ -31,6 +31,8 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
+import com.aha.wealth.core.designsystem.AmountKeypadHost
+import com.aha.wealth.core.designsystem.commitAmountsThen
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.presentation.asset.form.DateField
 import com.aha.wealth.presentation.asset.form.DiscardDialog
@@ -79,51 +81,52 @@ fun RecordTransactionScreen(
         },
     ) { padding ->
         if (state.loading) return@Scaffold
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
-            verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
-        ) {
-            PickerField(
-                label = stringResource(R.string.transaction_asset),
-                value =
-                    state.asset
-                        ?.asset
-                        ?.name
-                        .orEmpty(),
-                error = state.errors.message(TransactionField.ASSET),
-                onClick = actions.onPickAsset.takeUnless { state.assetLocked },
-            )
-            TypeChips(state, actions.onTypeChange)
-            DateField(
-                date = state.draft.date,
-                error = state.errors.message(TransactionField.DATE),
-                onClick = { pickingDate = true },
-                label = stringResource(R.string.transaction_date),
-                hint = null,
-            )
-            when (state.draft.type) {
-                null -> Unit
-                TransactionType.BUY, TransactionType.SELL -> TradeFields(state, actions)
-                else -> AmountFields(state, actions)
+        AmountKeypadHost(Modifier.fillMaxSize().padding(padding)) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
+                verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            ) {
+                PickerField(
+                    label = stringResource(R.string.transaction_asset),
+                    value =
+                        state.asset
+                            ?.asset
+                            ?.name
+                            .orEmpty(),
+                    error = state.errors.message(TransactionField.ASSET),
+                    onClick = actions.onPickAsset.takeUnless { state.assetLocked },
+                )
+                TypeChips(state, actions.onTypeChange)
+                DateField(
+                    date = state.draft.date,
+                    error = state.errors.message(TransactionField.DATE),
+                    onClick = { pickingDate = true },
+                    label = stringResource(R.string.transaction_date),
+                    hint = null,
+                )
+                when (state.draft.type) {
+                    null -> Unit
+                    TransactionType.BUY, TransactionType.SELL -> TradeFields(state, actions)
+                    else -> AmountFields(state, actions)
+                }
+                CostLine(state)
+                NoteField(state, actions.onNoteChange)
+                Text(
+                    text = stringResource(R.string.transaction_footer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = commitAmountsThen(actions.onSave),
+                    enabled = !state.saving,
+                    modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.sm).heightIn(min = AhaSize.buttonHeight),
+                ) { Text(stringResource(R.string.transaction_save)) }
             }
-            CostLine(state)
-            NoteField(state, actions.onNoteChange)
-            Text(
-                text = stringResource(R.string.transaction_footer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Button(
-                onClick = actions.onSave,
-                enabled = !state.saving,
-                modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.sm).heightIn(min = AhaSize.buttonHeight),
-            ) { Text(stringResource(R.string.transaction_save)) }
         }
     }
     if (pickingDate) {

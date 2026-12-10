@@ -1,16 +1,19 @@
 package com.aha.wealth.presentation.quickupdate
 
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasImeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -30,7 +33,11 @@ import com.aha.wealth.domain.quickupdate.RowEntry
 import com.aha.wealth.domain.quickupdate.depositRow
 import com.aha.wealth.domain.quickupdate.stockRow
 import com.aha.wealth.testing.AmountsVisible
+import com.aha.wealth.testing.amountKey
+import com.aha.wealth.testing.pressAmountKeys
+import com.aha.wealth.testing.textField
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -45,7 +52,7 @@ import java.time.LocalDate
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class QuickUpdateScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var closeClicks = 0
     private var addClicks = 0
@@ -492,5 +499,59 @@ class QuickUpdateScreenTest {
         show(editing(QuickUpdateRowState(row, RowEntry.Untouched, false)))
 
         field("Giá trị hiện tại").assertExists()
+    }
+
+    private fun threeCards() =
+        QuickUpdateUiState.Editing(
+            testToday,
+            listOf(
+                card("vcb", "Vietcombank", cash("a") to false),
+                card("tcbs", "TCBS", stockRow("fpt") to false),
+                card("acb", "ACB", depositRow("d") to false),
+            ),
+            Progress(1, 4),
+        )
+
+    @Test
+    fun theKeypadsTiepKeyMovesOnAndTheLastFieldSaysXong() {
+        show(threeCards())
+
+        field("Số dư").performClick()
+        composeRule.amountKey("Tiếp").performClick()
+        field("Số lượng (cổ phiếu)").assertIsFocused()
+        composeRule.amountKey("Tiếp").assertDoesNotExist()
+
+        field("Số lượng (cổ phiếu)").performImeAction()
+        field("Giá 1 cổ phiếu").assertIsFocused()
+        composeRule.amountKey("Tiếp").performClick()
+        field("Số dư gốc").assertIsFocused()
+        composeRule.amountKey("Xong").performClick()
+
+        composeRule.amountKey("Xong").assertDoesNotExist()
+    }
+
+    @Test
+    fun aRowTypedAsAnExpressionIsSentAsItsResultAndSaveCommitsItFirst() {
+        show(threeCards())
+
+        field("Số dư").performClick()
+        composeRule.pressAmountKeys("2", "000", "000", "cộng", "5", "000", "000")
+        composeRule.onNodeWithText("Lưu (1)").performClick()
+
+        assertEquals(listOf("amount a 7000000", "save"), calls.takeLast(2))
+        composeRule.textField("7.000.000").assertExists()
+    }
+
+    @Test
+    fun backWithTheKeypadOpenClosesItWithoutAskingToDiscard() {
+        show(editing(QuickUpdateRowState(cash("a"), RowEntry.Edited("1"), false)))
+        field("Số dư").performClick()
+        composeRule.amountKey("Xong").assertIsDisplayed()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+
+        composeRule.amountKey("Xong").assertDoesNotExist()
+        assertFalse("ask" in calls)
     }
 }

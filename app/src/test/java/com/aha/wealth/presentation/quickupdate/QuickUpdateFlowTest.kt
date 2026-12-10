@@ -160,6 +160,9 @@ class QuickUpdateFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextReplacement("1")
         waitFor(hasText("Đã xong 1/3"))
 
+        // F-027 K8: the first Back only closes the amount keypad of the field just typed in.
+        pressBack()
+        composeRule.waitForIdle()
         pressBack()
         waitFor(hasText("Bỏ thay đổi?"))
         composeRule.onNodeWithText("Bỏ").performClick()

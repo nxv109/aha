@@ -15,7 +15,10 @@ import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.goal.GoalError
 import com.aha.wealth.domain.goal.GoalInput
+import com.aha.wealth.testing.pressAmountKeys
+import com.aha.wealth.testing.textField
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -128,5 +131,50 @@ class GoalFormSheetTest {
         composeRule.onNodeWithText("Bỏ thay đổi?").assertIsDisplayed()
         composeRule.onNodeWithText("Bỏ").performClick()
         assertEquals(listOf("discard"), calls)
+    }
+
+    private fun showTyping() {
+        val typing =
+            GoalFormActions(
+                onTargetChange = { calls += "target:$it" },
+                onSave = { calls += "save" },
+            )
+        composeRule.setContent { AhaTheme { GoalFormContent(form(), typing) } }
+        composeRule.textField("Số tiền mục tiêu").performClick()
+    }
+
+    @Test
+    fun aTargetTypedAsAnExpressionIsSentAsItsResultAndSaved() {
+        showTyping()
+
+        composeRule.pressAmountKeys("1", "2", "nhân", "5", "000", "000")
+        composeRule
+            .onNode(
+                androidx.compose.ui.test
+                    .hasText("Tạo mục tiêu") and
+                    androidx.compose.ui.test
+                        .hasClickAction(),
+            ).performScrollTo()
+            .performClick()
+
+        assertEquals(listOf("target:60000000", "save"), calls.takeLast(2))
+    }
+
+    @Test
+    fun aDivisionByZeroStopsTheSave() {
+        showTyping()
+
+        composeRule.pressAmountKeys("1", "000", "chia", "0")
+        composeRule
+            .onNode(
+                androidx.compose.ui.test
+                    .hasText("Tạo mục tiêu") and
+                    androidx.compose.ui.test
+                        .hasClickAction(),
+            ).performScrollTo()
+            .performClick()
+
+        assertFalse("save" in calls)
+        composeRule.onNodeWithText("Không chia được cho 0.").assertExists()
     }
 }

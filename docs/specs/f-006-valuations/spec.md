@@ -4,6 +4,7 @@
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1), spec F-002 (phần lõi F-006 đã làm), bản mẫu `AssetDetail.dc.html` và hai vòng hỏi đáp (13 câu, chủ sản phẩm chấp nhận cả 13 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm bốn điểm tự điền |
 | 2 | 2026-12-06 | Thống nhất với spec F-005 (chủ sản phẩm chốt): tài sản `TOTAL_VALUE` nhận số tiền ≥ 0 (V1), lỗi số tiền đổi câu chữ. F-006 làm trước F-005 |
+| 3 | 2026-12-10 | CR F-027: ô số tiền và ô giá dùng bàn phím tính toán của F-027 thay cho bàn phím số |
 
 ## Objective
 
@@ -70,7 +71,7 @@ Câu chữ lấy từ bản mẫu khi có, đổi theo các quyết định ở 
   2. **Ngày định giá**: mặc định hôm nay, `DatePickerDialog` không cho chọn ngày sau hôm nay. Dòng phụ "Nguồn định giá: nhập tay". Ngày đã có mốc → dưới ô ngày: "Ngày này đã có mốc {giá trị}, lưu sẽ thay mốc đó."
   3. Ô **Giá trị mới** (chỉ đọc): `QUANTITY_PRICE` "{số lượng} × {giá} = {giá trị}", `TOTAL_VALUE` "{giá trị}"; dòng dưới là mức chênh so với giá trị hiện tại, có dấu: tăng màu `gain`, giảm màu `loss`, bằng nhau "Không đổi". Thiếu số thì "Nhập số lượng và giá để tính" / "Nhập số tiền".
   4. V5 → dưới ô Giá trị mới, màu `warning`: "Giá trị mới chênh {x}% so với hiện tại. Kiểm tra lại số 0 trước khi lưu." (`x` làm tròn đến số nguyên, có dấu).
-- Ô số tiền hiện dấu chấm phân cách hàng nghìn khi gõ, bàn phím số (dùng lại của S6).
+- Ô số tiền hiện dấu chấm phân cách hàng nghìn khi gõ, dùng bàn phím tính toán (F-027) như S6.
 - Nút: `QUANTITY_PRICE` "Lưu giá mới", `TOTAL_VALUE` "Lưu giá trị mới". Kiểm khi bấm; sau lần bấm đầu, lỗi cập nhật ngay khi sửa. Lỗi dưới trường, câu chữ như S6:
   - Số lượng trống hoặc ≤ 0 → "Số lượng phải lớn hơn 0." · quá 6 chữ số thập phân → "Số lượng tối đa 6 chữ số thập phân"
   - Giá trống hoặc ≤ 0 → "Nhập giá để tính giá trị hiện tại."

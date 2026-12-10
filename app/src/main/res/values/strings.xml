@@ -808,4 +808,18 @@
     <string name="export_csv_progress">Đang xuất…</string>
     <string name="export_csv_done">Đã xuất %1$d file CSV</string>
     <string name="export_csv_failed">Không ghi được file. Thử chọn thư mục khác.</string>
+
+    <!-- F-027 amount keypad -->
+    <string name="amount_keypad_plus">cộng</string>
+    <string name="amount_keypad_minus">trừ</string>
+    <string name="amount_keypad_times">nhân</string>
+    <string name="amount_keypad_divide">chia</string>
+    <string name="amount_keypad_triple_zero">ba số không</string>
+    <string name="amount_keypad_delete">xoá</string>
+    <string name="amount_keypad_equals">bằng</string>
+    <string name="amount_keypad_done">Xong</string>
+    <string name="amount_keypad_next">Tiếp</string>
+    <string name="amount_preview">= %1$s</string>
+    <string name="amount_error_divide_by_zero">Không chia được cho 0.</string>
+    <string name="amount_error_too_large">Số tiền quá lớn.</string>
 </resources>

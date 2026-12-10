@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AmountKeypadHost
+import com.aha.wealth.core.designsystem.commitAmountsThen
 import com.aha.wealth.domain.goal.GoalError
 import com.aha.wealth.presentation.asset.form.AssetTextField
 import com.aha.wealth.presentation.asset.form.DiscardDialog
@@ -81,45 +83,50 @@ fun GoalFormContent(
     var picking by rememberSaveable { mutableStateOf(false) }
     val draft = state.draft
     val errors = state.errors
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
-        verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
-    ) {
-        Text(
-            text = stringResource(if (state.isEdit) R.string.goal_edit else R.string.goal_create),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.semantics { heading() },
-        )
-        if (!state.isEdit) GoalSuggestions(draft.name, actions.onNameChange)
-        AssetTextField(
-            value = draft.name,
-            onValueChange = actions.onNameChange,
-            label = stringResource(R.string.goal_form_name),
-            placeholder = stringResource(R.string.goal_form_name_hint),
-            error = errors.messageFor(GoalError.NameEmpty, GoalError.NameTooLong, GoalError.NameTaken),
-        )
-        // H6: what is being typed stays readable while amounts are hidden.
-        AssetTextField(
-            value = draft.targetAmount,
-            onValueChange = actions.onTargetChange,
-            label = stringResource(R.string.goal_form_target),
-            error = errors.messageFor(GoalError.TargetInvalid),
-            numeric = NumericInput.AMOUNT,
-        )
-        GoalMonthField(draft.targetMonth, errors.messageFor(GoalError.MonthInPast)) { picking = true }
-        AssetTextField(
-            value = draft.description,
-            onValueChange = actions.onDescriptionChange,
-            label = stringResource(R.string.goal_form_description),
-            error = errors.messageFor(GoalError.DescriptionTooLong),
-            singleLine = false,
-        )
-        Button(onClick = actions.onSave, modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.sm)) {
-            Text(stringResource(if (state.isEdit) R.string.goal_form_save else R.string.goal_create))
+    AmountKeypadHost(modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
+            verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+        ) {
+            Text(
+                text = stringResource(if (state.isEdit) R.string.goal_edit else R.string.goal_create),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+            if (!state.isEdit) GoalSuggestions(draft.name, actions.onNameChange)
+            AssetTextField(
+                value = draft.name,
+                onValueChange = actions.onNameChange,
+                label = stringResource(R.string.goal_form_name),
+                placeholder = stringResource(R.string.goal_form_name_hint),
+                error = errors.messageFor(GoalError.NameEmpty, GoalError.NameTooLong, GoalError.NameTaken),
+            )
+            // H6: what is being typed stays readable while amounts are hidden.
+            AssetTextField(
+                value = draft.targetAmount,
+                onValueChange = actions.onTargetChange,
+                label = stringResource(R.string.goal_form_target),
+                error = errors.messageFor(GoalError.TargetInvalid),
+                numeric = NumericInput.AMOUNT,
+            )
+            GoalMonthField(draft.targetMonth, errors.messageFor(GoalError.MonthInPast)) { picking = true }
+            AssetTextField(
+                value = draft.description,
+                onValueChange = actions.onDescriptionChange,
+                label = stringResource(R.string.goal_form_description),
+                error = errors.messageFor(GoalError.DescriptionTooLong),
+                singleLine = false,
+            )
+            Button(
+                onClick = commitAmountsThen(actions.onSave),
+                modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.sm),
+            ) {
+                Text(stringResource(if (state.isEdit) R.string.goal_form_save else R.string.goal_create))
+            }
         }
     }
     if (picking) {

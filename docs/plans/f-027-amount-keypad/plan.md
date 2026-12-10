@@ -1,6 +1,6 @@
 # Implementation Plan: F-027 — Bàn phím tính toán cho ô tiền
 
-**Trạng thái:** Chờ duyệt.
+**Trạng thái:** Đã duyệt 2026-12-10. Xong T1–T9; đã xem trên máy Z2461 2026-12-10 (sáng, tối, cả 5 nơi).
 
 Spec: [`docs/specs/f-027-amount-keypad/spec.md`](../../specs/f-027-amount-keypad/spec.md) (rev 1, đã duyệt 2026-12-10) · Spec liên quan: [`f-002`](../../specs/f-002-asset-management/spec.md), [`f-005`](../../specs/f-005-quick-update/spec.md) (CR F-027), [`f-009`](../../specs/f-009-hide-amounts/spec.md) (H6) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) (rev 3)
 
@@ -51,6 +51,7 @@ Thứ tự làm:
 | # | Quyết định | Lý do |
 |---|---|---|
 | AD1 | **Ô tiền giữ biểu thức, ViewModel chỉ nhận số.** Ô giữ chuỗi biểu thức của mình (`rememberSaveable`). Mỗi lần gõ, nếu tính được thì gửi kết quả (chuỗi chữ số) qua `onValueChange`; ô trống gửi `""`; chia cho 0 / quá lớn thì không gửi. | Không phải sửa 6 ViewModel, bộ lọc `digits()`, quy tắc kiểm tra và câu chữ lỗi của chúng. Số tự tính (Giá trị hiện tại, tổng mua / bán…) vẫn cập nhật ngay khi gõ. |
+| AD1b | **Kết quả âm đi tới ViewModel với dấu trừ.** Ba bộ lọc ô tiền (`digits()` ở `ValuationSheetInput.kt`, bản riêng ở `AssetDraftViewModel`, `filter` ở `GoalFormViewModel`) gộp thành `amountDigits()`, giữ một dấu `-` ở đầu. `DecimalInput.parse` từ chối số âm nên ô hiện đúng câu lỗi hiện có (spec Q6). Thêm khi làm T5. | `digits()` bỏ dấu trừ: `50 − 100` sẽ thành `50` và lưu sai. |
 | AD2 | **Đồng bộ ngược:** khi giá trị từ ViewModel đổi mà khác kết quả của biểu thức đang giữ (điền sẵn, đổi loại giao dịch, đặt lại), ô thay biểu thức bằng giá trị đó. | Ô không bao giờ lệch với dữ liệu thật. |
 | AD3 | **Biểu thức thô** chỉ gồm chữ số và `+ − × ÷` (U+2212, U+00D7, U+00F7), không có dấu chấm, không có khoảng trắng. `AmountExpressionTransformation` thêm dấu chấm nghìn cho từng số và khoảng trắng quanh dấu. | Quy tắc gõ và phép tính làm trên chuỗi đơn giản; hiển thị tách riêng. |
 | AD4 | **`AmountKeypadHost`** đặt bàn phím ở đáy nội dung của mỗi màn / sheet, cung cấp `LocalAmountKeypad` cho các ô. Host nhận ô đang chọn, hiện bàn phím, xử lý Back khi bàn phím mở (K8), chạm vùng trống thì bỏ chọn ô. | Một chỗ cho vị trí bàn phím (Q8) ở cả màn đầy đủ và sheet; sheet là cửa sổ riêng nên bàn phím phải nằm trong sheet. |
@@ -96,7 +97,7 @@ T6, T7, T8 độc lập với nhau sau T5.
 #### Task 2: `AmountExpressionTransformation`
 - **Acceptance:** `1200000+350000` → `1.200.000 + 350.000`; `100000÷` → `100.000 ÷`; một số giữ đúng kết quả của `AmountVisualTransformation`; ánh xạ con trỏ đúng hai chiều ở mọi vị trí.
 - **Verify:** `AmountExpressionTransformationTest` đỏ → xanh.
-- **Files:** `core/designsystem/AmountExpressionTransformation.kt`, test tương ứng.
+- **Files:** `presentation/asset/form/AmountExpressionTransformation.kt` (cạnh `AmountVisualTransformation`, dùng lại `group()`; `core` không phụ thuộc `presentation`), test tương ứng.
 
 #### Task 3: `AmountKeypad`
 - **Acceptance:** bố cục Q9 (4 cột × 5 hàng, "=" và phím hành động mỗi phím 2 cột); nhãn hành động "Xong" / "Tiếp" theo tham số; phím cao ≥ `AhaSize.touchTarget`; giữ lâu ⌫ gọi xoá hết; mô tả trợ năng theo spec; màu, chữ, bo góc từ theme.
@@ -117,7 +118,7 @@ T6, T7, T8 độc lập với nhau sau T5.
 
 ### Checkpoint: Bàn phím và ô tiền
 - [ ] Cổng xanh; test cũ của mọi màn vẫn xanh (chưa có màn nào dùng host).
-- [ ] Đã xem trên Z2461 rằng bàn phím hệ thống không mở (AD5).
+- [ ] Đã xem trên Z2461 rằng bàn phím hệ thống không mở (AD5). Chuyển sang ngay sau T6: cần một màn có host mới mở được ô tiền mới trên máy.
 
 ### Phase 3: Gắn vào từng nơi
 

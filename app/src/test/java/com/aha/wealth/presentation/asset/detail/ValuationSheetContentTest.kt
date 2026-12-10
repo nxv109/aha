@@ -1,10 +1,14 @@
 package com.aha.wealth.presentation.asset.detail
 
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.MaskedAmount
 import com.aha.wealth.domain.asset.AssetError
@@ -13,7 +17,13 @@ import com.aha.wealth.domain.asset.ValuationInput
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.testing.AmountsVisible
+import com.aha.wealth.testing.amountKey
+import com.aha.wealth.testing.pressAmountKeys
+import com.aha.wealth.testing.pressBackIn
+import com.aha.wealth.testing.textField
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,7 +36,7 @@ import java.math.BigDecimal
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class ValuationSheetContentTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val calls = mutableListOf<String>()
 
@@ -220,5 +230,41 @@ class ValuationSheetContentTest {
         show(deposit().copy(categoryId = "c1"))
 
         composeRule.onNode(hasSetTextAction() and hasText("Giá trị hiện tại")).assertExists()
+    }
+
+    @Test
+    fun anAmountTypedOnTopOfTheOldOneIsSentAndSaved() {
+        composeRule.setContent { AmountsVisible { ValuationSheetContent(deposit(), actions) } }
+
+        composeRule.textField("200.000.000").performClick()
+        composeRule.pressAmountKeys("cộng", "5", "000", "000")
+        composeRule.onNodeWithText("Lưu giá trị mới").performScrollTo().performClick()
+
+        assertTrue("amount:205000000" in calls)
+        assertEquals("save", calls.last())
+    }
+
+    @Test
+    fun aDivisionByZeroStopsTheSave() {
+        composeRule.setContent { AmountsVisible { ValuationSheetContent(deposit(), actions) } }
+
+        composeRule.textField("200.000.000").performClick()
+        composeRule.pressAmountKeys("chia", "0")
+        composeRule.onNodeWithText("Lưu giá trị mới").performScrollTo().performClick()
+
+        assertFalse("save" in calls)
+        composeRule.onNodeWithText("Không chia được cho 0.").assertExists()
+    }
+
+    @Test
+    fun backInTheSheetFirstClosesOnlyTheKeypad() {
+        composeRule.setContent { AmountsVisible { ValuationSheet(deposit(), actions) } }
+        composeRule.textField("200.000.000").performClick()
+        composeRule.amountKey("Xong").assertIsDisplayed()
+
+        composeRule.pressBackIn(composeRule.textField("200.000.000"))
+
+        composeRule.amountKey("Xong").assertDoesNotExist()
+        assertFalse("close" in calls)
     }
 }

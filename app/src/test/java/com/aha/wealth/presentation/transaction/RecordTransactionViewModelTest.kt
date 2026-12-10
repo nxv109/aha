@@ -230,6 +230,8 @@ class RecordTransactionViewModelTest {
         val draft = viewModel.state.value.draft
         assertEquals("1,5", draft.quantity)
         assertEquals("10000000", draft.amount)
+        viewModel.onAmountChange("-50")
+        assertEquals("-50", viewModel.state.value.draft.amount)
         assertEquals(true, draft.externalMoney)
         assertEquals(testToday.minusDays(3), draft.date)
     }
