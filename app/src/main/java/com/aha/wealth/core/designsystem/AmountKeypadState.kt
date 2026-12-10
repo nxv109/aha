@@ -1,5 +1,6 @@
 package com.aha.wealth.core.designsystem
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -53,3 +54,10 @@ class AmountKeypadState {
 
 /** The keypad of the nearest [AmountKeypadHost]; null outside one. */
 val LocalAmountKeypad = staticCompositionLocalOf<AmountKeypadState?> { null }
+
+/** K6: a save action that runs only once every money field of the enclosing [AmountKeypadHost] is committed. */
+@Composable
+fun commitAmountsThen(action: () -> Unit): () -> Unit {
+    val keypad = LocalAmountKeypad.current
+    return { if (keypad?.commitAll() != false) action() }
+}

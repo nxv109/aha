@@ -1,9 +1,11 @@
 package com.aha.wealth.presentation.asset.form
 
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,6 +29,9 @@ import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.testing.AmountsVisible
+import com.aha.wealth.testing.amountKey
+import com.aha.wealth.testing.pressAmountKeys
+import com.aha.wealth.testing.textField
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +43,7 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w411dp-h891dp-xxhdpi")
 class AssetFormScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val calls = mutableListOf<String>()
 
@@ -305,5 +310,46 @@ class AssetFormScreenTest {
         show(state(errors = setOf(AssetError.CategoryUnavailable)))
 
         text("Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác.").assertIsDisplayed()
+    }
+
+    private fun pressBack() {
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun anAmountTypedOnTheKeypadIsSentAsItsResultAndSaved() {
+        show(state())
+
+        composeRule.textField("Số dư gốc").performClick()
+        composeRule.pressAmountKeys("5", "000", "000", "cộng", "2", "000", "000")
+        composeRule.onNodeWithText("Lưu").performScrollTo().performClick()
+
+        assertEquals(listOf("amount:7000000", "save"), calls.filter { it.startsWith("amount:7") || it == "save" })
+        composeRule.textField("7.000.000").assertExists()
+    }
+
+    @Test
+    fun aDivisionByZeroStopsTheSave() {
+        show(state())
+
+        composeRule.textField("Số dư gốc").performClick()
+        composeRule.pressAmountKeys("1", "000", "chia", "0")
+        composeRule.onNodeWithText("Lưu").performScrollTo().performClick()
+
+        assertEquals(false, "save" in calls)
+        composeRule.onNodeWithText("Không chia được cho 0.").assertExists()
+    }
+
+    @Test
+    fun backWithTheKeypadOpenOnlyClosesTheKeypad() {
+        show(state())
+        composeRule.textField("Số dư gốc").performClick()
+        composeRule.amountKey("Xong").assertIsDisplayed()
+
+        pressBack()
+
+        composeRule.amountKey("Xong").assertDoesNotExist()
+        assertEquals(false, "back" in calls)
     }
 }
