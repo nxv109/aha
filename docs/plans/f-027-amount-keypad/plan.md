@@ -1,6 +1,6 @@
 # Implementation Plan: F-027 — Bàn phím tính toán cho ô tiền
 
-**Trạng thái:** Đã duyệt 2026-12-10. Đang làm: xong T1.
+**Trạng thái:** Đã duyệt 2026-12-10. Đang làm: xong T1–T2.
 
 Spec: [`docs/specs/f-027-amount-keypad/spec.md`](../../specs/f-027-amount-keypad/spec.md) (rev 1, đã duyệt 2026-12-10) · Spec liên quan: [`f-002`](../../specs/f-002-asset-management/spec.md), [`f-005`](../../specs/f-005-quick-update/spec.md) (CR F-027), [`f-009`](../../specs/f-009-hide-amounts/spec.md) (H6) · Brief: [`docs/requirements/aha-wealth/brief.md`](../../requirements/aha-wealth/brief.md) (rev 3)
 
@@ -96,7 +96,7 @@ T6, T7, T8 độc lập với nhau sau T5.
 #### Task 2: `AmountExpressionTransformation`
 - **Acceptance:** `1200000+350000` → `1.200.000 + 350.000`; `100000÷` → `100.000 ÷`; một số giữ đúng kết quả của `AmountVisualTransformation`; ánh xạ con trỏ đúng hai chiều ở mọi vị trí.
 - **Verify:** `AmountExpressionTransformationTest` đỏ → xanh.
-- **Files:** `core/designsystem/AmountExpressionTransformation.kt`, test tương ứng.
+- **Files:** `presentation/asset/form/AmountExpressionTransformation.kt` (cạnh `AmountVisualTransformation`, dùng lại `group()`; `core` không phụ thuộc `presentation`), test tương ứng.
 
 #### Task 3: `AmountKeypad`
 - **Acceptance:** bố cục Q9 (4 cột × 5 hàng, "=" và phím hành động mỗi phím 2 cột); nhãn hành động "Xong" / "Tiếp" theo tham số; phím cao ≥ `AhaSize.touchTarget`; giữ lâu ⌫ gọi xoá hết; mô tả trợ năng theo spec; màu, chữ, bo góc từ theme.
