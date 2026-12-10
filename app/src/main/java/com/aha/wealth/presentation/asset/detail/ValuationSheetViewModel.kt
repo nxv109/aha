@@ -105,9 +105,9 @@ class ValuationSheetViewModel @Inject constructor(
 
     fun onQuantityChange(text: String) = edit { copy(quantity = text.decimal()) }
 
-    fun onUnitPriceChange(text: String) = edit { copy(unitPrice = text.digits()) }
+    fun onUnitPriceChange(text: String) = edit { copy(unitPrice = text.amountDigits()) }
 
-    fun onAmountChange(text: String) = edit { copy(amount = text.digits()) }
+    fun onAmountChange(text: String) = edit { copy(amount = text.amountDigits()) }
 
     fun onDateChange(date: LocalDate) = edit { copy(date = date) }
 

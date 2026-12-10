@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.AssetResult
 import com.aha.wealth.domain.asset.AssetUnit
+import com.aha.wealth.presentation.asset.detail.amountDigits
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,7 +36,7 @@ abstract class AssetDraftViewModel : ViewModel() {
         if (unit in state.value.units) edit { copy(unit = unit) }
     }
 
-    fun onCostBasisChange(text: String) = edit { copy(costBasis = text.digits()) }
+    fun onCostBasisChange(text: String) = edit { copy(costBasis = text.amountDigits()) }
 
     fun onNoteChange(note: String) = edit { copy(note = note) }
 
@@ -79,8 +80,6 @@ abstract class AssetDraftViewModel : ViewModel() {
             }
         current.copy(draft = draft, errors = errors)
     }
-
-    protected fun String.digits() = filter(Char::isDigit)
 
     private companion object {
         val SERVER_ERRORS = setOf(AssetError.NameTaken, AssetError.PlatformUnavailable)
