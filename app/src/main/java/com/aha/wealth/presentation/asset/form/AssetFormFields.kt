@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
@@ -25,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -121,7 +121,7 @@ internal fun PlatformChips(
             AssistChip(
                 onClick = onAddPlatform,
                 label = { Text(stringResource(R.string.asset_form_new_platform)) },
-                leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
             )
         }
         if (error != null) {

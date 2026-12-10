@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
@@ -21,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
@@ -42,7 +40,7 @@ internal fun SearchAndFilter(
             onValueChange = onSearchChange,
             label = { Text(stringResource(R.string.transaction_history_search)) },
             placeholder = { Text(stringResource(R.string.transaction_history_search_hint)) },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
             singleLine = true,
             shape = RoundedCornerShape(AhaRadius.input),
             modifier = Modifier.weight(1f),
@@ -99,7 +97,7 @@ internal fun AssetChip(
         label = { Text(stringResource(R.string.transaction_history_asset_chip, name)) },
         trailingIcon = {
             Icon(
-                Icons.Filled.Close,
+                painterResource(R.drawable.ic_close),
                 contentDescription = stringResource(R.string.transaction_history_asset_chip_remove),
                 modifier = Modifier.size(InputChipDefaults.IconSize),
             )

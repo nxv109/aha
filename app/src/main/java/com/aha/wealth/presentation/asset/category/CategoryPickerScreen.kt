@@ -17,8 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,7 +68,7 @@ fun CategoryPickerScreen(
         AhaTopAppBar(
             title = stringResource(R.string.asset_picker_title),
             onBack = onClose,
-            navigationIcon = Icons.Filled.Close,
+            navigationIcon = R.drawable.ic_close,
             navigationLabel = stringResource(R.string.navigate_close),
             actions = {
                 TextButton(onClick = onManageCategories) { Text(stringResource(R.string.category_manage)) }

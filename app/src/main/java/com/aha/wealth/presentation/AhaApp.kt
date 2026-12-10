@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,7 +103,7 @@ private fun AhaScaffold(
                         NavigationBarItem(
                             selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true,
                             onClick = { navController.navigateToTopLevel(destination) },
-                            icon = { Icon(destination.icon, contentDescription = null) },
+                            icon = { Icon(painterResource(destination.icon), contentDescription = null) },
                             label = { Text(label) },
                         )
                     }

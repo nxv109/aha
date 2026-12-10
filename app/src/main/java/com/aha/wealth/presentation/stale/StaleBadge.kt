@@ -3,14 +3,13 @@ package com.aha.wealth.presentation.stale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.aha.wealth.R
@@ -33,7 +32,12 @@ fun StaleBadge(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AhaSpace.xs),
     ) {
-        Icon(Icons.Filled.Warning, contentDescription = null, tint = color, modifier = Modifier.size(AhaSize.iconSm))
+        Icon(
+            painterResource(R.drawable.ic_warning),
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(AhaSize.iconSm),
+        )
         Text(
             text = stringResource(R.string.stale_badge, days),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),

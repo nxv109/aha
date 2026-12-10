@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -73,7 +71,7 @@ fun RecordTransactionScreen(
                         if (state.isEdit) R.string.transaction_edit_title else R.string.transaction_new_title,
                     ),
                 onBack = actions.onClose,
-                navigationIcon = Icons.Filled.Close,
+                navigationIcon = R.drawable.ic_close,
                 navigationLabel = stringResource(R.string.navigate_close),
             )
         },

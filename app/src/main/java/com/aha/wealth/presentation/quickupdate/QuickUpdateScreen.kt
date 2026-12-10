@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -121,7 +119,7 @@ fun QuickUpdateScreen(
         AhaTopAppBar(
             title = stringResource(R.string.quick_update_title),
             onBack = requestClose,
-            navigationIcon = Icons.Filled.Close,
+            navigationIcon = R.drawable.ic_close,
             navigationLabel = stringResource(R.string.navigate_close),
         )
         when (state) {

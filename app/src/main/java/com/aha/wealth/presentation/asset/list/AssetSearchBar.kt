@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -63,14 +61,17 @@ internal fun AssetSearchBar(
             onValueChange = onTextChange,
             modifier = Modifier.weight(1f).semantics { contentDescription = label },
             placeholder = { Text(stringResource(R.string.asset_search_hint)) },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
             trailingIcon =
                 if (text.isEmpty()) {
                     null
                 } else {
                     {
                         IconButton(onClick = { onTextChange("") }) {
-                            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.asset_search_clear))
+                            Icon(
+                                painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.asset_search_clear),
+                            )
                         }
                     }
                 },

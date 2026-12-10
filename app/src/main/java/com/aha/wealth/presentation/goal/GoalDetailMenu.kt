@@ -1,8 +1,6 @@
 package com.aha.wealth.presentation.goal
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -17,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.aha.wealth.R
 import com.aha.wealth.domain.goal.GoalStatus
@@ -43,7 +42,7 @@ internal fun GoalDetailMenu(
 
     Box {
         IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.goal_more))
+            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.goal_more))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             Item(R.string.goal_edit, onClick = actions.onEdit)
