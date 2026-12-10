@@ -4,6 +4,7 @@
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1), code sau F-002 và hai vòng hỏi đáp F-005 (20 câu, chủ sản phẩm chấp nhận cả 20 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm năm điểm tự điền |
 | 2 | 2026-12-06 | Thống nhất với spec F-006 và F-004 (chủ sản phẩm chốt): mốc cùng ngày bị thay theo V2 (U10); cảnh báo khi chênh > 20% theo V5 (U11); dùng lại phần ghi mốc của F-006, không tự xây; thứ tự làm F-006 → F-005 → F-004, F-005 lấy DB version 3 |
+| 3 | 2026-12-10 | CR F-027: ô số tiền và ô giá dùng bàn phím tính toán của F-027; phím "Tiếp" / "Xong" giữ hành vi, nằm trên bàn phím đó |
 
 ## Objective
 
@@ -89,13 +90,13 @@ Không có artboard trong bản mẫu. Spec mô tả hành vi; bố cục dựng
 - Thân màn: mỗi nền tảng một thẻ, xếp như S1 (tổng giá trị giảm dần, bằng nhau theo tên `Collator` tiếng Việt). Đầu thẻ: tên nền tảng, "n/N xong" của nền tảng đó. Trong thẻ: tài sản xếp theo giá trị hiện tại giảm dần, bằng nhau theo tên.
 - Mỗi dòng:
   - Tên tài sản; dòng phụ **"Lần trước: {giá trị} · dd/MM/yyyy"** (`QUANTITY_PRICE` thêm "· {số lượng} {đơn vị} × {giá}").
-  - Ô nhập theo U5 / U6. Nhãn ô: `TOTAL_VALUE` theo nhóm như S6 ("Số dư", "Số dư gốc", "Giá trị ước tính", "Giá trị hiện tại"); `QUANTITY_PRICE` "Số lượng ({đơn vị})" và "Giá 1 {đơn vị}" (quỹ mở: "NAV / CCQ"). Chữ mờ trong ô là số lần trước. Dấu chấm nghìn hiện khi gõ, bàn phím số, "," là phân cách thập phân.
+  - Ô nhập theo U5 / U6. Nhãn ô: `TOTAL_VALUE` theo nhóm như S6 ("Số dư", "Số dư gốc", "Giá trị ước tính", "Giá trị hiện tại"); `QUANTITY_PRICE` "Số lượng ({đơn vị})" và "Giá 1 {đơn vị}" (quỹ mở: "NAV / CCQ"). Chữ mờ trong ô là số lần trước. Dấu chấm nghìn hiện khi gõ. Ô số tiền và ô giá dùng bàn phím tính toán (F-027); ô số lượng dùng bàn phím số, "," là phân cách thập phân.
   - Nút **"Không đổi"** (dạng chip bật / tắt, U7). Khi bật: ô nhập ẩn, dòng hiện "Không đổi · {giá trị lần trước}".
   - Khi đã sửa: dòng **thay đổi** "▲ +{số tiền} · +{x,x}%" / "▼ −{số tiền} · −{x,x}%", màu tăng / giảm từ `AhaTheme.extendedColors`; U11 chênh > 20% thì màu cảnh báo; thay đổi = 0 thì "Không đổi". `QUANTITY_PRICE` thêm dòng "= {giá trị mới}".
   - Dòng khoá (U3): mờ đi, không có ô nhập và nút, hiện ghi chú của U3.
 - Cuối danh sách: nút **"Các khoản còn lại không đổi"** (U8), ẩn khi không còn dòng chưa động tới.
 - Nút **"Lưu (n)"** cố định ở đáy, tắt khi n = 0 (U9).
-- Phím "Tiếp" trên bàn phím chuyển sang ô kế tiếp, qua cả dòng và thẻ nền tảng (bỏ qua dòng khoá và dòng không đổi); ô cuối cùng hiện "Xong" và đóng bàn phím.
+- Phím "Tiếp" trên bàn phím (bàn phím hệ thống hoặc F-027) chuyển sang ô kế tiếp, qua cả dòng và thẻ nền tảng (bỏ qua dòng khoá và dòng không đổi); ô cuối cùng hiện "Xong" và đóng bàn phím.
 - Lỗi dưới ô tương ứng, kiểm khi bấm Lưu; sau lần bấm đầu, lỗi cập nhật ngay khi sửa:
   - Số tiền không hợp lệ → "Số tiền phải là số nguyên từ 0 trở lên."
   - Số lượng ≤ 0 → "Số lượng phải lớn hơn 0." · quá 6 chữ số thập phân → "Số lượng tối đa 6 chữ số thập phân"
