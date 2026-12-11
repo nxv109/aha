@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -194,6 +195,28 @@ class HistoryScreenTest {
 
         composeRule.onNodeWithText("Lọc giao dịch").assertIsDisplayed()
         composeRule.onNodeWithText("Xem 3 giao dịch").assertIsDisplayed()
+    }
+
+    @Test
+    fun theFilterButtonAnnouncesHowManyChoicesAreOn() {
+        show(loaded(query = TransactionQuery(type = TransactionType.BUY)))
+
+        composeRule.onNodeWithContentDescription("Lọc giao dịch, đang bật 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun theFilterButtonSaysNothingAboutChoicesWhenNoneAreOn() {
+        show(loaded())
+
+        composeRule.onNodeWithContentDescription("Lọc giao dịch").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Lọc giao dịch, đang bật 0").assertDoesNotExist()
+    }
+
+    @Test
+    fun theFilterButtonShowsTheFilterIcon() {
+        show(loaded())
+
+        composeRule.onNodeWithTag(HISTORY_FILTER_ICON_TAG, useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test

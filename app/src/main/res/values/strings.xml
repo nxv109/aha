@@ -689,6 +689,7 @@
     <string name="transaction_canceled">Đã huỷ</string>
     <string name="transaction_filter">Lọc</string>
     <string name="transaction_filter_count">Lọc · %1$d</string>
+    <string name="transaction_filter_description">Lọc giao dịch, đang bật %1$d</string>
     <string name="transaction_filter_title">Lọc giao dịch</string>
     <string name="transaction_filter_all">Tất cả</string>
     <string name="transaction_filter_reset">Đặt lại</string>

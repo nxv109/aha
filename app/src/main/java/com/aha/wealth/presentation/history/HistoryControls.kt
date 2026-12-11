@@ -3,11 +3,14 @@ package com.aha.wealth.presentation.history
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
@@ -18,13 +21,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.domain.transaction.TransactionPeriod
+
+internal const val HISTORY_FILTER_ICON_TAG = "history-filter-icon"
 
 /** The search ("Tìm giao dịch") and the "Lọc" / "Lọc · {N}" button beside it. */
 @Composable
@@ -45,9 +53,28 @@ internal fun SearchAndFilter(
             shape = RoundedCornerShape(AhaRadius.input),
             modifier = Modifier.weight(1f),
         )
-        OutlinedButton(onClick = onOpenFilter, modifier = Modifier.heightIn(min = AhaSize.touchTarget)) {
+        // Filled while a choice is on, as in the prototype; the count also goes to screen readers.
+        val active = filterCount > 0
+        val description =
+            if (active) {
+                stringResource(R.string.transaction_filter_description, filterCount)
+            } else {
+                stringResource(R.string.transaction_filter_title)
+            }
+        OutlinedButton(
+            onClick = onOpenFilter,
+            modifier = Modifier.heightIn(min = AhaSize.touchTarget).semantics { contentDescription = description },
+            colors = if (active) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(),
+            border = if (active) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_filter_list),
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize).testTag(HISTORY_FILTER_ICON_TAG),
+            )
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
             Text(
-                if (filterCount > 0) {
+                if (active) {
                     stringResource(R.string.transaction_filter_count, filterCount)
                 } else {
                     stringResource(R.string.transaction_filter)
