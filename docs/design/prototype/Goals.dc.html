@@ -22,11 +22,8 @@ body{margin:0}
 </header>
 <main style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 24px 16px">
 <section aria-label="Tổng quan phân bổ" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
 <span style="font-size: 13px; line-height: 18px; color: var(--onv)">Đã phân bổ cho mục tiêu</span>
-<span style="font-size: 13px; line-height: 18px; font-weight: 600; color: var(--onv); font-variant-numeric: tabular-nums">{{allocPct}}</span>
-</div>
-<span style="font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums">{{allocTotal}}</span>
+<span style="font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums">{{allocPct}}</span>
 <div aria-hidden="true" style="height: 8px; border-radius: 999px; background: var(--sc); overflow: hidden"><div style="{{allocBarStyle}}"></div></div>
 <span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Chưa phân bổ {{freeTotal}} trên tổng {{assetTotal}}. Phân bổ không làm tăng tổng tài sản.</span>
 </section>
@@ -56,7 +53,7 @@ body{margin:0}
 <sc-for list="{{sec.items}}" as="o" hint-placeholder-count="1">
 <button onClick="{{o.open}}" style="width: 100%; min-height: 60px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: inherit; padding: 10px 0; cursor: pointer">
 <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">{{o.name}}</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">{{o.statusText}}</span></span>
-<span style="font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{o.targetText}}</span>
+<span style="font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{o.pctText}}</span>
 </button>
 </sc-for>
 </sc-if>
@@ -92,7 +89,8 @@ body{margin:0}
 <h2 id="hist-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Lịch sử tiến độ</h2>
 <span style="font-size: 12px; line-height: 16px; color: var(--onv)">6 tháng gần nhất</span>
 </div>
-<div role="img" aria-label="{{d.histAria}}" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px">
+<div role="img" aria-label="{{d.histAria}}" style="position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 120px">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 88px; border-top: 1px dashed var(--ol); opacity: 0.5"></div>
 <sc-for list="{{d.hist}}" as="b" hint-placeholder-count="6">
 <div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%">
 <span style="font-size: 10px; line-height: 14px; color: var(--onv); font-variant-numeric: tabular-nums">{{b.label}}</span>
@@ -103,6 +101,7 @@ body{margin:0}
 <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; font-size: 11px; line-height: 16px; color: var(--onv); text-align: center">
 <sc-for list="{{d.hist}}" as="b" hint-placeholder-count="6"><span>{{b.month}}</span></sc-for>
 </div>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Tính theo phân bổ hiện tại.</span>
 </section>
 
 <section aria-labelledby="alloc-title" style="background: var(--sf); border-radius: 16px; padding: 16px 16px 8px 16px; display: flex; flex-direction: column">
@@ -172,32 +171,41 @@ body{margin:0}
 </div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-<label for="g-target" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Số tiền mục tiêu (₫)</label>
+<label for="g-target" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Số tiền mục tiêu</label>
 <input id="g-target" inputMode="numeric" value="{{c.targetShown}}" onChange="{{onTarget}}" placeholder="0" style="{{inp.target}}">
 </div>
 <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-<label for="g-date" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Hạn (tùy chọn)</label>
+<label for="g-date" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Hạn (tuỳ chọn)</label>
 <input id="g-date" type="month" value="{{c.date}}" onChange="{{onDate}}" style="{{inp.date}}">
 </div>
 </div>
 <sc-if value="{{err.target}}" hint-placeholder-val="{{false}}"><span style="margin-top: -8px; font-size: 12px; line-height: 16px; color: var(--loss)">Nhập số tiền mục tiêu lớn hơn 0.</span></sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="g-desc" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Mô tả (tuỳ chọn)</label>
+<textarea id="g-desc" rows="2" value="{{c.desc}}" onChange="{{onDesc}}" style="{{inp.desc}}"></textarea>
+</div>
 <sc-if value="{{c.hasPace}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; line-height: 18px; color: var(--onv); background: var(--sc); border-radius: 12px; padding: 10px 12px">{{c.paceText}}</span></sc-if>
 <button onClick="{{saveGoal}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Tạo mục tiêu</button>
 </sc-if>
 
 <sc-if value="{{isAllocate}}" hint-placeholder-val="{{false}}">
-<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Chỉ phần giá trị chưa phân bổ của mỗi tài sản mới chọn được.</p>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Chỉ phần còn trống của mỗi tài sản mới chọn được.</p>
 <div role="group" aria-label="Chọn tài sản" style="display: flex; flex-direction: column; max-height: 260px; overflow-y: auto">
+<sc-if value="{{noAllocAssets}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 12px 4px; border-top: 1px solid var(--olv); font-size: 13px; line-height: 18px; color: var(--onv)">Không còn tài sản nào có phần chưa phân bổ.</p></sc-if>
 <sc-for list="{{allocAssets}}" as="x" hint-placeholder-count="4">
 <button onClick="{{x.pick}}" aria-pressed="{{x.pressed}}" style="{{x.style}}">
-<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">{{x.name}}</span><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Còn trống {{x.freeText}}</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">{{x.name}}</span><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{x.subText}}</span></span>
 <span aria-hidden="true" style="{{x.radioStyle}}"></span>
 </button>
 </sc-for>
 </div>
 <div style="display: flex; flex-direction: column; gap: 6px">
-<label for="g-amt" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Số tiền phân bổ (₫)</label>
+<label for="g-amt" style="font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Phần trăm phân bổ</label>
+<div style="position: relative">
 <input id="g-amt" inputMode="numeric" value="{{al.amountShown}}" onChange="{{onAllocAmount}}" placeholder="0" style="{{inp.alloc}}">
+<span aria-hidden="true" style="position: absolute; right: 14px; top: 0; height: 56px; display: flex; align-items: center; font-size: 16px; color: var(--onv)">%</span>
+</div>
+<sc-if value="{{al.hasApprox}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{al.approxText}}</span></sc-if>
 <sc-if value="{{err.alloc}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; line-height: 16px; color: var(--loss)">{{al.errText}}</span></sc-if>
 </div>
 <button onClick="{{saveAlloc}}" style="height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Phân bổ</button>
@@ -213,8 +221,21 @@ body{margin:0}
 <sc-if value="{{d.notActive}}" hint-placeholder-val="{{false}}">
 <button onClick="{{resume}}" style="min-height: 52px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Tiếp tục theo đuổi</button>
 </sc-if>
+<button onClick="{{askDelete}}" style="min-height: 52px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--loss); text-align: left; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Xoá mục tiêu</button>
 </div>
 </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isDelete}}" hint-placeholder-val="{{false}}">
+<button onClick="{{closeSheet}}" aria-label="Đóng" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 28, 25, 0.6); cursor: pointer"></button>
+<div role="alertdialog" aria-labelledby="del-title" aria-describedby="del-body" style="position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); background: var(--sf); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="del-title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">{{deleteTitle}}</h2>
+<p id="del-body" style="margin: 0; font-size: 14px; line-height: 20px; color: var(--onv)">Các phân bổ của mục tiêu này cũng bị xoá. Tài sản và tổng tài sản không đổi.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button onClick="{{closeSheet}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--act); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Huỷ</button>
+<button onClick="{{confirmDelete}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--loss); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Xoá</button>
+</div>
 </div>
 </sc-if>
 </div>
@@ -225,11 +246,12 @@ var THEME = {
   dark: '--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866;'
 };
 var NOW = { y: 2026, m: 12 };
+var BANK = 'Ngân hàng A', BROKER = 'Công ty chứng khoán B', HOME = 'Cất giữ tại nhà', FUNDAPP = 'Ứng dụng quỹ C';
 var ASSETS = {
-  saving12: ['Sổ tiết kiệm 12 tháng', 300000000], saving6: ['Sổ tiết kiệm 6 tháng', 120000000], payacc: ['Tài khoản thanh toán', 30000000],
-  wallet: ['Ví chi tiêu', 15000000], abc: ['Cổ phiếu ABC', 85000000], xyz: ['Cổ phiếu XYZ', 100000000], def: ['Cổ phiếu DEF', 45000000],
-  ghi: ['Cổ phiếu GHI', 35000000], jkl: ['Cổ phiếu JKL', 20000000], nhan: ['Vàng nhẫn 9999', 127500000], mieng: ['Vàng miếng', 111000000],
-  fundC: ['Quỹ cân bằng C', 100000000], fundD: ['Quỹ trái phiếu D', 60000000], etf: ['ETF chỉ số A', 95000000], bondE: ['Trái phiếu doanh nghiệp E', 75000000]
+  saving12: ['Sổ tiết kiệm 12 tháng', 300000000, BANK], saving6: ['Sổ tiết kiệm 6 tháng', 120000000, BANK], payacc: ['Tài khoản thanh toán', 30000000, BANK],
+  wallet: ['Ví chi tiêu', 15000000, 'Ví'], abc: ['Cổ phiếu ABC', 85000000, BROKER], xyz: ['Cổ phiếu XYZ', 100000000, BROKER], def: ['Cổ phiếu DEF', 45000000, BROKER],
+  ghi: ['Cổ phiếu GHI', 35000000, BROKER], jkl: ['Cổ phiếu JKL', 20000000, BROKER], nhan: ['Vàng nhẫn 9999', 127500000, HOME], mieng: ['Vàng miếng', 111000000, HOME],
+  fundC: ['Quỹ cân bằng C', 100000000, FUNDAPP], fundD: ['Quỹ trái phiếu D', 60000000, FUNDAPP], etf: ['ETF chỉ số A', 95000000, BROKER], bondE: ['Trái phiếu doanh nghiệp E', 75000000, BROKER]
 };
 var TOTAL = 1318500000;
 var MONTHS = ['07', '08', '09', '10', '11', '12'];
@@ -237,10 +259,10 @@ var INITIAL_GOALS = [
   { id: 'emergency', name: 'Quỹ khẩn cấp', target: 180000000, date: '', status: 'active', alloc: { saving6: 120000000, payacc: 30000000 }, hist: [90, 105, 120, 130, 140, 150] },
   { id: 'edu', name: 'Học phí cho con', target: 500000000, date: '2032-09', status: 'active', alloc: { saving12: 240000000, fundD: 60000000 }, hist: [250, 260, 270, 280, 290, 300] },
   { id: 'house', name: 'Mua nhà', target: 2000000000, date: '2035-12', status: 'active', alloc: { abc: 50000000, xyz: 100000000, nhan: 127500000, mieng: 111000000 }, hist: [330, 345, 352, 360, 375, 388.5] },
-  { id: 'travel', name: 'Du lịch Nhật Bản', target: 80000000, date: '2027-10', status: 'paused', statusDate: '10/2026', alloc: {}, hist: [0, 0, 0, 0, 0, 0] },
+  { id: 'travel', name: 'Du lịch Nhật Bản', target: 80000000, date: '2027-10', status: 'paused', statusDate: '18/10/2026', alloc: {}, hist: [0, 0, 0, 0, 0, 0] },
   { id: 'bike', name: 'Mua xe máy', target: 45000000, date: '2026-09', status: 'done', statusDate: '15/09/2026', alloc: {}, hist: [40, 45, 0, 0, 0, 0] }
 ];
-var SUGGESTIONS = ['Quỹ khẩn cấp', 'Nghỉ hưu', 'Tích lũy dài hạn', 'Mua xe'];
+var SUGGESTIONS = ['Quỹ khẩn cấp', 'Nghỉ hưu', 'Tích luỹ dài hạn', 'Mua xe'];
 
 function fmt(n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 function vnd(n) { return fmt(n) + ' ₫'; }
@@ -254,7 +276,7 @@ function paceFor(target, have, date) {
   var m = monthsLeft(date);
   if (m === null || have >= target) return '';
   if (m <= 0) return 'Đã quá hạn. Cân nhắc dời hạn hoặc giảm số tiền mục tiêu.';
-  return 'Cần phân bổ thêm khoảng ' + mil((target - have) / m) + ' mỗi tháng để kịp hạn.';
+  return 'Cần thêm khoảng ' + mil((target - have) / m) + ' mỗi tháng để kịp hạn.';
 }
 function pill(on) { return 'height: 36px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; ' + (on ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: transparent; color: var(--on)'); }
 var INPUT = 'box-sizing: border-box; width: 100%; height: 56px; padding: 0 14px; border-radius: 12px; background: var(--bg); color: var(--on); font-family: inherit; font-size: 16px; font-variant-numeric: tabular-nums; ';
@@ -267,7 +289,7 @@ class Component extends DCLogic {
       goals: JSON.parse(JSON.stringify(INITIAL_GOALS)),
       view: props.view === 'detail' ? 'detail' : 'list', goalId: props.goal || 'edu',
       sheet: props.sheet || '', open: { paused: false, done: false }, toast: '',
-      create: { name: '', target: '', date: '' }, alloc: { asset: '', amount: '' }, tried: false
+      create: { name: '', target: '', date: '', desc: '' }, alloc: { asset: '', amount: '' }, tried: false
     };
   }
   updateGoal(id, fn) {
@@ -290,7 +312,7 @@ class Component extends DCLogic {
         id: g.id, name: g.name, have: have,
         pctText: Math.floor(pct) + '%',
         allocText: vnd(have), targetText: vnd(g.target),
-        dateText: g.date ? 'Hạn ' + g.date.split('-').reverse().join('/') + (m > 0 ? ' · còn ' + durationText(m) : '') : 'Không đặt hạn',
+        dateText: g.date ? 'Hạn ' + g.date.split('-').reverse().join('/') + (m > 0 ? ' · còn ' + durationText(m) : (m === 0 ? ' · tháng này' : ' · đã quá hạn')) : 'Không đặt hạn',
         leftText: done ? 'Đã đủ số tiền' : 'Còn thiếu ' + vnd(g.target - have),
         barStyle: 'display: block; height: 100%; border-radius: 999px; width: ' + pct.toFixed(1) + '%; background: ' + (done ? 'var(--gain)' : 'var(--pr)'),
         paceText: paceFor(g.target, have, g.date), hasPace: !!paceFor(g.target, have, g.date),
@@ -304,80 +326,91 @@ class Component extends DCLogic {
       return {
         title: s[1], count: items.length, open: isOpen, expanded: isOpen ? 'true' : 'false', hint: isOpen ? 'Thu gọn' : 'Xem',
         toggle: function () { var o = Object.assign({}, st.open); o[s[0]] = !isOpen; self.setState({ open: o }); },
-        items: items.map(function (g) { return { name: g.name, targetText: vnd(g.target), statusText: (s[0] === 'paused' ? 'Tạm dừng từ ' : 'Hoàn thành ') + g.statusDate, open: set({ view: 'detail', goalId: g.id }) }; })
+        items: items.map(function (g) { return { name: g.name, pctText: card(g).pctText, statusText: (s[0] === 'paused' ? 'Tạm dừng từ ' : 'Hoàn thành ') + g.statusDate, open: set({ view: 'detail', goalId: g.id }) }; })
       };
     }).filter(function (s) { return s.count > 0; });
 
     var g = st.goals.filter(function (x) { return x.id === st.goalId; })[0] || st.goals[0];
-    var dc = card(g), maxH = Math.max.apply(null, g.hist.concat([g.target / 1e6 * 0.1, 1]));
+    var dc = card(g);
+    var histPct = function (v) { return v * 1e6 / g.target * 100; };
     var d = Object.assign(dc, {
       isActive: g.status === 'active', notActive: g.status !== 'active',
       statusTitle: g.status === 'paused' ? 'Đang tạm dừng.' : 'Đã hoàn thành.',
-      statusNote: g.status === 'paused' ? 'Không nhắc tiến độ cho mục tiêu này.' : 'Tài sản đã phân bổ có thể dùng cho mục tiêu khác.',
-      hist: g.hist.map(function (v, i) { return { month: MONTHS[i] + '/26', label: v ? dec(v, v % 1 ? 1 : 0) : '0', style: 'width: 100%; max-width: 32px; border-radius: 6px 6px 2px 2px; background: ' + (i === 5 ? 'var(--pr)' : 'var(--prc)') + '; height: ' + Math.max(2, v / maxH * 88).toFixed(0) + 'px' }; }),
-      histAria: 'Số tiền đã phân bổ theo tháng, đơn vị triệu đồng: ' + g.hist.map(function (v, i) { return 'tháng ' + MONTHS[i] + ' ' + v; }).join(', '),
-      allocs: Object.keys(g.alloc).map(function (k) { var a = ASSETS[k]; return { name: a[0], amount: vnd(g.alloc[k]), sub: dec(g.alloc[k] / a[1] * 100, 0) + '% giá trị tài sản (' + vnd(a[1]) + ')' }; }),
+      statusNote: g.status === 'paused' ? 'Không nhắc tiến độ cho mục tiêu này.' : 'Phần phân bổ vẫn giữ. Gỡ phân bổ nếu muốn dùng cho mục tiêu khác.',
+      hist: g.hist.map(function (v, i) { return { month: MONTHS[i] + '/26', label: Math.floor(histPct(v)) + '%', style: 'width: 100%; max-width: 32px; border-radius: 6px 6px 2px 2px; background: var(--pr); height: ' + Math.max(2, Math.min(100, histPct(v)) / 100 * 88).toFixed(0) + 'px' }; }),
+      histAria: 'Lịch sử tiến độ 6 tháng, từ ' + Math.floor(histPct(g.hist[0])) + '% đến ' + Math.floor(histPct(g.hist[5])) + '%',
+      allocs: Object.keys(g.alloc).map(function (k) { var a = ASSETS[k]; return { name: a[0], amount: vnd(g.alloc[k]), sub: dec(g.alloc[k] / a[1] * 100, 0) + '% giá trị tài sản' }; }),
       noAlloc: Object.keys(g.alloc).length === 0, allocCount: Object.keys(g.alloc).length + ' tài sản'
     });
 
     var c = st.create, target = Number(digits(c.target)) || 0;
     var al = st.alloc, alAmt = Number(digits(al.amount)) || 0;
-    var freeOf = function (key) { return ASSETS[key][1] - (used[key] || 0); };
+    var freeOf = function (key) { return 100 - Math.round((used[key] || 0) / ASSETS[key][1] * 100); };
+    var worth = function (key, pct) { return Math.round(ASSETS[key][1] * pct / 100); };
     var alFree = al.asset ? freeOf(al.asset) : 0;
-    var errs = { name: !c.name.trim(), target: !(target > 0), alloc: !al.asset || !(alAmt > 0) || alAmt > alFree };
+    var errs = { name: !c.name.trim(), target: !(target > 0), alloc: !al.asset || !(alAmt >= 1 && alAmt <= 100) || alAmt > alFree };
+    var candidates = Object.keys(ASSETS).filter(function (k) { return freeOf(k) > 0 && !(k in g.alloc); }).sort(function (a, b) { return ASSETS[b][1] - ASSETS[a][1]; });
     var err = { name: st.tried && st.sheet === 'create' && errs.name, target: st.tried && st.sheet === 'create' && errs.target, alloc: st.tried && st.sheet === 'allocate' && errs.alloc };
 
     return {
       rootStyle: 'position: relative; width: 390px; height: 1160px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; ' + THEME[dark ? 'dark' : 'light'],
       isList: st.view === 'list', isDetail: st.view === 'detail', showFab: st.view === 'list',
-      allocTotal: vnd(allocated), freeTotal: vnd(TOTAL - allocated), assetTotal: vnd(TOTAL),
+      freeTotal: vnd(TOTAL - allocated), assetTotal: vnd(TOTAL),
       allocPct: dec(allocated / TOTAL * 100, 1) + '% tổng tài sản',
       allocBarStyle: 'height: 100%; border-radius: 999px; background: var(--pr); width: ' + (allocated / TOTAL * 100).toFixed(1) + '%',
       activeGoals: active.map(card), otherSections: sections,
       d: d, backToList: set({ view: 'list', sheet: '' }),
       toast: st.toast, hasToast: !!st.toast,
-      sheetOpen: !!st.sheet, isCreate: st.sheet === 'create', isAllocate: st.sheet === 'allocate', isMenu: st.sheet === 'menu',
+      sheetOpen: !!st.sheet && st.sheet !== 'delete', isCreate: st.sheet === 'create', isAllocate: st.sheet === 'allocate', isMenu: st.sheet === 'menu', isDelete: st.sheet === 'delete',
       sheetTitle: { create: 'Tạo mục tiêu', allocate: 'Phân bổ vào ' + g.name, menu: g.name }[st.sheet] || '',
       closeSheet: set({ sheet: '', tried: false }), openMenu: set({ sheet: 'menu' }),
-      openCreate: set({ sheet: 'create', tried: false, create: { name: '', target: '', date: '' } }),
+      askDelete: set({ sheet: 'delete' }), deleteTitle: 'Xoá mục tiêu ' + g.name + '?',
+      confirmDelete: function () {
+        self.setState({ goals: st.goals.filter(function (x) { return x.id !== g.id; }), view: 'list', sheet: '' });
+        flash('Đã xoá mục tiêu ' + g.name);
+      },
+      openCreate: set({ sheet: 'create', tried: false, create: { name: '', target: '', date: '', desc: '' } }),
       openAllocate: set({ sheet: 'allocate', tried: false, alloc: { asset: '', amount: '' } }),
-      pause: function () { self.updateGoal(g.id, function (x) { x.status = 'paused'; x.statusDate = '12/2026'; }); self.setState({ sheet: '' }); flash('Đã tạm dừng ' + g.name); },
+      pause: function () { self.updateGoal(g.id, function (x) { x.status = 'paused'; x.statusDate = '05/12/2026'; }); self.setState({ sheet: '' }); flash('Đã tạm dừng ' + g.name); },
       complete: function () { self.updateGoal(g.id, function (x) { x.status = 'done'; x.statusDate = '05/12/2026'; }); self.setState({ sheet: '' }); flash('Chúc mừng! Đã hoàn thành ' + g.name); },
       resume: function () { self.updateGoal(g.id, function (x) { x.status = 'active'; }); self.setState({ sheet: '' }); flash('Đã tiếp tục ' + g.name); },
 
       suggestions: SUGGESTIONS.map(function (s) { return { label: s, style: pill(c.name === s), pick: function () { self.setState({ create: Object.assign({}, c, { name: s }) }); } }; }),
-      c: { name: c.name, date: c.date, targetShown: c.target ? fmt(target) : '', paceText: paceFor(target, 0, c.date), hasPace: target > 0 && !!paceFor(target, 0, c.date) },
+      c: { name: c.name, date: c.date, desc: c.desc, targetShown: c.target ? fmt(target) : '', paceText: paceFor(target, 0, c.date), hasPace: target > 0 && !!paceFor(target, 0, c.date) },
       err: err,
-      inp: { name: inputStyle(err.name), target: inputStyle(err.target), date: inputStyle(false), alloc: inputStyle(err.alloc) },
+      inp: { name: inputStyle(err.name), target: inputStyle(err.target), date: inputStyle(false), alloc: inputStyle(err.alloc) + '; padding-right: 40px', desc: inputStyle(false) + '; height: auto; min-height: 72px; padding-top: 12px; padding-bottom: 12px; resize: none' },
       onName: function (e) { self.setState({ create: Object.assign({}, c, { name: e.target.value }) }); },
       onTarget: function (e) { self.setState({ create: Object.assign({}, c, { target: digits(e.target.value) }) }); },
       onDate: function (e) { self.setState({ create: Object.assign({}, c, { date: e.target.value }) }); },
+      onDesc: function (e) { self.setState({ create: Object.assign({}, c, { desc: e.target.value }) }); },
       saveGoal: function () {
         if (errs.name || errs.target) { self.setState({ tried: true }); return; }
-        var goals = st.goals.concat([{ id: 'g' + st.goals.length, name: c.name.trim(), target: target, date: c.date, status: 'active', alloc: {}, hist: [0, 0, 0, 0, 0, 0] }]);
+        var goals = st.goals.concat([{ id: 'g' + st.goals.length, name: c.name.trim(), target: target, date: c.date, desc: c.desc.trim(), status: 'active', alloc: {}, hist: [0, 0, 0, 0, 0, 0] }]);
         self.setState({ goals: goals, sheet: '', tried: false });
         flash('Đã tạo mục tiêu ' + c.name.trim());
       },
 
-      allocAssets: Object.keys(ASSETS).filter(function (k) { return freeOf(k) > 0; }).map(function (k) {
-        var on = al.asset === k;
+      noAllocAssets: candidates.length === 0,
+      allocAssets: candidates.map(function (k) {
+        var on = al.asset === k, missing = g.target - sumAlloc(g);
         return {
-          name: ASSETS[k][0], freeText: vnd(freeOf(k)), pressed: on ? 'true' : 'false',
+          name: ASSETS[k][0], subText: ASSETS[k][2] + ' · Còn trống ' + freeOf(k) + '% · ≈ ' + vnd(worth(k, freeOf(k))), pressed: on ? 'true' : 'false',
           style: 'min-height: 56px; border: 0; border-top: 1px solid var(--olv); background: transparent; color: var(--on); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-family: inherit; padding: 8px 4px; cursor: pointer',
           radioStyle: 'width: 20px; height: 20px; border-radius: 999px; box-sizing: border-box; flex: none; border: ' + (on ? '6px solid var(--pr)' : '2px solid var(--ol)'),
-          pick: function () { self.setState({ alloc: { asset: k, amount: String(Math.min(freeOf(k), Math.max(0, g.target - sumAlloc(g)))) } }); }
+          pick: function () { self.setState({ alloc: { asset: k, amount: missing > 0 ? String(Math.min(freeOf(k), Math.ceil(missing / ASSETS[k][1] * 100))) : '' } }); }
         };
       }),
       al: {
-        amountShown: al.amount ? fmt(alAmt) : '',
-        errText: !al.asset ? 'Chọn một tài sản.' : (alAmt > alFree ? 'Tài sản này chỉ còn ' + vnd(alFree) + ' chưa phân bổ. Không thể tính trùng.' : 'Nhập số tiền lớn hơn 0.')
+        amountShown: al.amount ? String(alAmt) : '',
+        hasApprox: !!al.asset && alAmt >= 1 && alAmt <= 100, approxText: al.asset ? '≈ ' + vnd(worth(al.asset, alAmt)) : '',
+        errText: !al.asset ? 'Chọn một tài sản.' : (alAmt >= 1 && alAmt <= 100 ? 'Tài sản này chỉ còn ' + alFree + '% chưa phân bổ.' : 'Nhập số nguyên từ 1 đến 100.')
       },
       onAllocAmount: function (e) { self.setState({ alloc: Object.assign({}, al, { amount: digits(e.target.value) }) }); },
       saveAlloc: function () {
         if (errs.alloc) { self.setState({ tried: true }); return; }
-        self.updateGoal(g.id, function (x) { x.alloc[al.asset] = (x.alloc[al.asset] || 0) + alAmt; x.hist[5] = Math.round(sumAlloc(x) / 1e5) / 10; });
+        self.updateGoal(g.id, function (x) { x.alloc[al.asset] = worth(al.asset, alAmt); x.hist[5] = Math.round(sumAlloc(x) / 1e5) / 10; });
         self.setState({ sheet: '', tried: false });
-        flash('Đã phân bổ ' + vnd(alAmt) + ' vào ' + g.name);
+        flash('Đã phân bổ ' + alAmt + '% ' + ASSETS[al.asset][0] + ' vào ' + g.name);
       }
     };
   }
