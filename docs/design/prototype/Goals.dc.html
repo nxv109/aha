@@ -18,7 +18,7 @@ body{margin:0}
 
 <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
 <header style="display: flex; align-items: center; height: 64px; padding: 8px 16px 0 16px; box-sizing: border-box; flex: none">
-<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">Mục tiêu</h1>
+<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">Mục tiêu</h1>
 </header>
 <main style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 24px 16px">
 <section aria-label="Tổng quan phân bổ" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
@@ -75,9 +75,9 @@ body{margin:0}
 </div>
 </sc-if>
 <section aria-labelledby="goal-name" style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px 0">
-<h1 id="goal-name" style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">{{d.name}}</h1>
+<h1 id="goal-name" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">{{d.name}}</h1>
 <span style="font-size: 13px; line-height: 18px; color: var(--onv)">{{d.dateText}}</span>
-<p style="margin: 8px 0 0 0; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums">{{d.allocText}}</p>
+<p style="margin: 8px 0 0 0; font-size: 24px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums">{{d.allocText}}</p>
 <span style="font-size: 14px; line-height: 20px; color: var(--onv); font-variant-numeric: tabular-nums">trên mục tiêu {{d.targetText}} · <strong style="font-weight: 700; color: var(--on)">{{d.pctText}}</strong></span>
 <div aria-hidden="true" style="margin-top: 6px; height: 10px; border-radius: 999px; background: var(--sc); overflow: hidden"><div style="{{d.barStyle}}"></div></div>
 <span style="font-size: 13px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{d.leftText}}</span>
@@ -128,7 +128,7 @@ body{margin:0}
 </sc-if>
 
 <sc-if value="{{showFab}}" hint-placeholder-val="{{true}}">
-<button onClick="{{openCreate}}" aria-label="Tạo mục tiêu" style="position: absolute; right: 16px; bottom: 96px; width: 56px; height: 56px; border: 0; border-radius: 16px; background: var(--ac); color: var(--onac); display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(20, 28, 25, 0.18); cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button onClick="{{openCreate}}" aria-label="Tạo mục tiêu" style="position: absolute; right: 16px; bottom: 96px; width: 56px; height: 56px; border: 0; border-radius: 16px; background: var(--prc); color: var(--onprc); display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(20, 28, 25, 0.18); cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
 </sc-if>
 
 <nav aria-label="Điều hướng chính" style="margin-top: auto; height: 80px; box-sizing: border-box; padding: 12px 8px 16px 8px; background: var(--sf); border-top: 1px solid var(--olv); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: none">
@@ -158,7 +158,7 @@ body{margin:0}
 <button onClick="{{closeSheet}}" aria-label="Đóng" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 28, 25, 0.6); cursor: pointer"></button>
 <div role="dialog" aria-label="{{sheetTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--sf); border-radius: 24px 24px 0 0; padding: 12px 16px 24px 16px; display: flex; flex-direction: column; gap: 16px">
 <div aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 999px; background: var(--ol)"></div>
-<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">{{sheetTitle}}</h2>
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">{{sheetTitle}}</h2>
 
 <sc-if value="{{isCreate}}" hint-placeholder-val="{{false}}">
 <div role="group" aria-label="Gợi ý" style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -230,7 +230,7 @@ body{margin:0}
 <sc-if value="{{isDelete}}" hint-placeholder-val="{{false}}">
 <button onClick="{{closeSheet}}" aria-label="Đóng" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(20, 28, 25, 0.6); cursor: pointer"></button>
 <div role="alertdialog" aria-labelledby="del-title" aria-describedby="del-body" style="position: absolute; left: 24px; right: 24px; top: 50%; transform: translateY(-50%); background: var(--sf); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
-<h2 id="del-title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">{{deleteTitle}}</h2>
+<h2 id="del-title" style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">{{deleteTitle}}</h2>
 <p id="del-body" style="margin: 0; font-size: 14px; line-height: 20px; color: var(--onv)">Các phân bổ của mục tiêu này cũng bị xoá. Tài sản và tổng tài sản không đổi.</p>
 <div style="display: flex; justify-content: flex-end; gap: 8px">
 <button onClick="{{closeSheet}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--act); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Huỷ</button>

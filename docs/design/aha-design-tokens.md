@@ -27,9 +27,9 @@ Code và thiết kế chỉ gọi tên vai trò (`onSurface`, `gain`…), không
 | `surfaceContainer` | `#E1DDD0` | `#2A3833` | Ô nhập liệu, chip, vùng phân nhóm |
 | `onSurface` | `#202C28` | `#EAE7DC` | Chữ chính, số tiền |
 | `onSurfaceVariant` | `#56625C` | `#A9B6A9` | Chữ phụ, nhãn, thời điểm cập nhật |
-| `primary` | `#202C28` | `#A9B6A9` | Nút chính, FAB, tab đang chọn |
+| `primary` | `#202C28` | `#A9B6A9` | Nút chính, tab đang chọn |
 | `onPrimary` | `#EAE7DC` | `#141C19` | Chữ trên nút chính |
-| `primaryContainer` | `#A9B6A9` | `#2A3833` | Nút phụ có nền, chỉ báo tab |
+| `primaryContainer` | `#A9B6A9` | `#2A3833` | Nút phụ có nền, FAB, chỉ báo tab |
 | `onPrimaryContainer` | `#202C28` | `#EAE7DC` | Chữ trên `primaryContainer` |
 | `accent` | `#B89A70` | `#B89A70` | Nền điểm nhấn: huy hiệu mục tiêu, thanh tiến độ |
 | `onAccent` | `#202C28` | `#202C28` | Chữ trên nền vàng |

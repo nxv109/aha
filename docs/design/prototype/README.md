@@ -2,7 +2,7 @@
 
 Bản sao mã nguồn của canvas thiết kế trên claude.ai, chép ngày 2026-12-05 từ phiên bản `1796480079-f511`.
 
-**Lưu ý:** ngày 2026-12-11, `Goals.dc.html` và `History.dc.html` trong repo được sửa tay cho khớp spec F-011, F-013, F-014 (xem mục "Prototype đã khớp spec" bên dưới). Bản trên canvas claude.ai chưa sửa theo, nên hai bản đang khác nhau cho tới khi chủ canvas sửa lại canvas.
+**Lưu ý:** ngày 2026-12-11, `Goals.dc.html` và `History.dc.html` trong repo được sửa tay cho khớp spec F-011, F-013, F-014 (xem mục "Prototype đã khớp spec" bên dưới). Hai file này cũng đã được đưa lên canvas claude.ai ngày 2026-12-11 (phiên bản `1796987449-777e`), nên cả hai nơi giống hệt nhau; các file khác vẫn như bản chép ngày 2026-12-05. Canvas sửa tiếp thì chép lại vào đây.
 
 - **Xem bằng mắt:** <https://claude.ai/artifact/6ZQA7qLJ3UfUSeh2BEPgC1> (riêng tư, chỉ chủ sở hữu mở được). Thêm `#artboard-<Tên>` vào cuối link để mở thẳng một màn, ví dụ `#artboard-Main`.
 - **Đọc khi code:** các file `.dc.html` trong thư mục này. Mỗi file chứa HTML, CSS, logic JS và dữ liệu mẫu của một màn. Đọc file là thấy bố cục, câu chữ, các trạng thái và quy tắc kiểm tra dữ liệu nhập.
@@ -64,7 +64,7 @@ Hai màn dưới đây từng lệch spec, và app đã làm theo spec. Bản sa
 
 **`Goals.dc.html` (spec F-011):** số lớn ở thẻ tổng là "x,x% tổng tài sản"; dòng nhóm gập hiện % hoàn thành, ngày dd/MM/yyyy; ghi chú khi đã hoàn thành "Phần phân bổ vẫn giữ…"; hạn có hậu tố "· tháng này", "· đã quá hạn"; dòng tài sản chỉ có "{p}% giá trị tài sản"; biểu đồ lịch sử theo thang so với mục tiêu, cột cùng màu primary, có đường 100% và nhãn % trên cột; menu có "Xoá mục tiêu" kèm hộp thoại xác nhận; form tạo có "Tích luỹ dài hạn", "Số tiền mục tiêu", ô mô tả; sheet phân bổ nhập theo phần trăm, loại tài sản đã có trong mục tiêu.
 
-**`History.dc.html` (spec F-013, F-014):** "Chuyển nội bộ" và đủ 9 loại giao dịch (có "Khác"); lãi, cổ tức, phí không có dấu; không có nhãn "Nội bộ"; ô tìm có nhãn "Tìm giao dịch"; nhóm lọc "Nền tảng"; sheet chi tiết có các dòng Nền tảng, Loại, Số lượng / Giá / Phí, Phân loại, Giá vốn; huỷ giao dịch qua hộp thoại, viết "Huỷ"; báo cáo mặc định 6 tháng, công tắc kỳ nằm trong thẻ dòng tiền; bỏ khối "Tài sản ròng theo tháng" và "Tổng tài sản theo…"; thẻ giá vốn là dòng hai tầng, đồng đầy đủ, không mũi tên.
+**`History.dc.html` (spec F-013, F-014):** "Chuyển nội bộ" và đủ 9 loại giao dịch (có "Khác"); lãi, cổ tức, phí không có dấu; không có nhãn "Nội bộ"; ô tìm chỉ hiện gợi ý "Tài sản, ghi chú", tên "Tìm giao dịch" là nhãn cho trình đọc màn hình; nhóm lọc "Nền tảng"; sheet chi tiết có các dòng Nền tảng, Loại, Số lượng / Giá / Phí, Phân loại, Giá vốn; huỷ giao dịch qua hộp thoại, viết "Huỷ"; báo cáo mặc định 6 tháng, công tắc kỳ nằm trong thẻ dòng tiền; bỏ khối "Tài sản ròng theo tháng" và "Tổng tài sản theo…"; thẻ giá vốn là dòng hai tầng, đồng đầy đủ, không mũi tên.
 
 Số liệu mẫu thêm để các dòng trên có chỗ hiển thị (ví dụ số lượng, giá, phí của giao dịch mua bán, giá vốn của hai giao dịch bán) là số tạo ra cho bản mẫu, không phải số thật.
 
@@ -72,7 +72,7 @@ Số liệu mẫu thêm để các dòng trên có chỗ hiển thị (ví dụ 
 - Mục tiêu: số tháng của nhịp chưa cộng thêm tháng hạn và chưa làm tròn lên nghìn; ghi chú tạm dừng đọc "Không nhắc tiến độ…" (spec: "Không hiện gợi ý tiến độ…"); mục tiêu "Mua xe máy" đã xong nhưng không còn phân bổ; chi tiết chưa hiện mô tả; form tạo chưa có kiểm tra tên trùng, hạn đã qua, độ dài; chưa có chế độ "Sửa mục tiêu", chưa có bộ chọn tháng "Bỏ hạn", chưa có bàn phím tính; dòng tài sản chưa sắp theo số tiền và chưa chạm để sửa phân bổ; chưa có sheet "Sửa phân bổ" (G-S5), trạng thái trống và chế độ ẩn số dư.
 - Lịch sử: chưa có "Xem từng tháng", các trạng thái trống của báo cáo, dòng "{n} / {m} tài sản có giá vốn", mở rộng nhóm giá vốn, trạng thái "Chưa có giao dịch nào", chip "Tài sản: {tên}", biểu tượng ở dòng lưu ý; "Phân loại" của Chuyển nội bộ luôn là "Không tính là nạp/rút"; loại "Khác" chưa có dòng mẫu.
 
-**Chưa đổi theo spec vì cần chủ token quyết định:** cỡ chữ và độ đậm của tiêu đề, màu nút tạo mục tiêu (vàng trong prototype, `primary` trong doc token, `primaryContainer` trong code).
+**Đã chốt theo token (2026-12-11):** cỡ chữ và độ đậm của tiêu đề lấy theo token: tiêu đề tab 20/600 (`titleLarge`), tên mục tiêu 22/600 (`headlineSmall`), số tiền ở chi tiết mục tiêu 24/700 (`amountLarge`), tiêu đề sheet và hộp thoại 20/600. Nút nổi (FAB) dùng `primaryContainer`, như app; doc token đã chuyển FAB từ hàng `primary` sang `primaryContainer`. Các file prototype khác (Dashboard, danh sách tài sản, cài đặt…) chưa rà theo quy tắc này và vẫn ghi 24/700 ở tiêu đề.
 
 ## Cập nhật bản sao
 
