@@ -162,6 +162,7 @@ class TransactionAcceptanceFlowTest {
         composeRule.onNodeWithText("Xem trước tác động").performClick()
         waitFor("Ghi giao dịch · Bước 3/3")
         composeRule.onNodeWithText("Cập nhật giá trị thành 60.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Giá vốn: 45.000.000\u00A0₫ → 55.000.000\u00A0₫").assertExists()
         composeRule.onNodeWithText("Ghi giao dịch").performClick()
         waitFor("Đã ghi giao dịch")
     }
@@ -237,6 +238,7 @@ class TransactionAcceptanceFlowTest {
         recordFromTheDetail("Mua")
         field("Số lượng (cổ phiếu)").performTextInput("100")
         field("Giá 1 cổ phiếu").performTextInput("90000")
+        field("Phí và thuế").performTextInput("13500")
         composeRule.onNodeWithText("Xem trước tác động").performClick()
         waitFor("Ghi giao dịch · Bước 3/3")
         composeRule.onNodeWithText("Ghi giao dịch").performClick()
@@ -245,7 +247,9 @@ class TransactionAcceptanceFlowTest {
         composeRule.onNodeWithText("Đã lưu giá trị", substring = true).assertDoesNotExist()
         composeRule.onNodeWithText("Về chi tiết tài sản").performClick()
         waitFor("Lịch sử định giá")
-        assertEquals(BigDecimal("85000000"), current("fpt").current.value)
+        val fpt = current("fpt")
+        assertEquals(BigDecimal("85000000"), fpt.current.value)
+        assertEquals(BigDecimal("89013500"), fpt.asset.costBasis)
     }
 
     @Test
