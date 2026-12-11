@@ -262,9 +262,9 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - TX-S3 (`AhaDoneLayout`): "Đã ghi giao dịch", "{loại} · {tài sản}"; công tắc bật → "Đã lưu giá trị {giá trị} ngày dd/MM/yyyy"; luôn "Có thể sửa hoặc huỷ giao dịch này trong Lịch sử.". Mở từ S0: "Về Tổng quan" / "Ghi giao dịch khác" → TX-S0. Mở từ S7: "Về chi tiết tài sản" / "Ghi giao dịch khác" → TX-S1 cùng tài sản. Quay lại hệ thống → màn đã mở luồng.
 
 **Acceptance criteria:**
-- [ ] FPT: Mua 100 × 90.000 phí 13.500 → TX-S1 "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫"; "Xem trước tác động" → công tắc "Cập nhật số lượng thành 1.100 cổ phiếu" tắt; bật → "Ghi giao dịch" → TX-S3 "Đã lưu giá trị 99.000.000 ₫ ngày …" → "Về chi tiết tài sản" → S7 99.000.000 ₫, giá vốn 89.013.500 ₫.
-- [ ] Để tắt → TX-S3 không có dòng "Đã lưu giá trị"; S7 vẫn 85.000.000 ₫. Ngày 30/11 → công tắc "Cộng vào số lượng hiện tại". Nạp 10tr Quỹ mở B → "Cập nhật giá trị thành 60.000.000 ₫". Phí / Khác → không có công tắc.
-- [ ] Chuyển nội bộ 20tr Vietcombank → Quỹ mở B → ô thông tin "Tính là nạp vào phần đầu tư."; quay lại từ TX-S2 → TX-S1 còn dữ liệu.
+- [x] FPT: Mua 100 × 90.000 phí 13.500 → TX-S1 "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫"; "Xem trước tác động" → công tắc "Cập nhật số lượng thành 1.100 cổ phiếu" tắt; bật → "Ghi giao dịch" → TX-S3 "Đã lưu giá trị 99.000.000 ₫ ngày …" → "Về chi tiết tài sản" → S7 99.000.000 ₫, giá vốn 89.013.500 ₫.
+- [x] Để tắt → TX-S3 không có dòng "Đã lưu giá trị"; S7 vẫn 85.000.000 ₫. Ngày 30/11 → công tắc "Cộng vào số lượng hiện tại". Nạp 10tr Quỹ mở B → "Cập nhật giá trị thành 60.000.000 ₫". Phí / Khác → không có công tắc.
+- [x] Chuyển nội bộ 20tr Vietcombank → Quỹ mở B → ô thông tin "Tính là nạp vào phần đầu tư."; quay lại từ TX-S2 → TX-S1 còn dữ liệu.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.transaction.*"` (`TransactionAcceptanceFlowTest:105,123,142,162` sửa trước, đỏ rồi xanh), rồi cổng đầy đủ.
 
@@ -273,6 +273,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** `presentation/transaction/PreviewStep.kt`, `RecordedStep.kt` (mới), `RecordTransactionViewModel.kt` (hoặc file tách ở T7), `core/navigation/TransactionNavigation.kt`, `res/values/strings.xml`. Test: `PreviewStepTest` (mới), `RecordTransactionViewModelTest:168`, `TransactionAcceptanceFlowTest`.
 
 **Estimated scope:** M (sát L).
+
+**Kết quả:** Prefactor: việc đọc tài sản, tài sản nhận và giao dịch cần sửa gom vào `TransactionAssets` (ViewModel 196 → 159 dòng). `RecordStep.PREVIEW`; `preview()` kiểm như "Lưu" rồi lấy gợi ý T7 bằng `RecordTransactionUseCase.followUpFor` (không có `PreviewFollowUpUseCase` riêng, đã nói ở T3), công tắc tắt mỗi lần vào; `save()` truyền `applyFollowUp`; lỗi từ use case đưa về TX-S1. Câu T5 dùng chung luật với giao dịch đã lưu: `CashFlowClassifier.of(type, externalMoney, …)`. Màn: `PreviewStep.kt` + `PreviewParts.kt` (thẻ giao dịch, ô thông tin) + `FollowUpSwitch.kt` (4 biến thể), `RecordedStep.kt` (TX-S3 trên `AhaDoneLayout`). Route: ghi mới xong hiện TX-S3, sửa xong đóng màn; "Ghi giao dịch khác" mở lại route với cùng `assetId` (thay route cũ khỏi back stack). Route ghi mới không còn đặt `RECORDED_ID`; phần đọc và hộp thoại gỡ ở T9. `TransactionSaved.followUp` không còn ai đọc nên bỏ; thêm `valuation`. Test: 3 ViewModel, 8 `PreviewStepTest` (gồm TX-S3 và ẩn số tiền), 4 test luồng mới/viết lại (mua FPT bật công tắc, để tắt, "Ghi giao dịch khác" từ S7 và từ S0 cùng nút quay lại), test chuyển nội bộ thêm bước xem trước và quay lại giữ dữ liệu, `ReportsAcceptanceFlowTest` đi qua TX-S2/TX-S3. Đột biến (công tắc bật sẵn; bỏ qua công tắc khi ghi) làm 3 test đỏ. 2100 test xanh, Kover đạt. Một lần chạy cả bộ, `StaleDataFlowTest.aValuationOfTodayOnTheDetailClearsTheMarkAndTheBanner` đỏ rồi xanh 3/3 khi chạy riêng và xanh ở lần chạy cả bộ sau: test chập chờn có sẵn (kiểm ngay sau snackbar, không chờ dải biến mất), không thuộc CR này.
 
 #### Task 9: Gỡ hộp thoại T7 và key `RECORDED_ID`
 

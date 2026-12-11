@@ -155,7 +155,7 @@ class RecordTransactionViewModelTest {
     }
 
     @Test
-    fun savingHandsBackTheTypeTheAssetAndTheSuggestedValuation() {
+    fun savingHandsBackTheTypeAndTheAssetWithoutAValuation() {
         val viewModel = viewModel()
         viewModel.buy100()
         viewModel.onNoteChange("Mua thêm")
@@ -165,8 +165,59 @@ class RecordTransactionViewModelTest {
         val saved = viewModel.state.value.saved!!
         assertEquals(TransactionType.BUY to "fpt", saved.transaction.type to saved.asset.id)
         assertEquals(false, saved.edited)
-        assertEquals(FollowUpValuation.Quantity(BigDecimal("1100"), BigDecimal("90000"), testToday), saved.followUp)
+        assertNull(saved.valuation)
         assertEquals("Mua thêm", transactions.transactions.single().note)
+    }
+
+    @Test
+    fun thePreviewChecksLikeTheSaveAndOffersTheSuggestionSwitchedOff() {
+        val viewModel = viewModel()
+        viewModel.preview()
+        assertEquals(RecordStep.DETAILS, viewModel.state.value.step)
+        assertEquals(setOf(TransactionError.TypeMissing), viewModel.state.value.errors)
+
+        viewModel.buy100()
+        viewModel.preview()
+
+        val state = viewModel.state.value
+        assertEquals(RecordStep.PREVIEW, state.step)
+        assertEquals(FollowUpValuation.Quantity(BigDecimal("1100"), BigDecimal("90000"), testToday), state.followUp)
+        assertEquals(false, state.applyFollowUp)
+        assertEquals(0, transactions.transactions.size)
+
+        viewModel.back()
+        assertEquals(RecordStep.DETAILS to "100", viewModel.state.value.step to viewModel.state.value.draft.quantity)
+    }
+
+    @Test
+    fun recordingWithTheSwitchOnSavesTheSuggestedValuationWithIt() {
+        val viewModel = viewModel()
+        viewModel.buy100()
+        viewModel.preview()
+        viewModel.onApplyFollowUpChange(true)
+
+        viewModel.save()
+
+        val valuation =
+            viewModel.state.value.saved
+                ?.valuation
+        assertEquals(BigDecimal("99000000") to testToday, valuation?.value to valuation?.valuationDate)
+        assertEquals(BigDecimal("99000000"), assets.valuations.last().value)
+    }
+
+    @Test
+    fun recordingWithTheSwitchOffSavesNoValuation() {
+        val viewModel = viewModel()
+        viewModel.buy100()
+        viewModel.preview()
+
+        viewModel.save()
+
+        assertNull(
+            viewModel.state.value.saved
+                ?.valuation,
+        )
+        assertEquals(sampleValuations.size, assets.valuations.size)
     }
 
     @Test
@@ -306,7 +357,7 @@ class RecordTransactionViewModelTest {
 
             val saved = viewModel.state.value.saved!!
             assertEquals(true, saved.edited)
-            assertNull(saved.followUp)
+            assertNull(saved.valuation)
             assertEquals(BigDecimal("89000000"), assets.get("fpt")!!.costBasis)
         }
 

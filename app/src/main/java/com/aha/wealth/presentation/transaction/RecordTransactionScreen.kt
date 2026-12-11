@@ -63,6 +63,7 @@ data class RecordTransactionActions(
     val onExternalMoneyChange: (Boolean) -> Unit = {},
     val onNoteChange: (String) -> Unit = {},
     val onSave: () -> Unit = {},
+    val onPreview: () -> Unit = {},
     val onBack: () -> Unit = {},
     val onConfirmDiscard: () -> Unit = {},
     val onDismissDiscard: () -> Unit = {},
@@ -91,10 +92,16 @@ fun RecordTransactionScreen(
             navigation = if (state.assetLocked) StepNavigation.CLOSE else StepNavigation.BACK,
             bottomBar = {
                 Button(
-                    onClick = commitAmountsThen(actions.onSave),
+                    onClick = commitAmountsThen(if (state.isEdit) actions.onSave else actions.onPreview),
                     enabled = !state.saving,
                     modifier = Modifier.fillMaxWidth().heightIn(min = AhaSize.buttonHeight),
-                ) { Text(stringResource(R.string.transaction_save)) }
+                ) {
+                    Text(
+                        stringResource(
+                            if (state.isEdit) R.string.transaction_save else R.string.transaction_preview_title,
+                        ),
+                    )
+                }
             },
         ) { padding ->
             if (state.loading) return@AhaStepScaffold

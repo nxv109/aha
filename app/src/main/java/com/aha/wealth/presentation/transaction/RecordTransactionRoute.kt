@@ -37,16 +37,25 @@ import java.time.LocalDate
 
 @Composable
 fun RecordTransactionRoute(
-    onSaved: (TransactionSaved) -> Unit,
     onExit: () -> Unit,
+    onRecordAnother: () -> Unit,
     viewModel: RecordTransactionViewModel = hiltViewModel(),
     pickerViewModel: AssetPickerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tracked by pickerViewModel.tracked.collectAsStateWithLifecycle()
     var pickingTarget by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
+    LaunchedEffect(state.saved) { if (state.saved?.edited == true) onExit() }
     LaunchedEffect(state.exitRequested) { if (state.exitRequested) onExit() }
+    val saved = state.saved
+    if (saved != null && !saved.edited) {
+        RecordedStep(saved, fromAsset = state.assetLocked, onDone = onExit, onAnother = onRecordAnother)
+        return
+    }
+    if (state.step == RecordStep.PREVIEW) {
+        PreviewStep(state, viewModel::back, viewModel::onApplyFollowUpChange, onRecord = viewModel::save)
+        return
+    }
     if (state.step == RecordStep.CHOOSE) {
         ChooseAssetStep(items = tracked, onPick = viewModel::onAssetPicked, onClose = viewModel::back)
         if (state.showDiscard) DiscardDialog(viewModel::confirmDiscard, viewModel::dismissDiscard)
@@ -67,6 +76,7 @@ fun RecordTransactionRoute(
                 onExternalMoneyChange = viewModel::onExternalMoneyChange,
                 onNoteChange = viewModel::onNoteChange,
                 onSave = viewModel::save,
+                onPreview = viewModel::preview,
                 onBack = viewModel::back,
                 onConfirmDiscard = viewModel::confirmDiscard,
                 onDismissDiscard = viewModel::dismissDiscard,

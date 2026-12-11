@@ -34,20 +34,19 @@ internal fun NavGraphBuilder.transactionGraph(navController: NavHostController) 
                     defaultValue = null
                 },
             ),
-    ) {
+    ) { entry ->
+        val assetId = entry.arguments?.getString(TransactionRoutes.ARG_ASSET_ID)
         RecordTransactionRoute(
-            onSaved = { saved ->
-                navController.previousBackStackEntry?.savedStateHandle?.set(
-                    TransactionRoutes.RECORDED_ID,
-                    saved.transaction.id,
-                )
-                navController.popBackStack()
-            },
             onExit = { navController.popBackStack() },
+            onRecordAnother = {
+                navController.navigate(TransactionRoutes.new(assetId)) {
+                    popUpTo(TransactionRoutes.NEW) { inclusive = true }
+                }
+            },
         )
     }
     composable(TransactionRoutes.EDIT) {
-        RecordTransactionRoute(onSaved = { navController.popBackStack() }, onExit = { navController.popBackStack() })
+        RecordTransactionRoute(onExit = { navController.popBackStack() }, onRecordAnother = {})
     }
 }
 

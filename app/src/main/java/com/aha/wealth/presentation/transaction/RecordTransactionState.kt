@@ -30,12 +30,12 @@ data class TransactionTarget(
     val investing: Boolean,
 )
 
-/** What TX-S1 hands back once saved: the snackbar's words and, for a new transaction, T7's suggestion. */
+/** What was saved: TX-S3's words for a new transaction, and the valuation TX-S2's switch added with it (T7). */
 data class TransactionSaved(
     val transaction: AssetTransaction,
     val asset: Asset,
     val edited: Boolean,
-    val followUp: FollowUpValuation?,
+    val valuation: Valuation? = null,
 )
 
 data class RecordTransactionState(
@@ -57,6 +57,9 @@ data class RecordTransactionState(
     val loading: Boolean = false,
     val saving: Boolean = false,
     val showDiscard: Boolean = false,
+    /** TX-S2: the valuation T7 suggests for the draft, and whether its switch is on (off at first). */
+    val followUp: FollowUpValuation? = null,
+    val applyFollowUp: Boolean = false,
     val saved: TransactionSaved? = null,
     val exitRequested: Boolean = false,
 ) {
@@ -101,6 +104,14 @@ data class RecordTransactionState(
             val source = asset ?: return null
             val to = target ?: return null
             return CashFlowClassifier.transfer(source.investing, to.investing)
+        }
+
+    /** T5 for TX-S2's sentence; null until a type is chosen. */
+    val cashFlow: CashFlow?
+        get() {
+            val type = draft.type ?: return null
+            val source = asset ?: return null
+            return CashFlowClassifier.of(type, draft.externalMoney, source.investing, target?.investing ?: false)
         }
 
     /** The state after [draft] is typed: errors follow the typing only after the first save. */

@@ -125,12 +125,14 @@ class ReportsAcceptanceFlowTest {
     fun aDepositRecordedNowShowsUnderThisMonth() {
         openAsset("Quỹ mở B")
         composeRule.onNode(hasText("Ghi giao dịch") and hasClickAction()).performScrollTo().performClick()
-        waitFor("Lưu giao dịch")
+        waitFor("Ghi giao dịch · Bước 2/3")
         composeRule.onNodeWithText("Nạp tiền").performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số tiền")).performTextInput("10000000")
-        composeRule.onNodeWithText("Lưu giao dịch").performClick()
-        waitFor("Không")
-        composeRule.onNodeWithText("Không").performClick()
+        composeRule.onNodeWithText("Xem trước tác động").performClick()
+        waitFor("Ghi giao dịch · Bước 3/3")
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
+        waitFor("Đã ghi giao dịch")
+        composeRule.onNodeWithText("Về chi tiết tài sản").performClick()
         waitFor("Lịch sử định giá")
         pressBack()
 
