@@ -110,9 +110,9 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - Ba chỗ dựng tay `CreateAssetUseCase(` thêm tham số `goals`.
 
 **Acceptance criteria:**
-- [ ] Lưu "Sổ tiết kiệm A" 200tr với `{Quỹ khẩn cấp: 60, Mua xe: 40}` → có tài sản, một mốc, hai phân bổ.
-- [ ] Phân bổ trỏ tới mục tiêu không tồn tại (lỗi khoá ngoại ở DAO) → không có tài sản, không mốc, không phân bổ (test DAO với Room trong bộ nhớ).
-- [ ] Σ 101%, mục tiêu `PAUSED`, phần trăm 0 hoặc 101 → `Invalid(AllocationRejected)`, không ghi gì. Không truyền `allocations` → hành vi như cũ (test cũ của `CreateAssetUseCaseTest` vẫn xanh).
+- [x] Lưu "Sổ tiết kiệm A" 200tr với `{Quỹ khẩn cấp: 60, Mua xe: 40}` → có tài sản, một mốc, hai phân bổ.
+- [x] Phân bổ trỏ tới mục tiêu không tồn tại (lỗi khoá ngoại ở DAO) → không có tài sản, không mốc, không phân bổ (test DAO với Room trong bộ nhớ).
+- [x] Σ 101%, mục tiêu `PAUSED`, phần trăm 0 hoặc 101 → `Invalid(AllocationRejected)`, không ghi gì. Không truyền `allocations` → hành vi như cũ (test cũ của `CreateAssetUseCaseTest` vẫn xanh).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.asset.*" --tests "com.aha.wealth.data.asset.*"`, rồi cổng đầy đủ (Kover `domain` + `data`).
 
@@ -121,6 +121,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** `data/asset/AssetDao.kt`, `data/asset/RoomAssetRepository.kt`, `domain/asset/AssetRepository.kt`, `domain/asset/CreateAssetUseCase.kt`, `domain/asset/AssetResult.kt`, `presentation/asset/form/AssetFormText.kt`. Test: `InMemoryAssetRepository`, `CreateAssetUseCaseTest`, `AssetDaoTest`.
 
 **Estimated scope:** M (6 file code; nếu vượt, tách phần `AssetFormText` sang T6).
+
+**Kết quả:** `AssetDao.insertAssetWithValuation(asset, valuation, allocations = emptyList())` + `insertGoalAllocations`; `AssetRepository.create(asset, firstValuation, allocations: Map<String, Int> = emptyMap())`, phân bổ lấy `createdAt` của tài sản. `CreateAssetUseCase(input, allocations)` thêm phụ thuộc `GoalRepository`, lỗi `AssetError.AllocationRejected` (không có ô, không có câu: G-S7 chặn trước). Không cần tham số `now` như plan ghi. Test: 2 test DAO (lưu cùng nhau; phân bổ hỏng thì không còn tài sản, mốc — bỏ `@Transaction` làm test này đỏ), 2 test use case. 2043 test xanh, Kover đạt.
 
 #### Task 3: Ghi giao dịch kèm mốc T7 trong một transaction
 

@@ -3,6 +3,9 @@ package com.aha.wealth.domain.asset
 import com.aha.wealth.core.common.Clock
 import com.aha.wealth.core.common.IdGenerator
 import com.aha.wealth.core.common.NameNormalizer
+import com.aha.wealth.domain.goal.GoalRepository
+import com.aha.wealth.domain.goal.GoalStatus
+import com.aha.wealth.domain.goal.allocation.AllocationRules
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import java.math.BigDecimal
@@ -14,11 +17,16 @@ class CreateAssetUseCase @Inject constructor(
     private val assets: AssetRepository,
     private val categories: AssetCategoryRepository,
     private val platforms: PlatformRepository,
+    private val goals: GoalRepository,
     private val idGenerator: IdGenerator,
     private val clock: Clock,
     private val zoneId: ZoneId,
 ) {
-    suspend operator fun invoke(input: NewAssetInput): AssetResult {
+    /** [allocations] maps a goal id to the whole percent of the new asset it takes (G-S7 of F-011). */
+    suspend operator fun invoke(
+        input: NewAssetInput,
+        allocations: Map<String, Int> = emptyMap(),
+    ): AssetResult {
         val now = clock.nowMillis()
         val name = NameNormalizer.displayName(input.name)
         val errors =
@@ -42,12 +50,19 @@ class CreateAssetUseCase @Inject constructor(
                 }
             }
         }
+        if (!sharesAllowed(allocations)) errors += AssetError.AllocationRejected
         if (errors.isNotEmpty()) return AssetResult.Invalid(errors)
 
         val asset = newAsset(input, name, now)
-        assets.create(asset, firstValuation(input, asset.id, now))
+        assets.create(asset, firstValuation(input, asset.id, now), allocations)
         return AssetResult.Saved(asset.id)
     }
+
+    /** M5 and M6 for an asset that has no share yet: whole 1–100 each, 100 at most in all, active goals only. */
+    private suspend fun sharesAllowed(allocations: Map<String, Int>): Boolean =
+        allocations.values.all { it in 1..AllocationRules.MAX_PERCENT } &&
+            allocations.values.sum() <= AllocationRules.MAX_PERCENT &&
+            allocations.keys.all { goals.get(it)?.status == GoalStatus.ACTIVE }
 
     private fun newAsset(
         input: NewAssetInput,

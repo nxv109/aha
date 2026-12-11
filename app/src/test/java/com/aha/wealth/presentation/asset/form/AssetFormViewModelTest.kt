@@ -18,6 +18,7 @@ import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
+import com.aha.wealth.domain.goal.InMemoryGoalRepository
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.testing.MainDispatcherRule
@@ -53,7 +54,15 @@ class AssetFormViewModelTest {
         categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
     ) = AssetFormViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
-        CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone),
+        CreateAssetUseCase(
+            assets,
+            categories,
+            platforms,
+            InMemoryGoalRepository(),
+            sequentialIds(),
+            fixedAssetClock,
+            testZone,
+        ),
         assets,
         platforms,
         categories,

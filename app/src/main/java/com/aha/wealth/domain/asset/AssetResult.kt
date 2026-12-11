@@ -54,4 +54,7 @@ sealed interface AssetError {
     data object DateTaken : AssetError
 
     data object NoteTooLong : AssetError
+
+    /** M5 on a new asset: goal shares are whole 1–100, add up to at most 100, and go only to active goals. */
+    data object AllocationRejected : AssetError
 }

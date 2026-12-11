@@ -80,12 +80,17 @@ class InMemoryAssetRepository(
             it.platformId == platformId && it.status == AssetStatus.TRACKED && NameNormalizer.key(it.name) == nameKey
         }
 
+    /** Goal shares each created asset was saved with; the goal repository is a separate fake. */
+    val createdAllocations = mutableMapOf<String, Map<String, Int>>()
+
     override suspend fun create(
         asset: Asset,
         firstValuation: Valuation,
+        allocations: Map<String, Int>,
     ) {
         assetFlow.update { it + asset }
         valuationFlow.update { it + firstValuation }
+        if (allocations.isNotEmpty()) createdAllocations[asset.id] = allocations
     }
 
     override suspend fun update(asset: Asset) {
