@@ -137,6 +137,12 @@ class SettingsViewModel @Inject constructor(
             }
     }
 
+    /** L12: turning the lock back on needs nothing; the PIN was kept when it went off. Turning it off is its own screen. */
+    fun turnLockOn() {
+        device.lockEnabled = true
+        refresh()
+    }
+
     fun turnFingerprintOff() {
         device.biometricEnabled = false
         refresh()
@@ -166,5 +172,6 @@ class SettingsViewModel @Inject constructor(
                 },
             fingerprintOn = device.biometricEnabled,
             autoLock = device.autoLock,
+            lockEnabled = device.lockEnabled,
         )
 }

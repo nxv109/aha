@@ -3,6 +3,7 @@
 | Revision | Date | Change |
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1), PRD (FR-10, NFR-01, §10), bản mẫu `Settings.dc.html` (sheet "Đặt mã PIN") và vòng hỏi đáp đợt A (A1–A9, chủ sản phẩm chấp nhận cả 9 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm các điểm tự điền |
+| 2 | 2026-12-11 | Thêm tuỳ chọn tắt / bật khoá app trong Cài đặt (L12, màn L4). Tắt phải nhập PIN hiện tại. Sửa L1, L5, Boundaries và Open Questions mục 1 (trước đây khoá không có nút tắt). Chủ sản phẩm yêu cầu 2026-12-11 |
 
 ## Objective
 
@@ -16,13 +17,15 @@
 - Là chủ sở hữu, tôi để app chạy nền quá 1 phút thì lần quay lại phải mở khoá.
 - Là chủ sở hữu, tôi không muốn số dư hiện ra ở màn đa nhiệm hay bị chụp màn hình.
 - Là chủ sở hữu, tôi đổi mã PIN khi nghi người khác đã thấy.
+- Là chủ sở hữu, khi tôi chắc chỉ mình tôi dùng máy, tôi tắt khoá để mở app thẳng vào màn chính; muốn thì bật lại.
 
 **Phạm vi spec này:**
 - **L1 — Đặt mã PIN** (lần mở đầu tiên) và hỏi bật vân tay.
 - **L2 — Màn khoá** (mở bằng vân tay hoặc PIN, khoá tạm khi sai nhiều lần).
 - **L3 — Đổi mã PIN**, mở từ Cài đặt.
+- **L4 — Tắt khoá app**, mở từ công tắc "Khoá ứng dụng" trong Cài đặt (bật lại không cần màn riêng).
 - Logic tự khoá, `FLAG_SECURE`, lưu PIN.
-- Các mục "Đổi mã PIN", "Mở bằng vân tay", "Tự khoá sau" trong Cài đặt được **mô tả ở đây**, màn Cài đặt dựng ở F-019.
+- Các mục "Khoá ứng dụng", "Đổi mã PIN", "Mở bằng vân tay", "Tự khoá sau" trong Cài đặt được **mô tả ở đây**, màn Cài đặt dựng ở F-019.
 
 **Ngoài phạm vi spec này:**
 
@@ -47,6 +50,7 @@
 | `failed_attempts` | Int | Số lần sai liên tiếp |
 | `lockout_until` | Long (epoch ms) | Hết khoá tạm lúc nào; 0 là không khoá |
 | `lock_setup_at` | Long (epoch ms) | Lúc đặt PIN lần đầu. F-021 đếm ngày từ đây khi chưa có lần cập nhật nhanh nào |
+| `lock_enabled` | Boolean | Mặc định `true`; thiếu khoá là `true`. `false` khi chủ sở hữu tắt khoá (L12) |
 
 Không bao giờ lưu PIN gốc, không ghi PIN hay độ dài nhập vào log.
 
@@ -54,17 +58,18 @@ Không bao giờ lưu PIN gốc, không ghi PIN hay độ dài nhập vào log.
 
 | ID | Quy tắc |
 |---|---|
-| L1 | **Khoá bắt buộc.** Chưa có `pin_hash` → mọi lần mở đều vào L1, không có đường bỏ qua, không có nút tắt khoá ở bất cứ đâu. |
+| L1 | **Khoá bắt buộc cho tới khi chủ sở hữu tự tắt (L12).** Chưa có `pin_hash` → mọi lần mở đều vào L1, không có đường bỏ qua. Cách duy nhất tắt khoá là công tắc ở Cài đặt, và nó đòi PIN hiện tại. |
 | L2 | **PIN** là đúng 6 chữ số `0–9`. Không chặn PIN dễ đoán (dùng riêng, chủ sản phẩm tự chịu). |
 | L3 | **Băm PIN:** PBKDF2WithHmacSHA256, salt 16 byte, `pin_iterations` vòng, khoá 256 bit. So sánh bằng `MessageDigest.isEqual`. Băm chạy ngoài luồng giao diện. |
 | L4 | **Khoá tạm khi sai:** sai 5 lần liên tiếp → khoá 30 giây. Mỗi lần sai tiếp theo (lần 6, 7…) sau khi hết khoá → khoá gấp đôi lần trước (60 s, 120 s…), tối đa 15 phút. Mở đúng → `failed_attempts = 0`. Trong lúc khoá tạm: bàn phím PIN và vân tay đều không dùng được. Không bao giờ xoá dữ liệu. `failed_attempts` và `lockout_until` lưu lại, nên tắt app mở lại không thoát được khoá tạm. Vân tay sai không tính vào `failed_attempts` (hệ thống tự giới hạn). |
-| L5 | **Khi nào khoá:** (a) mở app từ đầu (tiến trình mới) luôn khoá; (b) app rời màn hình (`MainActivity.onStop`) rồi quay lại (`onStart`) sau thời gian ≥ ngưỡng `auto_lock` thì khoá: `IMMEDIATE` = 0, `ONE_MINUTE` = 60 s, `FIVE_MINUTES` = 300 s. Đo bằng `SystemClock.elapsedRealtime()`, không bằng giờ hệ thống. |
+| L5 | **Khi nào khoá:** (a) mở app từ đầu (tiến trình mới) luôn khoá; (b) `lock_enabled = false` → không bao giờ khoá, kể cả tiến trình mới (xem L12); (c) app rời màn hình (`MainActivity.onStop`) rồi quay lại (`onStart`) sau thời gian ≥ ngưỡng `auto_lock` thì khoá: `IMMEDIATE` = 0, `ONE_MINUTE` = 60 s, `FIVE_MINUTES` = 300 s. Đo bằng `SystemClock.elapsedRealtime()`, không bằng giờ hệ thống. |
 | L6 | **Ngoại lệ trình chọn của chính app:** khi app tự mở một màn hệ thống (trình chọn file của F-016 / F-017 / F-020 / F-023, hộp vân tay, trang cài đặt thông báo), thời gian ở màn đó không tính là chạy nền. Cờ `externalFlowInProgress` bật ngay trước khi mở và tắt khi kết quả trả về. |
 | L7 | **Khi khoá, nội dung app không được vẽ:** màn khoá thay hẳn cây giao diện của app (không đè lên trên), để trình đọc màn hình không đọc được gì phía sau. Trạng thái điều hướng được giữ (`SaveableStateHolder`), mở khoá xong quay về đúng màn đang xem, kể cả sheet đang mở dở. |
 | L8 | **`FLAG_SECURE`** bật trên cửa sổ `MainActivity` ở bản **release** (chặn chụp, quay màn hình, màn đa nhiệm hiện trắng). Bản **debug** không bật, để chụp màn kiểm giao diện trên máy. Điều khiển bằng `BuildConfig.DEBUG` hoặc resource theo build type. |
 | L9 | **Vân tay:** dùng `androidx.biometric`, chỉ `BIOMETRIC_STRONG`, không dùng `DEVICE_CREDENTIAL` (khoá màn hình của máy không thay được PIN của app). Không dùng `CryptoObject` (mối nguy là người cầm máy, không phải root). Máy không có cảm biến loại mạnh → không hỏi, không hiện tuỳ chọn. Máy có cảm biến nhưng chưa đăng ký → tuỳ chọn hiện nhưng không bật được (F-019). Sau khi bật, nếu `BiometricManager.canAuthenticate` không còn `SUCCESS` (đã xoá hết vân tay) thì màn khoá chỉ hiện PIN, `biometric_enabled` giữ nguyên. |
 | L10 | **Đổi PIN:** phải nhập PIN hiện tại đúng trước. Nhập sai ở bước này tính vào L4 như ở màn khoá. PIN mới nhập hai lần. Đổi xong sinh salt mới. PIN mới được phép trùng PIN cũ. |
 | L11 | **Đặt PIN lần đầu** ghi `lock_setup_at = now` (chỉ lần đầu, đổi PIN không ghi lại). |
+| L12 | **Tắt / bật khoá.** Tắt: phải nhập PIN hiện tại đúng (sai tính vào L4 như L10); đúng → `lock_enabled = false` và `biometric_enabled = false`, app đang mở giữ nguyên. Từ lần mở sau, app vào thẳng S0, không qua màn khoá, không tự khoá khi rời app. `pin_hash` **giữ nguyên**, để người cầm máy lúc khoá đang tắt không đặt được PIN của họ mà chặn chủ sở hữu. Bật: một chạm, không hỏi gì, dùng lại PIN cũ (vân tay phải bật lại). Khi khoá tắt, Cài đặt ẩn "Đổi mã PIN", "Mở bằng vân tay", "Tự khoá sau". Cài mới vẫn bắt đặt PIN ở L1 trước, rồi mới tắt được. |
 
 ## Màn hình
 
@@ -100,8 +105,14 @@ Bản mẫu chỉ có sheet "Đặt mã PIN" trong `Settings.dc.html` (hai ô nh
 
 **Các mục trong Cài đặt (F-019 dựng):**
 - "Đổi mã PIN" → L3.
+- Công tắc "Khoá ứng dụng" (hàng đầu nhóm Bảo mật), dòng phụ "Hỏi mã PIN mỗi khi mở Aha" khi bật, "Ai cầm máy cũng mở được Aha" khi tắt. Bật → tắt: mở L4. Tắt → bật: bật ngay (L12).
 - Công tắc "Mở bằng vân tay", dòng phụ "Dùng vân tay thay cho mã PIN". Bật → hộp vân tay, thành công mới bật. Tắt → tắt ngay. Máy không có cảm biến loại mạnh → không hiện mục. Có cảm biến nhưng chưa đăng ký → mục mờ, dòng phụ "Máy chưa đăng ký vân tay".
 - "Tự khoá sau", giá trị hiện tại bên phải → hộp thoại chọn một: "Ngay khi rời ứng dụng" / "1 phút" / "5 phút".
+
+**L4 — Tắt khoá app** (từ Cài đặt, route `settings/turn-off-lock`):
+- Cùng bố cục L3 bước 1: thanh trên có nút quay lại và tiêu đề "Tắt khoá ứng dụng", tiêu đề "Nhập mã PIN hiện tại", cùng thông báo lỗi và đếm ngược khoá tạm như L2.
+- PIN đúng → quay về Cài đặt, công tắc "Khoá ứng dụng" đã tắt. Bản mẫu có thông báo "Đã tắt khóa ứng dụng"; spec không làm thông báo này, công tắc đổi trạng thái là đủ.
+- Quay lại giữa chừng → khoá vẫn bật.
 
 **Điều hướng:** màn khoá không phải một route; `AhaApp` (hoặc một `AppLockGate` bọc nó) chọn giữa L1 / L2 / nội dung app theo `AppLockState`. Intent mở app kèm đích (thông báo F-021) được giữ lại và xử lý sau khi mở khoá.
 
@@ -174,7 +185,7 @@ object LockoutPolicy {
 
 - **Always:** như F-001 · băm PIN ngoài luồng giao diện · mọi lối vào app (launcher, thông báo F-021, khôi phục xong F-017) đều đi qua `AppLockGate`.
 - **Ask first:** đổi số vòng PBKDF2 khác 100.000 sau khi đo trên máy (mục tiêu: kiểm PIN ≤ 300 ms trên máy tầm trung) · thêm thư viện ngoài `androidx.biometric` · thêm quyền ngoài danh sách cho phép.
-- **Never:** như F-001 · lưu hoặc log PIN gốc · có đường tắt khoá hay bỏ qua L1 (kể cả ở bản debug) · dùng `DEVICE_CREDENTIAL` thay PIN · xoá dữ liệu vì nhập sai PIN · vẽ nội dung app dưới màn khoá.
+- **Never:** như F-001 · lưu hoặc log PIN gốc · có đường tắt khoá không qua PIN hiện tại (L12) hay bỏ qua L1 (kể cả ở bản debug) · dùng `DEVICE_CREDENTIAL` thay PIN · xoá dữ liệu vì nhập sai PIN · vẽ nội dung app dưới màn khoá.
 
 **Danh sách quyền cho phép sau F-018:** `USE_BIOMETRIC`, `USE_FINGERPRINT` (do `androidx.biometric` gộp vào), cộng quyền chữ ký riêng của app như test hiện có. `NoPermissionsManifestTest` đổi tên thành `ManifestPermissionsTest`, so đúng bằng danh sách này và kiểm riêng là không có `INTERNET`.
 
@@ -188,6 +199,9 @@ object LockoutPolicy {
 - [ ] "Tự khoá sau: Ngay khi rời ứng dụng" → rời app rồi quay lại ngay → L2.
 - [ ] Mở trình chọn file của app (khi F-017 có) 2 phút rồi quay lại → không khoá.
 - [ ] Đổi mã PIN: sai PIN hiện tại → lỗi và tính lượt; đúng → đặt PIN mới hai lần → snackbar "Đã đổi mã PIN"; PIN cũ không mở được nữa.
+- [ ] Cài đặt → Khoá ứng dụng → tắt → nhập sai PIN hiện tại → lỗi và tính lượt; đúng → công tắc tắt, ba mục "Đổi mã PIN", "Mở bằng vân tay", "Tự khoá sau" biến mất. Quay lại giữa chừng → khoá vẫn bật.
+- [ ] Khoá tắt: đóng hẳn app mở lại → vào thẳng S0; rời app quá 5 phút quay lại → không khoá.
+- [ ] Khoá tắt: bật công tắc → ba mục hiện lại; đóng hẳn app mở lại → L2, PIN cũ mở được; vân tay tắt.
 - [ ] Bản release: chụp màn hình bị chặn, màn đa nhiệm không hiện số. Bản debug chụp được.
 - [ ] Trình đọc màn hình ở L2 không đọc được nội dung màn phía sau.
 - [ ] Cổng (spotless, test, Kover, lint, build) xanh; test manifest khớp danh sách cho phép, không có `INTERNET`.
@@ -197,7 +211,7 @@ object LockoutPolicy {
 ## Open Questions
 
 **Đã chốt trong vòng hỏi đáp (2026-12-06):**
-1. Khoá bắt buộc, không có nút tắt (bản mẫu có công tắc "Khóa ứng dụng").
+1. ~~Khoá bắt buộc, không có nút tắt~~ → rev 2 (2026-12-11): có công tắc "Khoá ứng dụng" như bản mẫu, nhưng tắt phải nhập PIN hiện tại (bản mẫu tắt không hỏi) và bật lại dùng PIN cũ (bản mẫu bắt đặt PIN mới). Brief F-018 (Must) viết "mở app phải qua PIN hoặc vân tay": rev 2 đi ngược chữ này theo yêu cầu của chủ sản phẩm.
 2. PIN 6 số; sai 5 lần khoá 30 giây, gấp đôi tới 15 phút; không xoá dữ liệu.
 3. Quên PIN: không có đường khôi phục trong app.
 4. Vân tay qua `androidx.biometric`, chỉ loại mạnh; bản mẫu ghi "Vân tay hoặc khuôn mặt", spec giữ chữ "vân tay" như brief.

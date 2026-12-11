@@ -20,8 +20,11 @@ import javax.inject.Singleton
 class TestLockStart @Inject constructor() : LockStartPolicy {
     var realLock = false
 
-    override fun initialState(hasPin: Boolean): AppLockState =
-        if (realLock) ProcessStartLockPolicy().initialState(hasPin) else AppLockState.Unlocked
+    override fun initialState(
+        hasPin: Boolean,
+        lockEnabled: Boolean,
+    ): AppLockState =
+        if (realLock) ProcessStartLockPolicy().initialState(hasPin, lockEnabled) else AppLockState.Unlocked
 }
 
 /** The time the app has spent in the background, set by the test instead of waited for. */

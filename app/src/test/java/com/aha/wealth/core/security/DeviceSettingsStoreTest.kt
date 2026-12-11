@@ -29,6 +29,7 @@ class DeviceSettingsStoreTest {
         assertEquals(0, store.failedAttempts)
         assertEquals(0L, store.lockoutUntil)
         assertEquals(0L, store.lockSetupAt)
+        assertTrue(store.lockEnabled)
     }
 
     @Test
@@ -40,6 +41,7 @@ class DeviceSettingsStoreTest {
             failedAttempts = 6
             lockoutUntil = 123_456_789L
             lockSetupAt = 42L
+            lockEnabled = false
         }
 
         val reopened = newStore()
@@ -52,6 +54,7 @@ class DeviceSettingsStoreTest {
         assertEquals(6, reopened.failedAttempts)
         assertEquals(123_456_789L, reopened.lockoutUntil)
         assertEquals(42L, reopened.lockSetupAt)
+        assertFalse(reopened.lockEnabled)
     }
 
     @Test

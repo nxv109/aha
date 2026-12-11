@@ -17,4 +17,7 @@ interface DeviceSettings {
 
     /** Epoch ms of the first PIN setup; 0 until then (L11). */
     var lockSetupAt: Long
+
+    /** False once the owner turned the lock off with the current PIN (L12); the PIN itself is kept. */
+    var lockEnabled: Boolean
 }

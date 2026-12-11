@@ -17,7 +17,10 @@ class AppLockManagerTest {
 
     private val alwaysOpen =
         object : LockStartPolicy {
-            override fun initialState(hasPin: Boolean) = AppLockState.Unlocked
+            override fun initialState(
+                hasPin: Boolean,
+                lockEnabled: Boolean,
+            ) = AppLockState.Unlocked
         }
 
     /** An unlocked app that leaves the screen, stays away [awayMillis] and comes back. */
@@ -171,5 +174,43 @@ class AppLockManagerTest {
         manager.onStart()
 
         assertEquals(AppLockState.Unlocked, manager.state.value)
+    }
+
+    @Test
+    fun aNewProcessWithTheLockTurnedOffOpensTheApp() {
+        givenPin()
+        settings.lockEnabled = false
+
+        assertEquals(AppLockState.Unlocked, manager().state.value)
+    }
+
+    @Test
+    fun turningTheLockOffStillNeedsAPinBeforeTheFirstOpen() {
+        settings.lockEnabled = false
+
+        assertEquals(AppLockState.NeedsSetup, manager().state.value)
+    }
+
+    @Test
+    fun withTheLockTurnedOffLeavingTheAppForAnHourDoesNotLock() {
+        givenPin()
+        settings.lockEnabled = false
+        val manager = manager(alwaysOpen)
+
+        manager.leaveAndReturn(awayMillis = 3_600_000L)
+
+        assertEquals(AppLockState.Unlocked, manager.state.value)
+    }
+
+    @Test
+    fun turningTheLockBackOnLocksAgainOnTheNextLongAbsence() {
+        givenPin()
+        settings.lockEnabled = false
+        val manager = manager(alwaysOpen)
+        settings.lockEnabled = true
+
+        manager.leaveAndReturn(awayMillis = 61_000L)
+
+        assertEquals(AppLockState.Locked, manager.state.value)
     }
 }
