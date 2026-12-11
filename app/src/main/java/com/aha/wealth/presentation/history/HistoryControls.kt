@@ -15,12 +15,14 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -66,7 +68,16 @@ internal fun SearchAndFilter(
             onClick = onOpenFilter,
             modifier = Modifier.height(AhaSize.inputHeight).semantics { contentDescription = description },
             colors = if (active) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(),
-            border = if (active) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
+            // M3's outlined-button width with the colour pinned to `outline`, the same as the search field beside it.
+            border =
+                if (active) {
+                    null
+                } else {
+                    ButtonDefaults
+                        .outlinedButtonBorder(
+                            enabled = true,
+                        ).copy(brush = SolidColor(MaterialTheme.colorScheme.outline))
+                },
         ) {
             Icon(
                 painterResource(R.drawable.ic_filter_list),
