@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.domain.platform.PlatformType
 import com.aha.wealth.presentation.platform.labelRes
@@ -48,6 +50,7 @@ internal fun CountedTextField(
         isError = errorMessage != null,
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
+        shape = RoundedCornerShape(AhaRadius.input),
         modifier =
             modifier
                 .fillMaxWidth()
@@ -99,6 +102,7 @@ internal fun PlatformTypeField(
                     contentDescription = null,
                 )
             },
+            shape = RoundedCornerShape(AhaRadius.input),
             modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
         DropdownMenu(

@@ -90,7 +90,7 @@ internal fun ChooseAssetStep(
                 placeholder = { Text(stringResource(R.string.transaction_asset_picker_search)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
                 singleLine = true,
-                shape = RoundedCornerShape(AhaRadius.full),
+                shape = RoundedCornerShape(AhaRadius.search),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
             if (shown.isEmpty()) {

@@ -27,6 +27,7 @@ object AhaRadius {
     val full: Dp = 999.dp
     val card: Dp = lg
     val input: Dp = md
+    val search: Dp = lg
     val button: Dp = full
     val bottomSheet: Dp = xl
 }

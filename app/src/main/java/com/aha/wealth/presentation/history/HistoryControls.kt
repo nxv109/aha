@@ -15,14 +15,12 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -32,6 +30,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.ahaOutlinedButtonBorder
 import com.aha.wealth.domain.transaction.TransactionPeriod
 
 internal const val HISTORY_FILTER_ICON_TAG = "history-filter-icon"
@@ -52,7 +51,7 @@ internal fun SearchAndFilter(
             placeholder = { Text(stringResource(R.string.transaction_history_search_hint)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
             singleLine = true,
-            shape = RoundedCornerShape(AhaRadius.full),
+            shape = RoundedCornerShape(AhaRadius.search),
             // The hint shows while the field is empty; the name goes to screen readers.
             modifier = Modifier.weight(1f).semantics { contentDescription = searchLabel },
         )
@@ -68,16 +67,7 @@ internal fun SearchAndFilter(
             onClick = onOpenFilter,
             modifier = Modifier.height(AhaSize.inputHeight).semantics { contentDescription = description },
             colors = if (active) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(),
-            // M3's outlined-button width with the colour pinned to `outline`, the same as the search field beside it.
-            border =
-                if (active) {
-                    null
-                } else {
-                    ButtonDefaults
-                        .outlinedButtonBorder(
-                            enabled = true,
-                        ).copy(brush = SolidColor(MaterialTheme.colorScheme.outline))
-                },
+            border = if (active) null else ahaOutlinedButtonBorder(),
         ) {
             Icon(
                 painterResource(R.drawable.ic_filter_list),
