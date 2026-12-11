@@ -37,6 +37,7 @@ class IconResourcesTest {
             "ic_chevron_up" to R.drawable.ic_chevron_up,
             "ic_calendar" to R.drawable.ic_calendar,
             "ic_edit" to R.drawable.ic_edit,
+            "ic_check" to R.drawable.ic_check,
             "ic_fingerprint" to R.drawable.ic_fingerprint,
             "ic_backspace" to R.drawable.ic_backspace,
             "ic_platform_bank" to R.drawable.ic_platform_bank,

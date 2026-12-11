@@ -47,4 +47,6 @@ object AhaSize {
     val trendChartHeight: Dp = 140.dp
     val progressBarHeight: Dp = 8.dp
     val chartDot: Dp = 6.dp
+    val stepBarHeight: Dp = 4.dp
+    val doneBadge: Dp = 72.dp
 }

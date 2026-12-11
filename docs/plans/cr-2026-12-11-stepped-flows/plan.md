@@ -87,9 +87,9 @@ T4 và T7 cùng sửa `strings.xml`: làm song song thì gộp cẩn thận; ngo
 Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 
 **Acceptance criteria:**
-- [ ] "Bước 2/4" và tiêu đề hiện; thanh tiến độ đọc được bằng trình đọc màn hình là bước 2 trên 4 (`ProgressBarRangeInfo` hoặc mô tả).
-- [ ] Nội dung 40 dòng cuộn đến cuối mà nút ở thanh dưới vẫn hiện, không bị đẩy ra ngoài.
-- [ ] `step = null` (form sửa) → không có dòng bước và thanh tiến độ.
+- [x] "Bước 2/4" và tiêu đề hiện; thanh tiến độ đọc được bằng trình đọc màn hình là bước 2 trên 4 (`ProgressBarRangeInfo` hoặc mô tả).
+- [x] Nội dung 40 dòng cuộn đến cuối mà nút ở thanh dưới vẫn hiện, không bị đẩy ra ngoài.
+- [x] `step = null` (form sửa) → không có dòng bước và thanh tiến độ.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.core.designsystem.*"`, rồi `spotlessCheck`.
 
@@ -98,6 +98,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** `core/designsystem/AhaStepScaffold.kt`, `AhaDoneLayout.kt` (mới). Test: `AhaStepScaffoldTest`, `AhaDoneLayoutTest` (mới).
 
 **Estimated scope:** S.
+
+**Kết quả:** `AhaStepScaffold(title, onNavigate, bottomBar, progress: StepProgress?, navigation: StepNavigation)` và `AhaDoneLayout(title, subtitle, primary…, secondary…, card)`. Thêm token `size.stepBarHeight` 4dp, `size.doneBadge` 72dp (JSON, doc, `AhaSize`) và icon `ic_check`. `AhaStepScaffoldTest` 5 test, `AhaDoneLayoutTest` 2 test. Toàn bộ 2039 test xanh.
 
 #### Task 2: Tạo tài sản kèm phân bổ trong một transaction
 

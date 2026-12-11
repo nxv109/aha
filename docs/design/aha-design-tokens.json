@@ -231,7 +231,9 @@
     "chartHeight": { "$value": "100dp" },
     "trendChartHeight": { "$value": "140dp" },
     "progressBarHeight": { "$value": "8dp" },
-    "chartDot": { "$value": "6dp" }
+    "chartDot": { "$value": "6dp" },
+    "stepBarHeight": { "$value": "4dp" },
+    "doneBadge": { "$value": "72dp" }
   },
   "motion": {
     "duration": {

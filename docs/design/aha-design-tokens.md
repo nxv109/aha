@@ -169,6 +169,8 @@ Thang bội số 4dp.
 | | | | `size.trendChartHeight` | 140dp (biểu đồ biến động tổng tài sản ở Tổng quan) |
 | | | | `size.progressBarHeight` | 8dp (thanh tiến độ mục tiêu) |
 | | | | `size.chartDot` | 6dp (chấm mỗi mốc, có viền `surface` rộng `size.chartStroke`) |
+| | | | `size.stepBarHeight` | 4dp (thanh tiến độ các bước của luồng thêm tài sản, ghi giao dịch) |
+| | | | `size.doneBadge` | 72dp (vòng tròn dấu tích ở màn "Đã …" cuối luồng) |
 
 **Độ nổi:** ưu tiên phân lớp bằng màu nền (`background` → `surface` → `surfaceContainer`) thay vì đổ bóng. `level0` 0dp (mặc định cho thẻ), `level1` 1dp, `level2` 3dp (FAB, bottom sheet), `level3` 6dp (dialog).
 
