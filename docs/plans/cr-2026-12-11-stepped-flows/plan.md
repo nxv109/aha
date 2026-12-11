@@ -225,7 +225,7 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 
 ### Checkpoint: Luồng thêm tài sản
 - [x] Cổng đầy đủ xanh (2078 test, Kover, lint, assemble, R8).
-- [ ] Đi tay trên máy: S4 trống → thêm → S0; có / không có mục tiêu `ACTIVE`. Dời sang T10, đi cùng lượt kiểm sáng / tối.
+- [x] Đi tay trên máy: thêm → S0; có / không có mục tiêu `ACTIVE` (S4 trống không đi được vì máy đã có tài sản; test luồng phủ).
 - [ ] Người dùng xem trước khi làm luồng giao dịch.
 
 ### Phase 3: Luồng ghi giao dịch
@@ -300,7 +300,7 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 
 ### Checkpoint: Luồng ghi giao dịch
 - [x] Cổng đầy đủ xanh.
-- [ ] Đi tay trên máy: ghi từ S0 và từ S7, bật / tắt công tắc. Dời sang T10, đi cùng lượt kiểm sáng / tối.
+- [x] Đi tay trên máy: ghi từ S0 và từ S7, bật / tắt công tắc.
 
 ### Phase 4: Nghiệm thu
 
@@ -312,8 +312,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - Bấm giờ thêm một tài sản tiền gửi không phân bổ (brief F-002: ≤ 1 phút).
 
 **Acceptance criteria:**
-- [ ] Mỗi tiêu chí trong bảng "Đối chiếu" dưới đây có test xanh hoặc ảnh chụp trên máy.
-- [ ] Ảnh chụp sáng / tối cho S5, S6, G-S7, S6c, S6d, TX-S0, TX-S1, TX-S2, TX-S3.
+- [x] Mỗi tiêu chí trong bảng "Đối chiếu" dưới đây có test xanh hoặc ảnh chụp trên máy.
+- [x] Ảnh chụp sáng / tối cho S5, S6, G-S7, S6c, S6d, TX-S0, TX-S1, TX-S2, TX-S3.
 - [ ] Thêm tài sản tiền gửi đi hết luồng dưới 1 phút (ghi thời gian vào báo cáo).
 
 **Verification:** `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug lintDebug assembleDebug :app:minifyReleaseWithR8`.
@@ -324,7 +324,7 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 
 **Estimated scope:** S.
 
-**Kết quả:** Tiêu chí đã đổi có test xanh và đã tick trong spec: F-002 "Từ S4 trống…"; 3 tiêu chí G-S7 của F-011; F-013 rev 3 (chip FPT, mua có bật công tắc, để công tắc tắt, ghi lùi ngày 30/11, chuyển nội bộ, nạp 10tr). Thêm vào `TransactionAcceptanceFlowTest`: để công tắc tắt thì giá vốn 89.013.500 ₫, giá trị vẫn 85tr; nạp 10tr hiện "Giá vốn: 45.000.000 ₫ → 55.000.000 ₫" ở bước xem trước. Lần chạy cổng đầu đỏ 2 test luồng do bước hiện tiêu đề trước khi nội dung tải xong; test chờ nội dung rồi mới dùng, cổng chạy lại xanh (2089 test). `StaleDataFlowTest.aValuationOfTodayOnTheDetailClearsTheMarkAndTheBanner` đỏ một lần rồi xanh 3/3, có từ trước, không thuộc thay đổi này. Kiểm trên Z2461 còn treo: bản debug đã cài nhưng app khoá bằng mã PIN của người dùng, chưa chụp sáng / tối, chưa bấm giờ; `stayon` đã trả về `false`.
+**Kết quả:** Tiêu chí đã đổi có test xanh và đã tick trong spec: F-002 "Từ S4 trống…"; 3 tiêu chí G-S7 của F-011; F-013 rev 3 (chip FPT, mua có bật công tắc, để công tắc tắt, ghi lùi ngày 30/11, chuyển nội bộ, nạp 10tr). Thêm vào `TransactionAcceptanceFlowTest`: để công tắc tắt thì giá vốn 89.013.500 ₫, giá trị vẫn 85tr; nạp 10tr hiện "Giá vốn: 45.000.000 ₫ → 55.000.000 ₫" ở bước xem trước. Lần chạy cổng đầu đỏ 2 test luồng do bước hiện tiêu đề trước khi nội dung tải xong; test chờ nội dung rồi mới dùng, cổng chạy lại xanh (2089 test). `StaleDataFlowTest.aValuationOfTodayOnTheDetailClearsTheMarkAndTheBanner` đỏ một lần rồi xanh 3/3, có từ trước, không thuộc thay đổi này. Kiểm trên Z2461 còn treo: bản debug đã cài nhưng app khoá bằng mã PIN của người dùng, chưa chụp sáng / tối, chưa bấm giờ; `stayon` đã trả về `false`. Sau khi người dùng mở khoá: đi tay trên Z2461 (Android 15), chụp sáng / tối đủ 9 màn. Luồng thêm: không có mục tiêu `ACTIVE` thì nhảy từ bước 2 sang "Bước 4/4"; có "Quỹ khẩn cấp" thì G-S7 hiện, 60% của 50tr ra "≈ 30.000.000 ₫", xem lại "Quỹ khẩn cấp 60%", đã lưu "Đã phân bổ 60% vào 1 mục tiêu". Chip nền tảng cao ≈ 40dp (84 px ở mật độ 340). Luồng ghi: từ S0 qua Bước 1/3; từ S7 thẳng Bước 2/3, nút Đóng, không có "Đổi"; nạp 10tr bật công tắc → S7 210tr; rút 1tr để tắt → S7 giữ 210tr, nhật ký có "−1.000.000 ₫". Đổi sáng / tối giữa chừng giữ nguyên dữ liệu đã nhập. Bấm giờ: 70 giây đồng hồ cho một tài sản tiền gửi, nhưng gồm thời gian xử lý giữa các lệnh tự động (14 lần chạm và gõ tên), không phải thời gian người bấm; tiêu chí ≤ 1 phút để người dùng bấm tay. Phát hiện: bàn phím hệ thống (ô tên, ô %) che thanh nút dưới đáy, phải đóng bàn phím mới thấy "Tiếp tục".
 
 ### Checkpoint: Xong
 - [ ] Mọi tiêu chí đã đổi có test hoặc đã kiểm trên máy.
