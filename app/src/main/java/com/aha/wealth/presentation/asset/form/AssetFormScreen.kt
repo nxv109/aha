@@ -40,6 +40,20 @@ fun AssetFormRoute(
         AddAssetDone(state, onOverview, onAddAnother, onLeave)
         return
     }
+    if (state.step == AddAssetStep.GOALS) {
+        AddAssetGoals(
+            state = state,
+            actions =
+                GoalStepActions(
+                    onBack = viewModel::back,
+                    onToggle = viewModel::toggleGoal,
+                    onPercentChange = viewModel::onGoalPercentChange,
+                    onSkip = viewModel::skipGoals,
+                    onContinue = viewModel::next,
+                ),
+        )
+        return
+    }
     if (state.step == AddAssetStep.REVIEW) {
         AddAssetReview(state, onBack = viewModel::back, onSave = viewModel::save)
         return

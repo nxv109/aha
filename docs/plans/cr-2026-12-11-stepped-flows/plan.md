@@ -209,9 +209,9 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - S6c: dòng "Mục tiêu" mỗi mục tiêu "{tên} {p}%". S6d: "Đã phân bổ {Σp}% vào {n} mục tiêu". "Lưu tài sản" truyền `allocations` cho `CreateAssetUseCase` (T2).
 
 **Acceptance criteria:**
-- [ ] Có "Quỹ khẩn cấp" (`ACTIVE`) và "Mua xe" (`PAUSED`): G-S7 chỉ có "Quỹ khẩn cấp"; đánh dấu, gõ 60 với tài sản 200tr → "≈ 120.000.000 ₫", "Chưa phân bổ 40%"; lưu → G-S2 của Quỹ khẩn cấp có tài sản 60%.
-- [ ] Hai mục tiêu 60 + 50 → "Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.", "Tiếp tục" mờ; đánh dấu mà để trống → "Nhập số nguyên từ 1 đến 100.".
-- [ ] "Bỏ qua" sau khi đã đánh dấu → S6c "Chưa phân bổ", S6d "Chưa phân bổ vào mục tiêu nào", không có phân bổ trong DB. Quay lại từ S6c → G-S7 còn ô đã đánh dấu. Ẩn số tiền → che "Đang có …", "≈ …", "Giá trị tài sản"; không che %.
+- [x] Có "Quỹ khẩn cấp" (`ACTIVE`) và "Mua xe" (`PAUSED`): G-S7 chỉ có "Quỹ khẩn cấp"; đánh dấu, gõ 60 với tài sản 200tr → "≈ 120.000.000 ₫", "Chưa phân bổ 40%"; lưu → G-S2 của Quỹ khẩn cấp có tài sản 60%.
+- [x] Hai mục tiêu 60 + 50 → "Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.", "Tiếp tục" mờ; đánh dấu mà để trống → "Nhập số nguyên từ 1 đến 100.".
+- [x] "Bỏ qua" sau khi đã đánh dấu → S6c "Chưa phân bổ", S6d "Chưa phân bổ vào mục tiêu nào", không có phân bổ trong DB. Quay lại từ S6c → G-S7 còn ô đã đánh dấu. Ẩn số tiền → che "Đang có …", "≈ …", "Giá trị tài sản"; không che %.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.asset.*" --tests "com.aha.wealth.presentation.goal.*"`, rồi cổng đầy đủ.
 
@@ -220,6 +220,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** `presentation/asset/form/AddAssetGoalsStep.kt`, `GoalStepState.kt` (mới), `AssetFormViewModel.kt`, `AddAssetReview.kt`, `AddAssetDone.kt`, `res/values/strings.xml`. Test: `GoalStepStateTest`, `AddAssetGoalsStepTest` (mới), `AddAssetFlowTest`.
 
 **Estimated scope:** M (sát L; nếu vượt 5 file code, tách dòng "Mục tiêu" ở S6c/S6d thành task riêng).
+
+**Kết quả:** `AddAssetStep { DETAILS, GOALS, REVIEW }`. Trạng thái bước là lớp thuần `GoalStep` (+ `GoalChoice`) trong `GoalStep.kt`, không phải `GoalStepState.kt`; màn là `AddAssetGoals.kt`. `AssetFormViewModel` dùng `ObserveGoalsUseCase` (thay `ObserveAssetsUseCase`, cho cả tổng S0 lẫn danh sách mục tiêu `ACTIVE` đúng thứ tự). Thẻ tổng theo bản mẫu: ba dòng nhãn trái / số phải. Ô % dùng lại `PercentField` của G-S6, dòng "≈" qua bộ định dạng có che. Để `AssetFormViewModel.kt` dưới 200 dòng (211 → 197): dùng lại `decimal()` sẵn có ở `ValuationSheetInput.kt` thay cho bản sao riêng. Test: 5 `GoalStepTest`, 4 ViewModel, 4 `AddAssetGoalsTest` (gồm ẩn số tiền), 2 dòng mục tiêu ở S6c/S6d, 3 `AddAssetGoalsFlowTest` trên DB thật (đúng 3 tiêu chí G-S7 của F-011 rev 4). Đột biến (bỏ phân bổ khi lưu; bật "Tiếp tục" khi vượt 100%) làm 4 test đỏ. 2078 test xanh, Kover đạt.
 
 ### Checkpoint: Luồng thêm tài sản
 - [ ] Cổng đầy đủ xanh.

@@ -73,4 +73,45 @@ class AddAssetReviewTest {
         assertEquals(1, composeRule.onAllNodesWithText(masked).fetchSemanticsNodes().size)
         composeRule.onNodeWithText("535.000.000", substring = true).assertDoesNotExist()
     }
+
+    private val twoGoals =
+        GoalStep(
+            choices =
+                listOf(
+                    GoalChoice("emergency", "Quỹ khẩn cấp", BigDecimal.ZERO, BigDecimal("200000000")),
+                    GoalChoice("car", "Mua xe", BigDecimal.ZERO, BigDecimal("500000000")),
+                ),
+            picked = mapOf("emergency" to "60", "car" to "40"),
+        )
+
+    @Test
+    fun thePickedGoalsAreListedOnTheReview() {
+        composeRule.setContent {
+            AmountsVisible {
+                AddAssetReview(
+                    state.copy(goals = twoGoals),
+                    onBack = {},
+                    onSave = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Quỹ khẩn cấp 60%\nMua xe 40%").assertExists()
+    }
+
+    @Test
+    fun theSavedScreenCountsThePickedGoals() {
+        composeRule.setContent {
+            AmountsVisible {
+                AddAssetDone(
+                    state.copy(goals = twoGoals, savedAssetId = "a1"),
+                    onOverview = {},
+                    onAddAnother = {},
+                    onLeave = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Đã phân bổ 100% vào 2 mục tiêu").assertExists()
+    }
 }

@@ -12,11 +12,12 @@ import com.aha.wealth.domain.asset.AssetResult
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.AssetValidation
 import com.aha.wealth.domain.asset.CreateAssetUseCase
-import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
+import com.aha.wealth.domain.goal.ObserveGoalsUseCase
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.presentation.asset.detail.amountDigits
+import com.aha.wealth.presentation.asset.detail.decimal
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -33,7 +34,7 @@ class AssetFormViewModel @Inject constructor(
     private val assets: AssetRepository,
     private val platforms: PlatformRepository,
     private val categories: AssetCategoryRepository,
-    private val observeAssets: ObserveAssetsUseCase,
+    private val observeGoals: ObserveGoalsUseCase,
     private val clock: Clock,
     private val zoneId: ZoneId,
 ) : AssetDraftViewModel() {
@@ -119,8 +120,16 @@ class AssetFormViewModel @Inject constructor(
         edit { copy(costBasis = offer.toPlainString()) }
     }
 
-    /** "Tiếp tục" on S6: the checks of "Lưu", then the review with the total of S0 before this asset. */
-    fun next() {
+    /** "Tiếp tục": S6 → G-S7 (or S6c without an active goal), G-S7 → S6c once every picked goal has a percent. */
+    fun next() =
+        when (state.value.step) {
+            AddAssetStep.DETAILS -> nextFromDetails()
+            AddAssetStep.GOALS -> nextFromGoals()
+            AddAssetStep.REVIEW -> Unit
+        }
+
+    /** The checks of "Lưu", then the active goals and the total of S0 before this asset. */
+    private fun nextFromDetails() {
         val current = state.value
         if (current.isLoading) return
         val errors = validate(current, current.draft)
@@ -129,23 +138,53 @@ class AssetFormViewModel @Inject constructor(
             return
         }
         viewModelScope.launch {
-            val total = observeAssets().first().total
+            val overview = observeGoals().first()
+            val choices = overview.active.map(GoalChoice::of)
             state.update {
+                val ids = choices.map(GoalChoice::id).toSet()
                 it.copy(
                     submitted = true,
                     errors = emptySet(),
-                    step = AddAssetStep.REVIEW,
-                    totalBefore = total,
+                    totalBefore = overview.total,
+                    goals = it.goals.copy(choices = choices, picked = it.goals.picked.filterKeys(ids::contains)),
+                    step = if (choices.isEmpty()) AddAssetStep.REVIEW else AddAssetStep.GOALS,
                 )
             }
         }
     }
 
+    private fun nextFromGoals() =
+        state.update {
+            val goals = it.goals.attempt()
+            it.copy(goals = goals, step = if (goals.canContinue) AddAssetStep.REVIEW else AddAssetStep.GOALS)
+        }
+
+    fun toggleGoal(goalId: String) = state.update { it.copy(goals = it.goals.toggle(goalId)) }
+
+    fun onGoalPercentChange(
+        goalId: String,
+        text: String,
+    ) = state.update { it.copy(goals = it.goals.type(goalId, text)) }
+
+    /** "Bỏ qua" on G-S7: no share at all, straight to the review. */
+    fun skipGoals() = state.update { it.copy(goals = it.goals.skip(), step = AddAssetStep.REVIEW) }
+
     /** Back inside the flow keeps what was typed; back from the details leaves it (asking first). */
     fun back() =
         when (state.value.step) {
-            AddAssetStep.DETAILS -> requestExit()
-            AddAssetStep.REVIEW -> state.update { it.copy(step = AddAssetStep.DETAILS) }
+            AddAssetStep.DETAILS -> {
+                requestExit()
+            }
+
+            AddAssetStep.GOALS -> {
+                state.update { it.copy(step = AddAssetStep.DETAILS) }
+            }
+
+            AddAssetStep.REVIEW -> {
+                state.update {
+                    it.copy(step = if (it.goals.choices.isEmpty()) AddAssetStep.DETAILS else AddAssetStep.GOALS)
+                }
+            }
         }
 
     override fun validate(
@@ -153,12 +192,6 @@ class AssetFormViewModel @Inject constructor(
         draft: AssetDraft,
     ): Set<AssetError> = AssetValidation.validate(draft.toInput(categoryId), category, current.today)
 
-    override suspend fun submit(draft: AssetDraft): AssetResult = createAsset(draft.toInput(categoryId))
-
-    /** Digits with at most one decimal comma; a dot from the keypad's decimal key counts as the comma. */
-    private fun String.decimal(): String {
-        val kept = replace('.', ',').filter { it.isDigit() || it == ',' }
-        val comma = kept.indexOf(',')
-        return if (comma < 0) kept else kept.substring(0, comma + 1) + kept.substring(comma + 1).replace(",", "")
-    }
+    override suspend fun submit(draft: AssetDraft): AssetResult =
+        createAsset(draft.toInput(categoryId), state.value.goals.percents)
 }

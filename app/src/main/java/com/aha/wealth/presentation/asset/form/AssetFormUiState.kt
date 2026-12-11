@@ -67,6 +67,8 @@ data class AssetFormUiState(
     val step: AddAssetStep = AddAssetStep.DETAILS,
     /** The total of S0 when the review opened, before this asset is added (S6c). */
     val totalBefore: BigDecimal? = null,
+    /** G-S7: the active goals offered and the shares picked for the new asset. */
+    val goals: GoalStep = GoalStep(),
 ) {
     val categoryId: String get() = category?.id.orEmpty()
 

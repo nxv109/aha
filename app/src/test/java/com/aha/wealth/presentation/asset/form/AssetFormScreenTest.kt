@@ -34,11 +34,13 @@ import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
 import com.aha.wealth.domain.goal.InMemoryGoalRepository
+import com.aha.wealth.domain.goal.ObserveGoalsUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.amountKey
 import com.aha.wealth.testing.pressAmountKeys
 import com.aha.wealth.testing.textField
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -223,6 +225,7 @@ class AssetFormScreenTest {
         val assets = InMemoryAssetRepository()
         val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
         val categories = InMemoryAssetCategoryRepository()
+        val goals = InMemoryGoalRepository()
         val viewModel =
             AssetFormViewModel(
                 SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
@@ -230,7 +233,7 @@ class AssetFormScreenTest {
                     assets,
                     categories,
                     platforms,
-                    InMemoryGoalRepository(),
+                    goals,
                     sequentialIds(),
                     fixedAssetClock,
                     testZone,
@@ -238,7 +241,13 @@ class AssetFormScreenTest {
                 assets,
                 platforms,
                 categories,
-                ObserveAssetsUseCase(assets, platforms, categories, fixedAssetClock, testZone),
+                ObserveGoalsUseCase(
+                    goals,
+                    ObserveAssetsUseCase(assets, platforms, categories, fixedAssetClock, testZone),
+                    fixedAssetClock,
+                    testZone,
+                    Dispatchers.Unconfined,
+                ),
                 fixedAssetClock,
                 testZone,
             )

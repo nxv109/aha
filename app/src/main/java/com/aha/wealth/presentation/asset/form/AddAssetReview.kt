@@ -110,7 +110,12 @@ private fun reviewRows(state: AssetFormUiState): List<Pair<String, String>> {
                 stringResource(R.string.asset_review_date_value, AssetFormat.date(draft.valuationDate)),
         )
         DecimalInput.parse(draft.costBasis)?.let { add(stringResource(R.string.asset_review_cost_basis) to money(it)) }
-        add(stringResource(R.string.asset_review_goals) to stringResource(R.string.asset_review_no_goal))
+        val shares = state.goals.choices.mapNotNull { goal -> state.goals.percents[goal.id]?.let { goal.name to it } }
+        val goalLines = shares.map { (name, percent) -> stringResource(R.string.asset_review_goal_line, name, percent) }
+        add(
+            stringResource(R.string.asset_review_goals) to
+                goalLines.joinToString("\n").ifEmpty { stringResource(R.string.asset_review_no_goal) },
+        )
     }
 }
 

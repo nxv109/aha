@@ -49,6 +49,16 @@ internal fun AddAssetDone(
     ) {
         Text(stringResource(R.string.asset_added_total), style = MaterialTheme.typography.bodySmall, color = muted)
         Text(money((state.totalBefore ?: BigDecimal.ZERO) + value), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.asset_added_no_goal), style = MaterialTheme.typography.bodySmall, color = muted)
+        val shares = state.goals.percents
+        Text(
+            text =
+                if (shares.isEmpty()) {
+                    stringResource(R.string.asset_added_no_goal)
+                } else {
+                    stringResource(R.string.asset_added_goals, shares.values.sum(), shares.size)
+                },
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+        )
     }
 }
