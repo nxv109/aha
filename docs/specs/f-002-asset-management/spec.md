@@ -5,6 +5,7 @@
 | 1 | 2026-12-05 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1), bản mẫu `AddAsset` / `AssetList` / `AssetDetail` và vòng hỏi đáp F-002 (16 câu, chủ sản phẩm chấp nhận cả 16 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm bốn điểm tự điền |
 | 2 | 2026-12-10 | CR F-027: ô số tiền dùng bàn phím tính toán của F-027 thay cho bàn phím số |
 | 3 | 2026-12-10 | CR (không có ticket, chủ sản phẩm duyệt 2026-12-10): người dùng hiểu nhầm "Giá 1 chỉ" là giá vốn. S6 khi thêm: nhãn "Giá hiện tại 1 {đơn vị}" kèm dòng phụ; ô Giá vốn ra khỏi "Thông tin thêm", có link "Dùng {giá trị} làm giá vốn"; Tiền mặt không có ô Giá vốn khi thêm. Form sửa giữ như cũ. Lệch bản mẫu `AddAsset.dc.html` |
+| 4 | 2026-12-11 | CR (không có ticket, chủ sản phẩm duyệt 2026-12-11): luồng thêm tài sản và ghi giao dịch đi đủ các bước như bản mẫu. Thêm: S5 → S6 → bước "Phân bổ vào mục tiêu" (G-S7 của F-011) → S6c "Xem lại và lưu" → S6d "Đã thêm tài sản"; có dòng "Bước n/4" và thanh tiến độ; lưu tài sản cùng phân bổ trong một transaction. Sửa vẫn một màn |
 
 ## Objective
 
@@ -30,7 +31,7 @@
 | Phần | Để ở |
 |---|---|
 | Thêm / sửa / xoá mốc định giá, sheet "Cập nhật giá", biểu đồ lịch sử định giá | F-006 |
-| Bước "Phân bổ vào mục tiêu" trong luồng thêm, phần phân bổ ở chi tiết | F-012 |
+| Bước "Phân bổ vào mục tiêu" trong luồng thêm (G-S7), phần phân bổ ở chi tiết | F-011 / F-012 |
 | Chọn tiền tệ VND / USD | Q-002 của brief |
 | Dấu "Giá cũ N ngày" | F-008 |
 | Lãi/lỗ (số tiền và %) trên dòng và ở chi tiết | F-014 |
@@ -130,11 +131,17 @@ Câu chữ lấy từ bản mẫu, đổi "Tài khoản" thành **"Nền tảng"
 - Nút nổi "Thêm tài sản" → S5. Nút nổi chỉ hiện ở mục "Tài sản", không hiện ở mục "Nền tảng".
 - Trống (chưa có tài sản nào, kể cả đã ngừng): "Chưa có tài sản nào" / "Thêm tài sản đầu tiên, như sổ tiết kiệm, vàng hay cổ phiếu, để thấy bức tranh tài chính của bạn." + nút "Thêm tài sản đầu tiên" → S5.
 
+**Luồng thêm** (bản mẫu `AddAsset.dc.html`, rev 4): S5 (bước 1) → S6 (bước 2) → G-S7 của F-011 (bước 3) → S6c (bước 4) → S6d.
+- Thanh trên của bước 1–4: dòng nhỏ "Bước {n}/4" (`onSurfaceVariant`) trên tiêu đề bước; bước 1 có nút đóng, bước 2–4 có nút quay lại. Dưới thanh trên là thanh tiến độ 4 đoạn: đoạn đã qua và đoạn hiện tại màu `primary`, còn lại `outlineVariant`.
+- Nút của mỗi bước nằm ở thanh dưới cố định (nền `background`, đường kẻ trên `outlineVariant`), không cuộn theo nội dung.
+- Quay lại giữa các bước giữ nguyên dữ liệu đã nhập. Rời luồng (đóng ở bước 1, quay lại từ bước 2) khi đã nhập → "Bỏ thay đổi?" (Bỏ / Tiếp tục sửa).
+- Không có mục tiêu `ACTIVE` nào → bỏ qua bước 3: "Tiếp tục" ở S6 đi thẳng S6c; thanh tiến độ vẫn 4 đoạn.
+
 **S5 — Chọn nhóm** (bước 1 của luồng thêm). Bản mẫu: `AddAsset.dc.html` bước 1.
 - Thanh trên: nút đóng, tiêu đề "Chọn loại tài sản". Câu dẫn "Bạn đang thêm loại tài sản nào?".
-- 9 thẻ nhóm, lưới 2 cột: chấm màu, tên, gợi ý (bảng `AssetCategory`). Chạm thẻ → S6 với nhóm đó; không có nút "Tiếp tục".
+- 9 thẻ nhóm, lưới 2 cột: chấm màu, tên, gợi ý (bảng `AssetCategory`). Chạm thẻ → S6 với nhóm đó; không có nút "Tiếp tục". Thanh dưới: "Chọn một loại để tiếp tục" (`onSurfaceVariant`).
 
-**S6 — Thêm / sửa tài sản** (màn toàn trang). Bản mẫu: `AddAsset.dc.html` bước 2.
+**S6 — Thêm / sửa tài sản** (màn toàn trang). Bản mẫu: `AddAsset.dc.html` bước 2. Khi thêm: bước 2/4, tiêu đề "Thông tin tài sản". Khi sửa: tiêu đề "Sửa tài sản", không có dòng bước và thanh tiến độ.
 - Dòng "Loại: {nhóm}" có chấm màu. Khi sửa: chọn nhóm bằng danh sách, chỉ gồm các nhóm A4 cho phép.
 - Trường, theo thứ tự:
   1. **Tên tài sản**, bộ đếm `x/50`, gợi ý theo nhóm như bản mẫu ("Ví dụ: Ví chi tiêu", "Mã cổ phiếu", "Tên quỹ", "Ví dụ: Căn hộ"...).
@@ -158,7 +165,17 @@ Câu chữ lấy từ bản mẫu, đổi "Tài khoản" thành **"Nền tảng"
   - Số tiền trống hoặc ≤ 0 → "Số tiền phải lớn hơn 0."
   - Ngày sau hôm nay → "Ngày định giá không được sau hôm nay"
   - Ghi chú > 500 → "Ghi chú tối đa 500 ký tự"
-- Lưu thành công: thêm → mở S7 của tài sản mới (S5 và S6 rời khỏi back stack); sửa → quay lại S7.
+- Khi thêm, nút là "Tiếp tục": kiểm tra như nút "Lưu" rồi sang bước 3 (hoặc S6c, xem "Luồng thêm"). Khi sửa, nút "Lưu": lưu thành công → quay lại S7.
+
+**S6c — Xem lại và lưu** (bước 4/4). Bản mẫu: `AddAsset.dc.html` bước 4.
+- Thẻ tóm tắt (`surface`, `AhaRadius.card`, các dòng cách nhau bằng đường kẻ `outlineVariant`), nhãn bên trái, giá trị bên phải: "Loại tài sản" · "Tên" · "Nền tảng" · (`QUANTITY_PRICE`) "Số lượng" "{q} {đơn vị}" và "Giá hiện tại 1 {đơn vị}" (quỹ mở: "NAV / CCQ hiện tại") · "Giá trị hiện tại" · "Ngày định giá" "dd/MM/yyyy · nhập tay" · "Giá vốn" (chỉ khi có) · "Mục tiêu": mỗi mục tiêu một dòng "{tên} {p}%", không có thì "Chưa phân bổ".
+- Thẻ "Tác động sau khi lưu": nhãn "Tổng tài sản", "{tổng hiện tại} → {tổng hiện tại + giá trị}", dòng "▲ +{giá trị}" màu `gain`. Tổng hiện tại là tổng của S0 (D1 của F-007). Mọi số tiền qua `MoneyText` (F-009).
+- Nút "Lưu tài sản": lưu tài sản, mốc định giá đầu tiên và các phân bổ của bước 3 trong **một transaction**; lỗi thì không lưu gì. Lưu xong → S6d; S5 → S6c rời khỏi back stack.
+
+**S6d — Đã thêm tài sản.** Bản mẫu: `AddAsset.dc.html` bước 5.
+- Không có thanh trên và thanh tiến độ. Giữa màn: dấu tích trong vòng tròn `primaryContainer`, tiêu đề "Đã thêm tài sản", dòng "{tên} · {giá trị}".
+- Thẻ: "Tổng tài sản mới" và số tổng mới; dòng "Đã phân bổ {Σp}% vào {n} mục tiêu" hoặc "Chưa phân bổ vào mục tiêu nào" (`onSurfaceVariant`).
+- Thanh dưới: nút "Về Tổng quan" (`primary`) → S0; nút viền "Thêm tài sản khác" → S5 mới. Quay lại (nút hệ thống) → màn đã mở luồng thêm (S0 hoặc S4).
 - Bấm quay lại khi có thay đổi chưa lưu → hỏi "Bỏ thay đổi?" (Bỏ / Tiếp tục sửa), như S2.
 
 **S7 — Chi tiết tài sản.** Bản mẫu: `AssetDetail.dc.html`.
@@ -259,7 +276,7 @@ object ValuationMath {
 - [x] Test migration 1 → 2 xanh: nền tảng có sẵn còn nguyên sau khi nâng cấp.
 
 **Thêm tài sản**
-- [x] Từ S4 trống, chạm "Thêm tài sản đầu tiên" → chọn Tiền gửi → nhập "Sổ tiết kiệm 12 tháng", chọn Vietcombank, số dư gốc 200.000.000 → Lưu → mở S7 với giá trị "200.000.000 ₫" và một mốc trong "Lịch sử định giá".
+- [ ] Từ S4 trống, chạm "Thêm tài sản đầu tiên" → chọn Tiền gửi → nhập "Sổ tiết kiệm 12 tháng", chọn Vietcombank, số dư gốc 200.000.000 → Tiếp tục → (Bỏ qua nếu có bước mục tiêu) → S6c có "Tổng tài sản" "{tổng} → {tổng + 200.000.000 ₫}" → "Lưu tài sản" → S6d "Sổ tiết kiệm 12 tháng · 200.000.000 ₫" → "Về Tổng quan"; S7 của tài sản có giá trị "200.000.000 ₫" và một mốc trong "Lịch sử định giá".
 - [x] Thêm "FPT" nhóm Cổ phiếu: 1.000 × 85.000 → Giá trị hiện tại hiện "85.000.000 ₫" trước khi lưu; S7 hiện "Định giá 85.000 ₫ / cổ phiếu · ...".
 - [x] Số lượng 1,5 × giá 3 lưu giá trị 5 ₫ (làm tròn half-up). Số lượng 7 chữ số thập phân bị chặn.
 - [x] Quỹ mở mặc định "Tổng giá trị", đổi được sang "Số lượng × giá" (đơn vị CCQ); Tiền gửi không có lựa chọn đổi.

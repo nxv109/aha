@@ -5,6 +5,7 @@
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1, F-011, F-012, luồng §4.5, glossary "Mục tiêu", "Phân bổ"), PRD (§5.4, §5.5, FR-06), bản mẫu `Goals.dc.html` (+ `GoalsDetail`, `GoalsCreate`), `AssetDetail.dc.html`, `Main.dc.html`, `AddAsset.dc.html` bước 3, và vòng hỏi đáp đợt C (G1–G13, chủ sản phẩm chấp nhận cả 13 khuyến nghị). Chủ sản phẩm đã duyệt 2026-12-06, kèm các điểm tự điền |
 | 2 | 2026-12-06 | Cập nhật theo code sau F-007 → F-010: database version 6 → 7; M10 dùng `AssetTimeline` của F-010; tab S0 thêm vào `AllocationTab`; ô số tiền dùng `AmountVisualTransformation`; cách mở G-S3 từ G-S6 theo `assetsSection` của `AhaNavHost`; ghi rõ số tiền nào bị che theo H4–H6 của F-009; tiêu chí "hạn 11/2026" chuyển xuống domain vì bộ chọn tháng không cho chọn tháng đã qua. Không đổi quy tắc nghiệp vụ |
 | 3 | 2026-12-10 | CR F-027: ô "Số tiền mục tiêu" dùng bàn phím tính toán của F-027 thay cho bàn phím số |
+| 4 | 2026-12-11 | CR (không có ticket, chủ sản phẩm duyệt 2026-12-11): luồng thêm tài sản và ghi giao dịch đi đủ các bước như bản mẫu. Bỏ G11: thêm G-S7, bước "Phân bổ vào mục tiêu" trong luồng thêm tài sản, nhập theo % như G-S6 (bản mẫu nhập số tiền), có "Bỏ qua"; thêm 3 tiêu chí G-S7 vào Success Criteria |
 
 ## Objective
 
@@ -23,7 +24,6 @@
 
 | Phần | Để ở / lý do |
 |---|---|
-| Bước "Phân bổ vào mục tiêu" trong luồng thêm tài sản | Không làm (G11): giữ luồng thêm ≤ 1 phút |
 | Lọc tài sản theo mục tiêu ở S4 | F-015 |
 | "Tổng tài sản theo mục tiêu" trong tab Báo cáo | F-014 |
 | Thông báo về tiến độ mục tiêu | Không có trong brief |
@@ -143,6 +143,14 @@ Câu chữ lấy từ bản mẫu khi có, đổi theo các quyết định ở 
 - Chưa có mục tiêu nào: "Chưa có mục tiêu nào." và nút "Tạo mục tiêu" (→ tab Mục tiêu, mở G-S3).
 - "Lưu" ghi mọi thay đổi trong một transaction (0 = gỡ) → snackbar "Đã lưu phân bổ".
 
+**G-S7 — Bước "Phân bổ vào mục tiêu"** (bước 3/4 của luồng thêm tài sản, F-002). Bản mẫu: `AddAsset.dc.html` bước 3, đổi số tiền thành % như G-S4.
+- Câu dẫn: "Gắn một phần giá trị tài sản vào mục tiêu. Phân bổ không làm tăng tổng tài sản. Có thể bỏ qua và làm sau."
+- Mỗi mục tiêu `ACTIVE` một dòng (thứ tự M12): ô đánh dấu, tên, dòng phụ "Đang có {đã có} / {đích}". Đánh dấu → hiện ô "Phần trăm phân bổ" (số nguyên 1–100, hậu tố "%") và dòng "≈ {số tiền}" tính từ giá trị nhập ở S6 (M7). Bỏ đánh dấu → bỏ phân bổ đó.
+- Thẻ tổng: "Giá trị tài sản" · "Đã phân bổ {Σ}% · ≈ {số tiền}" · "Chưa phân bổ {100 − Σ}%". Σ > 100 → màu `error` "Tổng phân bổ vượt 100%. Giảm ở một mục tiêu." và nút "Tiếp tục" mờ. Ô đánh dấu mà để trống → "Nhập số nguyên từ 1 đến 100." khi bấm "Tiếp tục".
+- Thanh dưới: nút viền "Bỏ qua" (bỏ mọi phân bổ đã chọn, sang S6c) và "Tiếp tục" (→ S6c).
+- Không ghi gì cho đến "Lưu tài sản" ở S6c: tài sản và phân bổ lưu cùng một transaction, theo M5.
+- Ẩn số tiền (F-009): che "Đang có …", "≈ {số tiền}", "Giá trị tài sản"; không che %.
+
 **S0 — Tab "Mục tiêu" trong thẻ Phân bổ tài sản (F-007).** Bản mẫu: tab "Mục tiêu" trong `Main.dc.html`.
 - Nút chuyển thành ba tab "Nhóm" | "Nền tảng" | "Mục tiêu": thêm `AllocationTab.GOAL` vào `SingleChoiceSegmentedButtonRow` đang có của `AllocationCard`.
 - Không có thanh chia phần (như tab Nền tảng).
@@ -242,6 +250,11 @@ Dữ liệu mẫu (hôm nay 05/12/2026, dựng trong test): Sổ tiết kiệm A
 - [ ] S7 của Sổ tiết kiệm A: "Quỹ khẩn cấp 60%", "Chưa phân bổ 40%"; "Sửa" → G-S6, gõ 70 vào "Mua xe" → "Tổng phân bổ vượt 100%…", "Lưu" mờ.
 - [ ] Ngừng theo dõi Quỹ mở B → G-S2 hiện dòng "100% · Đã ngừng theo dõi" góp 0 ₫, đã có giảm tương ứng; tổng tài sản không đổi vì phân bổ.
 - [ ] Xoá một tài sản có phân bổ (A7) → phân bổ biến mất khỏi G-S2.
+
+**Bước "Phân bổ vào mục tiêu" (G-S7, rev 4)**
+- [ ] Có "Quỹ khẩn cấp" (`ACTIVE`) và "Mua xe" (`PAUSED`): G-S7 chỉ có "Quỹ khẩn cấp". Thêm tài sản 200.000.000 ₫, đánh dấu, gõ 60 → "≈ 120.000.000 ₫", "Chưa phân bổ 40%"; lưu → G-S2 của Quỹ khẩn cấp có tài sản đó 60%.
+- [ ] Hai mục tiêu 60 + 50 → "Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.", "Tiếp tục" mờ. Đánh dấu mà để trống → "Nhập số nguyên từ 1 đến 100.".
+- [ ] "Bỏ qua" sau khi đã đánh dấu → S6c "Chưa phân bổ", không có phân bổ nào được lưu. Không có mục tiêu `ACTIVE` → "Tiếp tục" ở S6 đi thẳng S6c.
 
 **Trạng thái**
 - [ ] "Tạm dừng" → dải "Đang tạm dừng.", không có gợi ý nhịp, không có "Phân bổ thêm tài sản"; G-S1 có nhóm "Tạm dừng · 1". "Tiếp tục" → về `ACTIVE`.

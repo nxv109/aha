@@ -4,6 +4,7 @@
 |----------|------|--------|
 | 1 | 2026-12-06 | Bản đầu, từ brief `docs/requirements/aha-wealth/brief.md` (rev 1, F-013, F-022, luồng §4.4, D-1, glossary "Giao dịch", "Nạp / rút", "Giá vốn"), PRD (FR-04, §5.6, NFR-03), bản mẫu `RecordTransaction.dc.html` (+ bước 2–4), `History.dc.html`, `AssetDetail.dc.html`, `Main.dc.html`, và vòng hỏi đáp đợt D (X1–X10, chủ sản phẩm chấp nhận cả 10 khuyến nghị; vòng 1 Q8c xác nhận giá vốn bình quân, Q8d giữ F-022). Chủ sản phẩm đã duyệt 2026-12-06, kèm các điểm tự điền |
 | 2 | 2026-12-10 | T7 thêm nhánh ghi bù: giao dịch có ngày trước mốc hiện tại vẫn được hỏi "đã nằm trong số hiện tại chưa?"; "Chưa, cộng thêm" thay mốc hiện tại (cùng ngày, cùng giá, V2). Áp cho cả `BUY` / `SELL` và `DEPOSIT` / `WITHDRAW`. Chủ sản phẩm duyệt 2026-12-10 |
+| 3 | 2026-12-11 | CR (không có ticket, chủ sản phẩm duyệt 2026-12-11): luồng thêm tài sản và ghi giao dịch đi đủ các bước như bản mẫu. Ghi mới đi 4 bước: "Chọn tài sản" (toàn màn) → "Chi tiết giao dịch" → "Xem trước tác động" → "Đã ghi giao dịch"; bỏ X8. D-1 giữ nguyên: bước xem trước không hiện số lượng, số dư hay tổng tài sản mới. T7 thành công tắc ở bước xem trước, mặc định tắt; bỏ hộp thoại T7 và snackbar "Đã ghi …". Sửa giao dịch vẫn một màn |
 
 ## Objective
 
@@ -30,7 +31,7 @@ Mua / bán gợi ý cập nhật số lượng bằng một chạm, nên ghi gia
 | Tab "Báo cáo" (dòng tiền, giá vốn và giá trị) | F-014 |
 | Loại "Điều chỉnh" (bản mẫu) | Bỏ (X1): lệch số thì thêm mốc định giá (F-006) |
 | Giao dịch tự đổi số lượng / số dư (bản mẫu) | Trái D-1 |
-| Bước "Xem trước tác động" và màn "Đã ghi giao dịch" (bản mẫu) | Bỏ (X8): giao dịch không đổi tổng tài sản |
+| Số lượng, số dư sau giao dịch và "Tổng tài sản mới" ở bước "Xem trước tác động" và màn "Đã ghi giao dịch" (bản mẫu) | Trái D-1: giao dịch không đổi giá trị hiện tại |
 | Xuất giao dịch ra CSV | F-020 (spec F-016) |
 | FIFO, lãi/lỗ đã thực hiện | Phase 2 |
 
@@ -75,7 +76,7 @@ Index `(asset_id, transaction_date)`, `(counter_asset_id)`, `(transaction_date)`
 | T4 | **Kiểm khi lưu:** ngày không sau hôm nay. `BUY` / `SELL`: số lượng > 0, tối đa 6 chữ số thập phân; giá là số nguyên > 0; phí là số nguyên ≥ 0; `SELL` có q × p − phí ≥ 0. Loại khác: số tiền là số nguyên > 0. `TRANSFER`: có tài sản đích. Ghi chú ≤ 500 ký tự. `SELL` có số lượng lớn hơn số lượng của mốc hiện tại → **cảnh báo, không chặn** (D-1: số lượng thật nằm ở mốc). |
 | T5 | **Phân loại dòng tiền** (dùng ở lịch sử và F-014), tính lúc đọc: `DEPOSIT` → nạp · `WITHDRAW` → rút · `BUY` có `external_money` → nạp `amount` · `SELL` có `external_money` → rút `amount` · `TRANSFER`: nguồn không đầu tư → đích đầu tư là **nạp**, nguồn đầu tư → đích không đầu tư là **rút**, còn lại không tính · mọi loại khác và mọi giao dịch `CANCELED` → không tính. "Đầu tư" theo `counts_as_investment` **hiện tại** của nhóm. |
 | T6 | **Giá vốn** (chỉ khi `asset.costBasis` khác `null` lúc lưu; ngược lại `cost_delta = null` và không đổi gì): `BUY` +`amount` · `SELL` −(giá vốn × q ÷ số lượng của mốc hiện tại), số lượng mốc bằng 0 thì 0 · `DEPOSIT` +`amount` · `WITHDRAW` −(`amount` × giá vốn ÷ giá trị hiện tại), giá trị hiện tại bằng 0 thì −`amount` · loại khác 0. Mọi phần trừ chặn để giá vốn không âm; làm tròn half-up đến đồng. Ghi `cost_delta` và cập nhật `asset.costBasis` trong **một transaction**. `TRANSFER` không đổi giá vốn của bên nào. |
-| T7 | **Gợi ý một chạm** sau khi lưu giao dịch **mới** (không áp cho sửa). Khi ngày giao dịch ≥ ngày của mốc hiện tại: `BUY` / `SELL` → "Cập nhật số lượng thành {X}?", X = số lượng mốc hiện tại ± q, chỉ khi X > 0; "Cập nhật" thêm mốc (`AddValuationUseCase` của F-006, V1, V2): ngày = ngày giao dịch, số lượng X, giá = giá giao dịch, nguồn `MANUAL`. `DEPOSIT` / `WITHDRAW` → "Cập nhật giá trị thành {Y}?", Y = giá trị hiện tại ± số tiền, chỉ khi Y ≥ 0; "Cập nhật" thêm mốc giá trị Y cùng ngày. Loại khác không hỏi. **Ghi bù** (ngày giao dịch **trước** ngày của mốc hiện tại): app không biết mốc đã gồm giao dịch này chưa nên hỏi "đã nằm trong số hiện tại chưa?". X, Y tính như trên, cùng điều kiện X > 0, Y ≥ 0; "Chưa, cộng thêm" thêm mốc với **ngày của mốc hiện tại** và (`BUY` / `SELL`) **giá của mốc hiện tại**, nên thay chính mốc đó (V2), nguồn `MANUAL`; "Đã có" không làm gì. |
+| T7 | **Gợi ý một chạm** cho giao dịch **mới** (không áp cho sửa), hiện thành công tắc ở TX-S2 (rev 3). Khi ngày giao dịch ≥ ngày của mốc hiện tại: `BUY` / `SELL` → "Cập nhật số lượng thành {X}?", X = số lượng mốc hiện tại ± q, chỉ khi X > 0; "Cập nhật" thêm mốc (`AddValuationUseCase` của F-006, V1, V2): ngày = ngày giao dịch, số lượng X, giá = giá giao dịch, nguồn `MANUAL`. `DEPOSIT` / `WITHDRAW` → "Cập nhật giá trị thành {Y}?", Y = giá trị hiện tại ± số tiền, chỉ khi Y ≥ 0; "Cập nhật" thêm mốc giá trị Y cùng ngày. Loại khác không hỏi. **Ghi bù** (ngày giao dịch **trước** ngày của mốc hiện tại): app không biết mốc đã gồm giao dịch này chưa nên hỏi "đã nằm trong số hiện tại chưa?". X, Y tính như trên, cùng điều kiện X > 0, Y ≥ 0; "Chưa, cộng thêm" thêm mốc với **ngày của mốc hiện tại** và (`BUY` / `SELL`) **giá của mốc hiện tại**, nên thay chính mốc đó (V2), nguồn `MANUAL`; "Đã có" không làm gì. |
 | T8 | **Sửa** được mọi trường trừ tài sản nguồn. Sửa thì trả lại `cost_delta` cũ rồi tính lại theo T6 trên giá vốn đã trả lại, ghi `cost_delta` mới; tất cả trong một transaction. Không đụng mốc định giá (T1). Giao dịch `CANCELED` không sửa được. |
 | T9 | **Huỷ:** hỏi xác nhận; `status = CANCELED`, `canceled_at = now`, trả lại `cost_delta` (giá vốn chặn ở 0). Giao dịch vẫn hiện trong lịch sử với nhãn "Đã huỷ" và không tính vào T5, F-014. Không có "bỏ huỷ" và không xoá hẳn. |
 | T10 | **F-022 — Hỏi nạp/rút:** ở S9 (kết quả cập nhật nhanh, F-005), với mỗi dòng **đã sửa** của tài sản `TOTAL_VALUE` thuộc nhóm `counts_as_investment` mà \|thay đổi\| > 20% (U11): hỏi một lần. Tăng → "Ghi nạp {Δ}"; giảm → "Ghi rút {\|Δ\|}"; và "Không phải". Chạm "Ghi …" tạo `DEPOSIT` / `WITHDRAW` với số tiền \|Δ\|, ngày = ngày của lượt cập nhật, ghi chú "Từ cập nhật nhanh", giá vốn theo T6, **không** hỏi T7 (mốc đã có từ lượt cập nhật). Có "Hoàn tác" ngay tại dòng (huỷ theo T9, không hỏi lại). |
@@ -87,9 +88,18 @@ Câu chữ lấy từ bản mẫu khi có, đổi theo các quyết định ở 
 
 **Tên loại hiển thị:** Mua · Bán · Nạp tiền · Rút tiền · Chuyển nội bộ · Nhận lãi · Nhận cổ tức · Phí · Khác.
 
-**TX-S1 — Ghi giao dịch / Sửa giao dịch** (route `transaction/new?assetId={id}` và `transaction/{id}/edit`, màn toàn trang). Bản mẫu: bước 1–2 của `RecordTransaction.dc.html`.
-- Thanh trên: nút đóng, tiêu đề "Ghi giao dịch" / "Sửa giao dịch".
-- **Tài sản:** mở từ S7 thì điền sẵn và khoá. Mở từ S0 thì là ô chọn, mở sheet "Chọn tài sản": ô tìm "Tìm theo tên hoặc nền tảng" (không phân biệt dấu, như F-015), danh sách tài sản `TRACKED` (tên, nền tảng, giá trị), trống "Không tìm thấy tài sản phù hợp.". Khi sửa thì khoá.
+**Luồng ghi mới** (bản mẫu `RecordTransaction.dc.html`, rev 3): TX-S0 (bước 1) → TX-S1 (bước 2) → TX-S2 (bước 3) → TX-S3. Mở từ S0: bắt đầu ở bước 1. Mở từ S7: bắt đầu ở bước 2, tài sản chọn sẵn và khoá.
+- Thanh trên của bước 1–3: dòng nhỏ "Ghi giao dịch · Bước {n}/3" (`onSurfaceVariant`) trên tiêu đề bước ("Chọn tài sản", "Chi tiết giao dịch", "Xem trước tác động"); bước đầu tiên của luồng có nút đóng, các bước sau có nút quay lại. Dưới là thanh tiến độ 3 đoạn như luồng thêm tài sản (F-002).
+- Nút của mỗi bước nằm ở thanh dưới cố định, không cuộn theo nội dung. Quay lại giữa các bước giữ dữ liệu.
+
+**TX-S0 — Chọn tài sản** (bước 1/3, toàn màn). Bản mẫu: bước 1.
+- Ô tìm bo tròn hẳn, có biểu tượng kính lúp, gợi ý "Tìm theo tên hoặc nền tảng" (không phân biệt dấu, như F-015).
+- Danh sách tài sản `TRACKED` trong một thẻ, các dòng cách nhau bằng đường kẻ `outlineVariant`: chấm màu nhóm, tên, nền tảng; bên phải giá trị và dòng phụ "{số lượng} {đơn vị}" (`QUANTITY_PRICE`) hoặc "Số dư" (`TOTAL_VALUE`). Trống: "Không tìm thấy tài sản phù hợp."
+- Thanh dưới: "Chọn tài sản có giao dịch" (`onSurfaceVariant`). Chạm dòng → TX-S1.
+
+**TX-S1 — Chi tiết giao dịch (bước 2/3) / Sửa giao dịch** (route `transaction/new?assetId={id}` và `transaction/{id}/edit`, màn toàn trang). Bản mẫu: bước 2 của `RecordTransaction.dc.html`.
+- Sửa: thanh trên chỉ có nút đóng và tiêu đề "Sửa giao dịch", không có dòng bước, thanh tiến độ và TX-S0, TX-S2, TX-S3.
+- **Tài sản:** thẻ (`surface`, `AhaRadius.card`) có chấm màu nhóm, tên, dòng phụ "{số đang có} · {giá trị}". Đến từ TX-S0 thì thẻ có nút chữ "Đổi" (`accentText`) → về TX-S0. Mở từ S7 hoặc khi sửa thì khoá, không có "Đổi".
 - **Loại giao dịch:** các chip theo T2, chọn một. Chưa chọn tài sản thì chưa có chip.
 - **Ngày giao dịch:** mặc định hôm nay, `DatePickerDialog` không cho chọn ngày sau hôm nay.
 - **Trường theo loại:**
@@ -101,13 +111,25 @@ Câu chữ lấy từ bản mẫu khi có, đổi theo các quyết định ở 
 - **"Ghi chú (tuỳ chọn)"**, gợi ý "Ví dụ: mua thêm theo kế hoạch tháng 12".
 - Chân trang (`onSurfaceVariant`): "Giao dịch là nhật ký, không tự đổi giá trị hiện tại của tài sản."
 - **Lỗi** (kiểm khi bấm, sau lần đầu cập nhật khi sửa): "Chọn một tài sản." · "Chọn loại giao dịch." · "Nhập số lượng lớn hơn 0." · "Số lượng tối đa 6 chữ số thập phân" · "Nhập giá lớn hơn 0." · "Phí phải là số nguyên từ 0 trở lên." · "Phí lớn hơn tiền bán." · "Nhập số tiền lớn hơn 0." · "Chọn tài sản nhận." · "Ngày giao dịch không được sau hôm nay" · "Ghi chú tối đa 500 ký tự."
-- Nút "Lưu giao dịch". Lưu xong: đóng màn, snackbar "Đã ghi {loại} · {tài sản}" (sửa: "Đã lưu giao dịch"), rồi hộp thoại T7 nếu có:
-  - "Cập nhật số lượng thành {X} {đơn vị}?" / "Aha sẽ thêm mốc định giá ngày dd/MM/yyyy: {X} × {giá} = {giá trị}." · "Không" / "Cập nhật".
-  - "Cập nhật giá trị thành {Y}?" / "Aha sẽ thêm mốc định giá ngày dd/MM/yyyy." · "Không" / "Cập nhật".
-  - Ghi bù, `BUY` / `SELL`: "Giao dịch này đã nằm trong số lượng hiện tại chưa?" / "Mốc ngày dd/MM/yyyy đang ghi {số lượng mốc} {đơn vị}, mới hơn ngày giao dịch. Nếu chưa, Aha sẽ sửa mốc đó thành {X} × {giá mốc} = {giá trị}." · "Đã có" / "Chưa, cộng thêm".
-  - Ghi bù, `DEPOSIT` / `WITHDRAW`: "Giao dịch này đã nằm trong giá trị hiện tại chưa?" / "Mốc ngày dd/MM/yyyy đang ghi {giá trị mốc}, mới hơn ngày giao dịch. Nếu chưa, Aha sẽ sửa mốc đó thành {Y}." · "Đã có" / "Chưa, cộng thêm".
-  - "Cập nhật" xong → snackbar "Đã lưu giá trị {giá trị} ngày dd/MM/yyyy" (như F-006).
+- Ghi mới: nút "Xem trước tác động" kiểm tra lỗi như trên rồi sang TX-S2. Sửa: nút "Lưu giao dịch", lưu xong đóng màn, snackbar "Đã lưu giao dịch" (không có T7).
 - Đóng khi đã nhập → "Bỏ thay đổi?" (Bỏ / Tiếp tục sửa).
+
+**TX-S2 — Xem trước tác động** (bước 3/3). Bản mẫu: bước 3, bỏ phần trái D-1.
+- Đầu màn: ngày giao dịch (dd/MM/yyyy) và dòng "{loại} · {tài sản}" (chuyển nội bộ: "Chuyển nội bộ · {nguồn} → {đích}").
+- Thẻ giao dịch (`surface`, `AhaRadius.card`): Mua / Bán "{q} {đơn vị} × {giá}", "Phí và thuế", "Tổng" (như dòng tính ở TX-S1); loại khác "Số tiền"; "Ghi chú" nếu có.
+- Ô viền `outline` có biểu tượng thông tin: phân loại theo T5 "Tính là nạp vào phần đầu tư." / "Tính là rút khỏi phần đầu tư." / "Chuyển nội bộ, không tính là nạp/rút." / "Không tính là nạp/rút."; dưới là dòng giá vốn như TX-S1 (khi T6 khác 0).
+- **Công tắc T7** (chỉ khi T7 có gợi ý), mặc định **tắt**:
+  - "Cập nhật số lượng thành {X} {đơn vị}" / dòng phụ "Aha sẽ thêm mốc định giá ngày dd/MM/yyyy: {X} × {giá} = {giá trị}."
+  - "Cập nhật giá trị thành {Y}" / "Aha sẽ thêm mốc định giá ngày dd/MM/yyyy."
+  - Ghi bù `BUY` / `SELL`: "Cộng vào số lượng hiện tại" / "Mốc ngày dd/MM/yyyy đang ghi {số lượng mốc} {đơn vị}, mới hơn ngày giao dịch. Bật nếu mốc đó chưa gồm giao dịch này: Aha sẽ sửa mốc thành {X} × {giá mốc} = {giá trị}."
+  - Ghi bù `DEPOSIT` / `WITHDRAW`: "Cộng vào giá trị hiện tại" / "Mốc ngày dd/MM/yyyy đang ghi {giá trị mốc}, mới hơn ngày giao dịch. Bật nếu mốc đó chưa gồm giao dịch này: Aha sẽ sửa mốc thành {Y}."
+- Chân trang (`onSurfaceVariant`): "Giao dịch là nhật ký, không tự đổi giá trị hiện tại của tài sản."
+- Nút "Ghi giao dịch": lưu giao dịch, giá vốn và (khi công tắc bật) mốc định giá của T7 trong **một transaction** → TX-S3; TX-S0 → TX-S2 rời khỏi back stack.
+
+**TX-S3 — Đã ghi giao dịch.** Bản mẫu: bước 4, bỏ "Tổng tài sản mới" (D-1).
+- Không có thanh trên và thanh tiến độ. Giữa màn: dấu tích trong vòng tròn `primaryContainer`, tiêu đề "Đã ghi giao dịch", dòng "{loại} · {tài sản}".
+- Thẻ: khi công tắc T7 bật, dòng "Đã lưu giá trị {giá trị} ngày dd/MM/yyyy"; luôn có dòng "Có thể sửa hoặc huỷ giao dịch này trong Lịch sử." (`onSurfaceVariant`).
+- Thanh dưới: nút `primary` "Về Tổng quan" (mở từ S0) hoặc "Về chi tiết tài sản" (mở từ S7); nút viền "Ghi giao dịch khác" → TX-S0 (mở từ S0) hoặc TX-S1 với cùng tài sản (mở từ S7). Quay lại (nút hệ thống) → màn đã mở luồng.
 
 **H-S1 — Lịch sử, phần "Giao dịch"** (tab Lịch sử, thay "Sắp có"). Bản mẫu: `History.dc.html`.
 - Thanh trên: "Lịch sử". Nút chuyển "Giao dịch" | "Báo cáo" chỉ có khi F-014 đã có.
@@ -222,13 +244,13 @@ Dữ liệu mẫu (hôm nay 05/12/2026): FPT (Cổ phiếu, TCBS) 1.000 cổ phi
 
 **Ghi và gợi ý**
 - [ ] Từ S7 của FPT chạm "Ghi giao dịch" → chip Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác (không có Nạp / Rút / Chuyển nội bộ).
-- [ ] Mua 100 × 90.000, phí 13.500 → dòng "100 × 90.000 ₫ + phí 13.500 ₫ = 9.013.500 ₫", "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫"; lưu → "Cập nhật số lượng thành 1.100 cổ phiếu?" → "Cập nhật" → S7 hiện 99.000.000 ₫ (1.100 × 90.000), giá vốn 89.013.500 ₫.
-- [ ] Chọn "Không" ở hộp thoại → giá trị vẫn 85.000.000 ₫, giá vốn vẫn 89.013.500 ₫.
+- [ ] Mua 100 × 90.000, phí 13.500 → dòng "100 × 90.000 ₫ + phí 13.500 ₫ = 9.013.500 ₫", "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫"; "Xem trước tác động" → bật "Cập nhật số lượng thành 1.100 cổ phiếu" → "Ghi giao dịch" → TX-S3 "Đã lưu giá trị … ngày …" → "Về chi tiết tài sản" → S7 hiện 99.000.000 ₫ (1.100 × 90.000), giá vốn 89.013.500 ₫.
+- [ ] Để công tắc tắt → giá trị vẫn 85.000.000 ₫, giá vốn vẫn 89.013.500 ₫.
 - [ ] Bán 200 cổ phiếu (sau khi đã cập nhật 1.100) → giá vốn giảm 89.013.500 × 200 ÷ 1.100 = 16.184.273 ₫.
 - [ ] Bán 2.000 cổ phiếu → cảnh báo "Số lượng bán lớn hơn số đang có (1.100 cổ phiếu).", vẫn lưu được.
-- [ ] Ghi giao dịch ngày 30/11/2026 (trước mốc 01/12) → không có hộp thoại cập nhật.
+- [ ] Ghi giao dịch ngày 30/11/2026 (trước mốc 01/12) → TX-S2 có công tắc ghi bù "Cộng vào số lượng hiện tại", mặc định tắt.
 - [ ] Chuyển nội bộ 20.000.000 ₫ từ Vietcombank sang Quỹ mở B → dòng "Tính là nạp vào phần đầu tư."; H-S1 hiện "+20.000.000 ₫"; giá trị hai tài sản không đổi.
-- [ ] Nạp 10.000.000 ₫ vào Quỹ mở B → "Cập nhật giá trị thành 60.000.000 ₫?"; giá vốn 45.000.000 → 55.000.000 ₫.
+- [ ] Nạp 10.000.000 ₫ vào Quỹ mở B → TX-S2 có công tắc "Cập nhật giá trị thành 60.000.000 ₫"; giá vốn 45.000.000 → 55.000.000 ₫.
 
 **Sửa, huỷ**
 - [ ] (Chỉ có giao dịch mua ở trên) sửa phí thành 0 → giá vốn thành 89.000.000 ₫; mốc định giá không đổi.
@@ -257,7 +279,7 @@ Dữ liệu mẫu (hôm nay 05/12/2026): FPT (Cổ phiếu, TCBS) 1.000 cổ phi
 4. Mua / Bán có công tắc tính nạp / rút; chuyển nội bộ tự phân loại theo hai đầu.
 5. Giá vốn bình quân: mua cộng tổng tiền + phí, bán trừ theo bình quân, rút trừ tỉ lệ.
 6. Huỷ giữ lại với nhãn; tài sản có giao dịch không xoá được.
-7. Một màn ghi, không có bước xem trước và màn "Đã ghi".
+7. ~~Một màn ghi, không có bước xem trước và màn "Đã ghi".~~ Đổi ở rev 3 (2026-12-11): ghi mới đi 4 bước như bản mẫu; sửa vẫn một màn.
 8. Lịch sử theo tháng, kỳ tính lùi từ hôm nay; F-022 hỏi ở màn kết quả sau khi lưu.
 
 **Tự điền, chủ sản phẩm đã duyệt cùng spec 2026-12-06:**
