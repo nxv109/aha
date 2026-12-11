@@ -28,6 +28,15 @@ sealed interface PaceHint {
             val month = goal.targetMonth ?: return null
             val missing = progress.missing ?: return null
             if (goal.status != GoalStatus.ACTIVE) return null
+            return ofMissing(missing, month, today)
+        }
+
+        /** The same hint for [missing] money by [month], e.g. a typed target before the goal exists. */
+        fun ofMissing(
+            missing: BigDecimal,
+            month: YearMonth,
+            today: LocalDate,
+        ): PaceHint {
             val monthsLeft = GoalDeadline.monthsLeft(month, YearMonth.from(today)) + 1
             if (monthsLeft < 1) return Overdue
             val thousands = missing.divide(THOUSAND * monthsLeft.toBigDecimal(), 0, RoundingMode.CEILING)

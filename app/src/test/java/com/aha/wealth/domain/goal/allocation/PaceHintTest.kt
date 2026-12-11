@@ -40,6 +40,15 @@ class PaceHintTest {
     }
 
     @Test
+    fun aTypedTargetAndDeadlineGiveThePaceBeforeTheGoalExists() {
+        assertEquals(
+            PaceHint.PerMonth(BigDecimal("28572000")),
+            PaceHint.ofMissing(BigDecimal("200000000"), YearMonth.of(2027, 6), today),
+        )
+        assertEquals(PaceHint.Overdue, PaceHint.ofMissing(BigDecimal("200000000"), YearMonth.of(2026, 11), today))
+    }
+
+    @Test
     fun noHintWithoutADeadlineWhenEnoughOrWhenNotActive() {
         assertNull(PaceHint.of(goal(null), missing("1"), today))
         assertNull(PaceHint.of(goal(YearMonth.of(2027, 6)), missing(null), today))
