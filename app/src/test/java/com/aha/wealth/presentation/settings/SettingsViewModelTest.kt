@@ -10,6 +10,8 @@ import com.aha.wealth.domain.reminder.InMemoryReminderSettings
 import com.aha.wealth.domain.reminder.NotificationPrompt
 import com.aha.wealth.domain.reminder.RecordingReminderScheduler
 import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
+import com.aha.wealth.domain.settings.InMemoryThemeSettings
+import com.aha.wealth.domain.settings.ThemeMode
 import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import com.aha.wealth.presentation.lock.FakeBiometricAvailability
 import com.aha.wealth.presentation.lock.FakeSystemBiometricPrompt
@@ -38,6 +40,7 @@ class SettingsViewModelTest {
         settings: InMemoryAppSettingsRepository = InMemoryAppSettingsRepository(),
         backup: InMemoryBackupSettings = InMemoryBackupSettings(),
         auto: InMemoryAutoBackupSettings = InMemoryAutoBackupSettings(),
+        theme: InMemoryThemeSettings = InMemoryThemeSettings(),
     ) = SettingsViewModel(
         settings,
         InMemoryDeviceSettings(),
@@ -49,6 +52,7 @@ class SettingsViewModelTest {
         scheduler,
         guard,
         NotificationPrompt(settings, access, reminderSettings, guard),
+        theme,
         ZoneOffset.UTC,
     )
 
@@ -215,4 +219,25 @@ class SettingsViewModelTest {
             assertNull(viewModel.notificationPrompt.value)
             assertTrue(viewModel.reminder.value.notificationsAllowed)
         }
+
+    @Test
+    fun theThemeRowShowsTheSavedModeAndFollowsIt() {
+        val theme = InMemoryThemeSettings(ThemeMode.LIGHT)
+        val viewModel = newViewModel(theme = theme)
+        assertEquals(ThemeMode.LIGHT, viewModel.themeMode.value)
+
+        theme.setThemeMode(ThemeMode.DARK)
+
+        assertEquals(ThemeMode.DARK, viewModel.themeMode.value)
+    }
+
+    @Test
+    fun savingTheThemeWritesItToTheDeviceStore() {
+        val theme = InMemoryThemeSettings()
+        val viewModel = newViewModel(theme = theme)
+
+        viewModel.setThemeMode(ThemeMode.DARK)
+
+        assertEquals(ThemeMode.DARK, theme.themeMode.value)
+    }
 }

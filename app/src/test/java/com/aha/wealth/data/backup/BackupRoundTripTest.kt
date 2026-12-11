@@ -11,6 +11,7 @@ import com.aha.wealth.domain.backup.ConfirmResult
 import com.aha.wealth.domain.backup.PrepareResult
 import com.aha.wealth.domain.backup.UndoResult
 import com.aha.wealth.domain.lock.PinRecord
+import com.aha.wealth.domain.settings.ThemeMode
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -64,6 +65,7 @@ class BackupRoundTripTest {
             val store = DeviceSettingsStore(context)
             store.pin = PinRecord(byteArrayOf(1, 2, 3), byteArrayOf(4, 5, 6), 100_000)
             store.biometricEnabled = true
+            store.setThemeMode(ThemeMode.DARK)
 
             val restore = harness.restore()
             val ready = restore.prepare(harness.source(bytes), BackupHarness.PASSWORD) as PrepareResult.Ready
@@ -72,6 +74,7 @@ class BackupRoundTripTest {
             assertEquals(original, harness.dump())
             assertEquals(1, store.pin!!.hash[0].toInt())
             assertTrue(store.biometricEnabled)
+            assertEquals(ThemeMode.DARK, DeviceSettingsStore(context).themeMode.value)
 
             assertEquals(UndoResult.Undone, harness.undo()())
 

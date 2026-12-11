@@ -42,7 +42,6 @@ Dòng của một chức năng chưa có trên `main` thì **không hiện**. Ch
 | Tiền tệ cơ sở, tỷ giá USD | Vòng 1 Q5: chỉ VND |
 | Ngôn ngữ | Brief §3: chỉ tiếng Việt ở Phase 1 |
 | Định dạng ngày, định dạng số | Cố định dd/MM/yyyy và `1.234.567 ₫` |
-| Giao diện sáng / tối | App theo hệ thống |
 
 ## Dữ liệu
 
@@ -62,6 +61,8 @@ Dòng của một chức năng chưa có trên `main` thì **không hiện**. Ch
 
 Thêm khoá `last_reminder_at` (Long, epoch ms): lúc gửi thông báo nhắc gần nhất.
 
+Thêm khoá `theme_mode` (String): `"system"`, `"light"` hoặc `"dark"`. Thiếu hoặc giá trị lạ thì là `"system"`. Riêng máy nên không đi theo backup: khôi phục file backup sang máy khác không đổi giao diện của máy đó. Đọc đồng bộ để lúc mở app không chớp sai màu.
+
 ## Quy tắc nghiệp vụ
 
 | ID | Quy tắc |
@@ -75,6 +76,7 @@ Thêm khoá `last_reminder_at` (Long, epoch ms): lúc gửi thông báo nhắc g
 | R7 | **Hỏi quyền thông báo** (Android 13+, API 33) ngay sau khi đặt PIN lần đầu (F-018 L1 bước 5), vì R1 mặc định bật. Trước hộp thoại hệ thống có hộp thoại giải thích của app. Từ chối thì không hỏi lại tự động; dòng "Nhắc cập nhật" báo và có lối sang cài đặt thông báo của Android. Android 8–12 không có quyền chạy lúc dùng, chỉ kiểm R3d. |
 | R8 | **Nội dung thông báo** không có số tiền hay tên tài sản. Kênh `update_reminder`, tên "Nhắc cập nhật", mô tả "Nhắc khi đã lâu chưa cập nhật giá trị tài sản", mức `IMPORTANCE_DEFAULT`. Chạm vào thì thông báo tự gỡ. |
 | R9 | **Dòng "Phiên bản"** = `versionName` của bản build. **Dòng "Cấu trúc dữ liệu"** = `v{version của AhaDatabase}`. |
+| R10 | **Giao diện:** `theme_mode` = `"light"` thì cả app dùng bảng màu sáng, `"dark"` thì bảng màu tối, `"system"` hoặc thiếu thì theo chế độ tối của hệ thống, kể cả khi hệ thống đổi lúc app đang mở. Áp dụng cho mọi màn, màn khoá (F-018), hộp thoại và sheet. Lưu xong đổi ngay, không khởi động lại app. Màu biểu tượng thanh trạng thái và thanh điều hướng đi theo lựa chọn của app, không theo hệ thống. **Hạn chế đã biết:** lúc mở app lạnh, nền cửa sổ vẫn theo hệ thống nên có thể chớp một khung khi lựa chọn khác hệ thống (ví dụ máy tối, app sáng); kiểm trên máy. |
 
 ## Màn hình
 
@@ -89,6 +91,7 @@ Câu chữ lấy từ bản mẫu `Settings.dc.html` khi có, đổi theo các q
 | Nhóm | Dòng | Bên phải / dòng phụ | Chạm → |
 |---|---|---|---|
 | **Hiển thị** | Ẩn số tiền *(F-009)* | Công tắc | F-009 |
+| | Giao diện | "Theo hệ thống" / "Sáng" / "Tối" › | Hộp thoại "Giao diện" |
 | **Bảo mật** | Khoá ứng dụng *(F-018)* | Công tắc | L4 khi tắt |
 | | Đổi mã PIN *(F-018)* | › | L3 |
 | | Mở bằng vân tay *(F-018)* | Công tắc | F-018 |
@@ -112,6 +115,10 @@ Câu chữ lấy từ bản mẫu `Settings.dc.html` khi có, đổi theo các q
   - Nút "Huỷ" / "Lưu".
   - R3d sai và đang chọn khác "Tắt" → thêm dòng màu `warning` "Thông báo của Aha đang bị tắt." và nút chữ "Mở cài đặt thông báo". Nút này mở `Settings.ACTION_APP_NOTIFICATION_SETTINGS`, có cờ L6 của F-018. Quay lại app thì dòng tự cập nhật.
   - Android 13+ chưa từng hỏi quyền, người dùng chọn một số ngày → hỏi quyền như R7 sau khi lưu.
+
+**Dòng "Giao diện" (R10):**
+- Bên phải: giá trị đang chọn, "Theo hệ thống" / "Sáng" / "Tối".
+- Hộp thoại "Giao diện": chọn một trong "Theo hệ thống" / "Sáng" / "Tối" (radio), nút "Huỷ" / "Lưu". Mở ra thì radio đứng ở giá trị đang lưu. "Lưu" đổi giao diện ngay; "Huỷ" không đổi gì.
 
 **Hộp thoại giải thích trước khi hỏi quyền (R7):**
 - "Cho phép Aha nhắc cập nhật?"
@@ -155,7 +162,8 @@ app/src/main/java/com/aha/wealth/
   data/reminder/                 → UpdateReminderWorker (HiltWorker), ReminderScheduler (R4), ReminderNotifier (kênh, thông báo, R8)
   core/database/                 → AhaDatabase thêm AppSettingEntity, MigrationXToY, schema mới
   core/navigation/               → route settings; đọc đích quick-update từ Intent (R6)
-  presentation/settings/         → SettingsScreen (S-S1), SettingsViewModel, ReminderDialog, NotificationPermissionPrompt (R7)
+  presentation/settings/         → SettingsScreen (S-S1), SettingsViewModel, ReminderDialog, NotificationPermissionPrompt (R7), ThemeDialog (R10)
+  presentation/                  → AhaThemeHost (R10): đọc `theme_mode`, truyền `darkTheme` cho `AhaTheme`, báo `MainActivity` để đặt kiểu thanh hệ thống qua `enableEdgeToEdge`
   presentation/dashboard/        → nút bánh răng trên thanh trên của S0
   presentation/quickupdate/      → gỡ thông báo nhắc khi lưu (R5), qua ReminderNotifier
 app/src/main/res/                → strings.xml (S-S1, hộp thoại, thông báo), drawable biểu tượng thông báo đơn sắc
@@ -207,15 +215,22 @@ object ReminderPolicy {
 
 - **Always:** như F-001 · mọi cài đặt đi theo backup nằm trong `app_setting`, mọi cài đặt riêng máy nằm trong `DeviceSettingsStore` · đồng bộ lịch nhắc mỗi lần app khởi động · thông báo luôn qua màn khoá.
 - **Ask first:** thêm khoá mới vào `app_setting` ngoài các khoá spec đã ghi · thêm quyền ngoài danh sách cho phép (kể cả `SCHEDULE_EXACT_ALARM`) · thêm thư viện.
-- **Never:** như F-001 · đưa số tiền, tên tài sản hay tên nền tảng vào thông báo · nhắc ngoài khung 09:00–21:00 · hỏi lại quyền thông báo tự động sau khi bị từ chối · thêm lựa chọn tiền tệ, ngôn ngữ hay giao diện vào S-S1.
+- **Never:** như F-001 · đưa số tiền, tên tài sản hay tên nền tảng vào thông báo · nhắc ngoài khung 09:00–21:00 · hỏi lại quyền thông báo tự động sau khi bị từ chối · thêm lựa chọn tiền tệ hay ngôn ngữ vào S-S1.
 
 ## Success Criteria
 
 **Cài đặt**
 - [ ] S0 có nút bánh răng "Cài đặt"; chạm vào mở S-S1 với các nhóm Hiển thị, Bảo mật, Nhắc nhở, Dữ liệu, Giới thiệu theo thứ tự. Mỗi dòng chỉ hiện khi chức năng của nó đã có.
 - [ ] "Phiên bản" khớp `versionName`, "Cấu trúc dữ liệu" khớp version của `AhaDatabase`.
-- [ ] Không có dòng tiền tệ, tỷ giá USD, ngôn ngữ, định dạng hay giao diện.
+- [ ] Không có dòng tiền tệ, tỷ giá USD, ngôn ngữ hay định dạng.
 - [ ] Chân trang "Dữ liệu chỉ nằm trên máy này. …".
+
+**Giao diện**
+- [ ] Nhóm Hiển thị có dòng "Giao diện" dưới "Ẩn số tiền"; chưa chọn gì thì hiện "Theo hệ thống".
+- [ ] Máy đang sáng, chọn "Tối" → "Lưu" → cả app (kể cả màn khoá, hộp thoại, thanh trạng thái) chuyển sang tối ngay. Máy đang tối, chọn "Sáng" thì ngược lại.
+- [ ] Chọn "Theo hệ thống" → đổi chế độ tối của máy lúc app đang mở thì app đổi theo.
+- [ ] "Huỷ" trong hộp thoại không đổi gì. Tắt hẳn rồi mở lại app vẫn giữ lựa chọn.
+- [ ] Khôi phục file backup không đổi `theme_mode` của máy.
 
 **Nhắc cập nhật**
 - [ ] Đặt PIN lần đầu trên Android 13+ → hộp thoại "Cho phép Aha nhắc cập nhật?" → "Cho phép" → hộp thoại hệ thống.
@@ -230,12 +245,12 @@ object ReminderPolicy {
 - [ ] Database lên version mới có bảng `app_setting`, có migration, schema và test migration.
 - [ ] Cổng (spotless, test, Kover, lint, build) xanh; độ phủ `domain` + `data` ≥ 90% dòng, ≥ 80% nhánh.
 - [ ] Manifest không có `INTERNET`; test manifest khớp danh sách cho phép.
-- [ ] Đã kiểm trên máy thật ở chế độ sáng và tối (bản mẫu là HTML).
+- [ ] Đã kiểm trên máy thật ở chế độ sáng và tối, kể cả khi lựa chọn của app khác hệ thống (bản mẫu là HTML).
 
 ## Open Questions
 
 **Đã chốt trong vòng hỏi đáp (2026-12-06), lệch bản mẫu:**
-1. Bỏ tiền tệ cơ sở, tỷ giá USD, ngôn ngữ, định dạng ngày và số, giao diện.
+1. Bỏ tiền tệ cơ sở, tỷ giá USD, ngôn ngữ, định dạng ngày và số, giao diện. *(Phần "giao diện" bị đảo bởi CR 2026-12-11, xem Change History: dòng "Giao diện" Sáng / Tối / Theo hệ thống được thêm vào S-S1, R10.)*
 2. Thêm các dòng brief yêu cầu mà bản mẫu thiếu: Đổi mã PIN, Nhắc cập nhật, Sao lưu tự động, Nhóm tài sản.
 3. Bỏ công tắc "Khóa ứng dụng", vì khoá bắt buộc (F-018).
 4. "Cảnh báo giá cũ sau" (một ngưỡng chung 7/14/30/60) thành "Ngưỡng số liệu cũ" theo nhóm, màn chi tiết ở F-008.
@@ -254,3 +269,9 @@ object ReminderPolicy {
 - R2, R5, R6 cần F-005 (bảng `quick_update`, route `quick-update`, nhánh `feat/f-005-quick-update`).
 - Lối vào cần S0 của F-007 (nhánh `feat/f-007-dashboard`).
 - R2 và R7 cần F-018 (`lock_setup_at`, bước sau khi đặt PIN).
+
+## Change History
+
+| Date | Source | Change | Approved by |
+|------|--------|--------|-------------|
+| 2026-12-11 | Yêu cầu trực tiếp trong phiên (CR) | Thêm dòng "Giao diện" (Theo hệ thống / Sáng / Tối) vào nhóm Hiển thị của S-S1, quy tắc R10, khoá `theme_mode` trong `DeviceSettingsStore`. Đảo quyết định loại giao diện ra khỏi phạm vi (2026-12-06). Sửa kèm dòng Theme của F-001 | Chủ sản phẩm |

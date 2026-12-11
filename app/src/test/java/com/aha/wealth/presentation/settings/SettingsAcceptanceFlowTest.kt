@@ -19,6 +19,8 @@ import com.aha.wealth.MainActivity
 import com.aha.wealth.domain.reminder.RecordingReminderScheduler
 import com.aha.wealth.domain.reminder.ReminderSettings
 import com.aha.wealth.domain.settings.AppSettingsRepository
+import com.aha.wealth.domain.settings.ThemeMode
+import com.aha.wealth.domain.settings.ThemeSettings
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -51,6 +53,8 @@ class SettingsAcceptanceFlowTest {
     @Inject lateinit var appSettings: AppSettingsRepository
 
     @Inject lateinit var reminder: ReminderSettings
+
+    @Inject lateinit var themeSettings: ThemeSettings
 
     @Inject lateinit var scheduler: RecordingReminderScheduler
 
@@ -121,5 +125,17 @@ class SettingsAcceptanceFlowTest {
         composeRule.onNode(hasClickAction() and hasText("Sao lưu tự động")).performScrollTo().performClick()
 
         waitFor(hasText("Bật sao lưu tự động"))
+    }
+
+    @Test
+    fun choosingDarkInTheThemeDialogSavesItOnThisDevice() {
+        assertEquals(ThemeMode.SYSTEM, themeSettings.themeMode.value)
+
+        composeRule.onNode(hasClickAction() and hasText("Giao diện") and hasText("Theo hệ thống")).performClick()
+        composeRule.onNode(isSelectable() and hasText("Tối")).performClick()
+        composeRule.onNodeWithText("Lưu").performClick()
+
+        composeRule.waitForIdle()
+        assertEquals(ThemeMode.DARK, themeSettings.themeMode.value)
     }
 }
