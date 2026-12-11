@@ -243,14 +243,14 @@ object CostBasisEffect {
 Dữ liệu mẫu (hôm nay 05/12/2026): FPT (Cổ phiếu, TCBS) 1.000 cổ phiếu × 85.000 ngày 01/12/2026, giá vốn 80.000.000 ₫. Quỹ mở B (`TOTAL_VALUE`) 50.000.000 ₫, giá vốn 45.000.000 ₫. Tài khoản Vietcombank (Tiền mặt) 30.000.000 ₫.
 
 **Ghi và gợi ý**
-- [ ] Từ S7 của FPT chạm "Ghi giao dịch" → chip Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác (không có Nạp / Rút / Chuyển nội bộ).
-- [ ] Mua 100 × 90.000, phí 13.500 → dòng "100 × 90.000 ₫ + phí 13.500 ₫ = 9.013.500 ₫", "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫"; "Xem trước tác động" → bật "Cập nhật số lượng thành 1.100 cổ phiếu" → "Ghi giao dịch" → TX-S3 "Đã lưu giá trị … ngày …" → "Về chi tiết tài sản" → S7 hiện 99.000.000 ₫ (1.100 × 90.000), giá vốn 89.013.500 ₫.
-- [ ] Để công tắc tắt → giá trị vẫn 85.000.000 ₫, giá vốn vẫn 89.013.500 ₫.
+- [x] Từ S7 của FPT chạm "Ghi giao dịch" → chip Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác (không có Nạp / Rút / Chuyển nội bộ).
+- [x] Mua 100 × 90.000, phí 13.500 → dòng "100 × 90.000 ₫ + phí 13.500 ₫ = 9.013.500 ₫", "Giá vốn: 80.000.000 ₫ → 89.013.500 ₫"; "Xem trước tác động" → bật "Cập nhật số lượng thành 1.100 cổ phiếu" → "Ghi giao dịch" → TX-S3 "Đã lưu giá trị … ngày …" → "Về chi tiết tài sản" → S7 hiện 99.000.000 ₫ (1.100 × 90.000), giá vốn 89.013.500 ₫.
+- [x] Để công tắc tắt → giá trị vẫn 85.000.000 ₫, giá vốn vẫn 89.013.500 ₫.
 - [ ] Bán 200 cổ phiếu (sau khi đã cập nhật 1.100) → giá vốn giảm 89.013.500 × 200 ÷ 1.100 = 16.184.273 ₫.
 - [ ] Bán 2.000 cổ phiếu → cảnh báo "Số lượng bán lớn hơn số đang có (1.100 cổ phiếu).", vẫn lưu được.
-- [ ] Ghi giao dịch ngày 30/11/2026 (trước mốc 01/12) → TX-S2 có công tắc ghi bù "Cộng vào số lượng hiện tại", mặc định tắt.
-- [ ] Chuyển nội bộ 20.000.000 ₫ từ Vietcombank sang Quỹ mở B → dòng "Tính là nạp vào phần đầu tư."; H-S1 hiện "+20.000.000 ₫"; giá trị hai tài sản không đổi.
-- [ ] Nạp 10.000.000 ₫ vào Quỹ mở B → TX-S2 có công tắc "Cập nhật giá trị thành 60.000.000 ₫"; giá vốn 45.000.000 → 55.000.000 ₫.
+- [x] Ghi giao dịch ngày 30/11/2026 (trước mốc 01/12) → TX-S2 có công tắc ghi bù "Cộng vào số lượng hiện tại", mặc định tắt.
+- [x] Chuyển nội bộ 20.000.000 ₫ từ Vietcombank sang Quỹ mở B → dòng "Tính là nạp vào phần đầu tư."; H-S1 hiện "+20.000.000 ₫"; giá trị hai tài sản không đổi.
+- [x] Nạp 10.000.000 ₫ vào Quỹ mở B → TX-S2 có công tắc "Cập nhật giá trị thành 60.000.000 ₫"; giá vốn 45.000.000 → 55.000.000 ₫.
 
 **Sửa, huỷ**
 - [ ] (Chỉ có giao dịch mua ở trên) sửa phí thành 0 → giá vốn thành 89.000.000 ₫; mốc định giá không đổi.

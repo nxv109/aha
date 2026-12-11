@@ -299,8 +299,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Kết quả:** Xoá `FollowUpDialog.kt`, `TransactionFollowUpViewModel.kt` (gồm `FollowUpOffer`, `FollowUpMessage`, `FollowUpState`), `TransactionRoutes.RECORDED_ID` và chỗ đọc ở `AhaNavHost`, `AssetRoutes`, `AssetDetailRoute`, `AssetDetailScreen`, `DashboardRoute` (cả `SnackbarHostState` riêng chỉ để chia cho hộp thoại), import thừa ở `DashboardScreen`. 13 chuỗi (`transaction_recorded`, 12 `follow_up_*`) kiểm từng chuỗi trước khi xoá; `valuation_saved` vẫn dùng nên giữ. Xoá `FollowUpDialogTest`, `TransactionFollowUpViewModelTest`, test "Đã ghi Mua · FPT" ở S7 và phần dựng view model ở `AssetDetailScreenTest`. Thêm test luồng sửa từ Lịch sử: "Lưu giao dịch" lưu và đóng, không có bước xem trước. Spec F-013: 3 dòng mô tả cấu trúc / chiến lược test còn nhắc hộp thoại T7 sửa cho khớp. 2089 test xanh, Kover đạt, lint 52 cảnh báo như trước (không có `UnusedResources`).
 
 ### Checkpoint: Luồng ghi giao dịch
-- [ ] Cổng đầy đủ xanh.
-- [ ] Đi tay trên máy: ghi từ S0 và từ S7, bật / tắt công tắc.
+- [x] Cổng đầy đủ xanh.
+- [ ] Đi tay trên máy: ghi từ S0 và từ S7, bật / tắt công tắc. Dời sang T10, đi cùng lượt kiểm sáng / tối.
 
 ### Phase 4: Nghiệm thu
 
@@ -323,6 +323,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** `AddAssetFlowTest.kt`, `TransactionAcceptanceFlowTest.kt`, `TransactionFlowSample.kt`, spec F-002 / F-011 / F-013 (tick).
 
 **Estimated scope:** S.
+
+**Kết quả:** Tiêu chí đã đổi có test xanh và đã tick trong spec: F-002 "Từ S4 trống…"; 3 tiêu chí G-S7 của F-011; F-013 rev 3 (chip FPT, mua có bật công tắc, để công tắc tắt, ghi lùi ngày 30/11, chuyển nội bộ, nạp 10tr). Thêm vào `TransactionAcceptanceFlowTest`: để công tắc tắt thì giá vốn 89.013.500 ₫, giá trị vẫn 85tr; nạp 10tr hiện "Giá vốn: 45.000.000 ₫ → 55.000.000 ₫" ở bước xem trước. Lần chạy cổng đầu đỏ 2 test luồng do bước hiện tiêu đề trước khi nội dung tải xong; test chờ nội dung rồi mới dùng, cổng chạy lại xanh (2089 test). `StaleDataFlowTest.aValuationOfTodayOnTheDetailClearsTheMarkAndTheBanner` đỏ một lần rồi xanh 3/3, có từ trước, không thuộc thay đổi này. Kiểm trên Z2461 còn treo: bản debug đã cài nhưng app khoá bằng mã PIN của người dùng, chưa chụp sáng / tối, chưa bấm giờ; `stayon` đã trả về `false`.
 
 ### Checkpoint: Xong
 - [ ] Mọi tiêu chí đã đổi có test hoặc đã kiểm trên máy.

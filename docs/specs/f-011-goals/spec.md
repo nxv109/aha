@@ -252,9 +252,9 @@ Dữ liệu mẫu (hôm nay 05/12/2026, dựng trong test): Sổ tiết kiệm A
 - [ ] Xoá một tài sản có phân bổ (A7) → phân bổ biến mất khỏi G-S2.
 
 **Bước "Phân bổ vào mục tiêu" (G-S7, rev 4)**
-- [ ] Có "Quỹ khẩn cấp" (`ACTIVE`) và "Mua xe" (`PAUSED`): G-S7 chỉ có "Quỹ khẩn cấp". Thêm tài sản 200.000.000 ₫, đánh dấu, gõ 60 → "≈ 120.000.000 ₫", "Chưa phân bổ 40%"; lưu → G-S2 của Quỹ khẩn cấp có tài sản đó 60%.
-- [ ] Hai mục tiêu 60 + 50 → "Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.", "Tiếp tục" mờ. Đánh dấu mà để trống → "Nhập số nguyên từ 1 đến 100.".
-- [ ] "Bỏ qua" sau khi đã đánh dấu → S6c "Chưa phân bổ", không có phân bổ nào được lưu. Không có mục tiêu `ACTIVE` → "Tiếp tục" ở S6 đi thẳng S6c.
+- [x] Có "Quỹ khẩn cấp" (`ACTIVE`) và "Mua xe" (`PAUSED`): G-S7 chỉ có "Quỹ khẩn cấp". Thêm tài sản 200.000.000 ₫, đánh dấu, gõ 60 → "≈ 120.000.000 ₫", "Chưa phân bổ 40%"; lưu → G-S2 của Quỹ khẩn cấp có tài sản đó 60%.
+- [x] Hai mục tiêu 60 + 50 → "Tổng phân bổ vượt 100%. Giảm ở một mục tiêu.", "Tiếp tục" mờ. Đánh dấu mà để trống → "Nhập số nguyên từ 1 đến 100.".
+- [x] "Bỏ qua" sau khi đã đánh dấu → S6c "Chưa phân bổ", không có phân bổ nào được lưu. Không có mục tiêu `ACTIVE` → "Tiếp tục" ở S6 đi thẳng S6c.
 
 **Trạng thái**
 - [ ] "Tạm dừng" → dải "Đang tạm dừng.", không có gợi ý nhịp, không có "Phân bổ thêm tài sản"; G-S1 có nhóm "Tạm dừng · 1". "Tiếp tục" → về `ACTIVE`.

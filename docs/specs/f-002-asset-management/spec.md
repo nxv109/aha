@@ -276,7 +276,7 @@ object ValuationMath {
 - [x] Test migration 1 → 2 xanh: nền tảng có sẵn còn nguyên sau khi nâng cấp.
 
 **Thêm tài sản**
-- [ ] Từ S4 trống, chạm "Thêm tài sản đầu tiên" → chọn Tiền gửi → nhập "Sổ tiết kiệm 12 tháng", chọn Vietcombank, số dư gốc 200.000.000 → Tiếp tục → (Bỏ qua nếu có bước mục tiêu) → S6c có "Tổng tài sản" "{tổng} → {tổng + 200.000.000 ₫}" → "Lưu tài sản" → S6d "Sổ tiết kiệm 12 tháng · 200.000.000 ₫" → "Về Tổng quan"; S7 của tài sản có giá trị "200.000.000 ₫" và một mốc trong "Lịch sử định giá".
+- [x] Từ S4 trống, chạm "Thêm tài sản đầu tiên" → chọn Tiền gửi → nhập "Sổ tiết kiệm 12 tháng", chọn Vietcombank, số dư gốc 200.000.000 → Tiếp tục → (Bỏ qua nếu có bước mục tiêu) → S6c có "Tổng tài sản" "{tổng} → {tổng + 200.000.000 ₫}" → "Lưu tài sản" → S6d "Sổ tiết kiệm 12 tháng · 200.000.000 ₫" → "Về Tổng quan"; S7 của tài sản có giá trị "200.000.000 ₫" và một mốc trong "Lịch sử định giá".
 - [x] Thêm "FPT" nhóm Cổ phiếu: 1.000 × 85.000 → Giá trị hiện tại hiện "85.000.000 ₫" trước khi lưu; S7 hiện "Định giá 85.000 ₫ / cổ phiếu · ...".
 - [x] Số lượng 1,5 × giá 3 lưu giá trị 5 ₫ (làm tròn half-up). Số lượng 7 chữ số thập phân bị chặn.
 - [x] Quỹ mở mặc định "Tổng giá trị", đổi được sang "Số lượng × giá" (đơn vị CCQ); Tiền gửi không có lựa chọn đổi.
