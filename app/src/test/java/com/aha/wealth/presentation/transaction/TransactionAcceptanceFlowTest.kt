@@ -91,7 +91,7 @@ class TransactionAcceptanceFlowTest {
 
     private fun recordFromTheDetail(type: String) {
         composeRule.onNode(hasText("Ghi giao dịch") and hasClickAction()).performScrollTo().performClick()
-        waitFor("Ghi giao dịch · Bước 2/3")
+        waitFor(type)
         composeRule.onNodeWithText(type).performClick()
     }
 
@@ -146,8 +146,8 @@ class TransactionAcceptanceFlowTest {
         openAsset("FPT")
         composeRule.onNode(hasText("Ghi giao dịch") and hasClickAction()).performScrollTo().performClick()
 
-        waitFor("Ghi giao dịch · Bước 2/3")
-        composeRule.onNodeWithText("1.000 cổ phiếu · 85.000.000\u00A0₫").assertExists()
+        waitFor("1.000 cổ phiếu · 85.000.000\u00A0₫")
+        composeRule.onNodeWithText("Ghi giao dịch · Bước 2/3").assertExists()
         composeRule.onNodeWithText("Đổi").assertDoesNotExist()
         composeRule.onNodeWithText("Ghi giao dịch · Bước 1/3").assertDoesNotExist()
     }
@@ -173,8 +173,8 @@ class TransactionAcceptanceFlowTest {
         recordTheDepositOfTenMillion()
 
         composeRule.onNodeWithText("Ghi giao dịch khác").performClick()
-        waitFor("Ghi giao dịch · Bước 2/3")
-        composeRule.onNodeWithText("Số dư 50.000.000\u00A0₫").assertExists()
+        waitFor("Số dư 50.000.000\u00A0₫")
+        composeRule.onNodeWithText("Ghi giao dịch · Bước 2/3").assertExists()
         composeRule.onNodeWithText("Đổi").assertDoesNotExist()
         pressBack()
 
@@ -257,7 +257,7 @@ class TransactionAcceptanceFlowTest {
         waitFor("Phân loại")
         composeRule.onNodeWithText("Sửa").performClick()
 
-        waitFor("Sửa giao dịch")
+        waitFor("Ghi chú (tuỳ chọn)")
         field("Ghi chú (tuỳ chọn)").performTextInput("Mua theo kế hoạch")
         composeRule.onNodeWithText("Lưu giao dịch").performClick()
 
