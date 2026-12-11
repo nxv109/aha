@@ -18,9 +18,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaSegmentedSwitch
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTopAppBar
@@ -138,15 +136,12 @@ private fun DefaultMethodField(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
         FieldLabel(stringResource(R.string.category_field_method))
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            ValuationMethod.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == method,
-                    onClick = { onMethodChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, ValuationMethod.entries.size),
-                ) { Text(stringResource(option.labelRes)) }
-            }
-        }
+        AhaSegmentedSwitch(
+            options = ValuationMethod.entries,
+            selected = method,
+            onSelect = onMethodChange,
+            label = { stringResource(it.labelRes) },
+        )
         Text(
             text = stringResource(R.string.category_method_hint),
             style = MaterialTheme.typography.bodySmall,

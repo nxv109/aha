@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +17,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaChoiceChip
 import com.aha.wealth.core.designsystem.AhaRadius
+import com.aha.wealth.core.designsystem.AhaSegmentedSwitch
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.core.designsystem.rememberEnteredMoneyFormatter
@@ -37,15 +36,12 @@ internal fun MethodSelector(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs), modifier = Modifier.padding(top = AhaSpace.sm)) {
         FieldLabel(stringResource(R.string.asset_form_method))
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            ValuationMethod.entries.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = option == method,
-                    onClick = { onMethodChange(option) },
-                    shape = SegmentedButtonDefaults.itemShape(index, ValuationMethod.entries.size),
-                ) { Text(stringResource(option.labelRes)) }
-            }
-        }
+        AhaSegmentedSwitch(
+            options = ValuationMethod.entries,
+            selected = method,
+            onSelect = onMethodChange,
+            label = { stringResource(it.labelRes) },
+        )
     }
 }
 
@@ -90,12 +86,12 @@ internal fun UnitChips(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
         FieldLabel(stringResource(R.string.asset_form_unit))
-        Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm), modifier = Modifier.selectableGroup()) {
             units.forEach { unit ->
-                FilterChip(
+                AhaChoiceChip(
                     selected = unit == selected,
                     onClick = { onSelect(unit) },
-                    label = { Text(stringResource(unit.labelRes)) },
+                    label = stringResource(unit.labelRes),
                 )
             }
         }

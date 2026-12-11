@@ -218,6 +218,7 @@
   "size": {
     "$type": "dimension",
     "touchTarget": { "$value": "48dp" },
+    "chip": { "$value": "40dp" },
     "iconSm": { "$value": "16dp" },
     "icon": { "$value": "24dp" },
     "assetAvatar": { "$value": "40dp" },

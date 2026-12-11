@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +21,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaChoiceChip
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
@@ -121,7 +120,13 @@ private fun Chart(
             stringResource(R.string.history_description, label, money(model.first.value), money(model.last.value))
         }
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
-        LineChart(model.points, description, markEveryPoint = false, height = AhaSize.trendChartHeight)
+        LineChart(
+            model.points,
+            description,
+            markEveryPoint = false,
+            height = AhaSize.trendChartHeight,
+            fillArea = true,
+        )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(model.first.month.label(), style = MaterialTheme.typography.labelSmall, color = muted)
             Text(model.last.month.label(), style = MaterialTheme.typography.labelSmall, color = muted)
@@ -179,13 +184,16 @@ private fun PeriodSwitch(
     onSelectPeriod: (HistoryPeriod) -> Unit,
 ) {
     val group = stringResource(R.string.history_periods)
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().semantics { contentDescription = group }) {
-        HistoryPeriod.entries.forEachIndexed { index, item ->
-            SegmentedButton(
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = group }.selectableGroup(),
+    ) {
+        HistoryPeriod.entries.forEach { item ->
+            AhaChoiceChip(
                 selected = period == item,
                 onClick = { onSelectPeriod(item) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = HistoryPeriod.entries.size),
-                label = { Text(stringResource(item.labelRes)) },
+                label = stringResource(item.labelRes),
+                modifier = Modifier.weight(1f),
             )
         }
     }

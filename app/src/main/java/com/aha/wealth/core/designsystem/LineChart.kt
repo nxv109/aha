@@ -23,9 +23,13 @@ data class ChartPoint(
 
 private const val GRID_LINES = 3
 
+// The prototype tints the area under the trend line with the line colour at 8%.
+private const val AREA_ALPHA = 0.08f
+
 /**
  * The line chart of S7 (F-006) and S0 (F-010): three faint grid lines, a line through [points] and a ringed dot on
- * each point, or only on the last one. Not interactive; [description] is what a screen reader says.
+ * each point, or only on the last one. [fillArea] tints the area under the line (S0). Not interactive; [description]
+ * is what a screen reader says.
  */
 @Composable
 fun LineChart(
@@ -34,6 +38,7 @@ fun LineChart(
     markEveryPoint: Boolean,
     height: Dp,
     modifier: Modifier = Modifier,
+    fillArea: Boolean = false,
 ) {
     val line = MaterialTheme.colorScheme.primary
     val grid = MaterialTheme.colorScheme.outlineVariant
@@ -58,6 +63,17 @@ fun LineChart(
         val offsets = points.map { Offset(inset + it.x * width, inset + (1 - it.y) * plotHeight) }
         val path = Path()
         offsets.forEachIndexed { i, o -> if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
+        if (fillArea && offsets.size > 1) {
+            val bottom = inset + plotHeight
+            val area =
+                Path().apply {
+                    addPath(path)
+                    lineTo(offsets.last().x, bottom)
+                    lineTo(offsets.first().x, bottom)
+                    close()
+                }
+            drawPath(area, line.copy(alpha = AREA_ALPHA))
+        }
         drawPath(path, line, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
         val marked = if (markEveryPoint) offsets else listOfNotNull(offsets.lastOrNull())
         marked.forEach {

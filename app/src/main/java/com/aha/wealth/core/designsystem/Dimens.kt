@@ -33,6 +33,7 @@ object AhaRadius {
 
 object AhaSize {
     val touchTarget: Dp = 48.dp
+    val chip: Dp = 40.dp
     val iconSm: Dp = 16.dp
     val icon: Dp = 24.dp
     val assetAvatar: Dp = 40.dp

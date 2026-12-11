@@ -31,6 +31,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.common.TextSearch
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.asset.AssetListItem
 
@@ -48,6 +49,7 @@ fun AssetPickerSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = AhaRadius.bottomSheet, topEnd = AhaRadius.bottomSheet),
         containerColor = MaterialTheme.colorScheme.surface,
+        scrimColor = AhaTheme.extendedColors.modalScrim,
     ) {
         AssetPickerContent(title, items, onPick)
     }
