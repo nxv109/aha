@@ -9,11 +9,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,12 +29,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaChoiceChip
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.LocalAmountKeypad
 import com.aha.wealth.domain.platform.Platform
 import com.aha.wealth.domain.platform.PlatformValidation
 import com.aha.wealth.presentation.asset.AssetFormat
+import com.aha.wealth.presentation.platform.list.DashedAddButton
 import java.time.LocalDate
 
 @Composable
@@ -124,20 +125,20 @@ internal fun PlatformChips(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
         FieldLabel(stringResource(R.string.asset_form_platform))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            modifier = Modifier.selectableGroup(),
+        ) {
             platforms.forEach { platform ->
-                FilterChip(
+                AhaChoiceChip(
                     selected = platform.id == selectedId,
                     onClick = { onSelect(platform.id) },
-                    label = { Text(platform.name) },
+                    label = platform.name,
                 )
             }
-            AssistChip(
-                onClick = onAddPlatform,
-                label = { Text(stringResource(R.string.asset_form_new_platform)) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-            )
         }
+        DashedAddButton(text = stringResource(R.string.asset_form_new_platform), onClick = onAddPlatform)
         if (error != null) {
             Text(text = error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }

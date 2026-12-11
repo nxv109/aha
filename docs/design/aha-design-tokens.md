@@ -50,7 +50,7 @@ JSON khai báo **đủ 48 ô màu** của `ColorScheme`, đúng tên ô. Ô nào
 | Token | Sáng | Tối | Dùng cho |
 |---|---|---|---|
 | `secondary` / `onSecondary` | = `primary` / `onPrimary` | = `primary` / `onPrimary` | Aha không có màu phụ riêng |
-| `secondaryContainer` / `onSecondaryContainer` | = `primaryContainer` / `onPrimaryContainer` | `#44564E` / `#EAE7DC` | Ô nổi tab đang chọn, chip đang chọn. Tối không dùng `#2A3833` vì trùng màu nền thanh tab |
+| `secondaryContainer` / `onSecondaryContainer` | = `primaryContainer` / `onPrimaryContainer` | `#44564E` / `#EAE7DC` | Ô nổi của mục đang chọn ở thanh điều hướng dưới. Tối không dùng `#2A3833` vì trùng màu nền thanh tab. Chip đang chọn (`AhaChoiceChip`) dùng `primary` / `onPrimary` như bản mẫu; nút chuyển (`AhaSegmentedSwitch`) là rãnh `surfaceContainer` với ô đang chọn `surface` |
 | `tertiary` / `onTertiary` | = `accent` / `onAccent` | = `accent` / `onAccent` | |
 | `tertiaryContainer` / `onTertiaryContainer` | `#EADBC4` / `#4A3517` | `#4A3D2A` / `#EAD9BF` | Nền nhấn tông vàng đồng |
 | `onBackground` | = `onSurface` | = `onSurface` | |
@@ -158,6 +158,7 @@ Thang bội số 4dp.
 | Bo góc | Giá trị | | Kích thước | Giá trị |
 |---|---|---|---|---|
 | `radius.xs` | 4dp | | `size.touchTarget` | 48dp (tối thiểu cho mọi vùng chạm) |
+| | | | `size.chip` | 40dp (chip và ô của nút chuyển; vùng chạm vẫn `size.touchTarget`) |
 | `radius.sm` | 8dp | | `size.icon` / `iconSm` | 24dp / 16dp |
 | `radius.md` — ô nhập | 12dp | | `size.assetAvatar` | 40dp |
 | `radius.lg` — thẻ | 16dp | | `size.buttonHeight` | 48dp (nút Material 3 mặc định chỉ 40dp, phải đặt rõ) |
@@ -168,6 +169,8 @@ Thang bội số 4dp.
 | | | | `size.trendChartHeight` | 140dp (biểu đồ biến động tổng tài sản ở Tổng quan) |
 | | | | `size.progressBarHeight` | 8dp (thanh tiến độ mục tiêu) |
 | | | | `size.chartDot` | 6dp (chấm mỗi mốc, có viền `surface` rộng `size.chartStroke`) |
+| | | | `size.stepBarHeight` | 4dp (thanh tiến độ các bước của luồng thêm tài sản, ghi giao dịch) |
+| | | | `size.doneBadge` | 72dp (vòng tròn dấu tích ở màn "Đã …" cuối luồng) |
 
 **Độ nổi:** ưu tiên phân lớp bằng màu nền (`background` → `surface` → `surfaceContainer`) thay vì đổ bóng. `level0` 0dp (mặc định cho thẻ), `level1` 1dp, `level2` 3dp (FAB, bottom sheet), `level3` 6dp (dialog).
 

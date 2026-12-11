@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaChoiceChip
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
@@ -47,12 +48,16 @@ internal fun TypeChips(
     if (state.types.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
         FieldLabel(stringResource(R.string.transaction_type))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            modifier = Modifier.selectableGroup(),
+        ) {
             state.types.forEach { type ->
-                FilterChip(
+                AhaChoiceChip(
                     selected = type == state.draft.type,
                     onClick = { onSelect(type) },
-                    label = { Text(stringResource(type.labelRes)) },
+                    label = stringResource(type.labelRes),
                 )
             }
         }

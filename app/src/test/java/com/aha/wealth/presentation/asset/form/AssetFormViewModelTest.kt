@@ -8,6 +8,7 @@ import com.aha.wealth.domain.asset.CreateAssetUseCase
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
@@ -18,9 +19,14 @@ import com.aha.wealth.domain.asset.storedAsset
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
+import com.aha.wealth.domain.goal.GoalStatus
+import com.aha.wealth.domain.goal.InMemoryGoalRepository
+import com.aha.wealth.domain.goal.ObserveGoalsUseCase
+import com.aha.wealth.domain.goal.storedGoal
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.testing.MainDispatcherRule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -51,12 +57,28 @@ class AssetFormViewModelTest {
         categoryId: String = "deposit",
         assets: InMemoryAssetRepository = InMemoryAssetRepository(),
         categories: InMemoryAssetCategoryRepository = InMemoryAssetCategoryRepository(),
+        goals: InMemoryGoalRepository = InMemoryGoalRepository(),
     ) = AssetFormViewModel(
         SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
-        CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone),
+        CreateAssetUseCase(
+            assets,
+            categories,
+            platforms,
+            goals,
+            sequentialIds(),
+            fixedAssetClock,
+            testZone,
+        ),
         assets,
         platforms,
         categories,
+        ObserveGoalsUseCase(
+            goals,
+            ObserveAssetsUseCase(assets, platforms, categories, fixedAssetClock, testZone),
+            fixedAssetClock,
+            testZone,
+            Dispatchers.Unconfined,
+        ),
         fixedAssetClock,
         testZone,
     )
@@ -414,5 +436,143 @@ class AssetFormViewModelTest {
         assertEquals(listOf(AssetUnit.UNIT), state.units)
         assertEquals(AssetUnit.UNIT, state.draft.unit)
         assertTrue(state.canChangeMethod)
+    }
+
+    private fun AssetFormViewModel.typeADeposit() {
+        onNameChange("Sổ tiết kiệm 12 tháng")
+        onPlatformChange("vcb")
+        onTotalValueChange("200000000")
+    }
+
+    @Test
+    fun continuingOpensTheReviewWithTheTotalBeforeAndSavesNothingYet() =
+        runTest {
+            val assets =
+                InMemoryAssetRepository(listOf(storedAsset("a", "Quỹ", platformId = "vcb")), listOf(valuation("a")))
+            val viewModel = viewModel("deposit", assets)
+            viewModel.typeADeposit()
+
+            viewModel.next()
+
+            val state = viewModel.uiState.value
+            assertEquals(AddAssetStep.REVIEW, state.step)
+            assertEquals(BigDecimal("1"), state.totalBefore)
+            assertEquals(BigDecimal("200000000"), state.addedValue)
+            assertEquals(1, assets.observeAll().first().size)
+        }
+
+    @Test
+    fun continuingWithErrorsStaysOnTheDetails() {
+        val viewModel = viewModel("deposit")
+
+        viewModel.next()
+
+        assertEquals(AddAssetStep.DETAILS, viewModel.uiState.value.step)
+        assertTrue(AssetError.NameEmpty in viewModel.uiState.value.errors)
+    }
+
+    @Test
+    fun goingBackFromTheReviewKeepsWhatWasTyped() {
+        val viewModel = viewModel("deposit")
+        viewModel.typeADeposit()
+        viewModel.next()
+
+        viewModel.back()
+
+        assertEquals(AddAssetStep.DETAILS, viewModel.uiState.value.step)
+        assertEquals("Sổ tiết kiệm 12 tháng", viewModel.uiState.value.draft.name)
+        assertEquals(false, viewModel.uiState.value.showDiscardDialog)
+    }
+
+    @Test
+    fun aNameTakenWhenSavingTheReviewSendsTheFormBackToTheDetails() {
+        val assets =
+            InMemoryAssetRepository(
+                listOf(storedAsset("a", "Sổ tiết kiệm 12 tháng", platformId = "vcb").copy(categoryId = "deposit")),
+                listOf(valuation("a")),
+            )
+        val viewModel = viewModel("deposit", assets)
+        viewModel.typeADeposit()
+        viewModel.next()
+
+        viewModel.save()
+
+        assertEquals(AddAssetStep.DETAILS, viewModel.uiState.value.step)
+        assertEquals(setOf(AssetError.NameTaken), viewModel.uiState.value.errors)
+    }
+
+    private val withGoals =
+        InMemoryGoalRepository(listOf(storedGoal(), storedGoal("house", "Mua nhà", status = GoalStatus.PAUSED)))
+
+    @Test
+    fun anActiveGoalBringsTheGoalStepWithOnlyActiveGoals() {
+        val viewModel = viewModel("deposit", goals = withGoals)
+        viewModel.typeADeposit()
+
+        viewModel.next()
+
+        val state = viewModel.uiState.value
+        assertEquals(AddAssetStep.GOALS, state.step)
+        assertEquals(listOf("Quỹ khẩn cấp"), state.goals.choices.map { it.name })
+    }
+
+    @Test
+    fun thePickedSharesAreSavedWithTheAsset() =
+        runTest {
+            val assets = InMemoryAssetRepository()
+            val viewModel = viewModel("deposit", assets, goals = withGoals)
+            viewModel.typeADeposit()
+            viewModel.next()
+
+            viewModel.toggleGoal("emergency")
+            viewModel.next()
+            assertEquals(AddAssetStep.GOALS, viewModel.uiState.value.step)
+            assertEquals(setOf("emergency"), viewModel.uiState.value.goals.missing)
+            viewModel.onGoalPercentChange("emergency", "60")
+            viewModel.next()
+            assertEquals(AddAssetStep.REVIEW, viewModel.uiState.value.step)
+            viewModel.save()
+
+            val id =
+                assets
+                    .observeAll()
+                    .first()
+                    .single()
+                    .asset.id
+            assertEquals(mapOf(id to mapOf("emergency" to 60)), assets.createdAllocations)
+        }
+
+    @Test
+    fun skippingDropsThePicksAndBackFromTheReviewReturnsToTheGoals() {
+        val viewModel = viewModel("deposit", goals = withGoals)
+        viewModel.typeADeposit()
+        viewModel.next()
+        viewModel.toggleGoal("emergency")
+        viewModel.onGoalPercentChange("emergency", "60")
+
+        viewModel.skipGoals()
+        assertEquals(AddAssetStep.REVIEW, viewModel.uiState.value.step)
+        assertEquals(emptyMap<String, Int>(), viewModel.uiState.value.goals.percents)
+
+        viewModel.back()
+        assertEquals(AddAssetStep.GOALS, viewModel.uiState.value.step)
+        viewModel.back()
+        assertEquals(AddAssetStep.DETAILS, viewModel.uiState.value.step)
+    }
+
+    @Test
+    fun backFromTheReviewKeepsThePickedGoals() {
+        val viewModel = viewModel("deposit", goals = withGoals)
+        viewModel.typeADeposit()
+        viewModel.next()
+        viewModel.toggleGoal("emergency")
+        viewModel.onGoalPercentChange("emergency", "60")
+        viewModel.next()
+        assertEquals(AddAssetStep.REVIEW, viewModel.uiState.value.step)
+
+        viewModel.back()
+
+        assertEquals(AddAssetStep.GOALS, viewModel.uiState.value.step)
+        assertEquals(mapOf("emergency" to 60), viewModel.uiState.value.goals.percents)
     }
 }

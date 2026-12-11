@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -45,10 +46,11 @@ class RecordTransactionScreenTest {
             onTypeChange = { calls += "type:$it" },
             onExternalMoneyChange = { calls += "external:$it" },
             onSave = { calls += "save" },
-            onClose = { calls += "close" },
+            onPreview = { calls += "preview" },
+            onBack = { calls += "back" },
             onConfirmDiscard = { calls += "discard" },
             onDismissDiscard = { calls += "keep" },
-            onPickAsset = { calls += "pickAsset" },
+            onChangeAsset = { calls += "changeAsset" },
             onPickTarget = { calls += "pickTarget" },
         )
 
@@ -80,7 +82,7 @@ class RecordTransactionScreenTest {
     fun fromFptTheAssetIsLockedWithSixChips() {
         show(state())
 
-        composeRule.onNodeWithText("Ghi giao dịch").assertIsDisplayed()
+        composeRule.onNodeWithText("Chi tiết giao dịch").assertIsDisplayed()
         composeRule.onNodeWithText("FPT").assertIsDisplayed()
         listOf("Mua", "Bán", "Nhận lãi", "Nhận cổ tức", "Phí", "Khác").forEach { assertEquals(it, 1, count(it)) }
         assertEquals(0, count("Nạp tiền"))
@@ -138,14 +140,26 @@ class RecordTransactionScreenTest {
     }
 
     @Test
-    fun savingWithoutTypeOrAssetSaysWhatIsMissing() {
-        show(state(asset = null).copy(errors = setOf(TransactionError.AssetMissing), attempted = true))
+    fun anAssetPickedOnTheFirstStepCanBeChangedAndThePreviewIsPinned() {
+        show(state().copy(assetLocked = false))
 
-        composeRule.onNodeWithText("Chọn một tài sản.").assertIsDisplayed()
-        composeRule.onNodeWithText("Tài sản").performClick()
-        composeRule.onNodeWithText("Lưu giao dịch").performScrollTo().performClick()
-        assertEquals(listOf("pickAsset", "save"), calls)
-        assertEquals(0, count("Mua"))
+        composeRule.onNodeWithText("Ghi giao dịch · Bước 2/3").assertExists()
+        composeRule.onNodeWithText("Chi tiết giao dịch").assertExists()
+        composeRule.onNodeWithText("1.000 cổ phiếu · 85.000.000 ₫").assertExists()
+        composeRule.onNodeWithText("Đổi").performClick()
+        composeRule.onNodeWithContentDescription("Quay lại").performClick()
+        composeRule.onNodeWithText("Xem trước tác động").assertIsDisplayed().performClick()
+        assertEquals(listOf("changeAsset", "back", "preview"), calls)
+    }
+
+    @Test
+    fun fromS7TheAssetHasNoChangeAndTheStepCloses() {
+        show(state(asset = cash))
+
+        composeRule.onNodeWithText("Số dư 30.000.000 ₫").assertExists()
+        composeRule.onNodeWithText("Đổi").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Đóng").performClick()
+        assertEquals(listOf("back"), calls)
     }
 
     @Test
@@ -196,8 +210,10 @@ class RecordTransactionScreenTest {
         show(state(buy).copy(editingId = "tx-1"))
 
         composeRule.onNodeWithText("Sửa giao dịch").assertIsDisplayed()
-        composeRule.onNodeWithText("FPT").performClick()
-        assertEquals(emptyList<String>(), calls)
+        composeRule.onNodeWithText("Bước", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Đổi").assertDoesNotExist()
+        composeRule.onNodeWithText("Lưu giao dịch").performClick()
+        assertEquals(listOf("save"), calls)
     }
 
     private fun showTyping(initial: RecordTransactionState): () -> RecordTransactionState {
@@ -209,7 +225,7 @@ class RecordTransactionScreenTest {
                     actions.copy(
                         onAmountChange = { current = current.copy(draft = current.draft.copy(amount = it)) },
                         onUnitPriceChange = { current = current.copy(draft = current.draft.copy(unitPrice = it)) },
-                        onSave = { calls += "save:${current.draft.amount}" },
+                        onPreview = { calls += "preview:${current.draft.amount}" },
                     ),
                 )
             }
@@ -228,9 +244,9 @@ class RecordTransactionScreenTest {
 
         composeRule.textField("Số tiền").performClick()
         composeRule.pressAmountKeys("5", "000", "000", "cộng", "2", "000", "000")
-        composeRule.onNodeWithText("Lưu giao dịch").performScrollTo().performClick()
+        composeRule.onNodeWithText("Xem trước tác động").performClick()
 
-        assertEquals(listOf("save:7000000"), calls)
+        assertEquals(listOf("preview:7000000"), calls)
         composeRule.textField("7.000.000").assertExists()
     }
 
@@ -240,7 +256,7 @@ class RecordTransactionScreenTest {
 
         composeRule.textField("Số tiền").performClick()
         composeRule.pressAmountKeys("1", "000", "chia", "0")
-        composeRule.onNodeWithText("Lưu giao dịch").performScrollTo().performClick()
+        composeRule.onNodeWithText("Xem trước tác động").performClick()
 
         assertEquals(emptyList<String>(), calls)
         composeRule.onNodeWithText("Không chia được cho 0.").assertExists()

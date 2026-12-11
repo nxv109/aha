@@ -59,6 +59,7 @@ internal val AssetError.field: AssetField?
             AssetError.MethodNotAllowed,
             AssetError.UnitInvalid,
             AssetError.UnitLocked,
+            AssetError.AllocationRejected,
             -> null
         }
 
@@ -124,6 +125,7 @@ private fun AssetError.message(): String =
         AssetError.MethodNotAllowed,
         AssetError.UnitInvalid,
         AssetError.UnitLocked,
+        AssetError.AllocationRejected,
         -> {
             ""
         }

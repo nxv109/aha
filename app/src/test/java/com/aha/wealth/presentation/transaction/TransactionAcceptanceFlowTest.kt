@@ -3,10 +3,14 @@ package com.aha.wealth.presentation.transaction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,7 +24,9 @@ import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.transaction.RecordTransactionUseCase
 import com.aha.wealth.domain.transaction.TransactionInput
+import com.aha.wealth.domain.transaction.TransactionRepository
 import com.aha.wealth.domain.transaction.TransactionType
+import com.aha.wealth.presentation.asset.AssetFormat
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -54,6 +60,8 @@ class TransactionAcceptanceFlowTest {
 
     @Inject lateinit var record: RecordTransactionUseCase
 
+    @Inject lateinit var transactions: TransactionRepository
+
     @Before
     fun addTheSample() {
         hiltRule.inject()
@@ -72,6 +80,8 @@ class TransactionAcceptanceFlowTest {
 
     private fun field(label: String) = composeRule.onNode(hasSetTextAction() and hasText(label))
 
+    private fun search() = composeRule.onNodeWithContentDescription("Tìm tài sản")
+
     private fun openAsset(name: String) {
         tab("Tài sản").performClick()
         waitFor(name)
@@ -81,7 +91,7 @@ class TransactionAcceptanceFlowTest {
 
     private fun recordFromTheDetail(type: String) {
         composeRule.onNode(hasText("Ghi giao dịch") and hasClickAction()).performScrollTo().performClick()
-        waitFor("Lưu giao dịch")
+        waitFor(type)
         composeRule.onNodeWithText(type).performClick()
     }
 
@@ -102,21 +112,163 @@ class TransactionAcceptanceFlowTest {
     private fun current(assetId: String) = runBlocking { assets.observeById(assetId).first()!! }
 
     @Test
+    fun fromTheOverviewTheAssetIsChosenFirstAndCanBeChangedKeepingTheType() {
+        waitFor("Tổng tài sản")
+        composeRule.onNodeWithContentDescription("Thêm mới").performClick()
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
+
+        waitFor("Ghi giao dịch · Bước 1/3")
+        composeRule.onNode(hasText("FPT") and hasText("1.000 cổ phiếu")).assertExists()
+        composeRule.onNode(hasText("Tài khoản Vietcombank") and hasText("Số dư")).assertExists()
+        search().performTextInput("quy mo")
+        composeRule.onNodeWithText("Quỹ mở B").assertExists()
+        composeRule.onNodeWithText("FPT").assertDoesNotExist()
+        search().performTextReplacement("zzz")
+        composeRule.onNodeWithText("Không tìm thấy tài sản phù hợp.").assertExists()
+        search().performTextReplacement("")
+
+        composeRule.onNodeWithText("FPT").performClick()
+        waitFor("Ghi giao dịch · Bước 2/3")
+        listOf("Mua", "Bán", "Nhận lãi", "Nhận cổ tức", "Phí", "Khác").forEach {
+            composeRule.onNodeWithText(it).assertExists()
+        }
+        composeRule.onNodeWithText("Bán").performClick()
+        composeRule.onNodeWithText("Đổi").performClick()
+        waitFor("Ghi giao dịch · Bước 1/3")
+        composeRule.onNodeWithText("FPT").performClick()
+
+        waitFor("Ghi giao dịch · Bước 2/3")
+        composeRule.onNode(hasText("Bán") and isSelected()).assertExists()
+    }
+
+    @Test
+    fun fromTheAssetDetailTheFlowStartsAtTheDetailsWithoutChange() {
+        openAsset("FPT")
+        composeRule.onNode(hasText("Ghi giao dịch") and hasClickAction()).performScrollTo().performClick()
+
+        waitFor("1.000 cổ phiếu · 85.000.000\u00A0₫")
+        composeRule.onNodeWithText("Ghi giao dịch · Bước 2/3").assertExists()
+        composeRule.onNodeWithText("Đổi").assertDoesNotExist()
+        composeRule.onNodeWithText("Ghi giao dịch · Bước 1/3").assertDoesNotExist()
+    }
+
+    private fun pressBack() {
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+    }
+
+    private fun recordTheDepositOfTenMillion() {
+        field("Số tiền").performTextInput("10000000")
+        composeRule.onNodeWithText("Xem trước tác động").performClick()
+        waitFor("Ghi giao dịch · Bước 3/3")
+        composeRule.onNodeWithText("Cập nhật giá trị thành 60.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Giá vốn: 45.000.000\u00A0₫ → 55.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
+        waitFor("Đã ghi giao dịch")
+    }
+
+    @Test
+    fun anotherTransactionFromTheAssetStartsOnItsDetailsAndBackReturnsToTheAsset() {
+        openAsset("Quỹ mở B")
+        recordFromTheDetail("Nạp tiền")
+        recordTheDepositOfTenMillion()
+
+        composeRule.onNodeWithText("Ghi giao dịch khác").performClick()
+        waitFor("Số dư 50.000.000\u00A0₫")
+        composeRule.onNodeWithText("Ghi giao dịch · Bước 2/3").assertExists()
+        composeRule.onNodeWithText("Đổi").assertDoesNotExist()
+        pressBack()
+
+        waitFor("Lịch sử định giá")
+        pressBack()
+        waitFor("Quỹ mở B")
+        composeRule.onNodeWithText("Lịch sử định giá").assertDoesNotExist()
+    }
+
+    @Test
+    fun fromTheOverviewAnotherTransactionStartsByChoosingAndBackReturnsToTheOverview() {
+        waitFor("Tổng tài sản")
+        composeRule.onNodeWithContentDescription("Thêm mới").performClick()
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
+        waitFor("Ghi giao dịch · Bước 1/3")
+        composeRule.onNodeWithText("Quỹ mở B").performClick()
+        waitFor("Ghi giao dịch · Bước 2/3")
+        composeRule.onNodeWithText("Nạp tiền").performClick()
+        recordTheDepositOfTenMillion()
+
+        composeRule.onNodeWithText("Về Tổng quan").assertExists()
+        composeRule.onNodeWithText("Ghi giao dịch khác").performClick()
+        waitFor("Ghi giao dịch · Bước 1/3")
+        pressBack()
+
+        waitFor("Tổng tài sản")
+        composeRule.onNodeWithText("Đã ghi giao dịch").assertDoesNotExist()
+    }
+
+    @Test
     fun buyingFptFromItsDetailAndTakingTheSuggestionUpdatesTheQuantityAndCost() {
         openAsset("FPT")
         recordFromTheDetail("Mua")
         field("Số lượng (cổ phiếu)").performTextInput("100")
         field("Giá 1 cổ phiếu").performTextInput("90000")
         field("Phí và thuế").performTextInput("13500")
-        waitFor("Giá vốn: 80.000.000 ₫ → 89.013.500 ₫")
-        composeRule.onNodeWithText("Lưu giao dịch").performScrollTo().performClick()
+        waitFor("Giá vốn: 80.000.000\u00A0₫ → 89.013.500\u00A0₫")
+        composeRule.onNodeWithText("Xem trước tác động").performClick()
 
-        waitFor("Cập nhật số lượng thành 1.100 cổ phiếu?")
-        composeRule.onNodeWithText("Cập nhật").performClick()
+        waitFor("Ghi giao dịch · Bước 3/3")
+        val suggestion = composeRule.onNode(hasText("Cập nhật số lượng thành 1.100 cổ phiếu") and isToggleable())
+        suggestion.assertIsOff()
+        suggestion.performClick()
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
 
-        waitFor("99.000.000 ₫")
-        waitFor("89.013.500 ₫")
+        waitFor("Đã ghi giao dịch")
+        composeRule
+            .onNodeWithText(
+                "Đã lưu giá trị 99.000.000\u00A0₫ ngày ${AssetFormat.date(LocalDate.now())}",
+            ).assertExists()
+        composeRule.onNodeWithText("Về chi tiết tài sản").performClick()
+        waitFor("99.000.000\u00A0₫")
+        waitFor("89.013.500\u00A0₫")
         assertEquals(BigDecimal("1100"), current("fpt").current.quantity)
+    }
+
+    @Test
+    fun leavingTheSuggestionOffRecordsOnlyTheTransaction() {
+        openAsset("FPT")
+        recordFromTheDetail("Mua")
+        field("Số lượng (cổ phiếu)").performTextInput("100")
+        field("Giá 1 cổ phiếu").performTextInput("90000")
+        field("Phí và thuế").performTextInput("13500")
+        composeRule.onNodeWithText("Xem trước tác động").performClick()
+        waitFor("Ghi giao dịch · Bước 3/3")
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
+
+        waitFor("Đã ghi giao dịch")
+        composeRule.onNodeWithText("Đã lưu giá trị", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Về chi tiết tài sản").performClick()
+        waitFor("Lịch sử định giá")
+        val fpt = current("fpt")
+        assertEquals(BigDecimal("85000000"), fpt.current.value)
+        assertEquals(BigDecimal("89013500"), fpt.asset.costBasis)
+    }
+
+    @Test
+    fun editingTheBuyFromTheHistorySavesAndClosesWithoutAPreview() {
+        buyFpt()
+        tab("Lịch sử").performClick()
+        waitFor("Mua · FPT")
+        composeRule.onNodeWithText("Mua · FPT").performClick()
+        waitFor("Phân loại")
+        composeRule.onNodeWithText("Sửa").performClick()
+
+        waitFor("Ghi chú (tuỳ chọn)")
+        field("Ghi chú (tuỳ chọn)").performTextInput("Mua theo kế hoạch")
+        composeRule.onNodeWithText("Lưu giao dịch").performClick()
+
+        waitFor("Mua · FPT")
+        composeRule.onNodeWithText("Sửa giao dịch").assertDoesNotExist()
+        composeRule.onNodeWithText("Xem trước tác động").assertDoesNotExist()
+        assertEquals("Mua theo kế hoạch", runBlocking { transactions.observeAll().first() }.single().note)
     }
 
     @Test
@@ -147,7 +299,20 @@ class TransactionAcceptanceFlowTest {
         waitFor("Quỹ mở B")
         composeRule.onNodeWithText("Quỹ mở B").performClick()
         waitFor("Tính là nạp vào phần đầu tư.")
-        composeRule.onNodeWithText("Lưu giao dịch").performScrollTo().performClick()
+        composeRule.onNodeWithText("Xem trước tác động").performClick()
+
+        waitFor("Ghi giao dịch · Bước 3/3")
+        composeRule.onNodeWithText("Chuyển nội bộ · Tài khoản Vietcombank → Quỹ mở B").assertExists()
+        composeRule.onNodeWithText("Tính là nạp vào phần đầu tư.").assertExists()
+        pressBack()
+        waitFor("Ghi giao dịch · Bước 2/3")
+        field("Số tiền").assert(hasText("20.000.000"))
+        composeRule.onNodeWithText("Quỹ mở B").assertExists()
+        composeRule.onNodeWithText("Xem trước tác động").performClick()
+        waitFor("Ghi giao dịch · Bước 3/3")
+        composeRule.onNodeWithText("Ghi giao dịch").performClick()
+        waitFor("Đã ghi giao dịch")
+        composeRule.onNodeWithText("Về chi tiết tài sản").performClick()
         waitFor("Lịch sử định giá")
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
 

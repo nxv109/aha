@@ -218,6 +218,7 @@
   "size": {
     "$type": "dimension",
     "touchTarget": { "$value": "48dp" },
+    "chip": { "$value": "40dp" },
     "iconSm": { "$value": "16dp" },
     "icon": { "$value": "24dp" },
     "assetAvatar": { "$value": "40dp" },
@@ -230,7 +231,9 @@
     "chartHeight": { "$value": "100dp" },
     "trendChartHeight": { "$value": "140dp" },
     "progressBarHeight": { "$value": "8dp" },
-    "chartDot": { "$value": "6dp" }
+    "chartDot": { "$value": "6dp" },
+    "stepBarHeight": { "$value": "4dp" },
+    "doneBadge": { "$value": "72dp" }
   },
   "motion": {
     "duration": {

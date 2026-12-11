@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.AhaTheme
 
 /** S0's "Thêm mới": a new asset (S5) or a transaction of an asset already tracked (TX-S1, F-013). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,6 +35,7 @@ internal fun AddNewSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = AhaRadius.bottomSheet, topEnd = AhaRadius.bottomSheet),
         containerColor = MaterialTheme.colorScheme.surface,
+        scrimColor = AhaTheme.extendedColors.modalScrim,
     ) {
         AddNewContent(onAddAsset, onRecordTransaction)
     }

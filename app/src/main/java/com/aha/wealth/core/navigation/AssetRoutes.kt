@@ -1,7 +1,5 @@
 package com.aha.wealth.core.navigation
 
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -28,20 +26,15 @@ object AssetRoutes {
 }
 
 /**
- * S7; [onCreateGoal] opens G-S3 on the goals tab (F-011). A transaction TX-S1 records comes back as its id, and
- * [onSeeAllTransactions] opens the history tab on the asset (F-013).
+ * S7; [onCreateGoal] opens G-S3 on the goals tab (F-011), and [onSeeAllTransactions] opens the history tab on the
+ * asset (F-013).
  */
 internal fun NavGraphBuilder.assetDetail(
     navController: NavHostController,
     onCreateGoal: () -> Unit,
     onSeeAllTransactions: (assetId: String) -> Unit,
 ) {
-    composable(AssetRoutes.DETAIL) { entry ->
-        val recorded by entry.savedStateHandle
-            .getStateFlow<String?>(
-                TransactionRoutes.RECORDED_ID,
-                null,
-            ).collectAsState()
+    composable(AssetRoutes.DETAIL) {
         AssetDetailRoute(
             onBack = { navController.popBackStack() },
             onOpenPlatform = { navController.navigate(PlatformRoutes.detail(it)) },
@@ -49,8 +42,6 @@ internal fun NavGraphBuilder.assetDetail(
             onOpenGoal = { navController.navigate(GoalRoutes.detail(it)) },
             onCreateGoal = onCreateGoal,
             onRecordTransaction = { navController.navigate(TransactionRoutes.new(it)) },
-            recordedTransactionId = recorded,
-            onRecordedHandled = { entry.savedStateHandle.remove<String>(TransactionRoutes.RECORDED_ID) },
             onEditTransaction = { navController.navigate(TransactionRoutes.edit(it)) },
             onSeeAllTransactions = onSeeAllTransactions,
         )

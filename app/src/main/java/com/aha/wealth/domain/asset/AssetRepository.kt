@@ -26,9 +26,11 @@ interface AssetRepository {
         nameKey: String,
     ): Asset?
 
+    /** Stores the asset, its first valuation and its goal shares (goal id to percent) all or nothing. */
     suspend fun create(
         asset: Asset,
         firstValuation: Valuation,
+        allocations: Map<String, Int> = emptyMap(),
     )
 
     suspend fun update(asset: Asset)

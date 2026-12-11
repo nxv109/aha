@@ -33,6 +33,7 @@ object AhaRadius {
 
 object AhaSize {
     val touchTarget: Dp = 48.dp
+    val chip: Dp = 40.dp
     val iconSm: Dp = 16.dp
     val icon: Dp = 24.dp
     val assetAvatar: Dp = 40.dp
@@ -46,4 +47,6 @@ object AhaSize {
     val trendChartHeight: Dp = 140.dp
     val progressBarHeight: Dp = 8.dp
     val chartDot: Dp = 6.dp
+    val stepBarHeight: Dp = 4.dp
+    val doneBadge: Dp = 72.dp
 }

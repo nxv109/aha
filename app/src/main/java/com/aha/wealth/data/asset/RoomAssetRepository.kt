@@ -1,5 +1,6 @@
 package com.aha.wealth.data.asset
 
+import com.aha.wealth.data.goal.GoalAllocationEntity
 import com.aha.wealth.domain.asset.Asset
 import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.asset.AssetTimeline
@@ -41,7 +42,14 @@ class RoomAssetRepository @Inject constructor(
     override suspend fun create(
         asset: Asset,
         firstValuation: Valuation,
-    ) = dao.insertAssetWithValuation(asset.toEntity(), firstValuation.toEntity())
+        allocations: Map<String, Int>,
+    ) = dao.insertAssetWithValuation(
+        asset.toEntity(),
+        firstValuation.toEntity(),
+        allocations.map { (goalId, percent) ->
+            GoalAllocationEntity(goalId, asset.id, percent, asset.createdAt, asset.createdAt)
+        },
+    )
 
     override suspend fun update(asset: Asset) = dao.updateAsset(asset.toEntity())
 

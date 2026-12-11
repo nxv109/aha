@@ -16,9 +16,6 @@ object TransactionRoutes {
     const val NEW = "transaction/new?$ARG_ASSET_ID={$ARG_ASSET_ID}"
     const val EDIT = "transaction/{$ARG_ID}/edit"
 
-    /** Set on the previous entry after a new transaction is saved: its id, for the snackbar and T7's dialog. */
-    const val RECORDED_ID = "recordedTransactionId"
-
     fun new(assetId: String? = null) = assetId?.let { "transaction/new?$ARG_ASSET_ID=$it" } ?: "transaction/new"
 
     fun edit(transactionId: String) = "transaction/$transactionId/edit"
@@ -34,20 +31,19 @@ internal fun NavGraphBuilder.transactionGraph(navController: NavHostController) 
                     defaultValue = null
                 },
             ),
-    ) {
+    ) { entry ->
+        val assetId = entry.arguments?.getString(TransactionRoutes.ARG_ASSET_ID)
         RecordTransactionRoute(
-            onSaved = { saved ->
-                navController.previousBackStackEntry?.savedStateHandle?.set(
-                    TransactionRoutes.RECORDED_ID,
-                    saved.transaction.id,
-                )
-                navController.popBackStack()
-            },
             onExit = { navController.popBackStack() },
+            onRecordAnother = {
+                navController.navigate(TransactionRoutes.new(assetId)) {
+                    popUpTo(TransactionRoutes.NEW) { inclusive = true }
+                }
+            },
         )
     }
     composable(TransactionRoutes.EDIT) {
-        RecordTransactionRoute(onSaved = { navController.popBackStack() }, onExit = { navController.popBackStack() })
+        RecordTransactionRoute(onExit = { navController.popBackStack() }, onRecordAnother = {})
     }
 }
 

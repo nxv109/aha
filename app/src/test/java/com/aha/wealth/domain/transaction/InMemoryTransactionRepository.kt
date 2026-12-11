@@ -1,6 +1,7 @@
 package com.aha.wealth.domain.transaction
 
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.Valuation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -35,9 +36,12 @@ class InMemoryTransactionRepository(
     override suspend fun record(
         transaction: AssetTransaction,
         assetCostBasis: BigDecimal?,
+        valuation: Valuation?,
+        replacingValuationId: String?,
     ) {
         setCostBasis(transaction.assetId, assetCostBasis)
         flow.update { it + transaction }
+        valuation?.let { assets.addValuation(it, replacingValuationId) }
     }
 
     override suspend fun update(

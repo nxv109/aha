@@ -12,9 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +21,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
+import com.aha.wealth.core.designsystem.AhaSegmentedSwitch
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.ShareListItem
@@ -78,16 +76,12 @@ private fun TabSwitch(
     tab: AllocationTab,
     onSelectTab: (AllocationTab) -> Unit,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        AllocationTab.entries.forEachIndexed { index, item ->
-            SegmentedButton(
-                selected = tab == item,
-                onClick = { onSelectTab(item) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = AllocationTab.entries.size),
-                label = { Text(stringResource(item.labelRes)) },
-            )
-        }
-    }
+    AhaSegmentedSwitch(
+        options = AllocationTab.entries,
+        selected = tab,
+        onSelect = onSelectTab,
+        label = { stringResource(it.labelRes) },
+    )
 }
 
 private val AllocationTab.labelRes: Int

@@ -157,4 +157,29 @@ class TransactionDaoTest {
                 buildList { while (statement.step()) add(statement.getText(3)) }
             }
         }
+
+    @Test
+    fun theSuggestedValuationIsStoredWithTheTransactionAndReplacesTheOldOne() =
+        runTest {
+            val newer = ValuationEntity("v-new", "fund", 20_000L, null, null, "60000000", "VND", "MANUAL", 2L)
+
+            dao.insertWithCostBasis(transaction("t1"), "55000000", newer, replacingValuationId = "v-fund")
+
+            assertEquals(listOf(newer), database.assetDao().valuations("fund"))
+            assertEquals("55000000", costOf("fund"))
+        }
+
+    @Test
+    fun aValuationThatCannotBeStoredLeavesTheTransactionOutAndTheOldValuationIn() =
+        runTest {
+            val clashing = ValuationEntity("v-cash", "fund", 20_000L, null, null, "60000000", "VND", "MANUAL", 2L)
+
+            val failed =
+                runCatching { dao.insertWithCostBasis(transaction("t1"), "55000000", clashing, "v-fund") }.isFailure
+
+            assertTrue(failed)
+            assertNull(dao.get("t1"))
+            assertEquals("45000000", costOf("fund"))
+            assertEquals(listOf("v-fund"), database.assetDao().valuations("fund").map { it.id })
+        }
 }

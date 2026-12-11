@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,13 +28,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.AhaTopAppBar
+import com.aha.wealth.core.designsystem.AhaStepScaffold
+import com.aha.wealth.core.designsystem.StepNavigation
+import com.aha.wealth.core.designsystem.StepProgress
 import com.aha.wealth.domain.asset.AssetCategory
 import com.aha.wealth.presentation.asset.categoryColor
 import com.aha.wealth.presentation.asset.label
@@ -64,19 +70,28 @@ fun CategoryPickerScreen(
     onManageCategories: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        AhaTopAppBar(
-            title = stringResource(R.string.asset_picker_title),
-            onBack = onClose,
-            navigationIcon = R.drawable.ic_close,
-            navigationLabel = stringResource(R.string.navigate_close),
-            actions = {
-                TextButton(onClick = onManageCategories) { Text(stringResource(R.string.category_manage)) }
-            },
-        )
+    AhaStepScaffold(
+        title = stringResource(R.string.asset_picker_title),
+        onNavigate = onClose,
+        modifier = modifier,
+        progress = StepProgress(stringResource(R.string.asset_add_step, 1), step = 1, count = 4),
+        navigation = StepNavigation.CLOSE,
+        actions = { TextButton(onClick = onManageCategories) { Text(stringResource(R.string.category_manage)) } },
+        bottomBar = {
+            Text(
+                text = stringResource(R.string.asset_picker_footer),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().heightIn(min = AhaSize.buttonHeight).wrapContentHeight(),
+            )
+        },
+    ) { padding ->
         Column(
             modifier =
                 Modifier
+                    .fillMaxSize()
+                    .padding(padding)
                     .verticalScroll(rememberScrollState())
                     .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.xxl),
             verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),

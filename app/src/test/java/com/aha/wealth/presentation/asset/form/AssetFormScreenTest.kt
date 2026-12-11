@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -23,6 +24,7 @@ import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.CreateAssetUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
@@ -31,11 +33,14 @@ import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.testPlatform
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.asset.testZone
+import com.aha.wealth.domain.goal.InMemoryGoalRepository
+import com.aha.wealth.domain.goal.ObserveGoalsUseCase
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.amountKey
 import com.aha.wealth.testing.pressAmountKeys
 import com.aha.wealth.testing.textField
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -197,7 +202,7 @@ class AssetFormScreenTest {
         text("Techcombank").performClick()
         text("Nền tảng mới").performClick()
         text("Thông tin thêm (tuỳ chọn)").performScrollTo().performClick()
-        text("Lưu").performScrollTo().performClick()
+        text("Tiếp tục").performClick()
 
         assertEquals(listOf("platform:tcb", "addPlatform", "more", "save"), calls)
     }
@@ -220,22 +225,54 @@ class AssetFormScreenTest {
         val assets = InMemoryAssetRepository()
         val platforms = InMemoryPlatformRepository(listOf(testPlatform()))
         val categories = InMemoryAssetCategoryRepository()
+        val goals = InMemoryGoalRepository()
         val viewModel =
             AssetFormViewModel(
                 SavedStateHandle(mapOf(AssetRoutes.ARG_CATEGORY to categoryId)),
-                CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone),
+                CreateAssetUseCase(
+                    assets,
+                    categories,
+                    platforms,
+                    goals,
+                    sequentialIds(),
+                    fixedAssetClock,
+                    testZone,
+                ),
                 assets,
                 platforms,
                 categories,
+                ObserveGoalsUseCase(
+                    goals,
+                    ObserveAssetsUseCase(assets, platforms, categories, fixedAssetClock, testZone),
+                    fixedAssetClock,
+                    testZone,
+                    Dispatchers.Unconfined,
+                ),
                 fixedAssetClock,
                 testZone,
             )
         composeRule.setContent {
             if (amountsHidden) {
                 // F-009: nothing provides the setting, so read-only amounts are hidden.
-                AhaTheme { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) }
+                AhaTheme {
+                    AssetFormRoute(
+                        onExit = {},
+                        onOverview = {},
+                        onAddAnother = {},
+                        onLeave = {},
+                        viewModel = viewModel,
+                    )
+                }
             } else {
-                AmountsVisible { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) }
+                AmountsVisible {
+                    AssetFormRoute(
+                        onExit = {},
+                        onOverview = {},
+                        onAddAnother = {},
+                        onLeave = {},
+                        viewModel = viewModel,
+                    )
+                }
             }
         }
         return viewModel
@@ -452,7 +489,7 @@ class AssetFormScreenTest {
 
         composeRule.textField("Số dư gốc").performClick()
         composeRule.pressAmountKeys("5", "000", "000", "cộng", "2", "000", "000")
-        composeRule.onNodeWithText("Lưu").performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
 
         assertEquals(listOf("amount:7000000", "save"), calls.filter { it.startsWith("amount:7") || it == "save" })
         composeRule.textField("7.000.000").assertExists()
@@ -464,7 +501,7 @@ class AssetFormScreenTest {
 
         composeRule.textField("Số dư gốc").performClick()
         composeRule.pressAmountKeys("1", "000", "chia", "0")
-        composeRule.onNodeWithText("Lưu").performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
 
         assertEquals(false, "save" in calls)
         composeRule.onNodeWithText("Không chia được cho 0.").assertExists()
@@ -480,5 +517,27 @@ class AssetFormScreenTest {
 
         composeRule.amountKey("Xong").assertDoesNotExist()
         assertEquals(false, "back" in calls)
+    }
+
+    @Test
+    fun theDetailsAreTheSecondOfFourStepsWithContinuePinnedBelow() {
+        show(state())
+
+        text("Bước 2/4").assertIsDisplayed()
+        text("Thông tin tài sản").assertIsDisplayed()
+        text("Tiếp tục").assertIsDisplayed()
+        text("Lưu").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Quay lại").performClick()
+        assertEquals(listOf("back"), calls)
+    }
+
+    @Test
+    fun theEditFormHasNoStepLine() {
+        show(state().copy(isEdit = true))
+
+        text("Sửa tài sản").assertIsDisplayed()
+        text("Lưu").assertIsDisplayed()
+        text("Bước 2/4").assertDoesNotExist()
+        text("Tiếp tục").assertDoesNotExist()
     }
 }

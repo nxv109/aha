@@ -4,6 +4,8 @@ import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.aha.wealth.core.database.AhaDatabase
 import com.aha.wealth.core.database.withAhaSetup
+import com.aha.wealth.data.goal.GoalAllocationEntity
+import com.aha.wealth.data.goal.GoalEntity
 import com.aha.wealth.data.platform.PlatformEntity
 import com.aha.wealth.domain.platform.PlatformStatus
 import com.aha.wealth.domain.platform.PlatformType
@@ -114,6 +116,52 @@ class AssetDaoTest {
 
             dao.deleteAsset("a1")
 
+            assertNull(dao.getAsset("a1"))
+            assertEquals(emptyList<ValuationEntity>(), dao.valuations("a1"))
+        }
+
+    @Test
+    fun anAssetIsStoredTogetherWithItsValuationAndGoalShares() =
+        runTest {
+            platformDao.insert(platform)
+            database.goalDao().insertGoal(
+                GoalEntity(
+                    "emergency",
+                    "Quỹ khẩn cấp",
+                    "quỹ khẩn cấp",
+                    "200000000",
+                    "VND",
+                    null,
+                    null,
+                    "ACTIVE",
+                    null,
+                    1L,
+                    1L,
+                ),
+            )
+
+            dao.insertAssetWithValuation(asset, valuation, listOf(GoalAllocationEntity("emergency", "a1", 60, 1L, 1L)))
+
+            assertEquals(asset, dao.getAsset("a1"))
+            assertEquals(listOf(valuation), dao.valuations("a1"))
+            assertEquals(listOf(GoalAllocationEntity("emergency", "a1", 60, 1L, 1L)), database.goalDao().allocations())
+        }
+
+    @Test
+    fun aGoalShareThatCannotBeStoredLeavesNoAssetAndNoValuation() =
+        runTest {
+            platformDao.insert(platform)
+
+            val failed =
+                runCatching {
+                    dao.insertAssetWithValuation(
+                        asset,
+                        valuation,
+                        listOf(GoalAllocationEntity("gone", "a1", 60, 1L, 1L)),
+                    )
+                }.isFailure
+
+            assertTrue(failed)
             assertNull(dao.getAsset("a1"))
             assertEquals(emptyList<ValuationEntity>(), dao.valuations("a1"))
         }

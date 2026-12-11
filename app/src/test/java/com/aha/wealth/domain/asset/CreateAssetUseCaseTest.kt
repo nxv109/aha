@@ -1,5 +1,8 @@
 package com.aha.wealth.domain.asset
 
+import com.aha.wealth.domain.goal.GoalStatus
+import com.aha.wealth.domain.goal.InMemoryGoalRepository
+import com.aha.wealth.domain.goal.storedGoal
 import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
 import kotlinx.coroutines.test.runTest
@@ -13,10 +16,19 @@ class CreateAssetUseCaseTest {
             listOf(testPlatform(), testPlatform("tcbs", "TCBS"), testPlatform("old", "Cũ", PlatformStatus.ARCHIVED)),
         )
 
+    private val goals =
+        InMemoryGoalRepository(
+            listOf(
+                storedGoal(),
+                storedGoal("car", "Mua xe"),
+                storedGoal("house", "Mua nhà", status = GoalStatus.PAUSED),
+            ),
+        )
+
     private fun useCase(
         assets: AssetRepository,
         categories: AssetCategoryRepository = InMemoryAssetCategoryRepository(),
-    ) = CreateAssetUseCase(assets, categories, platforms, sequentialIds(), fixedAssetClock, testZone)
+    ) = CreateAssetUseCase(assets, categories, platforms, goals, sequentialIds(), fixedAssetClock, testZone)
 
     @Test
     fun aDepositIsSavedWithItsFirstValuationAsTheTypedTotal() =
@@ -203,5 +215,34 @@ class CreateAssetUseCaseTest {
 
             assertEquals(AssetResult.Invalid(setOf(AssetError.CategoryUnavailable)), result)
             assertEquals(emptyList<Asset>(), assets.assets)
+        }
+
+    @Test
+    fun goalSharesAreSavedWithTheNewAsset() =
+        runTest {
+            val assets = InMemoryAssetRepository()
+
+            val result = useCase(assets)(depositInput(), mapOf("emergency" to 60, "car" to 40))
+
+            assertEquals(AssetResult.Saved("id-1"), result)
+            assertEquals(mapOf("id-1" to mapOf("emergency" to 60, "car" to 40)), assets.createdAllocations)
+        }
+
+    @Test
+    fun sharesBreakingM5SaveNothing() =
+        runTest {
+            val rejected = AssetResult.Invalid(setOf(AssetError.AllocationRejected))
+            listOf(
+                mapOf("emergency" to 60, "car" to 41),
+                mapOf("house" to 10),
+                mapOf("gone" to 10),
+                mapOf("emergency" to 0),
+                mapOf("emergency" to 101),
+            ).forEach { shares ->
+                val assets = InMemoryAssetRepository()
+
+                assertEquals(shares.toString(), rejected, useCase(assets)(depositInput(), shares))
+                assertEquals(emptyList<Asset>(), assets.assets)
+            }
         }
 }

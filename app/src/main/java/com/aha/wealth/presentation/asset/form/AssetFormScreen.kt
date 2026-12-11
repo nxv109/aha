@@ -1,19 +1,11 @@
 package com.aha.wealth.presentation.asset.form
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,23 +19,45 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaSize
-import com.aha.wealth.core.designsystem.AhaSpace
-import com.aha.wealth.core.designsystem.AhaTopAppBar
+import com.aha.wealth.core.designsystem.AhaStepScaffold
 import com.aha.wealth.core.designsystem.AmountKeypadHost
+import com.aha.wealth.core.designsystem.StepProgress
 import com.aha.wealth.core.designsystem.commitAmountsThen
-import com.aha.wealth.domain.asset.AssetValidation
-import com.aha.wealth.domain.asset.ValuationMethod
 
 @Composable
 fun AssetFormRoute(
-    onSaved: (assetId: String) -> Unit,
     onExit: () -> Unit,
+    onOverview: () -> Unit,
+    onAddAnother: () -> Unit,
+    onLeave: () -> Unit,
     onAddPlatform: () -> Unit = {},
     pickedPlatformId: String? = null,
     onPickedPlatformHandled: () -> Unit = {},
     viewModel: AssetFormViewModel = hiltViewModel(),
 ) {
-    val state = viewModel.collectDraftState(onSaved, onExit, pickedPlatformId, onPickedPlatformHandled)
+    val state = viewModel.collectDraftState(onSaved = {}, onExit, pickedPlatformId, onPickedPlatformHandled)
+    if (state.savedAssetId != null) {
+        AddAssetDone(state, onOverview, onAddAnother, onLeave)
+        return
+    }
+    if (state.step == AddAssetStep.GOALS) {
+        AddAssetGoals(
+            state = state,
+            actions =
+                GoalStepActions(
+                    onBack = viewModel::back,
+                    onToggle = viewModel::toggleGoal,
+                    onPercentChange = viewModel::onGoalPercentChange,
+                    onSkip = viewModel::skipGoals,
+                    onContinue = viewModel::next,
+                ),
+        )
+        return
+    }
+    if (state.step == AddAssetStep.REVIEW) {
+        AddAssetReview(state, onBack = viewModel::back, onSave = viewModel::save)
+        return
+    }
     AssetFormScreen(
         state = state,
         actions =
@@ -61,8 +75,8 @@ fun AssetFormRoute(
                 onCostBasisChange = viewModel::onCostBasisChange,
                 onNoteChange = viewModel::onNoteChange,
                 onToggleMore = viewModel::toggleMore,
-                onSave = viewModel::save,
-                onBack = viewModel::requestExit,
+                onSave = viewModel::next,
+                onBack = viewModel::back,
                 onConfirmDiscard = viewModel::confirmDiscard,
                 onDismissDiscard = viewModel::dismissDiscard,
                 onUseValueAsCostBasis = viewModel::useValueAsCostBasis,
@@ -133,80 +147,21 @@ fun AssetFormScreen(
 ) {
     BackHandler(onBack = actions.onBack)
     var pickingDate by rememberSaveable { mutableStateOf(false) }
-    Scaffold(
-        modifier = modifier,
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AhaTopAppBar(
-                title = stringResource(if (state.isEdit) R.string.asset_edit_title else R.string.asset_add),
-                onBack = actions.onBack,
-            )
-        },
-    ) { padding ->
-        if (state.isLoading) return@Scaffold
-        val draft = state.draft
-        AmountKeypadHost(Modifier.fillMaxSize().padding(padding)) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .imePadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = AhaSpace.screenPadding, end = AhaSpace.screenPadding, bottom = AhaSpace.lg),
-                verticalArrangement = Arrangement.spacedBy(AhaSpace.xs),
-            ) {
-                if (state.categories.size > 1) {
-                    CategoryChooser(state.category, state.categories, actions.onCategoryChange)
-                } else {
-                    CategoryLine(state.category, Modifier.padding(bottom = AhaSpace.sm))
-                }
-                state.errors.messageFor(AssetField.CATEGORY)?.let {
-                    Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                }
-                AssetTextField(
-                    value = draft.name,
-                    onValueChange = actions.onNameChange,
-                    label = stringResource(R.string.asset_form_name),
-                    placeholder = stringResource(namePlaceholderRes(state.category)),
-                    error = state.errors.messageFor(AssetField.NAME),
-                    maxCount = AssetValidation.NAME_MAX_LENGTH,
-                )
-                PlatformChips(
-                    platforms = state.platforms,
-                    selectedId = draft.platformId,
-                    onSelect = actions.onPlatformChange,
-                    onAddPlatform = actions.onAddPlatform,
-                    error = state.errors.messageFor(AssetField.PLATFORM),
-                )
-                if (state.isEdit) {
-                    EditValuationFields(state, actions)
-                } else {
-                    if (state.canChangeMethod) MethodSelector(draft.valuationMethod, actions.onMethodChange)
-                    if (draft.valuationMethod == ValuationMethod.QUANTITY_PRICE) {
-                        QuantityPriceFields(state, actions)
-                    } else {
-                        AssetTextField(
-                            value = draft.totalValue,
-                            onValueChange = actions.onTotalValueChange,
-                            label = stringResource(amountLabelRes(state.categoryId)),
-                            error = state.errors.messageFor(AssetField.AMOUNT),
-                            numeric = NumericInput.AMOUNT,
-                            modifier = Modifier.padding(top = AhaSpace.sm),
-                        )
-                    }
-                    if (state.asksForCostBasis) CostBasisSection(state, actions)
-                    DateField(
-                        draft.valuationDate,
-                        state.errors.messageFor(AssetField.DATE),
-                        onClick = { pickingDate = true },
-                    )
-                }
-                MoreSection(state, actions)
+    AmountKeypadHost(modifier.fillMaxSize()) {
+        AhaStepScaffold(
+            title = stringResource(if (state.isEdit) R.string.asset_edit_title else R.string.asset_add_details_title),
+            onNavigate = actions.onBack,
+            progress = if (state.isEdit) null else StepProgress(stringResource(R.string.asset_add_step, 2), 2, 4),
+            bottomBar = {
                 Button(
                     onClick = commitAmountsThen(actions.onSave),
                     enabled = !state.isSaving,
-                    modifier = Modifier.fillMaxWidth().padding(top = AhaSpace.lg).heightIn(min = AhaSize.buttonHeight),
-                ) { Text(stringResource(R.string.asset_form_save)) }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = AhaSize.buttonHeight),
+                ) { Text(stringResource(if (state.isEdit) R.string.asset_form_save else R.string.asset_add_continue)) }
+            },
+        ) { padding ->
+            if (!state.isLoading) {
+                AssetFormBody(state, actions, onPickDate = { pickingDate = true }, Modifier.padding(padding))
             }
         }
     }

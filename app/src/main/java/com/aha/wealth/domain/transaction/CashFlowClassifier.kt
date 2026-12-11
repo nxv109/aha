@@ -12,17 +12,28 @@ object CashFlowClassifier {
         tx: AssetTransaction,
         sourceInvests: Boolean,
         targetInvests: Boolean = false,
-    ): CashFlow {
-        if (tx.status == TransactionStatus.CANCELED) return CashFlow.NONE
-        return when (tx.type) {
+    ): CashFlow =
+        if (tx.status == TransactionStatus.CANCELED) {
+            CashFlow.NONE
+        } else {
+            of(tx.type, tx.externalMoney, sourceInvests, targetInvests)
+        }
+
+    /** The same rule for a transaction not saved yet (TX-S2). */
+    fun of(
+        type: TransactionType,
+        externalMoney: Boolean,
+        sourceInvests: Boolean,
+        targetInvests: Boolean = false,
+    ): CashFlow =
+        when (type) {
             TransactionType.DEPOSIT -> CashFlow.IN
             TransactionType.WITHDRAW -> CashFlow.OUT
-            TransactionType.BUY -> if (tx.externalMoney) CashFlow.IN else CashFlow.NONE
-            TransactionType.SELL -> if (tx.externalMoney) CashFlow.OUT else CashFlow.NONE
+            TransactionType.BUY -> if (externalMoney) CashFlow.IN else CashFlow.NONE
+            TransactionType.SELL -> if (externalMoney) CashFlow.OUT else CashFlow.NONE
             TransactionType.TRANSFER -> transfer(sourceInvests, targetInvests)
             else -> CashFlow.NONE
         }
-    }
 
     /** A transfer counts only when it crosses the invested part; TX-S1 says so before saving. */
     fun transfer(

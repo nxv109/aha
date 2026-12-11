@@ -109,4 +109,12 @@ class CategoryPickerScreenTest {
 
         assertEquals(1, manages)
     }
+
+    @Test
+    fun pickingAGroupIsTheFirstOfFourSteps() {
+        show()
+
+        composeRule.onNodeWithText("Bước 1/4").assertIsDisplayed()
+        composeRule.onNodeWithText("Chọn một loại để tiếp tục").assertIsDisplayed()
+    }
 }

@@ -5,6 +5,7 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
+import com.aha.wealth.data.goal.GoalAllocationEntity
 import kotlinx.coroutines.flow.Flow
 
 internal const val WITH_CURRENT_VALUATION =
@@ -39,13 +40,19 @@ interface AssetDao {
     @Insert
     suspend fun insertValuation(entity: ValuationEntity)
 
+    @Insert
+    suspend fun insertGoalAllocations(allocations: List<GoalAllocationEntity>)
+
+    /** A new asset, its first valuation and its goal shares: all stored or none (F-002 S6c). */
     @Transaction
     suspend fun insertAssetWithValuation(
         asset: AssetEntity,
         valuation: ValuationEntity,
+        allocations: List<GoalAllocationEntity> = emptyList(),
     ) {
         insertAsset(asset)
         insertValuation(valuation)
+        if (allocations.isNotEmpty()) insertGoalAllocations(allocations)
     }
 
     @Update

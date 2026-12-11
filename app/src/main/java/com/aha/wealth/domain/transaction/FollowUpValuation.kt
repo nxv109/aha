@@ -1,6 +1,9 @@
 package com.aha.wealth.domain.transaction
 
+import com.aha.wealth.domain.asset.Currencies
 import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.asset.ValuationMath
+import com.aha.wealth.domain.asset.ValuationSource
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -26,6 +29,30 @@ sealed interface FollowUpValuation {
         override val date: LocalDate,
         override val replaces: Valuation? = null,
     ) : FollowUpValuation
+
+    /** The valuation the switch adds: the asset's own manual valuation of [date] (T7, V2). */
+    fun toValuation(
+        assetId: String,
+        id: String,
+        createdAt: Long,
+    ): Valuation {
+        val (quantity, unitPrice, value) =
+            when (this) {
+                is Quantity -> Triple(quantity, unitPrice, ValuationMath.value(quantity, unitPrice))
+                is Value -> Triple(null, null, value)
+            }
+        return Valuation(
+            id = id,
+            assetId = assetId,
+            valuationDate = date,
+            quantity = quantity,
+            unitPrice = unitPrice,
+            value = value,
+            currency = Currencies.VND,
+            source = ValuationSource.MANUAL,
+            createdAt = createdAt,
+        )
+    }
 
     companion object {
         /** Null when the transaction asks nothing: another type, or nothing would be left. */

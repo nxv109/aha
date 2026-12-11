@@ -40,12 +40,7 @@ fun AhaNavHost(
         startDestination = TopLevelDestination.OVERVIEW.route,
         modifier = modifier,
     ) {
-        composable(TopLevelDestination.OVERVIEW.route) { entry ->
-            val recorded by entry.savedStateHandle
-                .getStateFlow<String?>(
-                    TransactionRoutes.RECORDED_ID,
-                    null,
-                ).collectAsState()
+        composable(TopLevelDestination.OVERVIEW.route) {
             DashboardRoute(
                 onAddAsset = { navController.navigate(AssetRoutes.ADD) },
                 onOpenCategory = { navController.navigate(AssetRoutes.category(it)) },
@@ -58,8 +53,6 @@ fun AhaNavHost(
                 onOpenSettings = { navController.navigate(SettingsRoutes.SETTINGS) },
                 onOpenGoal = { navController.navigate(GoalRoutes.detail(it)) },
                 onRecordTransaction = { navController.navigate(TransactionRoutes.new()) },
-                recordedTransactionId = recorded,
-                onRecordedHandled = { entry.savedStateHandle.remove<String>(TransactionRoutes.RECORDED_ID) },
             )
         }
         composable(TopLevelDestination.ASSETS.route) {
@@ -136,10 +129,12 @@ fun AhaNavHost(
         composable(AssetRoutes.FORM) { entry ->
             val picked by entry.savedStateHandle.getStateFlow<String?>(PlatformRoutes.PICKED_ID, null).collectAsState()
             AssetFormRoute(
-                onSaved = { id ->
-                    navController.navigate(AssetRoutes.detail(id)) { popUpTo(AssetRoutes.ADD) { inclusive = true } }
-                },
                 onExit = { navController.popBackStack() },
+                onOverview = { navController.popBackStack(TopLevelDestination.OVERVIEW.route, inclusive = false) },
+                onAddAnother = {
+                    navController.navigate(AssetRoutes.ADD) { popUpTo(AssetRoutes.ADD) { inclusive = true } }
+                },
+                onLeave = { navController.popBackStack(AssetRoutes.ADD, inclusive = true) },
                 onAddPlatform = { navController.navigate(PlatformRoutes.ADD_TO_PICK) },
                 pickedPlatformId = picked,
                 onPickedPlatformHandled = { entry.savedStateHandle.remove<String>(PlatformRoutes.PICKED_ID) },
