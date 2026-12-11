@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -42,16 +42,17 @@ internal fun SearchAndFilter(
     onSearchChange: (String) -> Unit,
     onOpenFilter: () -> Unit,
 ) {
+    val searchLabel = stringResource(R.string.transaction_history_search)
     Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             value = search,
             onValueChange = onSearchChange,
-            label = { Text(stringResource(R.string.transaction_history_search)) },
             placeholder = { Text(stringResource(R.string.transaction_history_search_hint)) },
             leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
             singleLine = true,
-            shape = RoundedCornerShape(AhaRadius.input),
-            modifier = Modifier.weight(1f),
+            shape = RoundedCornerShape(AhaRadius.full),
+            // The hint shows while the field is empty; the name goes to screen readers.
+            modifier = Modifier.weight(1f).semantics { contentDescription = searchLabel },
         )
         // Filled while a choice is on, as in the prototype; the count also goes to screen readers.
         val active = filterCount > 0
@@ -63,7 +64,7 @@ internal fun SearchAndFilter(
             }
         OutlinedButton(
             onClick = onOpenFilter,
-            modifier = Modifier.heightIn(min = AhaSize.touchTarget).semantics { contentDescription = description },
+            modifier = Modifier.height(AhaSize.inputHeight).semantics { contentDescription = description },
             colors = if (active) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(),
             border = if (active) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
         ) {

@@ -1,5 +1,6 @@
 package com.aha.wealth.presentation.history
 
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.transaction.CashFlow
 import com.aha.wealth.domain.transaction.TransactionHistory
@@ -172,7 +174,7 @@ class HistoryScreenTest {
         show(loaded())
 
         composeRule.onNodeWithText("3 tháng").assertIsSelected()
-        composeRule.onNodeWithText("Tìm giao dịch").performTextInput("fpt")
+        composeRule.onNodeWithContentDescription("Tìm giao dịch").performTextInput("fpt")
         composeRule.onNodeWithText("Năm nay").performClick()
 
         assertEquals(listOf("fpt"), searches)
@@ -210,6 +212,23 @@ class HistoryScreenTest {
 
         composeRule.onNodeWithContentDescription("Lọc giao dịch").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Lọc giao dịch, đang bật 0").assertDoesNotExist()
+    }
+
+    @Test
+    fun theEmptySearchShowsItsHintAndTheFieldIsStillNamedForScreenReaders() {
+        show(loaded())
+
+        composeRule.onNodeWithText("Tài sản, ghi chú").assertIsDisplayed()
+        composeRule.onNodeWithText("Tìm giao dịch").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Tìm giao dịch").assertIsDisplayed()
+    }
+
+    @Test
+    fun theSearchFieldAndTheFilterButtonAreAsTallAsAnInput() {
+        show(loaded())
+
+        composeRule.onNodeWithContentDescription("Tìm giao dịch").assertHeightIsEqualTo(AhaSize.inputHeight)
+        composeRule.onNodeWithContentDescription("Lọc giao dịch").assertHeightIsEqualTo(AhaSize.inputHeight)
     }
 
     @Test

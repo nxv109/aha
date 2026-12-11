@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaSegmentedSwitch
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 
@@ -63,16 +61,12 @@ private fun SectionSwitch(
     section: HistorySection,
     onSectionChange: (HistorySection) -> Unit,
 ) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        HistorySection.entries.forEachIndexed { index, item ->
-            SegmentedButton(
-                selected = section == item,
-                onClick = { onSectionChange(item) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = HistorySection.entries.size),
-                label = { Text(stringResource(item.labelRes)) },
-            )
-        }
-    }
+    AhaSegmentedSwitch(
+        options = HistorySection.entries,
+        selected = section,
+        onSelect = onSectionChange,
+        label = { stringResource(it.labelRes) },
+    )
 }
 
 private val HistorySection.labelRes: Int
