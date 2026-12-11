@@ -5,9 +5,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -112,6 +116,32 @@ class GoalDetailScreenTest {
         composeRule.onNodeWithText("Phân bổ thêm tài sản").performScrollTo().performClick()
         composeRule.onNodeWithContentDescription("Quay lại danh sách mục tiêu").performClick()
         assertEquals(listOf("open:deposit", "allocate", "back"), calls)
+    }
+
+    @Test
+    fun theHistoryAndTheAssetsEachSitInTheirOwnCard() {
+        show(detail())
+
+        composeRule
+            .onNode(hasText("Lịch sử tiến độ") and hasAnyAncestor(hasTestTag(GOAL_HISTORY_CARD_TAG)))
+            .assertExists()
+        composeRule
+            .onNode(hasText("Tính theo phân bổ hiện tại.") and hasAnyAncestor(hasTestTag(GOAL_HISTORY_CARD_TAG)))
+            .assertExists()
+        composeRule
+            .onNode(hasText("Tài sản đã phân bổ") and hasAnyAncestor(hasTestTag(GOAL_ASSETS_CARD_TAG)))
+            .assertExists()
+        composeRule
+            .onNode(hasText("Phân bổ thêm tài sản") and hasAnyAncestor(hasTestTag(GOAL_ASSETS_CARD_TAG)))
+            .assertExists()
+    }
+
+    @Test
+    fun noHistoryCardWhenThereIsNoHistory() {
+        show(detail(assets = emptyArray()))
+
+        composeRule.onNodeWithTag(GOAL_HISTORY_CARD_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(GOAL_ASSETS_CARD_TAG).assertExists()
     }
 
     @Test

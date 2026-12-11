@@ -111,7 +111,7 @@ private fun GoalDetailContent(
         GoalStatusBanner(detail.summary.goal.status, actions.onResume)
         GoalProgressHeader(detail)
         if (detail.history.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
+            SectionCard(GOAL_HISTORY_CARD_TAG) {
                 SectionTitle(
                     stringResource(R.string.goal_history_title),
                     stringResource(R.string.goal_history_subtitle),

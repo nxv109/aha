@@ -2,6 +2,7 @@ package com.aha.wealth.presentation.goal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,6 +17,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +36,9 @@ import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.goal.GoalDetail
 import com.aha.wealth.domain.goal.GoalStatus
 import com.aha.wealth.domain.goal.allocation.AllocatedAsset
+
+internal const val GOAL_HISTORY_CARD_TAG = "goal-history-card"
+internal const val GOAL_ASSETS_CARD_TAG = "goal-assets-card"
 
 /** "Đang tạm dừng." / "Đã hoàn thành." with its note and "Tiếp tục"; nothing for an active goal. */
 @Composable
@@ -103,6 +109,25 @@ internal fun GoalProgressHeader(detail: GoalDetail) {
     }
 }
 
+/** One section of the detail on its own surface, as the prototype draws "Lịch sử tiến độ" and "Tài sản đã phân bổ". */
+@Composable
+internal fun SectionCard(
+    tag: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(AhaRadius.card),
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+    ) {
+        Column(
+            Modifier.padding(AhaSpace.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(AhaSpace.sm),
+            content = content,
+        )
+    }
+}
+
 /** A section title with its subtitle on the right. */
 @Composable
 internal fun SectionTitle(
@@ -126,7 +151,7 @@ internal fun GoalAssetsSection(
     onOpenAllocation: (String) -> Unit,
     onAllocate: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
+    SectionCard(GOAL_ASSETS_CARD_TAG) {
         SectionTitle(
             stringResource(R.string.goal_assets_title),
             stringResource(R.string.goal_assets_count, detail.assets.size),
@@ -158,7 +183,7 @@ private fun GoalAssetRow(
     asset: AllocatedAsset,
     onClick: () -> Unit,
 ) {
-    Surface(onClick = onClick, color = MaterialTheme.colorScheme.background) {
+    Surface(onClick = onClick, color = Color.Transparent) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = AhaSize.touchTarget).padding(vertical = AhaSpace.sm),
             verticalAlignment = Alignment.CenterVertically,
