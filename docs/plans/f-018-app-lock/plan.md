@@ -456,6 +456,21 @@ Dùng `PinPad`, `PinDots`. Chữ "aha" + dấu "." màu `accentText` như thanh 
 - [ ] Mọi Success Criteria của spec đã có test hoặc đã kiểm trên máy. → Còn M3, M4 của MVP release, chủ sở hữu làm.
 - [x] Người dùng duyệt trước khi mở PR. — Đã qua: PR đã được duyệt và merge (MVP release, 09/12/2026).
 
+## Bổ sung rev 2 (2026-12-11): tắt / bật khoá app
+
+Spec rev 2 thêm L12 và màn L4 (công tắc "Khoá ứng dụng"). Làm theo TDD, mỗi bước có test kiểm:
+
+| Bước | Việc | Kiểm |
+|---|---|---|
+| R1 | `DeviceSettings.lockEnabled` (mặc định `true`), lưu `lock_enabled` ở `DeviceSettingsStore` | `DeviceSettingsStoreTest`: mặc định, sống qua instance mới |
+| R2 | `LockStartPolicy.initialState(hasPin, lockEnabled)`; `AppLockManager.onStart` không khoá khi tắt | `AppLockManagerTest`: tiến trình mới mở thẳng, vắng 1 giờ không khoá, chưa có PIN vẫn `NeedsSetup`, bật lại thì khoá lại |
+| R3 | `TurnOffLockUseCase`: kiểm PIN bằng `VerifyPinUseCase`, đúng thì tắt khoá và vân tay, giữ `pin_hash` | `TurnOffLockUseCaseTest`: đúng / sai tính lượt / khoá tạm |
+| R4 | `TurnOffLockViewModel`, `TurnOffLockScreen`, route `settings/turn-off-lock` | `TurnOffLockViewModelTest`, `TurnOffLockScreenTest` |
+| R5 | Hàng "Khoá ứng dụng" đầu nhóm Bảo mật, ẩn ba hàng dưới khi tắt; `SettingsViewModel.turnLockOn()` | `SettingsScreenTest`, `SecuritySettingsViewModelTest` |
+| R6 | Luồng Hilt qua `MainActivity` | `TurnOffLockFlowTest`, `LockOffProcessStartFlowTest` |
+
+Quyết định: tắt giữ nguyên PIN (bật lại không hỏi gì) để người cầm máy lúc khoá tắt không đặt được PIN của họ mà chặn chủ sở hữu; không có thông báo "Đã tắt khoá" (bản mẫu có, spec bỏ). `TurnOffLockViewModel` lặp phần đếm ngược khoá tạm của `ChangePinViewModel` và `UnlockViewModel`; chưa tách chung vì ngoài phạm vi.
+
 ## Đối chiếu Success Criteria của spec
 
 | Tiêu chí | Task |

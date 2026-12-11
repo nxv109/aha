@@ -89,7 +89,8 @@ Câu chữ lấy từ bản mẫu `Settings.dc.html` khi có, đổi theo các q
 | Nhóm | Dòng | Bên phải / dòng phụ | Chạm → |
 |---|---|---|---|
 | **Hiển thị** | Ẩn số tiền *(F-009)* | Công tắc | F-009 |
-| **Bảo mật** | Đổi mã PIN *(F-018)* | › | L3 |
+| **Bảo mật** | Khoá ứng dụng *(F-018)* | Công tắc | L4 khi tắt |
+| | Đổi mã PIN *(F-018)* | › | L3 |
 | | Mở bằng vân tay *(F-018)* | Công tắc | F-018 |
 | | Tự khoá sau *(F-018)* | "1 phút" › | Hộp thoại F-018 |
 | **Nhắc nhở** | Nhắc cập nhật | "Sau 30 ngày" / "Tắt" › | Hộp thoại "Nhắc cập nhật" |
