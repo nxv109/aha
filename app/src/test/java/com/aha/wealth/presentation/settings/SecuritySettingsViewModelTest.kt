@@ -13,6 +13,7 @@ import com.aha.wealth.domain.reminder.InMemoryReminderSettings
 import com.aha.wealth.domain.reminder.NotificationPrompt
 import com.aha.wealth.domain.reminder.RecordingReminderScheduler
 import com.aha.wealth.domain.settings.InMemoryAppSettingsRepository
+import com.aha.wealth.domain.settings.InMemoryThemeSettings
 import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import com.aha.wealth.presentation.lock.FakeBiometricAvailability
 import com.aha.wealth.presentation.lock.FakeSystemBiometricPrompt
@@ -57,6 +58,7 @@ class SecuritySettingsViewModelTest {
                 InMemoryReminderSettings(),
                 guard,
             ),
+            InMemoryThemeSettings(),
             ZoneOffset.UTC,
         )
 

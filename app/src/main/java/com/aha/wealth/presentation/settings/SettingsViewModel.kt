@@ -16,6 +16,8 @@ import com.aha.wealth.domain.reminder.NotificationAccess
 import com.aha.wealth.domain.reminder.NotificationPrompt
 import com.aha.wealth.domain.reminder.ReminderScheduler
 import com.aha.wealth.domain.settings.AppSettingsRepository
+import com.aha.wealth.domain.settings.ThemeMode
+import com.aha.wealth.domain.settings.ThemeSettings
 import com.aha.wealth.domain.settings.UpdateReminderDays
 import com.aha.wealth.presentation.lock.BiometricPromptLauncher
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,6 +45,7 @@ class SettingsViewModel @Inject constructor(
     private val reminderScheduler: ReminderScheduler,
     private val externalFlow: ExternalFlowGuard,
     private val prompt: NotificationPrompt,
+    private val theme: ThemeSettings,
     private val zone: ZoneId,
 ) : ViewModel() {
     private val _security = MutableStateFlow(readSecurity())
@@ -68,6 +71,11 @@ class SettingsViewModel @Inject constructor(
                 SharingStarted.Eagerly,
                 ReminderRow(UpdateReminderDays.DEFAULT, notificationsAllowed.value),
             )
+
+    /** R10: the "Giao diện" row; the same state the app's theme reads, so a save shows at once. */
+    val themeMode: StateFlow<ThemeMode> = theme.themeMode
+
+    fun setThemeMode(mode: ThemeMode) = theme.setThemeMode(mode)
 
     private val _notificationPrompt = MutableStateFlow<Int?>(null)
 

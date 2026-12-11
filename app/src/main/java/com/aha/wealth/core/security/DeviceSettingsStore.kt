@@ -12,9 +12,14 @@ import com.aha.wealth.domain.lock.AutoLock
 import com.aha.wealth.domain.lock.DeviceSettings
 import com.aha.wealth.domain.lock.PinRecord
 import com.aha.wealth.domain.reminder.ReminderSettings
+import com.aha.wealth.domain.settings.ThemeMode
+import com.aha.wealth.domain.settings.ThemeSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -30,7 +35,8 @@ class DeviceSettingsStore @Inject constructor(
 ) : DeviceSettings,
     BackupSettings,
     AutoBackupSettings,
-    ReminderSettings {
+    ReminderSettings,
+    ThemeSettings {
     private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     override var pin: PinRecord?
@@ -230,6 +236,15 @@ class DeviceSettingsStore @Inject constructor(
             awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
         }
 
+    private val _themeMode = MutableStateFlow(ThemeMode.fromKey(prefs.getString(THEME_MODE, null)))
+
+    override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    override fun setThemeMode(mode: ThemeMode) {
+        prefs.edit().putString(THEME_MODE, mode.key).commit()
+        _themeMode.value = mode
+    }
+
     private fun putOrRemove(
         key: String,
         value: String?,
@@ -264,6 +279,7 @@ class DeviceSettingsStore @Inject constructor(
         const val LAST_REMINDER_AT = "last_reminder_at"
         const val NOTIFICATION_PROMPT_SHOWN = "notification_prompt_shown"
         const val RESTORE_NOTICE = "restore_notice"
+        const val THEME_MODE = "theme_mode"
         const val NOTICE_UNDONE = "undone"
         const val NOTICE_RESTORED = "restored:"
     }

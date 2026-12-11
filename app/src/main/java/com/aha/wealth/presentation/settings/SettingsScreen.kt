@@ -51,6 +51,7 @@ import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.domain.backup.AutoBackupPeriod
 import com.aha.wealth.domain.lock.AutoLock
+import com.aha.wealth.domain.settings.ThemeMode
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.lock.findActivity
 import com.aha.wealth.presentation.platform.list.GroupedRow
@@ -80,6 +81,7 @@ fun SettingsRoute(
     val lastBackupDate by viewModel.lastBackupDate.collectAsStateWithLifecycle()
     val autoBackupPeriod by viewModel.autoBackupPeriod.collectAsStateWithLifecycle()
     val reminder by viewModel.reminder.collectAsStateWithLifecycle()
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val notificationPrompt by viewModel.notificationPrompt.collectAsStateWithLifecycle()
     val activity = LocalContext.current.findActivity() as? FragmentActivity
     // The sensor may have changed while another screen was in front (a fingerprint enrolled in Android).
@@ -123,6 +125,8 @@ fun SettingsRoute(
         pinChanged = pinChanged,
         onPinChangedShown = onPinChangedShown,
         onHideAmounts = viewModel::setHideAmounts,
+        themeMode = themeMode,
+        onThemeModeChange = viewModel::setThemeMode,
         security = security,
         onFingerprintChange = { on ->
             if (on) activity?.let(viewModel::turnFingerprintOn) else viewModel.turnFingerprintOff()
@@ -167,6 +171,8 @@ fun SettingsScreen(
     pinChanged: Boolean,
     onPinChangedShown: () -> Unit,
     onHideAmounts: (Boolean) -> Unit,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
     security: SecuritySettings,
     onFingerprintChange: (Boolean) -> Unit,
     onAutoLockChange: (AutoLock) -> Unit,
@@ -175,6 +181,7 @@ fun SettingsScreen(
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var autoLockDialog by rememberSaveable { mutableStateOf(false) }
+    var themeDialog by rememberSaveable { mutableStateOf(false) }
     var reminderDialog by rememberSaveable { mutableStateOf(false) }
     val pinChangedText = stringResource(R.string.lock_pin_changed)
     val scope = rememberCoroutineScope()
@@ -207,13 +214,16 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(AhaSpace.sectionGap),
         ) {
             Section(stringResource(R.string.settings_section_display)) {
-                GroupedRow(0, 1) {
+                GroupedRow(0, 2) {
                     SwitchRow(
                         label = stringResource(R.string.settings_hide_amounts),
                         supporting = stringResource(R.string.settings_hide_amounts_supporting),
                         checked = LocalAmountVisibility.current == AmountVisibility.HIDDEN,
                         onCheckedChange = onHideAmounts,
                     )
+                }
+                GroupedRow(1, 2) {
+                    ValueRow(stringResource(R.string.settings_theme), themeMode.label()) { themeDialog = true }
                 }
             }
             SecuritySection(security, onLockChange, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
@@ -256,6 +266,16 @@ fun SettingsScreen(
             },
             onDismiss = { reminderDialog = false },
             onOpenNotificationSettings = onOpenNotificationSettings,
+        )
+    }
+    if (themeDialog) {
+        ThemeDialog(
+            current = themeMode,
+            onSave = {
+                onThemeModeChange(it)
+                themeDialog = false
+            },
+            onDismiss = { themeDialog = false },
         )
     }
     if (autoLockDialog) {

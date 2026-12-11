@@ -5,8 +5,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -22,6 +24,7 @@ import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.domain.backup.AutoBackupPeriod
 import com.aha.wealth.domain.lock.AutoLock
+import com.aha.wealth.domain.settings.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -43,6 +46,7 @@ class SettingsScreenTest {
         pinChanged: Boolean = false,
         lastBackupDate: LocalDate? = null,
         autoBackupPeriod: AutoBackupPeriod = AutoBackupPeriod.OFF,
+        themeMode: ThemeMode = ThemeMode.SYSTEM,
         reminder: ReminderRow = ReminderRow(days = 30, notificationsAllowed = true),
         security: SecuritySettings =
             SecuritySettings(FingerprintRow.Hidden, fingerprintOn = false, AutoLock.ONE_MINUTE),
@@ -73,6 +77,8 @@ class SettingsScreenTest {
                         onAutoLockChange = { calls += "auto-lock:${it.name}" },
                         onLockChange = { calls += "lock:$it" },
                         onHideAmounts = { calls += "hide:$it" },
+                        themeMode = themeMode,
+                        onThemeModeChange = { calls += "theme:${it.key}" },
                     )
                 }
             }
@@ -95,6 +101,7 @@ class SettingsScreenTest {
             listOf(
                 "Hiển thị",
                 "Ẩn số tiền",
+                "Giao diện",
                 "Bảo mật",
                 "Đổi mã PIN",
                 "Tự khoá sau",
@@ -122,12 +129,60 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun noCurrencyLanguageFormatOrThemeRow() {
+    fun noCurrencyLanguageOrFormatRow() {
         show()
 
-        listOf("Tiền tệ", "Tỷ giá", "Ngôn ngữ", "Định dạng", "Giao diện").forEach {
+        listOf("Tiền tệ", "Tỷ giá", "Ngôn ngữ", "Định dạng").forEach {
             composeRule.onNodeWithText(it, substring = true).assertDoesNotExist()
         }
+    }
+
+    private fun assertThemeRowShows(
+        mode: ThemeMode,
+        label: String,
+    ) {
+        show(themeMode = mode)
+        composeRule.onNode(hasClickAction() and hasText("Giao diện") and hasText(label)).assertIsDisplayed()
+        assertEquals(true, top("Ẩn số tiền") < top("Giao diện") && top("Giao diện") < top("Bảo mật"))
+    }
+
+    @Test
+    fun theThemeRowSitsUnderHideAmountsAndShowsFollowSystemByDefault() =
+        assertThemeRowShows(ThemeMode.SYSTEM, "Theo hệ thống")
+
+    @Test
+    fun theThemeRowShowsLight() = assertThemeRowShows(ThemeMode.LIGHT, "Sáng")
+
+    @Test
+    fun theThemeRowShowsDark() = assertThemeRowShows(ThemeMode.DARK, "Tối")
+
+    @Test
+    fun theThemeDialogStartsOnTheSavedModeAndSavesTheChosenOne() {
+        show(themeMode = ThemeMode.LIGHT)
+        composeRule.onNode(hasClickAction() and hasText("Giao diện")).performClick()
+
+        composeRule.onNode(isSelectable() and hasText("Sáng")).assertIsSelected()
+        composeRule.onNode(isSelectable() and hasText("Theo hệ thống")).assertIsNotSelected()
+        composeRule.onNode(isSelectable() and hasText("Tối")).assertIsNotSelected()
+
+        composeRule.onNode(isSelectable() and hasText("Tối")).performClick()
+        assertEquals(emptyList<String>(), calls)
+        composeRule.onNodeWithText("Lưu").performClick()
+
+        assertEquals(listOf("theme:dark"), calls)
+        composeRule.onNodeWithText("Lưu").assertDoesNotExist()
+    }
+
+    @Test
+    fun cancellingTheThemeDialogChangesNothing() {
+        show(themeMode = ThemeMode.SYSTEM)
+        composeRule.onNode(hasClickAction() and hasText("Giao diện")).performClick()
+        composeRule.onNode(isSelectable() and hasText("Tối")).performClick()
+
+        composeRule.onNodeWithText("Huỷ").performClick()
+
+        assertEquals(emptyList<String>(), calls)
+        composeRule.onNodeWithText("Lưu").assertDoesNotExist()
     }
 
     @Test
@@ -203,10 +258,10 @@ class SettingsScreenTest {
     fun theRowsOpenTheirScreensAndBackLeaves() {
         show()
 
-        composeRule.onNode(hasClickAction() and hasText("Ngưỡng số liệu cũ")).performClick()
-        composeRule.onNode(hasClickAction() and hasText("Nhóm tài sản")).performClick()
-        composeRule.onNode(hasClickAction() and hasText("Nhập tài sản từ CSV")).performClick()
-        composeRule.onNode(hasClickAction() and hasText("Xuất dữ liệu ra CSV")).performClick()
+        composeRule.onNode(hasClickAction() and hasText("Ngưỡng số liệu cũ")).performScrollTo().performClick()
+        composeRule.onNode(hasClickAction() and hasText("Nhóm tài sản")).performScrollTo().performClick()
+        composeRule.onNode(hasClickAction() and hasText("Nhập tài sản từ CSV")).performScrollTo().performClick()
+        composeRule.onNode(hasClickAction() and hasText("Xuất dữ liệu ra CSV")).performScrollTo().performClick()
         composeRule.onNodeWithContentDescription("Quay lại").performClick()
 
         assertEquals(listOf("thresholds", "categories", "import-csv", "export-csv", "back"), calls)

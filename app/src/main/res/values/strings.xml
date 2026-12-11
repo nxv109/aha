@@ -80,6 +80,7 @@
     <string name="platform_delete_confirm_title">Xoá vĩnh viễn «%1$s»?</string>
     <string name="platform_archive_blocked">Còn %1$d tài sản đang theo dõi. Hãy ngừng theo dõi chúng trước.</string>
     <string name="action_cancel">Huỷ</string>
+    <string name="action_save">Lưu</string>
     <string name="action_understood">Đã hiểu</string>
     <string name="asset_add">Thêm tài sản</string>
     <string name="asset_edit">Sửa</string>
@@ -139,6 +140,10 @@
     <string name="settings_auto_lock_one_minute">1 phút</string>
     <string name="settings_auto_lock_five_minutes">5 phút</string>
     <string name="settings_hide_amounts">Ẩn số tiền</string>
+    <string name="settings_theme">Giao diện</string>
+    <string name="settings_theme_system">Theo hệ thống</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
     <string name="settings_hide_amounts_supporting">Che mọi số tiền bằng ••••••. Đổi nhanh bằng nút con mắt ở Tổng quan.</string>
     <string name="settings_section_data">Dữ liệu</string>
     <string name="settings_section_about">Giới thiệu</string>
