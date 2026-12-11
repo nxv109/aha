@@ -10,7 +10,10 @@ import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 
-/** Records a new transaction (T2–T4, T6) and returns the valuation T7 suggests; it never adds one itself (D-1). */
+/**
+ * Records a new transaction (T2–T4, T6). The valuation T7 suggests is added only when the user turned its switch
+ * on ([applyFollowUp]), in the same database transaction; a transaction alone never changes a value (D-1).
+ */
 class RecordTransactionUseCase @Inject constructor(
     private val assets: AssetRepository,
     private val categories: AssetCategoryRepository,
@@ -22,6 +25,7 @@ class RecordTransactionUseCase @Inject constructor(
     suspend operator fun invoke(
         assetId: String,
         input: TransactionInput,
+        applyFollowUp: Boolean = false,
     ): TransactionResult {
         val (asset, current) = assets.observeById(assetId).first() ?: return TransactionResult.NotFound
         val now = clock.nowMillis()
@@ -33,7 +37,20 @@ class RecordTransactionUseCase @Inject constructor(
         if (errors.isNotEmpty()) return TransactionResult.Invalid(errors)
 
         val transaction = input.toTransaction(idGenerator.newId(), asset.id, asset.costBasis, current, now, now)
-        transactions.record(transaction, transaction.costBasisAfter(asset.costBasis))
-        return TransactionResult.Saved(transaction, FollowUpValuation.of(transaction, current))
+        val followUp = FollowUpValuation.of(transaction, current)
+        val valuation = followUp?.takeIf { applyFollowUp }?.toValuation(asset.id, idGenerator.newId(), now)
+        val replacing = valuation?.let { assets.findValuationOn(asset.id, it.valuationDate)?.id }
+        transactions.record(transaction, transaction.costBasisAfter(asset.costBasis), valuation, replacing)
+        return TransactionResult.Saved(transaction, followUp, valuation)
+    }
+
+    /** TX-S2: the valuation T7 would suggest for [input], already checked on TX-S1; nothing is stored. */
+    suspend fun followUpFor(
+        assetId: String,
+        input: TransactionInput,
+    ): FollowUpValuation? {
+        val (asset, current) = assets.observeById(assetId).first() ?: return null
+        val now = clock.nowMillis()
+        return FollowUpValuation.of(input.toTransaction("", asset.id, asset.costBasis, current, now, now), current)
     }
 }

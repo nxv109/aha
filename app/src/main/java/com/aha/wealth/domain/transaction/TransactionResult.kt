@@ -1,10 +1,13 @@
 package com.aha.wealth.domain.transaction
 
+import com.aha.wealth.domain.asset.Valuation
+
 sealed interface TransactionResult {
-    /** [followUp] is the valuation T7 offers to add, or null when it offers none. */
+    /** [followUp] is the valuation T7 offers to add, or null; [valuation] is the one added with the switch on. */
     data class Saved(
         val transaction: AssetTransaction,
         val followUp: FollowUpValuation? = null,
+        val valuation: Valuation? = null,
     ) : TransactionResult
 
     data class Invalid(

@@ -1,5 +1,7 @@
 package com.aha.wealth.data.transaction
 
+import com.aha.wealth.data.asset.toEntity
+import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.transaction.AssetTransaction
 import com.aha.wealth.domain.transaction.TransactionRepository
 import kotlinx.coroutines.flow.Flow
@@ -29,7 +31,14 @@ class RoomTransactionRepository @Inject constructor(
     override suspend fun record(
         transaction: AssetTransaction,
         assetCostBasis: BigDecimal?,
-    ) = dao.insertWithCostBasis(transaction.toEntity(), assetCostBasis?.toPlainString())
+        valuation: Valuation?,
+        replacingValuationId: String?,
+    ) = dao.insertWithCostBasis(
+        transaction.toEntity(),
+        assetCostBasis?.toPlainString(),
+        valuation?.toEntity(),
+        replacingValuationId,
+    )
 
     override suspend fun update(
         transaction: AssetTransaction,

@@ -3,6 +3,8 @@ package com.aha.wealth.domain.transaction
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.Valuation
+import com.aha.wealth.domain.asset.ValuationSource
 import com.aha.wealth.domain.asset.fixedAssetClock
 import com.aha.wealth.domain.asset.sequentialIds
 import com.aha.wealth.domain.asset.testNow
@@ -213,4 +215,73 @@ class RecordTransactionUseCaseTest {
 
     private fun transfer(to: String) =
         TransactionInput(TransactionType.TRANSFER, testToday, amount = "10.000.000", counterAssetId = to)
+
+    @Test
+    fun theSwitchOnAddsTheSuggestedValuationWithTheTransaction() =
+        runTest {
+            val result = record("fpt", buyFpt, applyFollowUp = true) as TransactionResult.Saved
+
+            val added =
+                Valuation(
+                    id = "id-2",
+                    assetId = "fpt",
+                    valuationDate = testToday,
+                    quantity = BigDecimal("1100"),
+                    unitPrice = BigDecimal("90000"),
+                    value = BigDecimal("99000000"),
+                    currency = "VND",
+                    source = ValuationSource.MANUAL,
+                    createdAt = testNow,
+                )
+            assertEquals(added, result.valuation)
+            assertEquals(sampleValuations + added, assets.valuations)
+            assertEquals(BigDecimal("89013500"), assets.get("fpt")!!.costBasis)
+        }
+
+    @Test
+    fun theSwitchOffAddsNoValuation() =
+        runTest {
+            val result = record("fpt", buyFpt, applyFollowUp = false) as TransactionResult.Saved
+
+            assertNull(result.valuation)
+            assertEquals(sampleValuations, assets.valuations)
+            assertEquals(BigDecimal("89013500"), assets.get("fpt")!!.costBasis)
+        }
+
+    @Test
+    fun aBackfilledBuyWithTheSwitchOnReplacesTheCurrentValuationAtItsPrice() =
+        runTest {
+            val result =
+                record("fpt", buyFpt.copy(date = LocalDate.of(2026, 11, 30)), applyFollowUp = true)
+                    as TransactionResult.Saved
+
+            val fpt = assets.valuations.filter { it.assetId == "fpt" }.single()
+            assertEquals(result.valuation, fpt)
+            assertEquals(sampleValuationDate, fpt.valuationDate)
+            assertEquals(BigDecimal("1100") to BigDecimal("85000"), fpt.quantity to fpt.unitPrice)
+            assertEquals(BigDecimal("93500000"), fpt.value)
+        }
+
+    @Test
+    fun aDepositWithTheSwitchOnAddsTheNewTotal() =
+        runTest {
+            val deposit = TransactionInput(type = TransactionType.DEPOSIT, date = testToday, amount = "10.000.000")
+
+            val result = record("fund-b", deposit, applyFollowUp = true) as TransactionResult.Saved
+
+            assertEquals(BigDecimal("60000000"), result.valuation?.value)
+            assertEquals(null, result.valuation?.quantity)
+        }
+
+    @Test
+    fun theSuggestionIsKnownBeforeSavingAndSavesNothing() =
+        runTest {
+            assertEquals(
+                FollowUpValuation.Quantity(BigDecimal("1100"), BigDecimal("90000"), testToday),
+                record.followUpFor("fpt", buyFpt),
+            )
+            assertNull(record.followUpFor("fpt", buyFpt.copy(type = TransactionType.FEE, amount = "10.000")))
+            assertTrue(transactions.transactions.isEmpty())
+            assertEquals(sampleValuations, assets.valuations)
+        }
 }

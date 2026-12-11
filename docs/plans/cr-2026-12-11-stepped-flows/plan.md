@@ -134,9 +134,9 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - `PreviewFollowUpUseCase(assetId, input): FollowUpValuation?`: dựng giao dịch tạm, trả `FollowUpValuation.of(tx, current)`, không ghi.
 
 **Acceptance criteria:**
-- [ ] FPT 1.000 cp, mốc 01/12 85.000: Mua 100 × 90.000 phí 13.500, `applyFollowUp = true` → mốc 1.100 × 90.000 = 99tr ngày giao dịch, giá vốn 89.013.500; `false` → giá trị vẫn 85tr, giá vốn 89.013.500.
-- [ ] Mua ngày 30/11 (trước mốc 01/12), bật → mốc 01/12 bị thay bằng 1.100 × 85.000 (ghi bù). Nạp 10tr vào Quỹ mở B 50tr, bật → mốc 60tr.
-- [ ] Mốc mới không chèn được (test DAO: id mốc trùng) → không có giao dịch, giá vốn giữ nguyên, mốc cũ còn.
+- [x] FPT 1.000 cp, mốc 01/12 85.000: Mua 100 × 90.000 phí 13.500, `applyFollowUp = true` → mốc 1.100 × 90.000 = 99tr ngày giao dịch, giá vốn 89.013.500; `false` → giá trị vẫn 85tr, giá vốn 89.013.500.
+- [x] Mua ngày 30/11 (trước mốc 01/12), bật → mốc 01/12 bị thay bằng 1.100 × 85.000 (ghi bù). Nạp 10tr vào Quỹ mở B 50tr, bật → mốc 60tr.
+- [x] Mốc mới không chèn được (test DAO: id mốc trùng) → không có giao dịch, giá vốn giữ nguyên, mốc cũ còn.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.domain.transaction.*" --tests "com.aha.wealth.data.transaction.*"`, rồi cổng đầy đủ.
 
@@ -146,9 +146,11 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 
 **Estimated scope:** M (7 file code nhưng mỗi file đổi vài dòng; nếu nặng, tách `PreviewFollowUpUseCase` sang T8).
 
+**Kết quả:** `TransactionDao.insertWithCostBasis(tx, costBasis, valuation = null, replacingValuationId = null)`; `TransactionRepository.record` thêm hai tham số mặc định (F-022 không đổi). Đơn giản hơn plan: không đi qua `ValuationInput` mà dựng mốc thẳng bằng `FollowUpValuation.toValuation(assetId, id, createdAt)`; gợi ý trước khi lưu là `RecordTransactionUseCase.followUpFor(assetId, input)` thay cho use case riêng, để `RecordTransactionViewModel` không thêm phụ thuộc. `TransactionResult.Saved` thêm `valuation`. Test: 5 test use case, 2 test DAO (bỏ `@Transaction` làm 2 test đỏ). 2050 test xanh, Kover đạt.
+
 ### Checkpoint: Nền
-- [ ] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug` xanh.
-- [ ] Chưa có thay đổi người dùng thấy được; mọi test cũ còn xanh.
+- [x] `./gradlew spotlessCheck testDebugUnitTest koverXmlReportDebug koverVerifyDebug` xanh.
+- [x] Chưa có thay đổi người dùng thấy được; mọi test cũ còn xanh.
 
 ### Phase 2: Luồng thêm tài sản
 

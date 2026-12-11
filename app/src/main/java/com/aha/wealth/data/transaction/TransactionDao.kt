@@ -5,6 +5,7 @@ import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
+import com.aha.wealth.data.asset.ValuationEntity
 import kotlinx.coroutines.flow.Flow
 
 /** Writes keep a transaction and its asset's cost basis together (T6, T8, T9). */
@@ -45,14 +46,27 @@ interface TransactionDao {
         costBasis: String?,
     )
 
-    /** The cost basis is written first, so a transaction that cannot be stored leaves it as it was. */
+    @Insert
+    suspend fun insertValuation(valuation: ValuationEntity)
+
+    @Query("DELETE FROM valuation WHERE id = :id")
+    suspend fun deleteValuation(id: String)
+
+    /**
+     * The cost basis, the transaction and, when the T7 switch is on, its [valuation] (replacing
+     * [replacingValuationId], V2): all stored or none.
+     */
     @Transaction
     suspend fun insertWithCostBasis(
         transaction: TransactionEntity,
         costBasis: String?,
+        valuation: ValuationEntity? = null,
+        replacingValuationId: String? = null,
     ) {
         setCostBasis(transaction.assetId, costBasis)
         insert(transaction)
+        replacingValuationId?.let { deleteValuation(it) }
+        valuation?.let { insertValuation(it) }
     }
 
     @Transaction
