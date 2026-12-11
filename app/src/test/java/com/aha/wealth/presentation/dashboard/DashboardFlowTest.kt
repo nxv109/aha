@@ -93,7 +93,7 @@ class DashboardFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("Sổ tiết kiệm 12 tháng")
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextInput("200000000")
-        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
         waitFor(hasText("Lịch sử định giá"))
 
         pressBack()
@@ -345,7 +345,7 @@ class DashboardFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("Sổ tiết kiệm 6 tháng")
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextInput("50000000")
-        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
         waitFor(hasText("Lịch sử định giá"))
 
         pressBack()

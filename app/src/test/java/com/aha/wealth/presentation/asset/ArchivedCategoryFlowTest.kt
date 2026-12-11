@@ -151,7 +151,7 @@ class ArchivedCategoryFlowTest {
         composeRule.onNodeWithText("Crypto", substring = true, useUnmergedTree = true).assertExists()
         field("Tên tài sản").performTextClearance()
         field("Tên tài sản").performTextInput("BTC")
-        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.onNodeWithText("Lưu").performClick()
 
         waitFor(hasText("Lịch sử định giá"))
         val saved = runBlocking { assets.get("btc") }
@@ -173,7 +173,7 @@ class ArchivedCategoryFlowTest {
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         field("Số lượng").performTextInput("2")
         field("Giá hiện tại 1 đơn vị").performTextInput("1000000")
-        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
 
         waitFor(hasText("Nhóm này đang được lưu trữ. Hãy khôi phục nhóm hoặc chọn nhóm khác."))
         assertEquals(emptyList<Any>(), runBlocking { assets.observeAll().first() })

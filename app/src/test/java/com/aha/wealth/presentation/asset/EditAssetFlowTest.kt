@@ -96,7 +96,7 @@ class EditAssetFlowTest {
 
         composeRule.onNode(hasSetTextAction() and hasText("FPT")).performTextReplacement("FPT Telecom")
         composeRule.onNodeWithText("Vietcombank").performClick()
-        composeRule.onNodeWithText("Lưu").performScrollTo().performClick()
+        composeRule.onNodeWithText("Lưu").performClick()
 
         waitFor(hasText("Cổ phiếu · Vietcombank"))
         composeRule.onNodeWithText("Sửa tài sản").assertDoesNotExist()

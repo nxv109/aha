@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -198,7 +199,7 @@ class AssetFormScreenTest {
         text("Techcombank").performClick()
         text("Nền tảng mới").performClick()
         text("Thông tin thêm (tuỳ chọn)").performScrollTo().performClick()
-        text("Lưu").performScrollTo().performClick()
+        text("Tiếp tục").performClick()
 
         assertEquals(listOf("platform:tcb", "addPlatform", "more", "save"), calls)
     }
@@ -461,7 +462,7 @@ class AssetFormScreenTest {
 
         composeRule.textField("Số dư gốc").performClick()
         composeRule.pressAmountKeys("5", "000", "000", "cộng", "2", "000", "000")
-        composeRule.onNodeWithText("Lưu").performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
 
         assertEquals(listOf("amount:7000000", "save"), calls.filter { it.startsWith("amount:7") || it == "save" })
         composeRule.textField("7.000.000").assertExists()
@@ -473,7 +474,7 @@ class AssetFormScreenTest {
 
         composeRule.textField("Số dư gốc").performClick()
         composeRule.pressAmountKeys("1", "000", "chia", "0")
-        composeRule.onNodeWithText("Lưu").performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
 
         assertEquals(false, "save" in calls)
         composeRule.onNodeWithText("Không chia được cho 0.").assertExists()
@@ -489,5 +490,27 @@ class AssetFormScreenTest {
 
         composeRule.amountKey("Xong").assertDoesNotExist()
         assertEquals(false, "back" in calls)
+    }
+
+    @Test
+    fun theDetailsAreTheSecondOfFourStepsWithContinuePinnedBelow() {
+        show(state())
+
+        text("Bước 2/4").assertIsDisplayed()
+        text("Thông tin tài sản").assertIsDisplayed()
+        text("Tiếp tục").assertIsDisplayed()
+        text("Lưu").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Quay lại").performClick()
+        assertEquals(listOf("back"), calls)
+    }
+
+    @Test
+    fun theEditFormHasNoStepLine() {
+        show(state().copy(isEdit = true))
+
+        text("Sửa tài sản").assertIsDisplayed()
+        text("Lưu").assertIsDisplayed()
+        text("Bước 2/4").assertDoesNotExist()
+        text("Tiếp tục").assertDoesNotExist()
     }
 }

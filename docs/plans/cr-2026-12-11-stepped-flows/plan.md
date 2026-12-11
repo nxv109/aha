@@ -163,9 +163,9 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - `AssetFormViewModel` thêm `step` (`DETAILS`, `GOALS`, `REVIEW`, `DONE`) trong file state riêng. Ở task này "Tiếp tục" kiểm như "Lưu" cũ và **vẫn lưu → S7** cho đến T5, để mỗi task giữ app chạy được.
 
 **Acceptance criteria:**
-- [ ] S5 hiện "Bước 1/4", "Chọn loại tài sản", "Chọn một loại để tiếp tục"; chạm "Tiền gửi" → S6 "Bước 2/4", "Thông tin tài sản", nút "Tiếp tục".
-- [ ] Bấm "Tiếp tục" khi tên trống → "Nhập tên tài sản" như cũ, không rời bước 2.
-- [ ] Form sửa (S7 → Sửa) không có dòng bước, tiêu đề "Sửa tài sản", nút "Lưu" (`AssetEditScreenTest` xanh).
+- [x] S5 hiện "Bước 1/4", "Chọn loại tài sản", "Chọn một loại để tiếp tục"; chạm "Tiền gửi" → S6 "Bước 2/4", "Thông tin tài sản", nút "Tiếp tục".
+- [x] Bấm "Tiếp tục" khi tên trống → "Nhập tên tài sản" như cũ, không rời bước 2.
+- [x] Form sửa (S7 → Sửa) không có dòng bước, tiêu đề "Sửa tài sản", nút "Lưu" (`AssetEditScreenTest` xanh).
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.asset.*"`, rồi cổng đầy đủ.
 
@@ -174,6 +174,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** `presentation/asset/category/CategoryPickerScreen.kt`, `presentation/asset/form/AssetFormScreen.kt` (+ file tách ra), `AssetFormViewModel.kt`, `AddAssetStep.kt` (mới), `res/values/strings.xml`. Test: `AssetFormScreenTest:194,206`, `AssetFormViewModelTest`, `CategoryPickerScreenTest`.
 
 **Estimated scope:** M.
+
+**Kết quả:** S5 và S6 dùng `AhaStepScaffold` (thêm tham số `actions` cho nút "Quản lý nhóm" của S5). Thân form tách sang `AssetFormBody.kt`; `AssetFormScreen.kt` 222 → 164 dòng. `AmountKeypadHost` bọc cả khung để nút ở thanh dưới vẫn gọi được `commitAmountsThen`. Form sửa cũng có nút "Lưu" ở thanh dưới cố định. `step` trong ViewModel để sang T5, nơi nó có việc. 9 test luồng cũ (thêm tài sản, nhóm, Tổng quan) đổi từ cuộn tới "Lưu" sang bấm "Tiếp tục" / "Lưu" ở thanh dưới; 3 test mới. 2053 test xanh.
 
 #### Task 5: S6c "Xem lại và lưu" và S6d "Đã thêm tài sản"
 

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -50,12 +51,13 @@ fun AhaStepScaffold(
     modifier: Modifier = Modifier,
     progress: StepProgress? = null,
     navigation: StepNavigation = StepNavigation.BACK,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
-        topBar = { StepHeader(title, progress, navigation, onNavigate) },
+        topBar = { StepHeader(title, progress, navigation, onNavigate, actions) },
         bottomBar = { StepBottomBar(bottomBar) },
         content = content,
     )
@@ -67,6 +69,7 @@ private fun StepHeader(
     progress: StepProgress?,
     navigation: StepNavigation,
     onNavigate: () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
 ) {
     Column(
         modifier =
@@ -89,7 +92,7 @@ private fun StepHeader(
                         ),
                 )
             }
-            Column {
+            Column(Modifier.weight(1f)) {
                 progress?.let {
                     Text(
                         text = it.label,
@@ -99,6 +102,7 @@ private fun StepHeader(
                 }
                 Text(text = title, style = MaterialTheme.typography.titleLarge)
             }
+            actions()
         }
         progress?.let { StepBar(it, Modifier.padding(horizontal = AhaSpace.sm)) }
     }

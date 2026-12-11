@@ -73,7 +73,7 @@ class AddAssetFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("Sổ tiết kiệm 12 tháng")
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextInput("200000000")
-        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
 
         waitFor(hasText("Lịch sử định giá"))
         val today = AssetFormat.date(LocalDate.now())
@@ -102,7 +102,7 @@ class AddAssetFlowTest {
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextInput("1000")
         composeRule.onNode(hasSetTextAction() and hasText("Giá hiện tại 1 cổ phiếu")).performTextInput("85000")
-        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
 
         waitFor(hasText("Lịch sử định giá"))
         val today = AssetFormat.date(LocalDate.now())
@@ -126,7 +126,7 @@ class AddAssetFlowTest {
         composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextInput("1000")
         composeRule.onNode(hasSetTextAction() and hasText("Giá hiện tại 1 cổ phiếu")).performClick()
         composeRule.pressAmountKeys("1", "7", "0", "000", "chia", "2")
-        composeRule.onNodeWithText("Lưu", useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.onNodeWithText("Tiếp tục").performClick()
 
         waitFor(hasText("Lịch sử định giá"))
         val today = AssetFormat.date(LocalDate.now())

@@ -290,6 +290,10 @@
     <string name="action_choose">Chọn</string>
     <string name="asset_picker_title">Chọn loại tài sản</string>
     <string name="asset_picker_prompt">Bạn đang thêm loại tài sản nào?</string>
+    <string name="asset_picker_footer">Chọn một loại để tiếp tục</string>
+    <string name="asset_add_step">Bước %1$d/4</string>
+    <string name="asset_add_details_title">Thông tin tài sản</string>
+    <string name="asset_add_continue">Tiếp tục</string>
     <string name="asset_category_hint_cash">Ví, tiền mặt cá nhân</string>
     <string name="asset_category_hint_deposit">Tiết kiệm có kỳ hạn</string>
     <string name="asset_category_hint_gold">Theo chỉ, lượng hoặc gram</string>
