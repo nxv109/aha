@@ -128,7 +128,7 @@ class ReportsAcceptanceFlowTest {
         waitFor("Lưu giao dịch")
         composeRule.onNodeWithText("Nạp tiền").performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số tiền")).performTextInput("10000000")
-        composeRule.onNodeWithText("Lưu giao dịch").performScrollTo().performClick()
+        composeRule.onNodeWithText("Lưu giao dịch").performClick()
         waitFor("Không")
         composeRule.onNodeWithText("Không").performClick()
         waitFor("Lịch sử định giá")

@@ -35,7 +35,7 @@ import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.core.designsystem.MoneyText
 import com.aha.wealth.domain.asset.AssetListItem
 
-/** TX-S1's asset sheet (from S0) and its "Chuyển đến" sheet: a search over [items], tracked assets only. */
+/** TX-S1's "Chuyển đến" sheet: a search over [items], tracked assets only. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssetPickerSheet(

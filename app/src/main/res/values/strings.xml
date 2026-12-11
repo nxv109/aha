@@ -651,6 +651,15 @@
     <string name="transaction_asset_picker_title">Chọn tài sản</string>
     <string name="transaction_asset_picker_search">Tìm theo tên hoặc nền tảng</string>
     <string name="transaction_asset_picker_empty">Không tìm thấy tài sản phù hợp.</string>
+    <string name="transaction_step">Ghi giao dịch · Bước %1$d/3</string>
+    <string name="transaction_choose_search">Tìm tài sản</string>
+    <string name="transaction_choose_footer">Chọn tài sản có giao dịch</string>
+    <string name="transaction_choose_quantity">%1$s %2$s</string>
+    <string name="transaction_choose_balance">Số dư</string>
+    <string name="transaction_details_title">Chi tiết giao dịch</string>
+    <string name="transaction_asset_quantity">%1$s %2$s · %3$s</string>
+    <string name="transaction_asset_balance">Số dư %1$s</string>
+    <string name="transaction_change_asset">Đổi</string>
     <string name="add_new">Thêm mới</string>
     <string name="add_new_asset_hint">Sổ tiết kiệm, vàng, cổ phiếu…</string>
     <string name="add_new_transaction_hint">Mua, bán, nạp, rút cho tài sản đã có</string>

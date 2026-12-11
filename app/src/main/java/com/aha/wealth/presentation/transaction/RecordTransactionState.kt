@@ -42,6 +42,8 @@ data class RecordTransactionState(
     val draft: TransactionInput,
     val initial: TransactionInput,
     val today: LocalDate,
+    /** TX-S0 until an asset is picked; straight to TX-S1 from S7 and when editing. */
+    val step: RecordStep = RecordStep.DETAILS,
     val asset: TransactionAsset? = null,
     val initialAssetId: String? = null,
     /** Set from S7 and when editing: the asset cannot change. */
@@ -113,4 +115,25 @@ data class RecordTransactionState(
         val COST_TYPES =
             setOf(TransactionType.BUY, TransactionType.SELL, TransactionType.DEPOSIT, TransactionType.WITHDRAW)
     }
+}
+
+/** T8: an edit starts from every field of [this] as typed; a trade's amount is worked out again. */
+internal fun AssetTransaction.toDraft(): TransactionInput {
+    val trade = type == TransactionType.BUY || type == TransactionType.SELL
+    return TransactionInput(
+        type = type,
+        date = date,
+        quantity =
+            quantity
+                ?.stripTrailingZeros()
+                ?.toPlainString()
+                ?.replace('.', ',')
+                .orEmpty(),
+        unitPrice = unitPrice?.toPlainString().orEmpty(),
+        fee = fee?.toPlainString().orEmpty(),
+        amount = if (trade) "" else amount.toPlainString(),
+        counterAssetId = counterAssetId,
+        externalMoney = externalMoney,
+        note = note.orEmpty(),
+    )
 }

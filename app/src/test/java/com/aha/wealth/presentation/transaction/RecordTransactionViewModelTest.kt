@@ -203,6 +203,39 @@ class RecordTransactionViewModelTest {
     }
 
     @Test
+    fun fromS0TheFlowStartsByChoosingAndChangingTheAssetKeepsTheTyping() {
+        val viewModel = viewModel(assetId = null)
+        assertEquals(RecordStep.CHOOSE, viewModel.state.value.step)
+
+        viewModel.onAssetPicked("fpt")
+        assertEquals(RecordStep.DETAILS, viewModel.state.value.step)
+        viewModel.onTypeChange(TransactionType.BUY)
+
+        viewModel.changeAsset()
+        assertEquals(RecordStep.CHOOSE, viewModel.state.value.step)
+        viewModel.onAssetPicked("fpt")
+        assertEquals(
+            RecordStep.DETAILS to TransactionType.BUY,
+            viewModel.state.value.step to viewModel.state.value.draft.type,
+        )
+
+        viewModel.back()
+        assertEquals(RecordStep.CHOOSE, viewModel.state.value.step)
+        viewModel.back()
+        assertEquals(true to false, viewModel.state.value.showDiscard to viewModel.state.value.exitRequested)
+    }
+
+    @Test
+    fun fromS7TheFlowStartsAtTheDetailsAndBackCloses() {
+        val viewModel = viewModel()
+        assertEquals(RecordStep.DETAILS, viewModel.state.value.step)
+
+        viewModel.back()
+
+        assertEquals(true, viewModel.state.value.exitRequested)
+    }
+
+    @Test
     fun aTransferSaysHowItCountsOnceItsTargetIsPicked() {
         val viewModel = viewModel(assetId = "vcb-cash")
         viewModel.onTypeChange(TransactionType.TRANSFER)

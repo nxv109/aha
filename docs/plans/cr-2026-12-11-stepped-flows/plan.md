@@ -224,8 +224,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Kết quả:** `AddAssetStep { DETAILS, GOALS, REVIEW }`. Trạng thái bước là lớp thuần `GoalStep` (+ `GoalChoice`) trong `GoalStep.kt`, không phải `GoalStepState.kt`; màn là `AddAssetGoals.kt`. `AssetFormViewModel` dùng `ObserveGoalsUseCase` (thay `ObserveAssetsUseCase`, cho cả tổng S0 lẫn danh sách mục tiêu `ACTIVE` đúng thứ tự). Thẻ tổng theo bản mẫu: ba dòng nhãn trái / số phải. Ô % dùng lại `PercentField` của G-S6, dòng "≈" qua bộ định dạng có che. Để `AssetFormViewModel.kt` dưới 200 dòng (211 → 197): dùng lại `decimal()` sẵn có ở `ValuationSheetInput.kt` thay cho bản sao riêng. Test: 5 `GoalStepTest`, 4 ViewModel, 4 `AddAssetGoalsTest` (gồm ẩn số tiền), 2 dòng mục tiêu ở S6c/S6d, 3 `AddAssetGoalsFlowTest` trên DB thật (đúng 3 tiêu chí G-S7 của F-011 rev 4). Đột biến (bỏ phân bổ khi lưu; bật "Tiếp tục" khi vượt 100%) làm 4 test đỏ. 2078 test xanh, Kover đạt.
 
 ### Checkpoint: Luồng thêm tài sản
-- [ ] Cổng đầy đủ xanh.
-- [ ] Đi tay trên máy: S4 trống → thêm → S0; có / không có mục tiêu `ACTIVE`.
+- [x] Cổng đầy đủ xanh (2078 test, Kover, lint, assemble, R8).
+- [ ] Đi tay trên máy: S4 trống → thêm → S0; có / không có mục tiêu `ACTIVE`. Dời sang T10, đi cùng lượt kiểm sáng / tối.
 - [ ] Người dùng xem trước khi làm luồng giao dịch.
 
 ### Phase 3: Luồng ghi giao dịch
@@ -240,9 +240,9 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - Sửa giao dịch: không đổi ("Sửa giao dịch", nút đóng, không bước).
 
 **Acceptance criteria:**
-- [ ] Từ S0 "Thêm mới" → "Ghi giao dịch" → "Ghi giao dịch · Bước 1/3", "Chọn tài sản"; gõ "quy mo" → còn "Quỹ mở B"; gõ "zzz" → "Không tìm thấy tài sản phù hợp.". Dòng FPT có "1.000 cổ phiếu", Vietcombank có "Số dư".
-- [ ] Chạm FPT → "Bước 2/3", thẻ FPT có "Đổi", chip Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác; "Đổi" → TX-S0, chọn lại FPT → loại đã chọn còn nguyên.
-- [ ] Từ S7 của FPT "Ghi giao dịch" → thẳng "Bước 2/3", không có "Đổi".
+- [x] Từ S0 "Thêm mới" → "Ghi giao dịch" → "Ghi giao dịch · Bước 1/3", "Chọn tài sản"; gõ "quy mo" → còn "Quỹ mở B"; gõ "zzz" → "Không tìm thấy tài sản phù hợp.". Dòng FPT có "1.000 cổ phiếu", Vietcombank có "Số dư".
+- [x] Chạm FPT → "Bước 2/3", thẻ FPT có "Đổi", chip Mua, Bán, Nhận lãi, Nhận cổ tức, Phí, Khác; "Đổi" → TX-S0, chọn lại FPT → loại đã chọn còn nguyên.
+- [x] Từ S7 của FPT "Ghi giao dịch" → thẳng "Bước 2/3", không có "Đổi".
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.transaction.*"`, rồi cổng đầy đủ.
 
@@ -251,6 +251,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** `presentation/transaction/RecordTransactionViewModel.kt` (+ file tách ra), `RecordTransactionScreen.kt`, `RecordTransactionRoute.kt`, `ChooseAssetStep.kt` (mới), `res/values/strings.xml`. Test: `RecordTransactionScreenTest`, `RecordTransactionViewModelTest`, `AssetPickerSheetTest`, `ChooseAssetStepTest` (mới).
 
 **Estimated scope:** M.
+
+**Kết quả:** Prefactor: phần dựng nháp khi sửa thành hàm thuần `AssetTransaction.toDraft()` (`RecordTransactionState.kt`), ViewModel 198 → 181 dòng, test cũ xanh trước khi đổi hành vi. `RecordStep { CHOOSE, DETAILS }` trong state; ghi mới không kèm tài sản bắt đầu ở `CHOOSE`. `changeAsset()` ("Đổi") và `back()` (TX-S1 → TX-S0 khi tài sản chọn ở TX-S0, ngược lại thì rời luồng, hỏi "Bỏ thay đổi?" nếu đã gõ). TX-S0 là `ChooseAssetStep.kt` (tên file khác plan: không có "Screen" vì không phải route riêng). TX-S1 vào `AhaStepScaffold`; "Lưu giao dịch" ghim ở thanh dưới; thẻ tài sản thay ô "Tài sản"; sheet chọn tài sản chỉ còn cho "Chuyển đến". Test: 2 ViewModel, 3 `ChooseAssetStepTest` (gồm ẩn số tiền), 2 màn TX-S1 thay test cũ "lưu khi chưa chọn tài sản" (quy tắc cũ), 2 luồng trên DB thật; 6 lần bấm "Lưu giao dịch" đổi từ cuộn sang bấm thẳng. Đột biến ("Đổi" luôn hiện; quay lại luôn đóng) làm test đỏ. 2086 test xanh, Kover đạt. Còn lại: lỗi `AssetMissing` không còn chỗ hiện trên TX-S1 (chỉ xảy ra khi tài sản mở từ S7 bị xoá giữa chừng).
 
 #### Task 8: TX-S2 "Xem trước tác động" và TX-S3 "Đã ghi giao dịch"
 

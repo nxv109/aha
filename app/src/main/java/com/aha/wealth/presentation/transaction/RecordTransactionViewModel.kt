@@ -54,10 +54,12 @@ class RecordTransactionViewModel @Inject constructor(
             _state.update { it.copy(loading = true, assetLocked = true, editingId = editingId) }
             viewModelScope.launch { loadEdit(editingId) }
         }
-        savedStateHandle.get<String>(TransactionRoutes.ARG_ASSET_ID)?.takeIf { editingId == null }?.let { assetId ->
+        val assetId = savedStateHandle.get<String>(TransactionRoutes.ARG_ASSET_ID)
+        if (editingId == null && assetId == null) _state.update { it.copy(step = RecordStep.CHOOSE) }
+        assetId?.takeIf { editingId == null }?.let { id ->
             _state.update { it.copy(loading = true, assetLocked = true) }
             viewModelScope.launch {
-                val chosen = load(assetId)
+                val chosen = load(id)
                 _state.update {
                     it.copy(
                         asset = chosen,
@@ -70,12 +72,12 @@ class RecordTransactionViewModel @Inject constructor(
         }
     }
 
-    /** From S0: another asset drops a type it does not take and a target that is now itself. */
+    /** TX-S0: the picked asset opens TX-S1; another asset drops a type it does not take and a target that is now itself. */
     fun onAssetPicked(assetId: String) {
         viewModelScope.launch {
             val chosen = load(assetId) ?: return@launch
             _state.update { state ->
-                val picked = state.copy(asset = chosen, costBase = chosen.asset.costBasis)
+                val picked = state.copy(asset = chosen, costBase = chosen.asset.costBasis, step = RecordStep.DETAILS)
                 val type = state.draft.type?.takeIf { it in picked.types }
                 val target = state.target?.takeIf { it.id != assetId }
                 picked.copy(target = target).withDraft(state.draft.copy(type = type, counterAssetId = target?.id))
@@ -138,6 +140,15 @@ class RecordTransactionViewModel @Inject constructor(
         }
     }
 
+    /** "Đổi" on TX-S1: back to TX-S0, keeping what was typed. */
+    fun changeAsset() = _state.update { it.copy(step = RecordStep.CHOOSE) }
+
+    /** Back from TX-S1 goes to TX-S0 when the asset was picked there; otherwise it leaves the flow. */
+    fun back() {
+        val pickedHere = _state.value.step == RecordStep.DETAILS && !_state.value.assetLocked
+        if (pickedHere) changeAsset() else requestClose()
+    }
+
     fun requestClose() =
         _state.update { if (it.isDirty) it.copy(showDiscard = true) else it.copy(exitRequested = true) }
 
@@ -156,24 +167,7 @@ class RecordTransactionViewModel @Inject constructor(
             _state.update { it.copy(loading = false, exitRequested = true) }
             return
         }
-        val trade = tx.type == TransactionType.BUY || tx.type == TransactionType.SELL
-        val draft =
-            TransactionInput(
-                type = tx.type,
-                date = tx.date,
-                quantity =
-                    tx.quantity
-                        ?.stripTrailingZeros()
-                        ?.toPlainString()
-                        ?.replace('.', ',')
-                        .orEmpty(),
-                unitPrice = tx.unitPrice?.toPlainString().orEmpty(),
-                fee = tx.fee?.toPlainString().orEmpty(),
-                amount = if (trade) "" else tx.amount.toPlainString(),
-                counterAssetId = tx.counterAssetId,
-                externalMoney = tx.externalMoney,
-                note = tx.note.orEmpty(),
-            )
+        val draft = tx.toDraft()
         val target = tx.counterAssetId?.let { assets.get(it) }
         _state.update {
             it.copy(

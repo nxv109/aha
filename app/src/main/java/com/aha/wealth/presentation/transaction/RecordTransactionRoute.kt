@@ -44,15 +44,20 @@ fun RecordTransactionRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val tracked by pickerViewModel.tracked.collectAsStateWithLifecycle()
-    var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
+    var pickingTarget by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.saved) { state.saved?.let(onSaved) }
     LaunchedEffect(state.exitRequested) { if (state.exitRequested) onExit() }
+    if (state.step == RecordStep.CHOOSE) {
+        ChooseAssetStep(items = tracked, onPick = viewModel::onAssetPicked, onClose = viewModel::back)
+        if (state.showDiscard) DiscardDialog(viewModel::confirmDiscard, viewModel::dismissDiscard)
+        return
+    }
     RecordTransactionScreen(
         state = state,
         actions =
             RecordTransactionActions(
-                onPickAsset = { picking = Picking.ASSET },
-                onPickTarget = { picking = Picking.TARGET },
+                onChangeAsset = viewModel::changeAsset,
+                onPickTarget = { pickingTarget = true },
                 onTypeChange = viewModel::onTypeChange,
                 onDateChange = viewModel::onDateChange,
                 onQuantityChange = viewModel::onQuantityChange,
@@ -62,41 +67,20 @@ fun RecordTransactionRoute(
                 onExternalMoneyChange = viewModel::onExternalMoneyChange,
                 onNoteChange = viewModel::onNoteChange,
                 onSave = viewModel::save,
-                onClose = viewModel::requestClose,
+                onBack = viewModel::back,
                 onConfirmDiscard = viewModel::confirmDiscard,
                 onDismissDiscard = viewModel::dismissDiscard,
             ),
     )
-    when (picking) {
-        Picking.ASSET -> {
-            AssetPickerSheet(
-                title = stringResource(R.string.transaction_asset_picker_title),
-                items = tracked,
-                onPick = {
-                    viewModel.onAssetPicked(it)
-                    picking = null
-                },
-                onDismiss = { picking = null },
-            )
-        }
-
-        Picking.TARGET -> {
-            AssetPickerSheet(
-                title = stringResource(R.string.transaction_target),
-                items = transferTargets(tracked, state.asset?.asset?.id),
-                onPick = {
-                    viewModel.onTargetPicked(it)
-                    picking = null
-                },
-                onDismiss = { picking = null },
-            )
-        }
-
-        null -> {
-            Unit
-        }
+    if (pickingTarget) {
+        AssetPickerSheet(
+            title = stringResource(R.string.transaction_target),
+            items = transferTargets(tracked, state.asset?.asset?.id),
+            onPick = {
+                viewModel.onTargetPicked(it)
+                pickingTarget = false
+            },
+            onDismiss = { pickingTarget = false },
+        )
     }
 }
-
-/** Which of TX-S1's sheets is open. */
-private enum class Picking { ASSET, TARGET }
