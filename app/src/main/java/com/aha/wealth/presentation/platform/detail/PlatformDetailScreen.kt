@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -143,7 +144,11 @@ private fun PlatformDetailContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm),
             ) {
-                Icon(platform.type.icon, contentDescription = null, modifier = Modifier.size(AhaSize.iconSm))
+                Icon(
+                    painterResource(platform.type.icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(AhaSize.iconSm),
+                )
                 Text(
                     text = stringResource(platform.type.labelRes),
                     style = MaterialTheme.typography.bodyMedium,

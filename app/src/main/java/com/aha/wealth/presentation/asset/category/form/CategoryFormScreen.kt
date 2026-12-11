@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,7 +66,7 @@ fun CategoryFormScreen(
             AhaTopAppBar(
                 title = stringResource(if (state.isEditing) R.string.category_edit_title else R.string.category_new),
                 onBack = onBack,
-                navigationIcon = Icons.Filled.Close,
+                navigationIcon = R.drawable.ic_close,
                 navigationLabel = stringResource(R.string.navigate_close),
                 actions = { if (state.isEditing) CategoryFormMenu(state, lifecycle) },
             )

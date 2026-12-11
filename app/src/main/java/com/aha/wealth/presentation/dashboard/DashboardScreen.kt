@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -98,7 +95,7 @@ fun DashboardScreen(
                 onClick = { adding = true },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(AhaSpace.lg),
             ) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_new))
+                Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.add_new))
             }
         }
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
@@ -147,7 +144,7 @@ private fun Wordmark(
         )
         HideAmountsButton(onHideAmounts)
         IconButton(onClick = onOpenSettings) {
-            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
+            Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_title))
         }
     }
 }
