@@ -97,8 +97,10 @@ class CreateCategoryFlowTest {
         field("Số lượng").performTextInput("2")
         field("Giá hiện tại 1 đơn vị").performTextInput("1000000")
         composeRule.onNodeWithText("Tiếp tục").performClick()
+        waitFor(hasText("Xem lại và lưu"))
+        composeRule.onNodeWithText("Lưu tài sản").performClick()
 
-        waitFor(hasText("Lịch sử định giá"))
+        waitFor(hasText("Đã thêm tài sản"))
         pressBack()
 
         waitFor(hasText("Tài sản") and tabRole, unmerged = false)

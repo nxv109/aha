@@ -12,6 +12,7 @@ import com.aha.wealth.domain.asset.AssetResult
 import com.aha.wealth.domain.asset.AssetUnit
 import com.aha.wealth.domain.asset.AssetValidation
 import com.aha.wealth.domain.asset.CreateAssetUseCase
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.platform.PlatformStatus
@@ -32,6 +33,7 @@ class AssetFormViewModel @Inject constructor(
     private val assets: AssetRepository,
     private val platforms: PlatformRepository,
     private val categories: AssetCategoryRepository,
+    private val observeAssets: ObserveAssetsUseCase,
     private val clock: Clock,
     private val zoneId: ZoneId,
 ) : AssetDraftViewModel() {
@@ -116,6 +118,35 @@ class AssetFormViewModel @Inject constructor(
         val offer = state.value.costBasisOffer ?: return
         edit { copy(costBasis = offer.toPlainString()) }
     }
+
+    /** "Tiếp tục" on S6: the checks of "Lưu", then the review with the total of S0 before this asset. */
+    fun next() {
+        val current = state.value
+        if (current.isLoading) return
+        val errors = validate(current, current.draft)
+        if (errors.isNotEmpty()) {
+            state.update { it.copy(submitted = true, errors = errors) }
+            return
+        }
+        viewModelScope.launch {
+            val total = observeAssets().first().total
+            state.update {
+                it.copy(
+                    submitted = true,
+                    errors = emptySet(),
+                    step = AddAssetStep.REVIEW,
+                    totalBefore = total,
+                )
+            }
+        }
+    }
+
+    /** Back inside the flow keeps what was typed; back from the details leaves it (asking first). */
+    fun back() =
+        when (state.value.step) {
+            AddAssetStep.DETAILS -> requestExit()
+            AddAssetStep.REVIEW -> state.update { it.copy(step = AddAssetStep.DETAILS) }
+        }
 
     override fun validate(
         current: AssetFormUiState,

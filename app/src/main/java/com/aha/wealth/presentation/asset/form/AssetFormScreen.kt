@@ -26,14 +26,24 @@ import com.aha.wealth.core.designsystem.commitAmountsThen
 
 @Composable
 fun AssetFormRoute(
-    onSaved: (assetId: String) -> Unit,
     onExit: () -> Unit,
+    onOverview: () -> Unit,
+    onAddAnother: () -> Unit,
+    onLeave: () -> Unit,
     onAddPlatform: () -> Unit = {},
     pickedPlatformId: String? = null,
     onPickedPlatformHandled: () -> Unit = {},
     viewModel: AssetFormViewModel = hiltViewModel(),
 ) {
-    val state = viewModel.collectDraftState(onSaved, onExit, pickedPlatformId, onPickedPlatformHandled)
+    val state = viewModel.collectDraftState(onSaved = {}, onExit, pickedPlatformId, onPickedPlatformHandled)
+    if (state.savedAssetId != null) {
+        AddAssetDone(state, onOverview, onAddAnother, onLeave)
+        return
+    }
+    if (state.step == AddAssetStep.REVIEW) {
+        AddAssetReview(state, onBack = viewModel::back, onSave = viewModel::save)
+        return
+    }
     AssetFormScreen(
         state = state,
         actions =
@@ -51,8 +61,8 @@ fun AssetFormRoute(
                 onCostBasisChange = viewModel::onCostBasisChange,
                 onNoteChange = viewModel::onNoteChange,
                 onToggleMore = viewModel::toggleMore,
-                onSave = viewModel::save,
-                onBack = viewModel::requestExit,
+                onSave = viewModel::next,
+                onBack = viewModel::back,
                 onConfirmDiscard = viewModel::confirmDiscard,
                 onDismissDiscard = viewModel::dismissDiscard,
                 onUseValueAsCostBasis = viewModel::useValueAsCostBasis,

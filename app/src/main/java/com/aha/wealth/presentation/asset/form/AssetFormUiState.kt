@@ -63,6 +63,10 @@ data class AssetFormUiState(
     val isEdit: Boolean = false,
     /** The groups the edit form offers (A4); empty when adding. */
     val categories: List<AssetCategory> = emptyList(),
+    /** The add flow's step; the edit form stays on [AddAssetStep.DETAILS]. */
+    val step: AddAssetStep = AddAssetStep.DETAILS,
+    /** The total of S0 when the review opened, before this asset is added (S6c). */
+    val totalBefore: BigDecimal? = null,
 ) {
     val categoryId: String get() = category?.id.orEmpty()
 
@@ -76,6 +80,15 @@ data class AssetFormUiState(
             return ValuationMath.value(quantity, unitPrice)
         }
 
+    /** The value the new asset adds to the total: the worked-out or typed value, or null while incomplete. */
+    val addedValue: BigDecimal?
+        get() =
+            if (draft.valuationMethod == ValuationMethod.QUANTITY_PRICE) {
+                currentValue
+            } else {
+                DecimalInput.parse(draft.totalValue)?.takeIf { it.signum() > 0 }
+            }
+
     /** Whether the add form shows the cost basis field up front: only for invested groups (cash has none). */
     val asksForCostBasis: Boolean
         get() = !isEdit && category?.countsAsInvestment == true
@@ -84,12 +97,7 @@ data class AssetFormUiState(
     val costBasisOffer: BigDecimal?
         get() {
             if (!asksForCostBasis) return null
-            val value =
-                if (draft.valuationMethod == ValuationMethod.QUANTITY_PRICE) {
-                    currentValue
-                } else {
-                    DecimalInput.parse(draft.totalValue)?.takeIf { it.signum() > 0 }
-                } ?: return null
+            val value = addedValue ?: return null
             return value.takeUnless { DecimalInput.parse(draft.costBasis)?.compareTo(it) == 0 }
         }
 }

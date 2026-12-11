@@ -24,6 +24,7 @@ import com.aha.wealth.domain.asset.AssetError
 import com.aha.wealth.domain.asset.CreateAssetUseCase
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.customCategory
 import com.aha.wealth.domain.asset.defaultCategory
@@ -237,15 +238,32 @@ class AssetFormScreenTest {
                 assets,
                 platforms,
                 categories,
+                ObserveAssetsUseCase(assets, platforms, categories, fixedAssetClock, testZone),
                 fixedAssetClock,
                 testZone,
             )
         composeRule.setContent {
             if (amountsHidden) {
                 // F-009: nothing provides the setting, so read-only amounts are hidden.
-                AhaTheme { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) }
+                AhaTheme {
+                    AssetFormRoute(
+                        onExit = {},
+                        onOverview = {},
+                        onAddAnother = {},
+                        onLeave = {},
+                        viewModel = viewModel,
+                    )
+                }
             } else {
-                AmountsVisible { AssetFormRoute(onSaved = {}, onExit = {}, viewModel = viewModel) }
+                AmountsVisible {
+                    AssetFormRoute(
+                        onExit = {},
+                        onOverview = {},
+                        onAddAnother = {},
+                        onLeave = {},
+                        viewModel = viewModel,
+                    )
+                }
             }
         }
         return viewModel

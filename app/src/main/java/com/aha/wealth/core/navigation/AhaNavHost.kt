@@ -136,10 +136,12 @@ fun AhaNavHost(
         composable(AssetRoutes.FORM) { entry ->
             val picked by entry.savedStateHandle.getStateFlow<String?>(PlatformRoutes.PICKED_ID, null).collectAsState()
             AssetFormRoute(
-                onSaved = { id ->
-                    navController.navigate(AssetRoutes.detail(id)) { popUpTo(AssetRoutes.ADD) { inclusive = true } }
-                },
                 onExit = { navController.popBackStack() },
+                onOverview = { navController.popBackStack(TopLevelDestination.OVERVIEW.route, inclusive = false) },
+                onAddAnother = {
+                    navController.navigate(AssetRoutes.ADD) { popUpTo(AssetRoutes.ADD) { inclusive = true } }
+                },
+                onLeave = { navController.popBackStack(AssetRoutes.ADD, inclusive = true) },
                 onAddPlatform = { navController.navigate(PlatformRoutes.ADD_TO_PICK) },
                 pickedPlatformId = picked,
                 onPickedPlatformHandled = { entry.savedStateHandle.remove<String>(PlatformRoutes.PICKED_ID) },

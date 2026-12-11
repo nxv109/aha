@@ -3,6 +3,7 @@ package com.aha.wealth.presentation.asset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -60,78 +61,90 @@ class AddAssetFlowTest {
         composeRule.waitForIdle()
     }
 
-    @Test
-    fun addingADepositFromTheEmptyListOpensItsDetailAndBackLeadsToTheList() {
+    private fun openTheFormOf(group: String) {
         composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
         waitFor(hasText("Thêm tài sản đầu tiên"))
         composeRule.onNode(hasText("Thêm tài sản đầu tiên"), useUnmergedTree = true).performClick()
-
         waitFor(hasText("Chọn loại tài sản"))
-        composeRule.onNodeWithText("Tiền gửi", useUnmergedTree = true).performClick()
-
+        composeRule.onNodeWithText(group, useUnmergedTree = true).performClick()
         waitFor(hasText("Vietcombank"))
+    }
+
+    private fun typeFpt() {
+        composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("FPT")
+        composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextInput("1000")
+    }
+
+    @Test
+    fun aDepositIsReviewedSavedAndThenOpenFromTheList() {
+        openTheFormOf("Tiền gửi")
         composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("Sổ tiết kiệm 12 tháng")
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextInput("200000000")
         composeRule.onNodeWithText("Tiếp tục").performClick()
 
-        waitFor(hasText("Lịch sử định giá"))
-        val today = AssetFormat.date(LocalDate.now())
-        composeRule.onNodeWithText("Định giá $today · nhập tay", useUnmergedTree = true).assertExists()
-        composeRule.onAllNodes(hasText("200.000.000 ₫"), useUnmergedTree = true).fetchSemanticsNodes().let {
-            check(it.size == 2) { "value in the header and in the one valuation row, got ${it.size}" }
-        }
+        waitFor(hasText("Xem lại và lưu"))
+        composeRule.onNodeWithText("Bước 4/4").assertExists()
+        composeRule.onNodeWithText("0\u00A0₫ → 200.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("▲ +200.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Lưu tài sản").performClick()
+
+        waitFor(hasText("Đã thêm tài sản"))
+        composeRule.onNodeWithText("Sổ tiết kiệm 12 tháng · 200.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Chưa phân bổ vào mục tiêu nào").assertExists()
 
         pressBack()
 
-        waitFor(hasText("Tài sản") and tabRole, unmerged = false)
         waitFor(hasText("Tiền gửi · 1"))
         composeRule.onNodeWithText("Chọn loại tài sản").assertDoesNotExist()
+        composeRule.onNodeWithText("Sổ tiết kiệm 12 tháng", useUnmergedTree = true).performClick()
+        waitFor(hasText("Lịch sử định giá"))
+        val today = AssetFormat.date(LocalDate.now())
+        composeRule.onNodeWithText("Định giá $today · nhập tay", useUnmergedTree = true).assertExists()
     }
 
     @Test
-    fun addingAStockShowsItsPricePerShareOnTheDetail() {
-        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
-        waitFor(hasText("Thêm tài sản đầu tiên"))
-        composeRule.onNode(hasText("Thêm tài sản đầu tiên"), useUnmergedTree = true).performClick()
-        waitFor(hasText("Chọn loại tài sản"))
-        composeRule.onNodeWithText("Cổ phiếu", useUnmergedTree = true).performClick()
-
-        waitFor(hasText("Vietcombank"))
-        composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("FPT")
-        composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
-        composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextInput("1000")
+    fun aStockIsReviewedWithItsQuantityAndPriceAndGoesBackToTheOverview() {
+        openTheFormOf("Cổ phiếu")
+        typeFpt()
         composeRule.onNode(hasSetTextAction() and hasText("Giá hiện tại 1 cổ phiếu")).performTextInput("85000")
         composeRule.onNodeWithText("Tiếp tục").performClick()
 
-        waitFor(hasText("Lịch sử định giá"))
-        val today = AssetFormat.date(LocalDate.now())
-        composeRule
-            .onNodeWithText("Định giá 85.000\u00A0₫ / cổ phiếu · $today · nhập tay", useUnmergedTree = true)
-            .assertExists()
-        composeRule.onNodeWithText("1.000 cổ phiếu", useUnmergedTree = true).assertExists()
+        waitFor(hasText("Xem lại và lưu"))
+        composeRule.onNodeWithText("1.000 cổ phiếu").assertExists()
+        composeRule.onNodeWithText("85.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Lưu tài sản").performClick()
+
+        waitFor(hasText("Đã thêm tài sản"))
+        composeRule.onNodeWithText("FPT · 85.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Về Tổng quan").performClick()
+
+        waitFor(hasText("Tổng quan") and tabRole, unmerged = false)
+        composeRule.onNodeWithText("Đã thêm tài sản").assertDoesNotExist()
     }
 
     @Test
-    fun aPriceTypedAsAnExpressionOnTheKeypadIsSavedAsItsResult() {
-        composeRule.onNode(hasText("Tài sản") and isSelectable() and tabRole).performClick()
-        waitFor(hasText("Thêm tài sản đầu tiên"))
-        composeRule.onNode(hasText("Thêm tài sản đầu tiên"), useUnmergedTree = true).performClick()
-        waitFor(hasText("Chọn loại tài sản"))
-        composeRule.onNodeWithText("Cổ phiếu", useUnmergedTree = true).performClick()
-
-        waitFor(hasText("Vietcombank"))
-        composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).performTextInput("FPT")
-        composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
-        composeRule.onNode(hasSetTextAction() and hasText("Số lượng")).performTextInput("1000")
+    fun backFromTheReviewKeepsWhatWasTypedAndAnotherAssetStartsOver() {
+        openTheFormOf("Cổ phiếu")
+        typeFpt()
         composeRule.onNode(hasSetTextAction() and hasText("Giá hiện tại 1 cổ phiếu")).performClick()
         composeRule.pressAmountKeys("1", "7", "0", "000", "chia", "2")
         composeRule.onNodeWithText("Tiếp tục").performClick()
+        waitFor(hasText("Xem lại và lưu"))
+        composeRule.onNodeWithText("85.000\u00A0₫").assertExists()
 
-        waitFor(hasText("Lịch sử định giá"))
-        val today = AssetFormat.date(LocalDate.now())
-        composeRule
-            .onNodeWithText("Định giá 85.000\u00A0₫ / cổ phiếu · $today · nhập tay", useUnmergedTree = true)
-            .assertExists()
+        pressBack()
+
+        waitFor(hasText("Thông tin tài sản"))
+        composeRule.onNode(hasSetTextAction() and hasText("Tên tài sản")).assert(hasText("FPT"))
+        composeRule.onNodeWithText("Tiếp tục").performClick()
+        waitFor(hasText("Xem lại và lưu"))
+        composeRule.onNodeWithText("Lưu tài sản").performClick()
+        waitFor(hasText("Đã thêm tài sản"))
+        composeRule.onNodeWithText("Thêm tài sản khác").performClick()
+
+        waitFor(hasText("Chọn loại tài sản"))
+        composeRule.onNodeWithText("Bước 1/4").assertExists()
     }
 }

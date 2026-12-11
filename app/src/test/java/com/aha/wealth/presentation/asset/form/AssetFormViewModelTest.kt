@@ -8,6 +8,7 @@ import com.aha.wealth.domain.asset.CreateAssetUseCase
 import com.aha.wealth.domain.asset.DefaultAssetCategories
 import com.aha.wealth.domain.asset.InMemoryAssetCategoryRepository
 import com.aha.wealth.domain.asset.InMemoryAssetRepository
+import com.aha.wealth.domain.asset.ObserveAssetsUseCase
 import com.aha.wealth.domain.asset.Valuation
 import com.aha.wealth.domain.asset.ValuationMethod
 import com.aha.wealth.domain.asset.ValuationSource
@@ -66,6 +67,7 @@ class AssetFormViewModelTest {
         assets,
         platforms,
         categories,
+        ObserveAssetsUseCase(assets, platforms, categories, fixedAssetClock, testZone),
         fixedAssetClock,
         testZone,
     )
@@ -423,5 +425,68 @@ class AssetFormViewModelTest {
         assertEquals(listOf(AssetUnit.UNIT), state.units)
         assertEquals(AssetUnit.UNIT, state.draft.unit)
         assertTrue(state.canChangeMethod)
+    }
+
+    private fun AssetFormViewModel.typeADeposit() {
+        onNameChange("Sổ tiết kiệm 12 tháng")
+        onPlatformChange("vcb")
+        onTotalValueChange("200000000")
+    }
+
+    @Test
+    fun continuingOpensTheReviewWithTheTotalBeforeAndSavesNothingYet() =
+        runTest {
+            val assets =
+                InMemoryAssetRepository(listOf(storedAsset("a", "Quỹ", platformId = "vcb")), listOf(valuation("a")))
+            val viewModel = viewModel("deposit", assets)
+            viewModel.typeADeposit()
+
+            viewModel.next()
+
+            val state = viewModel.uiState.value
+            assertEquals(AddAssetStep.REVIEW, state.step)
+            assertEquals(BigDecimal("1"), state.totalBefore)
+            assertEquals(BigDecimal("200000000"), state.addedValue)
+            assertEquals(1, assets.observeAll().first().size)
+        }
+
+    @Test
+    fun continuingWithErrorsStaysOnTheDetails() {
+        val viewModel = viewModel("deposit")
+
+        viewModel.next()
+
+        assertEquals(AddAssetStep.DETAILS, viewModel.uiState.value.step)
+        assertTrue(AssetError.NameEmpty in viewModel.uiState.value.errors)
+    }
+
+    @Test
+    fun goingBackFromTheReviewKeepsWhatWasTyped() {
+        val viewModel = viewModel("deposit")
+        viewModel.typeADeposit()
+        viewModel.next()
+
+        viewModel.back()
+
+        assertEquals(AddAssetStep.DETAILS, viewModel.uiState.value.step)
+        assertEquals("Sổ tiết kiệm 12 tháng", viewModel.uiState.value.draft.name)
+        assertEquals(false, viewModel.uiState.value.showDiscardDialog)
+    }
+
+    @Test
+    fun aNameTakenWhenSavingTheReviewSendsTheFormBackToTheDetails() {
+        val assets =
+            InMemoryAssetRepository(
+                listOf(storedAsset("a", "Sổ tiết kiệm 12 tháng", platformId = "vcb").copy(categoryId = "deposit")),
+                listOf(valuation("a")),
+            )
+        val viewModel = viewModel("deposit", assets)
+        viewModel.typeADeposit()
+        viewModel.next()
+
+        viewModel.save()
+
+        assertEquals(AddAssetStep.DETAILS, viewModel.uiState.value.step)
+        assertEquals(setOf(AssetError.NameTaken), viewModel.uiState.value.errors)
     }
 }

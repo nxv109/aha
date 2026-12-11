@@ -50,9 +50,22 @@ abstract class AssetDraftViewModel : ViewModel() {
             val result = submit(current.draft)
             state.update {
                 when (result) {
-                    is AssetResult.Saved -> it.copy(isSaving = false, savedAssetId = result.id)
-                    is AssetResult.Invalid -> it.copy(isSaving = false, errors = result.errors)
-                    AssetResult.Missing -> it.copy(isSaving = false, exitRequested = true)
+                    is AssetResult.Saved -> {
+                        it.copy(isSaving = false, savedAssetId = result.id)
+                    }
+
+                    // The add flow saves from its review; what is wrong is fixed on the details step.
+                    is AssetResult.Invalid -> {
+                        it.copy(
+                            isSaving = false,
+                            errors = result.errors,
+                            step = AddAssetStep.DETAILS,
+                        )
+                    }
+
+                    AssetResult.Missing -> {
+                        it.copy(isSaving = false, exitRequested = true)
+                    }
                 }
             }
         }

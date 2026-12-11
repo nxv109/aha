@@ -186,9 +186,9 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - `AhaNavHost` bỏ điều hướng lưu xong → S7 (`:140`).
 
 **Acceptance criteria:**
-- [ ] Tổng hiện tại 335tr, thêm "Sổ tiết kiệm 12 tháng" 200tr → S6c "335.000.000 ₫ → 535.000.000 ₫", "▲ +200.000.000 ₫"; chưa có gì được lưu trước khi bấm "Lưu tài sản".
-- [ ] "Lưu tài sản" → S6d "Sổ tiết kiệm 12 tháng · 200.000.000 ₫", "Tổng tài sản mới" 535tr; "Về Tổng quan" về S0; mở từ S4 rồi bấm quay lại hệ thống ở S6d → về S4, không về S5/S6.
-- [ ] "Thêm tài sản khác" → S5 "Bước 1/4", ô trống. Bật ẩn số tiền → S6c, S6d che số tiền.
+- [x] Tổng hiện tại 335tr, thêm "Sổ tiết kiệm 12 tháng" 200tr → S6c "335.000.000 ₫ → 535.000.000 ₫", "▲ +200.000.000 ₫"; chưa có gì được lưu trước khi bấm "Lưu tài sản".
+- [x] "Lưu tài sản" → S6d "Sổ tiết kiệm 12 tháng · 200.000.000 ₫", "Tổng tài sản mới" 535tr; "Về Tổng quan" về S0; mở từ S4 rồi bấm quay lại hệ thống ở S6d → về S4, không về S5/S6.
+- [x] "Thêm tài sản khác" → S5 "Bước 1/4", ô trống. Bật ẩn số tiền → S6c, S6d che số tiền.
 
 **Verification:** `./gradlew testDebugUnitTest --tests "com.aha.wealth.presentation.asset.*"` (`AddAssetFlowTest` sửa trước theo luồng mới, đỏ rồi xanh), rồi cổng đầy đủ.
 
@@ -197,6 +197,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** `presentation/asset/form/AddAssetReview.kt`, `AddAssetDone.kt` (mới), `AssetFormViewModel.kt`, `core/navigation/AhaNavHost.kt`, `res/values/strings.xml`. Test: `AddAssetFlowTest:64`, `AssetFormViewModelTest`, `AddAssetReviewTest` (mới).
 
 **Estimated scope:** M.
+
+**Kết quả:** `AddAssetStep { DETAILS, REVIEW }` ("Đã thêm" là trạng thái `savedAssetId != null`, không phải một bước). `AssetFormViewModel.next()` kiểm như "Lưu" rồi lấy tổng từ `ObserveAssetsUseCase` (phụ thuộc mới); `back()` lùi bước, ở bước 2 thì hỏi "Bỏ thay đổi?". Lưu ở S6c mà use case trả lỗi (tên trùng, nhóm vừa lưu trữ) → về S6 kèm lỗi. `AssetFormRoute(onExit, onOverview, onAddAnother, onLeave, …)`; `AhaNavHost` bỏ lối lưu xong → S7. Test: 4 test ViewModel, 3 test S6c/S6d (`AddAssetReviewTest`, gồm ẩn số tiền), `AddAssetFlowTest` viết lại 3 luồng; 4 test luồng khác (nhóm, Tổng quan) đi qua S6c. 2060 test xanh, Kover đạt.
 
 #### Task 6: G-S7 "Phân bổ vào mục tiêu"
 

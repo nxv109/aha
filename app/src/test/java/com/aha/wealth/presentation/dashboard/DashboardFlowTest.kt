@@ -94,9 +94,11 @@ class DashboardFlowTest {
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextInput("200000000")
         composeRule.onNodeWithText("Tiếp tục").performClick()
-        waitFor(hasText("Lịch sử định giá"))
+        waitFor(hasText("Xem lại và lưu"))
+        composeRule.onNodeWithText("Lưu tài sản").performClick()
+        waitFor(hasText("Đã thêm tài sản"))
 
-        pressBack()
+        composeRule.onNodeWithText("Về Tổng quan").performClick()
 
         waitFor(hasText("Tổng tài sản"))
         composeRule.onNode(hasText("Tổng tài sản") and hasText("200.000.000\u00A0₫")).assertExists()
@@ -346,7 +348,10 @@ class DashboardFlowTest {
         composeRule.onNodeWithText("Vietcombank", useUnmergedTree = true).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Số dư gốc")).performTextInput("50000000")
         composeRule.onNodeWithText("Tiếp tục").performClick()
-        waitFor(hasText("Lịch sử định giá"))
+        waitFor(hasText("Xem lại và lưu"))
+        composeRule.onNodeWithText("315.000.000\u00A0₫ → 365.000.000\u00A0₫").assertExists()
+        composeRule.onNodeWithText("Lưu tài sản").performClick()
+        waitFor(hasText("Đã thêm tài sản"))
 
         pressBack()
 
