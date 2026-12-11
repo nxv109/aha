@@ -37,6 +37,14 @@ class GoalHistoryChartTest {
     }
 
     @Test
+    fun eachBarSaysItsShareOfTheTargetEvenPastIt() {
+        composeRule.setContent { AhaTheme { GoalHistoryChart(points, BigDecimal("200000000")) } }
+
+        // 60M, 259.999.999 and 170M of a 200M target; the second bar is capped but its label is not.
+        listOf("30%", "129%", "85%").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+    }
+
+    @Test
     fun aBarIsAsHighAsTheShareOfTheTargetCappedAtOne() {
         assertEquals(listOf(0.3f, 1f, 0.85f), GoalHistoryBars.heights(points, BigDecimal("200000000")))
     }

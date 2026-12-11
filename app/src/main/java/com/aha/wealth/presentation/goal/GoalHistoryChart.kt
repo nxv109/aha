@@ -48,7 +48,7 @@ object GoalHistoryBars {
     ): Int = (point.value * HUNDRED).divide(target, 0, RoundingMode.FLOOR).toInt()
 }
 
-/** "Lịch sử tiến độ": one `primary` bar per month, a faint line at the target, "MM/yy" under each bar. Not tappable. */
+/** "Lịch sử tiến độ": one `primary` bar per month, its share above it, a faint line at the target, "MM/yy" under. */
 @Composable
 internal fun GoalHistoryChart(
     points: List<MonthlyPoint>,
@@ -65,6 +65,17 @@ internal fun GoalHistoryChart(
     val barColor = MaterialTheme.colorScheme.primary
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AhaSpace.xs)) {
+        // Above the bars, one to a column: the share of the target, which can pass 100% where the bar stops.
+        Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
+            points.forEach {
+                Text(
+                    stringResource(R.string.goal_percent, GoalHistoryBars.percent(it, target)),
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
         Canvas(Modifier.fillMaxWidth().height(AhaSize.chartHeight).semantics { contentDescription = description }) {
             val gap = AhaSpace.sm.toPx()
             val barWidth = (size.width - gap * (points.size - 1)) / points.size
