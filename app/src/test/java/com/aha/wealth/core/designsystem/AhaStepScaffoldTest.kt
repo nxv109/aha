@@ -1,5 +1,6 @@
 package com.aha.wealth.core.designsystem
 
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,15 +12,23 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,6 +42,7 @@ class AhaStepScaffoldTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var navigated = 0
+    private lateinit var view: View
 
     private fun show(
         progress: StepProgress?,
@@ -40,6 +50,7 @@ class AhaStepScaffoldTest {
         rows: Int = 3,
     ) {
         composeRule.setContent {
+            view = LocalView.current
             AhaTheme {
                 AhaStepScaffold(
                     title = "Thông tin tài sản",
@@ -103,5 +114,30 @@ class AhaStepScaffoldTest {
         composeRule.onNodeWithContentDescription("Quay lại").performClick()
 
         assertEquals(1, navigated)
+    }
+
+    @Test
+    fun theBottomBarSitsAboveTheSoftKeyboard() {
+        show(StepProgress(label = "Bước 2/4", step = 2, count = 4))
+        val rootHeight = composeRule.onRoot().getBoundsInRoot().bottom
+        val keyboard = 300.dp
+
+        composeRule.runOnUiThread {
+            val px = (keyboard.value * view.resources.displayMetrics.density).toInt()
+            val insets =
+                WindowInsetsCompat
+                    .Builder()
+                    .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, px))
+                    .setVisible(WindowInsetsCompat.Type.ime(), true)
+                    .build()
+            ViewCompat.dispatchApplyWindowInsets(view, insets)
+        }
+        composeRule.waitForIdle()
+
+        val button = composeRule.onNodeWithText("Tiếp tục").getBoundsInRoot()
+        assertTrue(
+            "button bottom ${button.bottom} vs keyboard top ${rootHeight - keyboard}",
+            button.bottom <= rootHeight - keyboard,
+        )
     }
 }

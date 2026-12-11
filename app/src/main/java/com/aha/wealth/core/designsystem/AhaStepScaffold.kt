@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
@@ -41,7 +42,8 @@ enum class StepNavigation { CLOSE, BACK }
 /**
  * One step of a multi-step flow, as the AddAsset and RecordTransaction prototypes draw it: the step line and
  * title, a segmented progress bar, and a bottom bar pinned under scrolling content. Without [progress] it is a
- * plain single screen (an edit form) with the same pinned bottom bar.
+ * plain single screen (an edit form) with the same pinned bottom bar. The whole step sits above the soft keyboard,
+ * so the bottom bar stays reachable while a text field has focus.
  */
 @Composable
 fun AhaStepScaffold(
@@ -55,7 +57,7 @@ fun AhaStepScaffold(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.imePadding(),
         contentWindowInsets = WindowInsets(0),
         topBar = { StepHeader(title, progress, navigation, onNavigate, actions) },
         bottomBar = { StepBottomBar(bottomBar) },
