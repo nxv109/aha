@@ -1,11 +1,14 @@
 package com.aha.wealth.presentation.goal
 
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -79,6 +82,15 @@ class GoalsScreenTest {
         assertEquals(listOf("emergency"), opened)
         composeRule.onNodeWithContentDescription("Tạo mục tiêu").performClick()
         assertEquals(1, created)
+    }
+
+    @Test
+    fun theSummaryCardDrawsTheAllocatedShareAsABar() {
+        show(GoalsUiState.Content(overview()))
+
+        composeRule
+            .onNodeWithTag(GOALS_SUMMARY_BAR_TAG)
+            .assertRangeInfoEquals(ProgressBarRangeInfo(0.507f, 0f..1f))
     }
 
     @Test
