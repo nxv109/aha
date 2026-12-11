@@ -16,9 +16,6 @@ object TransactionRoutes {
     const val NEW = "transaction/new?$ARG_ASSET_ID={$ARG_ASSET_ID}"
     const val EDIT = "transaction/{$ARG_ID}/edit"
 
-    /** Set on the previous entry after a new transaction is saved: its id, for the snackbar and T7's dialog. */
-    const val RECORDED_ID = "recordedTransactionId"
-
     fun new(assetId: String? = null) = assetId?.let { "transaction/new?$ARG_ASSET_ID=$it" } ?: "transaction/new"
 
     fun edit(transactionId: String) = "transaction/$transactionId/edit"

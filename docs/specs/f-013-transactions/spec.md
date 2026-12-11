@@ -187,7 +187,7 @@ app/src/main/java/com/aha/wealth/
   data/transaction/              → TransactionEntity, TransactionDao, RoomTransactionRepository, TransactionDataModule
   core/database/                 → AhaDatabase thêm entity và cột, migration, schema
   core/common/                   → TextSearch.fold (bỏ dấu, chữ thường) dùng chung với F-015
-  presentation/transaction/      → RecordTransactionScreen (TX-S1), AssetPickerSheet, TransactionTypeChips, FollowUpDialog, ViewModel
+  presentation/transaction/      → ChooseAssetStep (TX-S0), RecordTransactionScreen (TX-S1), PreviewStep + FollowUpSwitch (TX-S2), RecordedStep (TX-S3), AssetPickerSheet, TransactionTypeChips, ViewModel
   presentation/history/          → HistoryScreen (H-S1), TransactionRow, TransactionFilterSheet, TransactionDetailSheet, ViewModel
   presentation/asset/detail/     → nút "Ghi giao dịch", thẻ "Giao dịch"
   presentation/dashboard/        → sheet "Thêm mới" của nút nổi
@@ -225,7 +225,7 @@ object CostBasisEffect {
 |---|---|---|
 | Unit (domain) | JUnit4, coroutines-test, repository giả, đồng hồ giả | T2 bảng loại × cách định giá × đầu tư; T3 tài sản đã ngừng không ghi mới, sửa được; T4 ở biên (6/7 chữ số thập phân, giá 0, phí > tiền bán, ngày mai), bán vượt chỉ cảnh báo; T5 mọi nhánh, gồm chuyển tiền mặt ↔ đầu tư và giao dịch đã huỷ; T6 mua / bán bình quân / nạp / rút tỉ lệ, chưa có giá vốn, chặn không âm, làm tròn; T7 ngày ≥ mốc và ghi bù (ngày, giá của mốc), X > 0, Y ≥ 0; T8 sửa trả lại và tính lại `cost_delta`; T9 huỷ trả lại giá vốn; T10 chỉ `TOTAL_VALUE` đầu tư, đã sửa, > 20% (20% không hỏi) |
 | DAO / Migration | Room trên Robolectric, `MigrationTestHelper` | Ghi giao dịch và đổi giá vốn trong một transaction; FK `RESTRICT` chặn xoá tài sản có giao dịch (cả vai trò đích); migration thêm bảng và cột `counts_as_investment` đúng giá trị; truy vấn lịch sử theo kỳ dùng index |
-| ViewModel | coroutines-test, Turbine | TX-S1 chip theo tài sản, dòng tính, dòng giá vốn, cảnh báo bán vượt, lỗi sau lần bấm đầu, hộp thoại T7; H-S1 nhóm tháng, tổng nạp / rút, lọc, kỳ, tìm không dấu |
+| ViewModel | coroutines-test, Turbine | TX-S1 chip theo tài sản, dòng tính, dòng giá vốn, cảnh báo bán vượt, lỗi sau lần bấm đầu, các bước TX-S0 → TX-S2 và công tắc T7; H-S1 nhóm tháng, tổng nạp / rút, lọc, kỳ, tìm không dấu |
 | UI | Compose UI Test trên Robolectric | TX-S1 từng loại; H-S1 trống / lọc trống / có dữ liệu, nhãn "Đã huỷ"; sheet chi tiết và hộp thoại huỷ; S7 hàng nút và thẻ Giao dịch; sheet "Thêm mới" ở S0; thẻ "Giá trị thay đổi lớn" ở S9 |
 | Luồng (Hilt) | `@HiltAndroidTest` + `createAndroidComposeRule<MainActivity>` | Theo Success Criteria: mua FPT → cập nhật số lượng → giá vốn và giá trị đúng; huỷ → giá vốn về như cũ, giá trị không đổi; cập nhật nhanh quỹ +40% → "Ghi nạp" → H-S1 có dòng "+" |
 
@@ -288,6 +288,6 @@ Dữ liệu mẫu (hôm nay 05/12/2026): FPT (Cổ phiếu, TCBS) 1.000 cổ phi
 3. `INTEREST`, `DIVIDEND`, `FEE`, `OTHER` không đổi giá vốn và không tính vào nạp / rút.
 4. T5 dùng `counts_as_investment` hiện tại: đổi công tắc của một nhóm thì phân loại các giao dịch cũ đổi theo.
 5. Thẻ "Giao dịch" ở S7 hiện 5 dòng mới nhất; nhãn nút nổi ở S0 đổi thành "Thêm mới".
-6. Câu chữ không có trong bản mẫu: dòng phụ của hai công tắc, dòng giá vốn, cảnh báo bán vượt, hai hộp thoại T7, thẻ "Giá trị thay đổi lớn", công tắc ở S9 của F-004, các lỗi ngoài bốn lỗi bản mẫu có.
+6. Câu chữ không có trong bản mẫu: dòng phụ của hai công tắc, dòng giá vốn, cảnh báo bán vượt, bốn câu của công tắc T7, thẻ "Giá trị thay đổi lớn", công tắc ở S9 của F-004, các lỗi ngoài bốn lỗi bản mẫu có.
 
 **Phụ thuộc:** S9 và U11 của F-005; `AddValuationUseCase` của F-006; S0 của F-007; S9 của F-004 (công tắc mới, sửa spec F-004 khi làm); `TextSearch.fold` dùng chung với F-015.

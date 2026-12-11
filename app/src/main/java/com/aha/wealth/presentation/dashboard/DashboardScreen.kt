@@ -43,7 +43,6 @@ import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.presentation.stale.StaleSummaryBanner
-import com.aha.wealth.presentation.transaction.TransactionFollowUp
 
 /** S0 of F-007: the wordmark, then the total, history (F-010) and allocation cards, or the empty state. */
 @Composable

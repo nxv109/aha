@@ -24,6 +24,7 @@ import com.aha.wealth.domain.asset.AssetRepository
 import com.aha.wealth.domain.platform.PlatformRepository
 import com.aha.wealth.domain.transaction.RecordTransactionUseCase
 import com.aha.wealth.domain.transaction.TransactionInput
+import com.aha.wealth.domain.transaction.TransactionRepository
 import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.presentation.asset.AssetFormat
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -58,6 +59,8 @@ class TransactionAcceptanceFlowTest {
     @Inject lateinit var platforms: PlatformRepository
 
     @Inject lateinit var record: RecordTransactionUseCase
+
+    @Inject lateinit var transactions: TransactionRepository
 
     @Before
     fun addTheSample() {
@@ -243,6 +246,25 @@ class TransactionAcceptanceFlowTest {
         composeRule.onNodeWithText("Về chi tiết tài sản").performClick()
         waitFor("Lịch sử định giá")
         assertEquals(BigDecimal("85000000"), current("fpt").current.value)
+    }
+
+    @Test
+    fun editingTheBuyFromTheHistorySavesAndClosesWithoutAPreview() {
+        buyFpt()
+        tab("Lịch sử").performClick()
+        waitFor("Mua · FPT")
+        composeRule.onNodeWithText("Mua · FPT").performClick()
+        waitFor("Phân loại")
+        composeRule.onNodeWithText("Sửa").performClick()
+
+        waitFor("Sửa giao dịch")
+        field("Ghi chú (tuỳ chọn)").performTextInput("Mua theo kế hoạch")
+        composeRule.onNodeWithText("Lưu giao dịch").performClick()
+
+        waitFor("Mua · FPT")
+        composeRule.onNodeWithText("Sửa giao dịch").assertDoesNotExist()
+        composeRule.onNodeWithText("Xem trước tác động").assertDoesNotExist()
+        assertEquals("Mua theo kế hoạch", runBlocking { transactions.observeAll().first() }.single().note)
     }
 
     @Test

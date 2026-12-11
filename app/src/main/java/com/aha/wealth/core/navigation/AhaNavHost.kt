@@ -40,12 +40,7 @@ fun AhaNavHost(
         startDestination = TopLevelDestination.OVERVIEW.route,
         modifier = modifier,
     ) {
-        composable(TopLevelDestination.OVERVIEW.route) { entry ->
-            val recorded by entry.savedStateHandle
-                .getStateFlow<String?>(
-                    TransactionRoutes.RECORDED_ID,
-                    null,
-                ).collectAsState()
+        composable(TopLevelDestination.OVERVIEW.route) {
             DashboardRoute(
                 onAddAsset = { navController.navigate(AssetRoutes.ADD) },
                 onOpenCategory = { navController.navigate(AssetRoutes.category(it)) },
@@ -58,8 +53,6 @@ fun AhaNavHost(
                 onOpenSettings = { navController.navigate(SettingsRoutes.SETTINGS) },
                 onOpenGoal = { navController.navigate(GoalRoutes.detail(it)) },
                 onRecordTransaction = { navController.navigate(TransactionRoutes.new()) },
-                recordedTransactionId = recorded,
-                onRecordedHandled = { entry.savedStateHandle.remove<String>(TransactionRoutes.RECORDED_ID) },
             )
         }
         composable(TopLevelDestination.ASSETS.route) {

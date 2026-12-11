@@ -284,9 +284,9 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 - Test: `FollowUpDialogTest`, `TransactionFollowUpViewModelTest`, phần dựng ở `AssetDetailScreenTest:485`.
 
 **Acceptance criteria:**
-- [ ] `grep -rn "FollowUpDialog\|TransactionFollowUpViewModel\|RECORDED_ID" app/src` rỗng.
-- [ ] Sửa giao dịch vẫn đóng màn sau khi lưu; F-022 "Ghi nạp" ở S9 vẫn ghi và hiện "Đã ghi nạp …" (test F-022 hiện có xanh).
-- [ ] `lintDebug` không có cảnh báo chuỗi thừa mới.
+- [x] `grep -rn "FollowUpDialog\|TransactionFollowUpViewModel\|RECORDED_ID" app/src` rỗng.
+- [x] Sửa giao dịch vẫn đóng màn sau khi lưu; F-022 "Ghi nạp" ở S9 vẫn ghi và hiện "Đã ghi nạp …" (test F-022 hiện có xanh).
+- [x] `lintDebug` không có cảnh báo chuỗi thừa mới.
 
 **Verification:** cổng đầy đủ.
 
@@ -295,6 +295,8 @@ Chỉ dùng token theme (`AhaSpace`, `AhaRadius`, `AhaSize`, `colorScheme`).
 **Files likely touched:** 5 file code ở trên + `strings.xml`; xoá 2 file code và 2 file test.
 
 **Estimated scope:** S (xoá là chính).
+
+**Kết quả:** Xoá `FollowUpDialog.kt`, `TransactionFollowUpViewModel.kt` (gồm `FollowUpOffer`, `FollowUpMessage`, `FollowUpState`), `TransactionRoutes.RECORDED_ID` và chỗ đọc ở `AhaNavHost`, `AssetRoutes`, `AssetDetailRoute`, `AssetDetailScreen`, `DashboardRoute` (cả `SnackbarHostState` riêng chỉ để chia cho hộp thoại), import thừa ở `DashboardScreen`. 13 chuỗi (`transaction_recorded`, 12 `follow_up_*`) kiểm từng chuỗi trước khi xoá; `valuation_saved` vẫn dùng nên giữ. Xoá `FollowUpDialogTest`, `TransactionFollowUpViewModelTest`, test "Đã ghi Mua · FPT" ở S7 và phần dựng view model ở `AssetDetailScreenTest`. Thêm test luồng sửa từ Lịch sử: "Lưu giao dịch" lưu và đóng, không có bước xem trước. Spec F-013: 3 dòng mô tả cấu trúc / chiến lược test còn nhắc hộp thoại T7 sửa cho khớp. 2089 test xanh, Kover đạt, lint 52 cảnh báo như trước (không có `UnusedResources`).
 
 ### Checkpoint: Luồng ghi giao dịch
 - [ ] Cổng đầy đủ xanh.

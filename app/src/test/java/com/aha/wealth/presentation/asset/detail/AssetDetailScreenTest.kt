@@ -40,10 +40,7 @@ import com.aha.wealth.domain.platform.InMemoryPlatformRepository
 import com.aha.wealth.domain.transaction.CancelTransactionUseCase
 import com.aha.wealth.domain.transaction.InMemoryTransactionRepository
 import com.aha.wealth.domain.transaction.ObserveTransactionsUseCase
-import com.aha.wealth.domain.transaction.TransactionType
 import com.aha.wealth.presentation.asset.AssetFormat
-import com.aha.wealth.presentation.transaction.FollowUpMessage
-import com.aha.wealth.presentation.transaction.TransactionFollowUpViewModel
 import com.aha.wealth.testing.AmountsVisible
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -154,7 +151,6 @@ class AssetDetailScreenTest {
     private fun show(
         state: AssetDetailUiState,
         dialog: AssetDetailDialog? = null,
-        followUpMessage: FollowUpMessage? = null,
         transactionCanceled: Boolean = false,
     ) {
         composeRule.setContent {
@@ -163,7 +159,6 @@ class AssetDetailScreenTest {
                     state = state,
                     actions = actions,
                     dialog = dialog,
-                    followUpMessage = followUpMessage,
                     transactionCanceled = transactionCanceled,
                 )
             }
@@ -386,16 +381,6 @@ class AssetDetailScreenTest {
     }
 
     @Test
-    fun aRecordedTransactionIsAnnounced() {
-        show(
-            AssetDetailUiState.Loaded(fptDetail),
-            followUpMessage = FollowUpMessage.Recorded(TransactionType.BUY, "FPT"),
-        )
-
-        composeRule.onNodeWithText("Đã ghi Mua · FPT").assertIsDisplayed()
-    }
-
-    @Test
     fun aTransactionCanceledFromTheCardIsAnnounced() {
         show(AssetDetailUiState.Loaded(fptDetail), transactionCanceled = true)
 
@@ -481,12 +466,6 @@ class AssetDetailScreenTest {
                 fixedAssetClock,
                 testZone,
             )
-        val followUpViewModel =
-            TransactionFollowUpViewModel(
-                InMemoryTransactionRepository(assets),
-                assets,
-                AddValuationUseCase(assets, sequentialIds(), fixedAssetClock, testZone),
-            )
         val transactionsViewModel =
             AssetTransactionsViewModel(
                 handle,
@@ -527,7 +506,6 @@ class AssetDetailScreenTest {
                     viewModel = viewModel,
                     sheetViewModel = sheetViewModel,
                     allocationsViewModel = allocationsViewModel,
-                    followUpViewModel = followUpViewModel,
                     transactionsViewModel = transactionsViewModel,
                 )
             }

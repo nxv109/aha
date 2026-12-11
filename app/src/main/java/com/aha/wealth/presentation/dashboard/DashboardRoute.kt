@@ -17,12 +17,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,7 +41,6 @@ import com.aha.wealth.core.designsystem.AmountVisibility
 import com.aha.wealth.core.designsystem.LocalAmountVisibility
 import com.aha.wealth.domain.history.HistoryPeriod
 import com.aha.wealth.presentation.stale.StaleSummaryBanner
-import com.aha.wealth.presentation.transaction.TransactionFollowUp
 
 @Composable
 fun DashboardRoute(
@@ -56,18 +53,13 @@ fun DashboardRoute(
     onOpenSettings: () -> Unit = {},
     onOpenGoal: (String) -> Unit = {},
     onRecordTransaction: () -> Unit = {},
-    recordedTransactionId: String? = null,
-    onRecordedHandled: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbar = remember { SnackbarHostState() }
-    TransactionFollowUp(recordedTransactionId, onRecordedHandled, snackbar)
     DashboardScreen(
         state = state,
         onAddAsset = onAddAsset,
         modifier = modifier,
-        snackbar = snackbar,
         onRecordTransaction = onRecordTransaction,
         onOpenCategory = onOpenCategory,
         onOpenPlatform = onOpenPlatform,

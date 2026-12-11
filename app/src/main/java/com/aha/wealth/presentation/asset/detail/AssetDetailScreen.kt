@@ -26,8 +26,6 @@ import com.aha.wealth.domain.asset.AssetDetail
 import com.aha.wealth.domain.asset.AssetStatus
 import com.aha.wealth.presentation.asset.AssetFormat
 import com.aha.wealth.presentation.stale.StaleBanner
-import com.aha.wealth.presentation.transaction.FollowUpMessage
-import com.aha.wealth.presentation.transaction.followUpMessageText
 
 class AssetDetailActions(
     val onBack: () -> Unit,
@@ -57,8 +55,6 @@ fun AssetDetailScreen(
     allocationCard: @Composable () -> Unit = {},
     allocationsSaved: Boolean = false,
     onAllocationsSavedShown: () -> Unit = {},
-    followUpMessage: FollowUpMessage? = null,
-    onFollowUpMessageShown: () -> Unit = {},
     transactionsCard: @Composable () -> Unit = {},
     transactionCanceled: Boolean = false,
     onTransactionCanceledShown: () -> Unit = {},
@@ -69,13 +65,6 @@ fun AssetDetailScreen(
         if (text != null) {
             snackbar.showSnackbar(text)
             onMessageShown()
-        }
-    }
-    val followUpText = followUpMessage?.let { followUpMessageText(it) }
-    LaunchedEffect(followUpMessage) {
-        if (followUpText != null) {
-            snackbar.showSnackbar(followUpText)
-            onFollowUpMessageShown()
         }
     }
     val savedText = stringResource(R.string.allocation_saved_message)
