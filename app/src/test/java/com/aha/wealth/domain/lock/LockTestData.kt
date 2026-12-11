@@ -19,6 +19,7 @@ class InMemoryDeviceSettings : DeviceSettings {
     override var failedAttempts: Int = 0
     override var lockoutUntil: Long = 0
     override var lockSetupAt: Long = 0
+    override var lockEnabled: Boolean = true
 }
 
 class FakeMonotonicClock(

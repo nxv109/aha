@@ -66,6 +66,7 @@ fun SettingsRoute(
     onOpenStaleThresholds: () -> Unit,
     onOpenCategories: () -> Unit,
     onOpenChangePin: () -> Unit,
+    onOpenTurnOffLock: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenAutoBackup: () -> Unit,
     onOpenImportCsv: () -> Unit,
@@ -127,6 +128,7 @@ fun SettingsRoute(
             if (on) activity?.let(viewModel::turnFingerprintOn) else viewModel.turnFingerprintOff()
         },
         onAutoLockChange = viewModel::setAutoLock,
+        onLockChange = { on -> if (on) viewModel.turnLockOn() else onOpenTurnOffLock() },
         snackbar = snackbar,
     )
     ExportCsvFlow(exportViewModel, snackbar)
@@ -168,6 +170,7 @@ fun SettingsScreen(
     security: SecuritySettings,
     onFingerprintChange: (Boolean) -> Unit,
     onAutoLockChange: (AutoLock) -> Unit,
+    onLockChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -213,7 +216,7 @@ fun SettingsScreen(
                     )
                 }
             }
-            SecuritySection(security, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
+            SecuritySection(security, onLockChange, onOpenChangePin, onFingerprintChange) { autoLockDialog = true }
             ReminderSection(reminder) { reminderDialog = true }
             Section(stringResource(R.string.settings_section_data)) {
                 GroupedRow(0, 6) {
@@ -267,34 +270,55 @@ fun SettingsScreen(
     }
 }
 
-/** F-018: the change-PIN row, the fingerprint switch (gone, dimmed or usable) and the auto-lock time. */
+/**
+ * F-018: the lock switch, then, while the lock is on, the change-PIN row, the fingerprint switch (gone, dimmed or
+ * usable) and the auto-lock time. With the lock off only the switch stays (L12).
+ */
 @Composable
 private fun SecuritySection(
     security: SecuritySettings,
+    onLockChange: (Boolean) -> Unit,
     onOpenChangePin: () -> Unit,
     onFingerprintChange: (Boolean) -> Unit,
     onOpenAutoLock: () -> Unit,
 ) {
-    val fingerprintShown = security.fingerprint != FingerprintRow.Hidden
-    val rows = if (fingerprintShown) 3 else 2
-    Section(stringResource(R.string.settings_section_security)) {
-        GroupedRow(0, rows) { NavRow(stringResource(R.string.settings_change_pin), onOpenChangePin) }
-        if (fingerprintShown) {
-            val usable = security.fingerprint == FingerprintRow.Usable
-            val supporting =
-                if (usable) R.string.settings_fingerprint_supporting else R.string.settings_fingerprint_not_enrolled
-            GroupedRow(1, rows) {
-                SwitchRow(
-                    label = stringResource(R.string.settings_fingerprint),
-                    supporting = stringResource(supporting),
-                    checked = security.fingerprintOn,
-                    onCheckedChange = onFingerprintChange,
-                    enabled = usable,
-                )
-            }
+    val fingerprintShown = security.lockEnabled && security.fingerprint != FingerprintRow.Hidden
+    val rows =
+        when {
+            !security.lockEnabled -> 1
+            fingerprintShown -> 4
+            else -> 3
         }
-        GroupedRow(rows - 1, rows) {
-            ValueRow(stringResource(R.string.settings_auto_lock), security.autoLock.label(), onOpenAutoLock)
+    val lockSupporting =
+        if (security.lockEnabled) R.string.settings_lock_on_supporting else R.string.settings_lock_off_supporting
+    Section(stringResource(R.string.settings_section_security)) {
+        GroupedRow(0, rows) {
+            SwitchRow(
+                label = stringResource(R.string.settings_lock),
+                supporting = stringResource(lockSupporting),
+                checked = security.lockEnabled,
+                onCheckedChange = onLockChange,
+            )
+        }
+        if (security.lockEnabled) {
+            GroupedRow(1, rows) { NavRow(stringResource(R.string.settings_change_pin), onOpenChangePin) }
+            if (fingerprintShown) {
+                val usable = security.fingerprint == FingerprintRow.Usable
+                val supporting =
+                    if (usable) R.string.settings_fingerprint_supporting else R.string.settings_fingerprint_not_enrolled
+                GroupedRow(2, rows) {
+                    SwitchRow(
+                        label = stringResource(R.string.settings_fingerprint),
+                        supporting = stringResource(supporting),
+                        checked = security.fingerprintOn,
+                        onCheckedChange = onFingerprintChange,
+                        enabled = usable,
+                    )
+                }
+            }
+            GroupedRow(rows - 1, rows) {
+                ValueRow(stringResource(R.string.settings_auto_lock), security.autoLock.label(), onOpenAutoLock)
+            }
         }
     }
 }

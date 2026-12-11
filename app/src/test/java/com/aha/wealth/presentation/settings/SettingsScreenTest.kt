@@ -71,6 +71,7 @@ class SettingsScreenTest {
                         security = security,
                         onFingerprintChange = { calls += "fingerprint:$it" },
                         onAutoLockChange = { calls += "auto-lock:${it.name}" },
+                        onLockChange = { calls += "lock:$it" },
                         onHideAmounts = { calls += "hide:$it" },
                     )
                 }
@@ -328,6 +329,54 @@ class SettingsScreenTest {
         composeRule.onNode(isToggleable() and hasText("Mở bằng vân tay")).assertIsOn().performClick()
 
         assertEquals(listOf("fingerprint:false"), calls)
+    }
+
+    private val lockSwitch = isToggleable() and hasText("Khoá ứng dụng")
+
+    @Test
+    fun theLockSwitchIsTheFirstSecurityRowAndStartsOn() {
+        show(security = SecuritySettings(FingerprintRow.Usable, fingerprintOn = false, AutoLock.ONE_MINUTE))
+
+        composeRule.onNode(lockSwitch).assertIsOn()
+        composeRule.onNodeWithText("Hỏi mã PIN mỗi khi mở Aha").assertIsDisplayed()
+        assert(top("Khoá ứng dụng") < top("Đổi mã PIN"))
+    }
+
+    @Test
+    fun turningTheLockSwitchOffAsksTheScreenToCheckThePin() {
+        show()
+
+        composeRule.onNode(lockSwitch).performClick()
+
+        assertEquals(listOf("lock:false"), calls)
+    }
+
+    @Test
+    fun withTheLockOffTheSwitchSaysSoAndOnlyItRemainsInSecurity() {
+        show(
+            security =
+                SecuritySettings(
+                    FingerprintRow.Usable,
+                    fingerprintOn = false,
+                    AutoLock.ONE_MINUTE,
+                    lockEnabled = false,
+                ),
+        )
+
+        composeRule.onNode(lockSwitch).assertIsOff()
+        composeRule.onNodeWithText("Ai cầm máy cũng mở được Aha").assertIsDisplayed()
+        composeRule.onNodeWithText("Đổi mã PIN").assertDoesNotExist()
+        composeRule.onNodeWithText("Mở bằng vân tay").assertDoesNotExist()
+        composeRule.onNodeWithText("Tự khoá sau").assertDoesNotExist()
+    }
+
+    @Test
+    fun turningTheLockSwitchBackOnIsOneTap() {
+        show(security = SecuritySettings(FingerprintRow.Hidden, fingerprintOn = false, AutoLock.ONE_MINUTE, false))
+
+        composeRule.onNode(lockSwitch).performClick()
+
+        assertEquals(listOf("lock:true"), calls)
     }
 
     @Test

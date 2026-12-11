@@ -63,6 +63,26 @@ class SecuritySettingsViewModelTest {
     private val SettingsViewModel.state get() = security.value
 
     @Test
+    fun theLockIsOnByDefaultAndTheStateFollowsTheDeviceSetting() {
+        assertTrue(newViewModel().state.lockEnabled)
+
+        device.lockEnabled = false
+
+        assertFalse(newViewModel().state.lockEnabled)
+    }
+
+    @Test
+    fun turningTheLockOnSavesAtOnceAndKeepsTheStoredPin() {
+        device.lockEnabled = false
+        val viewModel = newViewModel()
+
+        viewModel.turnLockOn()
+
+        assertTrue(device.lockEnabled)
+        assertTrue(viewModel.state.lockEnabled)
+    }
+
+    @Test
     fun noStrongSensorHidesTheFingerprintRow() {
         sensor.status = BiometricStatus.NoHardware
 

@@ -6,6 +6,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.aha.wealth.presentation.lock.ChangePinRoute
+import com.aha.wealth.presentation.lock.TurnOffLockRoute
 import com.aha.wealth.presentation.settings.SettingsRoute
 import com.aha.wealth.presentation.settings.backup.AutoBackupRoute
 import com.aha.wealth.presentation.settings.backup.BackupRoute
@@ -16,6 +17,7 @@ object SettingsRoutes {
     const val SETTINGS = "settings"
     const val STALE_THRESHOLDS = "settings/stale-thresholds"
     const val CHANGE_PIN = "settings/change-pin"
+    const val TURN_OFF_LOCK = "settings/turn-off-lock"
     const val BACKUP = "settings/backup"
     const val BACKUP_AUTO = "settings/backup/auto"
 
@@ -31,6 +33,7 @@ internal fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
             onOpenStaleThresholds = { navController.navigate(SettingsRoutes.STALE_THRESHOLDS) },
             onOpenCategories = { navController.navigate(CategoryRoutes.MANAGE) },
             onOpenChangePin = { navController.navigate(SettingsRoutes.CHANGE_PIN) },
+            onOpenTurnOffLock = { navController.navigate(SettingsRoutes.TURN_OFF_LOCK) },
             onOpenBackup = { navController.navigate(SettingsRoutes.BACKUP) },
             onOpenAutoBackup = { navController.navigate(SettingsRoutes.BACKUP_AUTO) },
             onOpenImportCsv = { navController.navigate(ImportRoutes.CSV) },
@@ -45,6 +48,12 @@ internal fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
                 navController.previousBackStackEntry?.savedStateHandle?.set(SettingsRoutes.PIN_CHANGED, true)
                 navController.popBackStack()
             },
+        )
+    }
+    composable(SettingsRoutes.TURN_OFF_LOCK) {
+        TurnOffLockRoute(
+            onBack = { navController.popBackStack() },
+            onFinished = { navController.popBackStack() },
         )
     }
     composable(SettingsRoutes.BACKUP) {
