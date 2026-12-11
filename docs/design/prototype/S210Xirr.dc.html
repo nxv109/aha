@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-210 Báo cáo — Lợi nhuận bình quân năm (XIRR)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 8px 16px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Lịch sử</h1>
+<div role="group" aria-label="Phần" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sc)">
+<button aria-pressed="false" style="height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--onv); font-size: 13px; font-weight: 600">Giao dịch</button>
+<button aria-pressed="true" style="height: 40px; border: 0; border-radius: 999px; background: var(--sf); color: var(--on); font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(20, 28, 25, 0.12)">Báo cáo</button>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Thẻ nằm dưới thẻ "Đầu tư kiếm được" của S-202, cùng kỳ đang chọn.</p>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 24px 16px">
+<div role="group" aria-label="Chọn kỳ" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="4">
+<button onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="{{p.style}}">{{p.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{rangeText}}</p>
+
+<section aria-labelledby="xirr-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="xirr-title" style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--onv)">Lợi nhuận bình quân năm (XIRR)</h2>
+<sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 700; color: var(--gain); font-variant-numeric: tabular-nums">{{xirr}} <span style="font-size: 16px; font-weight: 600">/ năm</span></p>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Đã quy ra một năm, có tính thời điểm và số tiền bạn nạp, rút. Không phải số % bạn đã lãi trong kỳ.</p>
+<p style="margin: 0; padding-top: 8px; border-top: 1px solid var(--olv); font-size: 12px; line-height: 16px; color: var(--onv)">Tính từ: giá trị đầu kỳ, {{flows}} khoản nạp / rút theo ngày, giá trị cuối kỳ. Cùng số liệu với "Xem cách tính".</p>
+</sc-if>
+<sc-if value="{{short}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Chưa hiện</p>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Kỳ ngắn hơn 6 tháng. Quy ra năm từ kỳ ngắn cho con số rất lớn, dễ hiểu sai. Chọn kỳ 6 tháng trở lên.</p>
+</sc-if>
+<sc-if value="{{nosol}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Chưa tính được</p>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Dòng tiền của kỳ này cho ra nhiều kết quả khác nhau, nên Aha không chọn bừa một số. Số "Đầu tư kiếm được" vẫn dùng được.</p>
+</sc-if>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"state":{"editor":"enum","options":["Theo kỳ","Nhiều nghiệm"],"default":"Theo kỳ","section":"Trạng thái"},"$preview":{"width":390,"height":844}}'>
+var P = [
+  { id: '3m', label: '3 tháng', range: 'Từ lần cập nhật 10/09/2026 đến 10/12/2026', m: 3 },
+  { id: '6m', label: '6 tháng', range: 'Từ lần cập nhật 10/06/2026 đến 10/12/2026', m: 6, x: '8,7%', f: 9 },
+  { id: '1y', label: '1 năm', range: 'Từ lần cập nhật 10/12/2025 đến 10/12/2026', m: 12, x: '9,4%', f: 17 },
+  { id: 'all', label: 'Toàn bộ', range: 'Từ lần cập nhật 05/12/2025 đến 10/12/2026', m: 12, x: '10,5%', f: 17 }
+];
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var period = (this.state && this.state.period) || '1y';
+    var cur = P.filter(function (p) { return p.id === period; })[0];
+    var forced = this.props.state === 'Nhiều nghiệm';
+    var short = cur.m < 6 && !forced;
+    return {
+      themeClass: this.props.dark ? 't-dark' : 't-light',
+      ok: !short && !forced, short: short, nosol: forced,
+      xirr: cur.x || '', flows: cur.f || 0, rangeText: cur.range,
+      periods: P.map(function (p) {
+        var on = p.id === cur.id;
+        return { label: p.label, pressed: on ? 'true' : 'false', pick: function () { self.setState({ period: p.id }); },
+          style: 'height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; ' + (on ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: transparent; color: var(--on)') };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

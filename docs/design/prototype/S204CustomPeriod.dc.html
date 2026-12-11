@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-204 Chọn kỳ tuỳ chọn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; overflow: hidden">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20, 28, 25, 0.6)"></div>
+
+<div role="dialog" aria-labelledby="cp-title" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--sf); border-radius: 24px 24px 0 0; padding: 12px 16px 24px 16px; display: flex; flex-direction: column; gap: 16px">
+<div aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 999px; background: var(--ol)"></div>
+<h2 id="cp-title" style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 700">Chọn kỳ</h2>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 16px; color: var(--onv)">Từ ngày
+<input type="text" value="01/03/2026" style="height: 56px; padding: 0 14px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 16px; color: var(--onv)">Đến ngày
+<input type="text" value="{{toDate}}" style="height: 56px; padding: 0 14px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums"></label>
+</div>
+
+<sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: var(--bg)">
+<span style="font-size: 13px; line-height: 18px; font-weight: 600">Sẽ tính theo lần cập nhật nhanh</span>
+<span style="font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums">10/02/2026 → 10/12/2026 · 11 lần cập nhật</span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Mỗi đầu mút lấy lần cập nhật gần nhất tại hoặc trước ngày bạn chọn. App không đoán giá trị giữa hai lần cập nhật.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{bad}}" hint-placeholder-val="{{false}}">
+<div role="alert" style="display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: var(--bg)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; stroke: var(--warn)"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
+<span style="font-size: 13px; line-height: 18px">Hai ngày này rơi vào cùng một lần cập nhật (10/02/2026). Chọn khoảng rộng hơn để có đầu kỳ và cuối kỳ khác nhau.</span>
+</div>
+</sc-if>
+
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<a href="S202Analytics.dc.html" style="min-height: 48px; padding: 0 20px; border-radius: 999px; color: var(--on); text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center">Huỷ</a>
+<sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
+<a href="S202Analytics.dc.html" style="min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--pr); color: var(--onpr); text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center">Áp dụng</a>
+</sc-if>
+<sc-if value="{{bad}}" hint-placeholder-val="{{false}}">
+<button disabled style="min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--sc); color: var(--onv); font-size: 14px; font-weight: 600; cursor: default">Áp dụng</button>
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"state":{"editor":"enum","options":["Hợp lệ","Cùng một lần cập nhật"],"default":"Hợp lệ","section":"Trạng thái"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var bad = this.props.state === 'Cùng một lần cập nhật';
+    return {
+      themeClass: this.props.dark ? 't-dark' : 't-light',
+      ok: !bad, bad: bad,
+      toDate: bad ? '05/03/2026' : '11/12/2026'
+    };
+  }
+}
+</script>
+</body>
+</html>

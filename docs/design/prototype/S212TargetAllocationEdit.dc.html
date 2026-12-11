@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-212 Đặt tỷ trọng mục tiêu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 900px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="display: flex; align-items: center; gap: 4px; height: 64px; padding: 8px 8px 0 4px; box-sizing: border-box">
+<a href="S211TargetAllocation.dc.html" aria-label="Quay lại" style="width: 48px; height: 48px; border-radius: 999px; color: var(--on); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Tỷ trọng mục tiêu</h1>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 24px 16px">
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Đặt % mong muốn cho từng nhóm trong danh mục. Tổng phải đúng 100%. Để 0% cho nhóm bạn không muốn giữ.</p>
+<ul style="list-style: none; margin: 0; padding: 0"><li style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--olv)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #2C6FAE"></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><label style="font-size: 14px; line-height: 20px; font-weight: 600">Tiền gửi</label><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Thực tế 33,3%</span></span>
+<span style="position: relative; width: 96px; flex: none"><input type="text" aria-label="Mục tiêu Tiền gửi" value="30" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 30px 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="position: absolute; right: 12px; top: 14px; font-size: 15px; color: var(--onv)">%</span></span></li><li style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--olv)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #0083A0"></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><label style="font-size: 14px; line-height: 20px; font-weight: 600">Cổ phiếu</label><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Thực tế 25,5%</span></span>
+<span style="position: relative; width: 96px; flex: none"><input type="text" aria-label="Mục tiêu Cổ phiếu" value="30" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 30px 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="position: absolute; right: 12px; top: 14px; font-size: 15px; color: var(--onv)">%</span></span></li><li style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--olv)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #7457A3"></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><label style="font-size: 14px; line-height: 20px; font-weight: 600">Quỹ mở</label><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Thực tế 12,2%</span></span>
+<span style="position: relative; width: 96px; flex: none"><input type="text" aria-label="Mục tiêu Quỹ mở" value="15" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 30px 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="position: absolute; right: 12px; top: 14px; font-size: 15px; color: var(--onv)">%</span></span></li><li style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--olv)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #B97F2B"></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><label style="font-size: 14px; line-height: 20px; font-weight: 600">Vàng</label><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Thực tế 13,3%</span></span>
+<span style="position: relative; width: 96px; flex: none"><input type="text" aria-label="Mục tiêu Vàng" value="10" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 30px 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="position: absolute; right: 12px; top: 14px; font-size: 15px; color: var(--onv)">%</span></span></li><li style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--olv)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #C06240"></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><label style="font-size: 14px; line-height: 20px; font-weight: 600">ETF</label><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Thực tế 8,3%</span></span>
+<span style="position: relative; width: 96px; flex: none"><input type="text" aria-label="Mục tiêu ETF" value="10" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 30px 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="position: absolute; right: 12px; top: 14px; font-size: 15px; color: var(--onv)">%</span></span></li><li style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--olv)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #808F3B"></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><label style="font-size: 14px; line-height: 20px; font-weight: 600">Trái phiếu</label><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Thực tế 5,2%</span></span>
+<span style="position: relative; width: 96px; flex: none"><input type="text" aria-label="Mục tiêu Trái phiếu" value="5" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 30px 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="position: absolute; right: 12px; top: 14px; font-size: 15px; color: var(--onv)">%</span></span></li><li style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--olv)">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #8C877D"></span>
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><label style="font-size: 14px; line-height: 20px; font-weight: 600">Tài sản khác</label><span style="font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">Thực tế 2,2%</span></span>
+<span style="position: relative; width: 96px; flex: none"><input type="text" aria-label="Mục tiêu Tài sản khác" value="{{lastVal}}" style="width: 100%; box-sizing: border-box; height: 48px; padding: 0 30px 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums"><span aria-hidden="true" style="position: absolute; right: 12px; top: 14px; font-size: 15px; color: var(--onv)">%</span></span></li></ul>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 12px; background: {{sumBg}}">
+<span style="font-size: 14px; line-height: 20px; font-weight: 600">Tổng</span>
+<span style="font-size: 15px; line-height: 20px; font-weight: 700; color: {{sumColor}}; font-variant-numeric: tabular-nums">{{sum}}</span>
+</div>
+<sc-if value="{{bad}}" hint-placeholder-val="{{false}}">
+<p role="alert" style="margin: 0; font-size: 12px; line-height: 16px; color: var(--loss)">Tổng đang là 105%. Bớt 5 điểm % ở một nhóm để lưu.</p>
+</sc-if>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Chỉ các nhóm bật "Tính vào phần đầu tư". Nhóm mới thêm sau có mục tiêu 0%.</p>
+<button disabled="{{bad}}" style="min-height: 48px; border: 0; border-radius: 999px; background: {{btnBg}}; color: {{btnFg}}; font-size: 15px; font-weight: 600">Lưu</button>
+<a href="#" style="align-self: center; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--loss)">Xoá tỷ trọng mục tiêu</a>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"state":{"editor":"enum","options":["Tổng 100%","Tổng sai"],"default":"Tổng 100%","section":"Trạng thái"},"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var bad = this.props.state === 'Tổng sai';
+    return { themeClass: this.props.dark ? 't-dark' : 't-light', bad: bad, lastVal: bad ? '5' : '0', sum: bad ? '105%' : '100%', sumColor: bad ? 'var(--loss)' : 'var(--gain)', sumBg: 'var(--sf)', btnBg: bad ? 'var(--sc)' : 'var(--pr)', btnFg: bad ? 'var(--onv)' : 'var(--onpr)' };
+  }
+}
+</script>
+</body>
+</html>

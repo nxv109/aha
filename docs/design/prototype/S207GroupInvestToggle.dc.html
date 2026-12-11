@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-207 Sửa nhóm — Đổi "Tính vào phần đầu tư"</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 4px; height: 64px; padding: 8px 8px 0 4px; box-sizing: border-box">
+<span style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>
+<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Sửa nhóm</h1>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 24px 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 16px; color: var(--onv)">Tên nhóm
+<input type="text" value="Bất động sản" style="height: 56px; padding: 0 14px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 16px"></label>
+<div style="display: flex; align-items: center; gap: 12px; min-height: 64px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Tính vào phần đầu tư</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Tắt cho tiền mặt, tài khoản thanh toán, ví. Dùng để phân loại nạp / rút.</span></span>
+<span aria-hidden="true" style="width: 52px; height: 32px; border-radius: 999px; background: var(--pr); position: relative; flex: none"><span style="position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; border-radius: 999px; background: var(--onpr)"></span></span>
+</div>
+</main>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(20, 28, 25, 0.6)"></div>
+<div role="alertdialog" aria-labelledby="dlg-title" aria-describedby="dlg-body" style="position: absolute; left: 24px; right: 24px; top: 250px; background: var(--sf); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 id="dlg-title" style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Tính lại số liệu đầu tư?</h2>
+<div id="dlg-body" style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 20px; color: var(--onv)">
+<p style="margin: 0">Nhóm "Bất động sản" có 1 tài sản đang theo dõi (2.500.000.000 ₫).</p>
+<p style="margin: 0">Bật công tắc thì nhóm này được tính vào phần đầu tư cho <strong style="color: var(--on)">mọi kỳ, kể cả quá khứ</strong>: số "Đầu tư kiếm được", nạp / rút của các kỳ trước đều đổi theo.</p>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--act); font-size: 14px; font-weight: 600">Huỷ</button>
+<button style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--act); font-size: 14px; font-weight: 700">Bật và tính lại</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themeClass: this.props.dark ? 't-dark' : 't-light' };
+  }
+}
+</script>
+</body>
+</html>

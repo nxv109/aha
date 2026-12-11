@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-202 Lịch sử — Báo cáo (phân tích phần đầu tư)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 1500px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 8px 16px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Lịch sử</h1>
+<div role="group" aria-label="Phần" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sc)">
+<button aria-pressed="false" style="height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--onv); font-size: 13px; font-weight: 600">Giao dịch</button>
+<button aria-pressed="true" style="height: 40px; border: 0; border-radius: 999px; background: var(--sf); color: var(--on); font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(20, 28, 25, 0.12)">Báo cáo</button>
+</div>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 24px 16px">
+
+<section aria-labelledby="period-title" style="display: flex; flex-direction: column; gap: 8px">
+<h2 id="period-title" style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--onv)">Kỳ</h2>
+<div role="group" aria-label="Chọn kỳ" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="6">
+<button onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="{{p.style}}">{{p.label}}</button>
+</sc-for>
+<a href="S204CustomPeriod.dc.html" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ol); color: var(--on); text-decoration: none; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>Tuỳ chọn</a>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">{{rangeText}}</p>
+</section>
+
+<sc-if value="{{ok}}" hint-placeholder-val="{{true}}">
+<section aria-labelledby="gain-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="gain-title" style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--onv)">Đầu tư kiếm được</h2>
+<p style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 700; color: var(--gain); font-variant-numeric: tabular-nums">{{gain}}</p>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Đã trừ tiền bạn tự bỏ thêm. Không phải %.</p>
+</div>
+<dl style="margin: 0; display: flex; flex-direction: column; border-top: 1px solid var(--olv)">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--olv)">
+<dt style="font-size: 13px; line-height: 18px; color: var(--onv)">Giá trị cuối kỳ <span style="font-variant-numeric: tabular-nums">({{endDate}})</span></dt>
+<dd style="margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{endV}}</dd>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--olv)">
+<dt style="font-size: 13px; line-height: 18px; color: var(--onv)">− Giá trị đầu kỳ <span style="font-variant-numeric: tabular-nums">({{startDate}})</span></dt>
+<dd style="margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{startV}}</dd>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 4px 0">
+<dt style="font-size: 13px; line-height: 18px; color: var(--onv)">− Bạn bỏ thêm (nạp ròng)</dt>
+<dd style="margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{net}}</dd>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 0 0 10px 16px; border-bottom: 1px solid var(--olv); font-size: 12px; line-height: 16px; color: var(--onv); font-variant-numeric: tabular-nums">
+<span>Nạp vào {{inV}}</span><span>Rút ra {{outV}}</span>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 0 0">
+<dt style="font-size: 13px; line-height: 18px; font-weight: 700">= Kiếm được</dt>
+<dd style="margin: 0; font-size: 14px; line-height: 18px; font-weight: 700; color: var(--gain); font-variant-numeric: tabular-nums">{{gain}}</dd>
+</div>
+</dl>
+<a href="S203CalcDetail.dc.html" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; text-decoration: none">Xem cách tính<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+</section>
+</sc-if>
+
+<sc-if value="{{unavailable}}" hint-placeholder-val="{{false}}">
+<section aria-labelledby="na-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="na-title" style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--onv)">Đầu tư kiếm được</h2>
+<p style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Chưa tính được</p>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Kỳ này chỉ có 1 lần cập nhật nhanh (10/12/2026). Cần một lần cập nhật ở đầu kỳ và một lần ở cuối kỳ. Chọn kỳ dài hơn, hoặc chờ lần cập nhật tới.</p>
+</section>
+</sc-if>
+
+<section aria-labelledby="dq-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+<h2 id="dq-title" style="margin: 0 0 4px 0; font-size: 16px; line-height: 24px; font-weight: 600">Độ tin cậy của số liệu</h2>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+<li style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--olv)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; stroke: var(--warn)"><path d="M12 3l9.5 17h-19z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">18% giá trị đang là số liệu cũ</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">3 tài sản quá ngưỡng của nhóm. Số cuối kỳ có thể lệch giá thật. Ảnh hưởng: Kiếm được.</span></span>
+</li>
+<li style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--olv)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="flex: none; color: var(--onv)"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">1 tài sản mới, 1 tài sản ngừng theo dõi trong kỳ</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Giá trị ban đầu tính là nạp, giá trị lúc ngừng tính là rút. Xem trong "Xem cách tính".</span></span>
+</li>
+<li style="display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--olv)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="flex: none; color: var(--onv)"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">2 tài sản chưa có giá vốn</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Không ảnh hưởng Kiếm được. Ảnh hưởng: bảng giá vốn bên dưới.</span></span>
+</li>
+<li style="display: flex; gap: 10px; padding: 10px 0 0 0; border-top: 1px solid var(--olv)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="flex: none; color: var(--onv)"><path d="M4 12h16M12 4v16" transform="rotate(45 12 12)"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Không tính: Tiền mặt, Bất động sản</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Nhóm tắt "Tính vào phần đầu tư". 295.000.000 ₫ nằm ngoài danh mục.</span></span>
+</li>
+</ul>
+</section>
+
+<section aria-labelledby="cf-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="cf-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Dòng tiền nạp và rút</h2>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Giữ như F-014 (6 tháng | 12 tháng, biểu đồ cột, xem từng tháng). Chỉ tính tài sản trong danh mục.</p>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end; height: 72px; border-bottom: 1px solid var(--ol)">
+<div style="height: 30%; background: var(--pr); border-radius: 4px 4px 0 0"></div><div style="height: 55%; background: var(--pr); border-radius: 4px 4px 0 0"></div><div style="height: 10%; background: var(--pr); border-radius: 4px 4px 0 0"></div><div style="height: 70%; background: var(--pr); border-radius: 4px 4px 0 0"></div><div style="height: 40%; background: var(--pr); border-radius: 4px 4px 0 0"></div><div style="height: 50%; background: var(--pr); border-radius: 4px 4px 0 0"></div>
+</div>
+</section>
+
+<section aria-labelledby="cb-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="cb-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Giá vốn và giá trị hiện tại</h2>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Giữ như F-014 cho tới khi có F-106 (Should). Bỏ dòng lưu ý "không phải báo cáo hiệu suất đầu tư" ở đầu màn; khối "Độ tin cậy của số liệu" thay cho nó.</p>
+</section>
+</main>
+
+<nav aria-label="Điều hướng chính" style="margin-top: auto; height: 80px; box-sizing: border-box; padding: 12px 8px 16px 8px; background: var(--sf); border-top: 1px solid var(--olv); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--onv)"><span style="height: 32px"></span><span style="font-size: 12px; line-height: 16px">Tổng quan</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--onv)"><span style="height: 32px"></span><span style="font-size: 12px; line-height: 16px">Tài sản</span></span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--onv)"><span style="height: 32px"></span><span style="font-size: 12px; line-height: 16px">Mục tiêu</span></span>
+<span aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 64px; height: 32px; border-radius: 999px; background: var(--prc)"></span><span style="font-size: 12px; line-height: 16px; font-weight: 700">Lịch sử</span></span>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"state":{"editor":"enum","options":["Có số","Chưa tính được"],"default":"Có số","section":"Trạng thái"},"$preview":{"width":390,"height":1500}}'>
+var P = [
+  { id: 'last', label: 'Lần trước', from: '10/11/2026', to: '10/12/2026', n: 2, s: 890000000, i: 60000000, o: 50000000, e: 902000000 },
+  { id: '3m', label: '3 tháng', from: '10/09/2026', to: '10/12/2026', n: 4, s: 850000000, i: 40000000, o: 5000000, e: 902000000 },
+  { id: '6m', label: '6 tháng', from: '10/06/2026', to: '10/12/2026', n: 7, s: 800000000, i: 80000000, o: 10000000, e: 902000000 },
+  { id: 'ytd', label: 'Từ đầu năm', from: '10/01/2026', to: '10/12/2026', n: 12, s: 720000000, i: 140000000, o: 20000000, e: 902000000 },
+  { id: '1y', label: '1 năm', from: '10/12/2025', to: '10/12/2026', n: 13, s: 700000000, i: 150000000, o: 20000000, e: 902000000 },
+  { id: 'all', label: 'Toàn bộ', from: '05/12/2025', to: '10/12/2026', n: 14, s: 690000000, i: 150000000, o: 20000000, e: 902000000 }
+];
+function fmt(n) { return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function signed(n) { return (n >= 0 ? '+' : '−') + fmt(n) + ' ₫'; }
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { period: 'last' }; }
+  renderVals() {
+    var self = this;
+    var unavailable = this.props.state === 'Chưa tính được';
+    var cur = P.filter(function (p) { return p.id === self.state.period; })[0];
+    var net = cur.i - cur.o, gain = cur.e - cur.s - net;
+    var periods = P.map(function (p) {
+      var on = p.id === cur.id;
+      return {
+        label: p.label, pressed: on ? 'true' : 'false',
+        pick: function () { self.setState({ period: p.id }); },
+        style: 'height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; ' + (on ? 'border: 1px solid var(--pr); background: var(--pr); color: var(--onpr)' : 'border: 1px solid var(--ol); background: transparent; color: var(--on)')
+      };
+    });
+    return {
+      themeClass: this.props.dark ? 't-dark' : 't-light',
+      ok: !unavailable, unavailable: unavailable,
+      periods: periods,
+      rangeText: unavailable ? 'Từ lần cập nhật 10/12/2026 đến 10/12/2026 · 1 lần cập nhật' : 'Từ lần cập nhật ' + cur.from + ' đến ' + cur.to + ' · ' + cur.n + ' lần cập nhật nhanh',
+      startDate: cur.from, endDate: cur.to,
+      startV: fmt(cur.s) + ' ₫', endV: fmt(cur.e) + ' ₫',
+      inV: '+' + fmt(cur.i) + ' ₫', outV: '−' + fmt(cur.o) + ' ₫',
+      net: signed(net), gain: (gain >= 0 ? '▲ ' : '▼ ') + signed(gain)
+    };
+  }
+}
+</script>
+</body>
+</html>
