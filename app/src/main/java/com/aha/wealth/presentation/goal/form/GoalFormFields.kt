@@ -51,6 +51,7 @@ internal fun GoalMonthField(
     month: YearMonth?,
     error: String?,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val interactions = remember { MutableInteractionSource() }
     LaunchedEffect(interactions) {
@@ -67,7 +68,7 @@ internal fun GoalMonthField(
         shape = RoundedCornerShape(AhaRadius.input),
         interactionSource = interactions,
         supportingText = { Text(error.orEmpty()) },
-        modifier = Modifier.fillMaxWidth().semantics { if (error != null) error(error) },
+        modifier = modifier.fillMaxWidth().semantics { if (error != null) error(error) },
     )
 }
 

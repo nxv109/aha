@@ -3,10 +3,12 @@ package com.aha.wealth.presentation.history.report
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.report.CashFlowReport
 import com.aha.wealth.domain.report.MonthlyCashFlow
@@ -14,6 +16,7 @@ import com.aha.wealth.domain.report.ReportPeriod
 import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.assertNoAmountShown
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -75,6 +78,18 @@ class CashFlowCardTest {
         composeRule.onNodeWithText("−5.000.000\u00A0₫").assertIsDisplayed()
         composeRule.onNodeWithText("Ròng").assertIsDisplayed()
         composeRule.onNodeWithText("+54.013.500\u00A0₫").assertIsDisplayed()
+    }
+
+    @Test
+    fun thePeriodsArePillsAsWideAsTheirLabelNotHalvesOfTheRow() {
+        show(sample)
+
+        // The dashboard's period chips hug their label; a segmented row would give each half of the 411dp screen.
+        val sixMonths = composeRule.onNodeWithText("6 tháng").getBoundsInRoot()
+        val twelveMonths = composeRule.onNodeWithText("12 tháng").getBoundsInRoot()
+        assertTrue(sixMonths.right - sixMonths.left < 150.dp)
+        assertTrue(twelveMonths.right - twelveMonths.left < 150.dp)
+        assertTrue(twelveMonths.left > sixMonths.right)
     }
 
     @Test

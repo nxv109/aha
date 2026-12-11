@@ -33,6 +33,7 @@ import com.aha.wealth.R
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
+import com.aha.wealth.core.designsystem.ahaOutlinedButtonBorder
 
 /** S4 of F-015: the search field (F2, F3) and the "Lọc" button with the number of sheet choices in use (F10). */
 @OptIn(ExperimentalLayoutApi::class)
@@ -75,7 +76,7 @@ internal fun AssetSearchBar(
                     }
                 },
             singleLine = true,
-            shape = RoundedCornerShape(AhaRadius.input),
+            shape = RoundedCornerShape(AhaRadius.search),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         )
@@ -87,7 +88,7 @@ internal fun AssetSearchBar(
             },
             modifier = Modifier.height(AhaSize.inputHeight).semantics { contentDescription = filterDescription },
             colors = if (active) ButtonDefaults.buttonColors() else ButtonDefaults.outlinedButtonColors(),
-            border = if (active) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
+            border = if (active) null else ahaOutlinedButtonBorder(),
         ) {
             Icon(
                 painterResource(R.drawable.ic_filter_list),

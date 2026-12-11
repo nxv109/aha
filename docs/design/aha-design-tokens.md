@@ -27,9 +27,9 @@ Code và thiết kế chỉ gọi tên vai trò (`onSurface`, `gain`…), không
 | `surfaceContainer` | `#E1DDD0` | `#2A3833` | Ô nhập liệu, chip, vùng phân nhóm |
 | `onSurface` | `#202C28` | `#EAE7DC` | Chữ chính, số tiền |
 | `onSurfaceVariant` | `#56625C` | `#A9B6A9` | Chữ phụ, nhãn, thời điểm cập nhật |
-| `primary` | `#202C28` | `#A9B6A9` | Nút chính, FAB, tab đang chọn |
+| `primary` | `#202C28` | `#A9B6A9` | Nút chính, tab đang chọn |
 | `onPrimary` | `#EAE7DC` | `#141C19` | Chữ trên nút chính |
-| `primaryContainer` | `#A9B6A9` | `#2A3833` | Nút phụ có nền, chỉ báo tab |
+| `primaryContainer` | `#A9B6A9` | `#2A3833` | Nút phụ có nền, FAB, chỉ báo tab |
 | `onPrimaryContainer` | `#202C28` | `#EAE7DC` | Chữ trên `primaryContainer` |
 | `accent` | `#B89A70` | `#B89A70` | Nền điểm nhấn: huy hiệu mục tiêu, thanh tiến độ |
 | `onAccent` | `#202C28` | `#202C28` | Chữ trên nền vàng |
@@ -161,7 +161,7 @@ Thang bội số 4dp.
 | | | | `size.chip` | 40dp (chip và ô của nút chuyển; vùng chạm vẫn `size.touchTarget`) |
 | `radius.sm` | 8dp | | `size.icon` / `iconSm` | 24dp / 16dp |
 | `radius.md` — ô nhập | 12dp | | `size.assetAvatar` | 40dp |
-| `radius.lg` — thẻ | 16dp | | `size.buttonHeight` | 48dp (nút Material 3 mặc định chỉ 40dp, phải đặt rõ) |
+| `radius.lg` — thẻ, ô tìm | 16dp | | `size.buttonHeight` | 48dp (nút Material 3 mặc định chỉ 40dp, phải đặt rõ) |
 | `radius.xl` — bottom sheet | 24dp | | `size.inputHeight` | 56dp |
 | `radius.full` — nút | 999dp | | `size.fab` | 56dp |
 | | | | `size.bottomNavHeight` | 80dp |
@@ -201,7 +201,7 @@ Không dùng hiệu ứng nảy (bounce) hay số chạy đếm dài. Khi ngư�
 | `size.*` | `AhaSize` |
 | `elevation.*`, `motion.*` | Không cần code riêng: trùng giá trị mặc định của Material 3 |
 
-Thành phần Material 3 không lấy bo góc theo token ở hai chỗ: thẻ mặc định bo 12dp (`shapes.medium`), ô nhập viền bo 4dp (`shapes.extraSmall`). Khi dựng thẻ và ô nhập của Aha, truyền `shape` từ `AhaRadius.card` và `AhaRadius.input`.
+Thành phần Material 3 không lấy bo góc theo token ở hai chỗ: thẻ mặc định bo 12dp (`shapes.medium`), ô nhập viền bo 4dp (`shapes.extraSmall`). Khi dựng thẻ và ô nhập của Aha, truyền `shape` từ `AhaRadius.card` và `AhaRadius.input`. Ô nhập của form dùng `radius.input` (12dp); ô tìm (Lịch sử, danh sách tài sản, chọn tài sản) dùng `radius.search` = `radius.lg` (16dp). `InputShapeArchitectureTest` kiểm từng `OutlinedTextField`.
 
 Hai bài kiểm tra `AhaColorTokenParityTest` và `AhaTypeShapeDimenTokenParityTest` đọc thẳng file JSON này và so với code (mọi ô màu, màu mở rộng, màu biểu đồ, kiểu chữ, bo góc, khoảng cách, kích thước): đổi token mà không đổi code (hoặc ngược lại) thì kiểm tra báo đỏ.
 

@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,6 +24,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaChoiceChip
 import com.aha.wealth.core.designsystem.AhaRadius
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AhaTheme
@@ -117,13 +116,12 @@ private fun PeriodSwitch(
     period: ReportPeriod,
     onPeriodChange: (ReportPeriod) -> Unit,
 ) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        ReportPeriod.entries.forEachIndexed { index, item ->
-            SegmentedButton(
+    Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm), modifier = Modifier.selectableGroup()) {
+        ReportPeriod.entries.forEach { item ->
+            AhaChoiceChip(
                 selected = period == item,
                 onClick = { onPeriodChange(item) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = ReportPeriod.entries.size),
-                label = { Text(stringResource(item.labelRes)) },
+                label = stringResource(item.labelRes),
             )
         }
     }

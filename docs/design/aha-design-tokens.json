@@ -205,6 +205,7 @@
     "full": { "$value": "999dp" },
     "card": { "$value": "{radius.lg}" },
     "input": { "$value": "{radius.md}" },
+    "search": { "$value": "{radius.lg}" },
     "button": { "$value": "{radius.full}" },
     "bottomSheet": { "$value": "{radius.xl}" }
   },

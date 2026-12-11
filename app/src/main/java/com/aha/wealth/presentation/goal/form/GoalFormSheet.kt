@@ -2,6 +2,7 @@ package com.aha.wealth.presentation.goal.form
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -31,9 +33,14 @@ import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.core.designsystem.AmountKeypadHost
 import com.aha.wealth.core.designsystem.commitAmountsThen
 import com.aha.wealth.domain.goal.GoalError
+import com.aha.wealth.domain.goal.GoalInput
+import com.aha.wealth.domain.goal.GoalValidation
+import com.aha.wealth.domain.goal.allocation.PaceHint
 import com.aha.wealth.presentation.asset.form.AssetTextField
 import com.aha.wealth.presentation.asset.form.DiscardDialog
 import com.aha.wealth.presentation.asset.form.NumericInput
+import com.aha.wealth.presentation.goal.PaceText
+import java.time.LocalDate
 import java.time.YearMonth
 
 class GoalFormActions(
@@ -105,15 +112,24 @@ fun GoalFormContent(
                 placeholder = stringResource(R.string.goal_form_name_hint),
                 error = errors.messageFor(GoalError.NameEmpty, GoalError.NameTooLong, GoalError.NameTaken),
             )
-            // H6: what is being typed stays readable while amounts are hidden.
-            AssetTextField(
-                value = draft.targetAmount,
-                onValueChange = actions.onTargetChange,
-                label = stringResource(R.string.goal_form_target),
-                error = errors.messageFor(GoalError.TargetInvalid),
-                numeric = NumericInput.AMOUNT,
-            )
-            GoalMonthField(draft.targetMonth, errors.messageFor(GoalError.MonthInPast)) { picking = true }
+            Row(horizontalArrangement = Arrangement.spacedBy(AhaSpace.sm)) {
+                // H6: what is being typed stays readable while amounts are hidden.
+                AssetTextField(
+                    value = draft.targetAmount,
+                    onValueChange = actions.onTargetChange,
+                    label = stringResource(R.string.goal_form_target),
+                    error = errors.messageFor(GoalError.TargetInvalid),
+                    modifier = Modifier.weight(1f),
+                    numeric = NumericInput.AMOUNT,
+                )
+                GoalMonthField(
+                    draft.targetMonth,
+                    errors.messageFor(GoalError.MonthInPast),
+                    onClick = { picking = true },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (!state.isEdit) NewGoalPace(draft, state.today)
             AssetTextField(
                 value = draft.description,
                 onValueChange = actions.onDescriptionChange,
@@ -145,4 +161,23 @@ fun GoalFormContent(
         )
     }
     if (state.showDiscard) DiscardDialog(actions.onConfirmDiscard, actions.onDismissDiscard)
+}
+
+/** What a new goal asks of each month, once its target and deadline are typed; the deadline checks stay with the save. */
+@Composable
+private fun NewGoalPace(
+    draft: GoalInput,
+    today: LocalDate,
+) {
+    val target = GoalValidation.targetAmount(draft.targetAmount) ?: return
+    val month = draft.targetMonth ?: return
+    val pace = PaceHint.ofMissing(target, month, today) as? PaceHint.PerMonth ?: return
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(AhaRadius.md)) {
+        PaceText(
+            pace,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().padding(AhaSpace.md),
+        )
+    }
 }

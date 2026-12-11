@@ -486,6 +486,8 @@
     <string name="goals_completed_section">Đã hoàn thành · %1$d</string>
     <string name="goals_paused_since">Tạm dừng từ %1$s</string>
     <string name="goals_completed_on">Hoàn thành %1$s</string>
+    <string name="goals_section_show">Xem</string>
+    <string name="goals_section_hide">Thu gọn</string>
     <string name="goal_percent">%1$d%%</string>
     <string name="goal_progress_description">%1$d%% hoàn thành</string>
     <string name="goal_held_of_target">%1$s / %2$s</string>
@@ -692,6 +694,7 @@
     <string name="transaction_canceled">Đã huỷ</string>
     <string name="transaction_filter">Lọc</string>
     <string name="transaction_filter_count">Lọc · %1$d</string>
+    <string name="transaction_filter_description">Lọc giao dịch, đang bật %1$d</string>
     <string name="transaction_filter_title">Lọc giao dịch</string>
     <string name="transaction_filter_all">Tất cả</string>
     <string name="transaction_filter_reset">Đặt lại</string>

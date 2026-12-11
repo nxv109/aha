@@ -17,9 +17,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -38,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aha.wealth.R
+import com.aha.wealth.core.designsystem.AhaSegmentedSwitch
 import com.aha.wealth.core.designsystem.AhaSize
 import com.aha.wealth.core.designsystem.AhaSpace
 import com.aha.wealth.presentation.asset.list.AssetListRoute
@@ -49,6 +47,19 @@ enum class AssetsSection(
 ) {
     ASSETS(R.string.assets_section_assets),
     PLATFORMS(R.string.assets_section_platforms),
+}
+
+@Composable
+internal fun AssetsSectionSwitch(
+    section: AssetsSection,
+    onSectionChange: (AssetsSection) -> Unit,
+) {
+    AhaSegmentedSwitch(
+        options = AssetsSection.entries,
+        selected = section,
+        onSelect = onSectionChange,
+        label = { stringResource(it.labelRes) },
+    )
 }
 
 /** [section] lives with the caller, so the overview can ask for the assets section (F-007). */
@@ -79,16 +90,7 @@ fun AssetsTabScreen(
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             AssetsTabTopBar(onQuickUpdate, onImportCsv)
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                AssetsSection.entries.forEachIndexed { index, item ->
-                    SegmentedButton(
-                        selected = section == item,
-                        onClick = { onSectionChange(item) },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = AssetsSection.entries.size),
-                        label = { Text(stringResource(item.labelRes)) },
-                    )
-                }
-            }
+            AssetsSectionSwitch(section, onSectionChange)
             when (section) {
                 AssetsSection.ASSETS -> {
                     AssetListRoute(
