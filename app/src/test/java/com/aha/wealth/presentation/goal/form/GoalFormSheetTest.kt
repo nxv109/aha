@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -15,10 +16,12 @@ import com.aha.wealth.core.designsystem.AhaTheme
 import com.aha.wealth.domain.asset.testToday
 import com.aha.wealth.domain.goal.GoalError
 import com.aha.wealth.domain.goal.GoalInput
+import com.aha.wealth.testing.AmountsVisible
 import com.aha.wealth.testing.pressAmountKeys
 import com.aha.wealth.testing.textField
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,7 +52,8 @@ class GoalFormSheetTest {
         showDiscard: Boolean = false,
     ) = GoalFormState(mode, draft, empty, testToday, errors = errors, showDiscard = showDiscard)
 
-    private fun show(state: GoalFormState) = composeRule.setContent { AhaTheme { GoalFormContent(state, actions) } }
+    private fun show(state: GoalFormState) =
+        composeRule.setContent { AhaTheme { AmountsVisible { GoalFormContent(state, actions) } } }
 
     @Test
     fun creatingOffersSuggestionsTheFourFieldsAndTheCreateButton() {
@@ -68,6 +72,44 @@ class GoalFormSheetTest {
 
         composeRule.onNodeWithText("Lưu").assertDoesNotExist()
         assertEquals(listOf("name:Nghỉ hưu", "save"), calls)
+    }
+
+    @Test
+    fun theTargetAndTheDeadlineSitSideBySide() {
+        show(form())
+
+        val target = composeRule.onNodeWithText("Số tiền mục tiêu").getBoundsInRoot()
+        val deadline = composeRule.onNodeWithText("Hạn (tuỳ chọn)").getBoundsInRoot()
+
+        assertEquals(target.top, deadline.top)
+        assertTrue(deadline.left >= target.right)
+    }
+
+    @Test
+    fun aTypedTargetAndDeadlineShowWhatToPutAsideEachMonth() {
+        show(form(draft = GoalInput("Quỹ khẩn cấp", "200000000", YearMonth.of(2027, 6), "")))
+
+        composeRule
+            .onNodeWithText("Cần thêm khoảng 28.572.000\u00A0₫ mỗi tháng để kịp hạn.")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun noPaceWithoutBothATargetAndADeadlineOrWhenEditing() {
+        show(form(draft = GoalInput("Quỹ khẩn cấp", "200000000", null, "")))
+        composeRule.onNodeWithText("mỗi tháng để kịp hạn.", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun editingShowsNoPaceEither() {
+        show(
+            form(
+                GoalFormMode.Edit("emergency", null),
+                GoalInput("Quỹ khẩn cấp", "200000000", YearMonth.of(2027, 6), ""),
+            ),
+        )
+        composeRule.onNodeWithText("mỗi tháng để kịp hạn.", substring = true).assertDoesNotExist()
     }
 
     @Test
