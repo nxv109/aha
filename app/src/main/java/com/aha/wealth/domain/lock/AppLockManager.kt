@@ -14,7 +14,8 @@ class AppLockManager @Inject constructor(
     private val monotonicClock: MonotonicClock,
     private val externalFlow: ExternalFlowGuard,
 ) {
-    private val _state = MutableStateFlow(policy.initialState(hasPin = settings.pin != null))
+    private val _state =
+        MutableStateFlow(policy.initialState(hasPin = settings.pin != null, lockEnabled = settings.lockEnabled))
     val state: StateFlow<AppLockState> = _state.asStateFlow()
 
     private var stoppedAt: Long? = null
@@ -32,11 +33,11 @@ class AppLockManager @Inject constructor(
         stoppedInExternalFlow = externalFlow.inProgress
     }
 
-    /** `MainActivity.onStart`: locks again when the app was away for the auto-lock time (L5). */
+    /** `MainActivity.onStart`: locks again when the app was away for the auto-lock time (L5), unless the lock is off (L12). */
     fun onStart() {
         val at = stoppedAt ?: return
         stoppedAt = null
-        if (_state.value != AppLockState.Unlocked || stoppedInExternalFlow) return
+        if (_state.value != AppLockState.Unlocked || stoppedInExternalFlow || !settings.lockEnabled) return
         if (AutoLockPolicy.shouldLock(settings.autoLock, monotonicClock.elapsedMillis() - at)) {
             _state.value = AppLockState.Locked
         }

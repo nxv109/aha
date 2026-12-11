@@ -31,6 +31,29 @@ Cột "Trạng thái dựng sẵn" là các file nhỏ chỉ nhúng màn chính 
 
 `canvas.json` lưu vị trí, kích thước khung (rộng 390) và ghi chú của từng màn trên canvas.
 
+## Phase 2.0 — Phân tích danh mục
+
+Các màn S-201 → S-214 nằm ở page "Phase 2.0 — Phân tích danh mục" của canvas (<https://claude.ai/artifact/6ZQA7qLJ3UfUSeh2BEPgC1#page-phase-2>), chép ngày 2026-12-11 từ phiên bản `1796967502-6717`. Mã màn là mã dùng trong spec. Mỗi màn là một file, không có file trạng thái dựng sẵn: trạng thái đổi bằng tweak (`data-props`) trên canvas, ghi ở cột "Trạng thái".
+
+| Mã | Màn | File | Trạng thái | Spec |
+|---|---|---|---|---|
+| S-201 | Tổng quan, thẻ "Phần đầu tư" | `S201Dashboard.dc.html` | Có số · Chưa tính được | F-102, F-105 |
+| S-202 | Lịch sử › Báo cáo: chọn kỳ, "Đầu tư kiếm được", "Độ tin cậy của số liệu" | `S202Analytics.dc.html` | Có số · Chưa tính được; bấm chip kỳ | F-102, F-104, F-105 |
+| S-203 | Cách tính | `S203CalcDetail.dc.html` | — | F-102, F-105 |
+| S-204 | Chọn kỳ tuỳ chọn (bottom sheet) | `S204CustomPeriod.dc.html` | Hợp lệ · Cùng một lần cập nhật | F-102 (F-104) |
+| S-205 | Kết quả cập nhật nhanh, "Có tiền vào hoặc ra không?" | `S205QuickUpdatePrompts.dc.html` | Dòng sổ A bấm thử được: hỏi · sửa số · đã ghi · không phải | F-103 |
+| S-206 | Cài đặt › Hỏi tiền vào, ra (ngưỡng) | `S206PromptThreshold.dc.html` | Hợp lệ · Sai giá trị | F-103 |
+| S-207 | Sửa nhóm, hộp thoại "Tính lại số liệu đầu tư?" | `S207GroupInvestToggle.dc.html` | — | F-101 |
+| S-208 | Chi tiết tài sản, phần "Lãi / lỗ" | `S208AssetProfitLoss.dc.html` | Có giá vốn · Có chuyển nội bộ · Chưa có giá vốn | F-106 |
+| S-209 | Báo cáo › Lãi / lỗ theo tài sản | `S209HoldingsProfitLoss.dc.html` | — | F-106 |
+| S-210 | Báo cáo › Lợi nhuận bình quân năm (XIRR) | `S210Xirr.dc.html` | Theo kỳ (3 tháng: chưa hiện) · Nhiều nghiệm | F-107 |
+| S-211 | Báo cáo › Tỷ trọng mục tiêu | `S211TargetAllocation.dc.html` | Đã đặt · Chưa đặt | F-108 |
+| S-212 | Đặt tỷ trọng mục tiêu | `S212TargetAllocationEdit.dc.html` | Tổng 100% · Tổng sai | F-108 |
+| S-213 | Báo cáo › Mức độ tập trung | `S213Concentration.dc.html` | — | F-109 |
+| S-214 | Báo cáo › Danh mục và tiền đã bỏ vào | `S214PortfolioVsContributed.dc.html` | — | F-110 |
+
+Màn nào chỉ vẽ phần mới thì có dòng chữ "Giữ như …" chỉ phần giữ nguyên của màn Phase 1. Dữ liệu mẫu giữa các màn Phase 2.0 không khớp nhau hoàn toàn; số chuẩn để kiểm là bộ dữ liệu mẫu A trong spec F-101. Chỗ spec khác bản mẫu được ghi ở Open Questions của từng spec.
+
 ## Những trạng thái chỉ có khi bấm thử
 
 Không có file riêng, phải đọc logic trong file chính hoặc bấm thử trên canvas:

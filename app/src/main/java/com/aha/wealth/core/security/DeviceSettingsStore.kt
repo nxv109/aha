@@ -100,6 +100,15 @@ class DeviceSettingsStore @Inject constructor(
                 .commit()
                 .let {}
 
+    override var lockEnabled: Boolean
+        get() = prefs.getBoolean(LOCK_ENABLED, true)
+        set(value) =
+            prefs
+                .edit()
+                .putBoolean(LOCK_ENABLED, value)
+                .commit()
+                .let {}
+
     override var lastBackupAt: Long
         get() = prefs.getLong(LAST_BACKUP_AT, 0)
         set(value) =
@@ -244,6 +253,7 @@ class DeviceSettingsStore @Inject constructor(
         const val FAILED_ATTEMPTS = "failed_attempts"
         const val LOCKOUT_UNTIL = "lockout_until"
         const val LOCK_SETUP_AT = "lock_setup_at"
+        const val LOCK_ENABLED = "lock_enabled"
         const val LAST_BACKUP_AT = "last_backup_at"
         const val PRE_RESTORE_SNAPSHOT_AT = "pre_restore_snapshot_at"
         const val AUTO_BACKUP_TREE_URI = "auto_backup_tree_uri"

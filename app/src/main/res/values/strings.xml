@@ -127,6 +127,9 @@
     <string name="settings_title">Cài đặt</string>
     <string name="settings_section_display">Hiển thị</string>
     <string name="settings_section_security">Bảo mật</string>
+    <string name="settings_lock">Khoá ứng dụng</string>
+    <string name="settings_lock_on_supporting">Hỏi mã PIN mỗi khi mở Aha</string>
+    <string name="settings_lock_off_supporting">Ai cầm máy cũng mở được Aha</string>
     <string name="settings_change_pin">Đổi mã PIN</string>
     <string name="settings_fingerprint">Mở bằng vân tay</string>
     <string name="settings_fingerprint_supporting">Dùng vân tay thay cho mã PIN</string>
@@ -756,6 +759,7 @@
     <string name="lock_new_title">Mã PIN mới</string>
     <string name="lock_confirm_new_title">Nhập lại mã PIN mới</string>
     <string name="lock_pin_changed">Đã đổi mã PIN</string>
+    <string name="lock_turn_off_title">Tắt khoá ứng dụng</string>
     <string name="history_section_transactions">Giao dịch</string>
     <string name="history_section_reports">Báo cáo</string>
     <string name="report_notice">Đây là số liệu quản lý để bạn tự theo dõi, không phải báo cáo hiệu suất đầu tư. Số liệu chỉ đúng khi bạn ghi đủ các lần nạp và rút.</string>

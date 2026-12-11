@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-203 Cách tính Kiếm được</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 1240px; box-sizing: border-box; background: var(--sf); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 4px; height: 64px; padding: 8px 8px 0 4px; box-sizing: border-box">
+<a href="S202Analytics.dc.html" aria-label="Quay lại" style="width: 48px; height: 48px; border-radius: 999px; color: var(--on); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Cách tính</h1>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 16px; padding: 4px 16px 24px 16px">
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv); font-variant-numeric: tabular-nums">Kỳ từ lần cập nhật 10/11/2026 đến 10/12/2026</p>
+
+<section aria-labelledby="f-title" style="background: var(--bg); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="f-title" style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">Kiếm được = cuối kỳ − đầu kỳ − bỏ thêm</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; font-variant-numeric: tabular-nums">902.000.000 − 890.000.000 − 10.000.000 = <strong style="color: var(--gain)">+2.000.000 ₫</strong></p>
+</section>
+
+<section aria-labelledby="ends-title" style="display: flex; flex-direction: column">
+<h2 id="ends-title" style="margin: 0 0 4px 0; font-size: 16px; line-height: 24px; font-weight: 600">Giá trị danh mục</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--olv)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Đầu kỳ · 10/11/2026</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">11 tài sản · mốc định giá gần nhất tính đến ngày này</span></span>
+<span style="font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums">890.000.000 ₫</span>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--olv); border-bottom: 1px solid var(--olv)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Cuối kỳ · 10/12/2026</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">11 tài sản · 3 tài sản là số liệu cũ (xem dưới)</span></span>
+<span style="font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums">902.000.000 ₫</span>
+</div>
+</section>
+
+<section aria-labelledby="in-title" style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px">
+<h2 id="in-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Nạp vào</h2>
+<span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">+60.000.000 ₫</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li><a href="#" style="min-height: 56px; padding: 8px 0; border-top: 1px solid var(--olv); color: var(--on); text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Quỹ mở C · Nạp</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">15/11/2026 · giao dịch</span></span>
+<span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">+5.000.000 ₫</span></a></li>
+<li><a href="#" style="min-height: 56px; padding: 8px 0; border-top: 1px solid var(--olv); color: var(--on); text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Cổ phiếu ABC · Mua bằng tiền mới</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">22/11/2026 · giao dịch</span></span>
+<span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">+5.000.000 ₫</span></a></li>
+<li><a href="#" style="min-height: 56px; padding: 8px 0; border-top: 1px solid var(--olv); border-bottom: 1px solid var(--olv); color: var(--on); text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Sổ tiết kiệm D · Tài sản mới</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">01/12/2026 · giá trị ban đầu, tính là nạp</span></span>
+<span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">+50.000.000 ₫</span></a></li>
+</ul>
+</section>
+
+<section aria-labelledby="out-title" style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px">
+<h2 id="out-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Rút ra</h2>
+<span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">−50.000.000 ₫</span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li><a href="#" style="min-height: 56px; padding: 8px 0; border-top: 1px solid var(--olv); border-bottom: 1px solid var(--olv); color: var(--on); text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Sổ tiết kiệm B · Ngừng theo dõi</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">01/12/2026 · giá trị lúc ngừng, tính là rút</span></span>
+<span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">−50.000.000 ₫</span></a></li>
+</ul>
+<p style="margin: 8px 0 0 0; font-size: 12px; line-height: 16px; color: var(--onv)">Sổ B đáo hạn chuyển sang sổ D: hai dòng triệt tiêu nhau, không làm đổi Kiếm được.</p>
+</section>
+
+<section aria-labelledby="stale-title" style="display: flex; flex-direction: column">
+<h2 id="stale-title" style="margin: 0 0 4px 0; font-size: 16px; line-height: 24px; font-weight: 600">Số liệu cũ ở cuối kỳ</h2>
+<ul style="list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 20px">
+<li style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--olv)"><span>Vàng miếng · <span style="color: var(--warn); font-weight: 600">69 ngày</span></span><span style="font-variant-numeric: tabular-nums">120.000.000 ₫</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--olv)"><span>Quỹ mở E · <span style="color: var(--warn); font-weight: 600">41 ngày</span></span><span style="font-variant-numeric: tabular-nums">25.000.000 ₫</span></li>
+<li style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--olv); border-bottom: 1px solid var(--olv)"><span>Trái phiếu F · <span style="color: var(--warn); font-weight: 600">400 ngày</span></span><span style="font-variant-numeric: tabular-nums">17.000.000 ₫</span></li>
+</ul>
+</section>
+
+<section aria-labelledby="ex-title" style="display: flex; flex-direction: column; gap: 4px">
+<h2 id="ex-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Không tính vào danh mục</h2>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">Tiền mặt (2 tài sản), Bất động sản (1 tài sản). Đổi ở Cài đặt › Nhóm tài sản › "Tính vào phần đầu tư".</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themeClass: this.props.dark ? 't-dark' : 't-light' };
+  }
+}
+</script>
+</body>
+</html>

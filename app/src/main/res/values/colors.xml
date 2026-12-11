@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="aha_window_background">#EAE7DC</color>
+    <!-- brand.forest: the launcher icon background; the icon looks the same in light and dark mode. -->
+    <color name="ic_launcher_background">#202C28</color>
 </resources>

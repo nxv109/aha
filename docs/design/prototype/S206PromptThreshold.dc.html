@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-206 Cài đặt — Ngưỡng hỏi tiền vào, ra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 4px; height: 64px; padding: 8px 8px 0 4px; box-sizing: border-box">
+<a href="#" aria-label="Quay lại" style="width: 48px; height: 48px; border-radius: 999px; color: var(--on); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700">Hỏi tiền vào, ra</h1>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 16px; padding: 8px 16px 24px 16px">
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--onv)">Sau mỗi lần cập nhật nhanh, Aha hỏi bạn có nạp, rút, mua hay bán không, để số "Đầu tư kiếm được" không tính nhầm tiền bạn bỏ thêm.</p>
+
+<section style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 600">Hỏi khi giá trị thay đổi quá
+<span style="position: relative; display: block">
+<input type="text" value="{{value}}" aria-invalid="{{invalidStr}}" aria-describedby="th-help" style="width: 100%; box-sizing: border-box; height: 56px; padding: 0 40px 0 14px; border: {{border}}; border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 16px; font-weight: 400; font-variant-numeric: tabular-nums">
+<span aria-hidden="true" style="position: absolute; right: 14px; top: 17px; font-size: 16px; font-weight: 400; color: var(--onv)">%</span>
+</span></label>
+<sc-if value="{{invalid}}" hint-placeholder-val="{{false}}">
+<p role="alert" style="margin: 0; font-size: 12px; line-height: 16px; color: var(--loss)">Nhập một số từ 0,5 đến 50.</p>
+</sc-if>
+<p id="th-help" style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Áp dụng cho tài sản nhập tổng giá trị trong danh mục (tiền gửi, quỹ, tiền chờ đầu tư). So với lần trước, sau khi trừ các giao dịch đã ghi. Mặc định 2%.</p>
+<p style="margin: 0; padding-top: 12px; border-top: 1px solid var(--olv); font-size: 12px; line-height: 16px; color: var(--onv)">Tài sản nhập số lượng × giá (cổ phiếu, ETF, vàng, trái phiếu) luôn được hỏi khi số lượng đổi.</p>
+</section>
+
+<button style="min-height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-size: 15px; font-weight: 600">Lưu</button>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"state":{"editor":"enum","options":["Hợp lệ","Sai giá trị"],"default":"Hợp lệ","section":"Trạng thái"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var invalid = this.props.state === 'Sai giá trị';
+    return {
+      themeClass: this.props.dark ? 't-dark' : 't-light',
+      invalid: invalid, invalidStr: invalid ? 'true' : 'false',
+      value: invalid ? '0' : '2',
+      border: invalid ? '2px solid var(--loss)' : '1px solid var(--ol)'
+    };
+  }
+}
+</script>
+</body>
+</html>
