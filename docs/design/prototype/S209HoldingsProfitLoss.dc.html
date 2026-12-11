@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-209 Báo cáo — Lãi / lỗ theo tài sản</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 880px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 8px 16px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Lịch sử</h1>
+<div role="group" aria-label="Phần" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--sc)">
+<button aria-pressed="false" style="height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--onv); font-size: 13px; font-weight: 600">Giao dịch</button>
+<button aria-pressed="true" style="height: 40px; border: 0; border-radius: 999px; background: var(--sf); color: var(--on); font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(20, 28, 25, 0.12)">Báo cáo</button>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Phần dưới khối "Độ tin cậy của số liệu" của S-202. Thay thẻ "Giá vốn và giá trị hiện tại" của F-014.</p>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 24px 16px">
+<section aria-labelledby="hp-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="hp-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Lãi / lỗ theo tài sản</h2>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Tính từ lúc mua, theo giá vốn bình quân. Không theo kỳ đang chọn. 9 / 11 tài sản trong danh mục có giá vốn.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; border-radius: 12px; background: var(--bg)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Chưa thực hiện</span><span style="font-size: 16px; line-height: 22px; font-weight: 700; color: var(--gain); font-variant-numeric: tabular-nums">+61.400.000 ₫</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Đã thực hiện</span><span style="font-size: 16px; line-height: 22px; font-weight: 700; color: var(--gain); font-variant-numeric: tabular-nums">+5.100.000 ₫</span></span>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li style="border-top: 1px solid var(--olv)"><div style="min-height: 56px; padding: 8px 0; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #0083A0"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Cổ phiếu</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Vốn 205.000.000 · Giá trị 230.000.000</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span style="font-size: 15px; line-height: 20px; font-weight: 600; color: var(--gain)">+25.000.000 <span style="font-size: 12px">(+12,2%)</span></span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Đã TH +4.300.000</span></span></div>
+<ul style="list-style: none; margin: 0; padding: 0"><li><a href="S208AssetProfitLoss.dc.html" style="min-height: 56px; padding: 8px 0 8px 20px; border-top: 1px solid var(--olv); color: var(--on); text-decoration: none; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Cổ phiếu XYZ</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Bình quân 43.000 ₫ / cp</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--gain)">+12.000.000 <span style="font-size: 12px">(+14,0%)</span></span><span style="font-size: 12px; line-height: 16px; color: var(--gain)">Đã TH +3.500.000</span></span></a></li><li><a href="S208AssetProfitLoss.dc.html" style="min-height: 56px; padding: 8px 0 8px 20px; border-top: 1px solid var(--olv); color: var(--on); text-decoration: none; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Cổ phiếu ABC</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Bình quân 88.000 ₫ / cp</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--gain)">+1.050.000 <span style="font-size: 12px">(+7,9%)</span></span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Đã TH —</span></span></a></li></ul></li>
+<li style="border-top: 1px solid var(--olv)"><div style="min-height: 56px; padding: 8px 0; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #B97F2B"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Vàng</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Vốn 96.000.000 · Giá trị 120.000.000</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span style="font-size: 15px; line-height: 20px; font-weight: 600; color: var(--gain)">+24.000.000 <span style="font-size: 12px">(+25,0%)</span></span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Đã TH —</span></span></div>
+<ul style="list-style: none; margin: 0; padding: 0"><li><a href="S208AssetProfitLoss.dc.html" style="min-height: 56px; padding: 8px 0 8px 20px; border-top: 1px solid var(--olv); color: var(--on); text-decoration: none; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Vàng miếng</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Bình quân 8.000.000 ₫ / chỉ</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--gain)">+24.000.000 <span style="font-size: 12px">(+25,0%)</span></span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Đã TH —</span></span></a></li></ul></li>
+<li style="border-top: 1px solid var(--olv)"><div style="min-height: 56px; padding: 8px 0; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; flex: none; background: #2C6FAE"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Tiền gửi</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Vốn 287.600.000 · Giá trị 300.000.000</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span style="font-size: 15px; line-height: 20px; font-weight: 600; color: var(--gain)">+12.400.000 <span style="font-size: 12px">(+4,3%)</span></span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Đã TH +800.000</span></span></div>
+<ul style="list-style: none; margin: 0; padding: 0"><li><a href="S208AssetProfitLoss.dc.html" style="min-height: 56px; padding: 8px 0 8px 20px; border-top: 1px solid var(--olv); color: var(--on); text-decoration: none; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px; font-weight: 600">Sổ tiết kiệm D</span><span style="font-size: 12px; line-height: 16px; color: var(--onv)"></span><span style="font-size: 12px; line-height: 16px; color: var(--warn); font-weight: 600">Giá vốn chưa chính xác (chuyển nội bộ)</span></span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span style="font-size: 14px; line-height: 20px; font-weight: 600; color: var(--gain)">+40.000.000 <span style="font-size: 12px">(+80,0%)</span></span><span style="font-size: 12px; line-height: 16px; color: var(--onv)">Đã TH —</span></span></a></li></ul></li>
+</ul>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Các nhóm khác thu gọn. Chạm nhóm để mở / thu, chạm tài sản → S-208.</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themeClass: this.props.dark ? 't-dark' : 't-light' };
+  }
+}
+</script>
+</body>
+</html>

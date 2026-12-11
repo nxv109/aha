@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>S-205 Kết quả cập nhật nhanh — hỏi tiền vào, ra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.t-light{--bg:#EAE7DC;--sf:#F6F4EE;--sc:#E1DDD0;--on:#202C28;--onv:#56625C;--pr:#202C28;--onpr:#EAE7DC;--prc:#A9B6A9;--onprc:#202C28;--ac:#B89A70;--onac:#202C28;--act:#7A5C30;--ol:#76837B;--olv:#D6D2C5;--gain:#276B4A;--loss:#A3432F;--warn:#86570C}
+.t-dark{--bg:#141C19;--sf:#202C28;--sc:#2A3833;--on:#EAE7DC;--onv:#A9B6A9;--pr:#A9B6A9;--onpr:#141C19;--prc:#2A3833;--onprc:#EAE7DC;--ac:#B89A70;--onac:#202C28;--act:#C9AE86;--ol:#7A8A82;--olv:#34433D;--gain:#6FC59A;--loss:#EE9480;--warn:#E8B866}
+a{color:var(--act)}a:hover{color:var(--on)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="position: relative; width: 390px; height: 1560px; box-sizing: border-box; background: var(--bg); color: var(--on); font-family: Manrope, Inter, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; flex-direction: column; gap: 4px; padding: 24px 16px 8px 16px">
+<h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">Đã cập nhật 12 tài sản</h1>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: var(--onv)">9 đã sửa · 3 không đổi · ngày 10/12/2026</p>
+</header>
+
+<main style="display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 24px 16px">
+
+<section aria-labelledby="tot-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+<h2 id="tot-title" style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--onv)">Tổng tài sản</h2>
+<p style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums">1.233.300.000 ₫ → 1.248.500.000 ₫</p>
+<p style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--gain); font-variant-numeric: tabular-nums">▲ +15.200.000 ₫ · +1,2%</p>
+</section>
+
+<section aria-labelledby="cf-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+<h2 id="cf-title" style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600">Có tiền vào hoặc ra không?</h2>
+<p style="margin: 0 0 4px 0; font-size: 13px; line-height: 18px; color: var(--onv)">Những thay đổi dưới đây có thể do bạn nạp, rút, mua hoặc bán. Ghi lại để số "Đầu tư kiếm được" đúng.</p>
+
+<sc-if value="{{aShown}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid var(--olv)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Sổ tiết kiệm A</span><span style="font-size: 13px; line-height: 18px; color: var(--onv); font-variant-numeric: tabular-nums">200.000.000 → 210.000.000 ₫ (+5,0%)</span></span>
+<sc-if value="{{aAsk}}" hint-placeholder-val="{{true}}">
+<span style="font-size: 13px; line-height: 18px">Có phải bạn nạp tiền?</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button onClick="{{aRecord}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-size: 13px; font-weight: 600">Ghi nạp 10.000.000 ₫</button>
+<button onClick="{{aEdit}}" style="min-height: 40px; padding: 0 16px; border: 1px solid var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-size: 13px; font-weight: 600">Sửa số</button>
+<button onClick="{{aDismiss}}" style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--act); font-size: 13px; font-weight: 600">Không phải</button>
+</div>
+</sc-if>
+<sc-if value="{{aForm}}" hint-placeholder-val="{{false}}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--onv)">Số tiền nạp<input type="text" value="8.000.000" style="height: 48px; padding: 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--onv)">Ngày<input type="text" value="10/12/2026" style="height: 48px; padding: 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px"></label>
+</div>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Phần còn lại 2.000.000 ₫ sẽ tính là kiếm được.</span>
+<div style="display: flex; gap: 8px">
+<button onClick="{{aRecord}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-size: 13px; font-weight: 600">Ghi nạp</button>
+<button onClick="{{aBack}}" style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--act); font-size: 13px; font-weight: 600">Huỷ</button>
+</div>
+</sc-if>
+<sc-if value="{{aDone}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600; color: var(--gain)">✓ Đã ghi nạp</span><button onClick="{{aBack}}" style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--act); font-size: 13px; font-weight: 600">Hoàn tác</button></div>
+</sc-if>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid var(--olv)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Cổ phiếu ABC</span><span style="font-size: 13px; line-height: 18px; color: var(--onv); font-variant-numeric: tabular-nums">100 → 150 cp · giá 95.000 ₫</span></span>
+<span style="font-size: 13px; line-height: 18px">Bạn mua thêm 50 cp?</span>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px">
+<legend style="font-size: 12px; line-height: 16px; color: var(--onv); margin-bottom: 4px">Tiền mua lấy từ đâu</legend>
+<label style="min-height: 40px; display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="radio" name="src" checked style="width: 20px; height: 20px; accent-color: var(--pr)">Tiền mới từ ngoài vào</label>
+<label style="min-height: 40px; display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="radio" name="src" style="width: 20px; height: 20px; accent-color: var(--pr)">Tiền có sẵn trong danh mục</label>
+</fieldset>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--onv)">Số lượng<input type="text" value="50" style="height: 48px; padding: 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--onv)">Giá<input type="text" value="95.000" style="height: 48px; padding: 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--onv)">Phí (gồm thuế)<input type="text" value="0" style="height: 48px; padding: 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--onv)">Ngày<input type="text" value="10/12/2026" style="height: 48px; padding: 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: transparent; color: var(--on); font: inherit; font-size: 15px"></label>
+</div>
+<span style="font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums">Thành tiền <strong>4.750.000 ₫</strong> · tính là nạp</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-size: 13px; font-weight: 600">Ghi lệnh mua</button>
+<button style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--act); font-size: 13px; font-weight: 600">Không phải mua</button>
+</div>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Chọn "Không phải mua" khi số lượng tăng do chia tách hoặc cổ phiếu thưởng: giá vốn giữ nguyên.</span>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid var(--olv)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Tiền chờ đầu tư – Công ty CK B</span><span style="font-size: 13px; line-height: 18px; color: var(--onv); font-variant-numeric: tabular-nums">20.000.000 → 15.250.000 ₫ (−23,8%)</span></span>
+<span style="font-size: 13px; line-height: 18px">Có phải bạn rút tiền ra ngoài?</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-size: 13px; font-weight: 600">Ghi rút 4.750.000 ₫</button>
+<button style="min-height: 40px; padding: 0 16px; border: 1px solid var(--ol); border-radius: 999px; background: transparent; color: var(--on); font-size: 13px; font-weight: 600">Sửa số</button>
+<button style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--act); font-size: 13px; font-weight: 600; text-align: left">Không phải, mua bán bên trong danh mục</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 0 0 0; border-top: 1px solid var(--olv)">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Quỹ mở C</span><span style="font-size: 13px; line-height: 18px; color: var(--onv); font-variant-numeric: tabular-nums">50.000.000 → 58.000.000 ₫ (+16,0%)</span></span>
+<span style="font-size: 12px; line-height: 16px; color: var(--onv)">Đã trừ 5.000.000 ₫ bạn ghi nạp ngày 15/11. Phần còn lại: +3.000.000 ₫.</span>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600; color: var(--gain)">✓ Đã ghi nạp 3.000.000 ₫</span><button style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--act); font-size: 13px; font-weight: 600">Hoàn tác</button></div>
+</div>
+</section>
+
+<section aria-labelledby="bk-title" style="background: var(--sf); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="bk-title" style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600">Sao lưu</h2>
+<p style="margin: 0; font-size: 12px; line-height: 16px; color: var(--onv)">Giữ như F-017 (lần sao lưu gần nhất, nút "Sao lưu ngay").</p>
+</section>
+
+<button style="min-height: 48px; border: 0; border-radius: 999px; background: var(--pr); color: var(--onpr); font-size: 15px; font-weight: 600">Xong</button>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"section":"Giao diện"},"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { a: 'ask' }; }
+  renderVals() {
+    var self = this, a = this.state.a;
+    var go = function (v) { return function () { self.setState({ a: v }); }; };
+    return {
+      themeClass: this.props.dark ? 't-dark' : 't-light',
+      aShown: a !== 'gone', aAsk: a === 'ask', aForm: a === 'form', aDone: a === 'done',
+      aRecord: go('done'), aEdit: go('form'), aBack: go('ask'), aDismiss: go('gone')
+    };
+  }
+}
+</script>
+</body>
+</html>
